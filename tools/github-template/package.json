@@ -1,0 +1,19 @@
+{
+  "name": "vyond-turbo-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clickable prototype of the Vyond Turbo video-creation flow, with Claude-powered story suggestions.",
+  "scripts": {
+    "start": "node server.mjs",
+    "build:single": "node scripts/build-single.mjs",
+    "test": "node tests/flow.test.mjs && node tests/custom-options.test.mjs && node tests/story-pane.test.mjs && node tests/questions.test.mjs && node tests/music.test.mjs && node tests/usability.test.mjs && node tests/usability-round2.test.mjs && node tests/comments.test.mjs"
+  },
+  "engines": { "node": ">=20.12" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

@@ -1,0 +1,51 @@
+# Vyond Turbo prototype
+
+A clickable prototype of the Turbo video-creation flow:
+
+prompt → close-ended questions → preset → video brief → story questions (with Claude's suggestions) → project brief, which you confirm. The prototype stops there.
+
+## Run it
+
+```bash
+npm install
+cp .env.example .env      # add your ANTHROPIC_API_KEY
+npm start                 # http://localhost:3000
+```
+
+Without a key the prototype still runs. The story step then uses its built-in suggestion templates.
+
+## What's where
+
+| Path | What |
+|---|---|
+| `index.html` | Page markup |
+| `src/app.js` | Flow, UI and all the decision rules ([docs/ALGORITHMS.md](docs/ALGORITHMS.md)) |
+| `src/ai-prompts.js` | Every Claude prompt and its answer schema ([docs/AI.md](docs/AI.md)) |
+| `src/styles.css` | Styles |
+| `server.mjs` | Static server + `/api/ai`, which calls Claude with your key |
+| `presets/` | Preset preview clips; credits in `presets/SOURCES.md` |
+| `scripts/build-single.mjs` | `npm run build:single` → `dist/turbo.html`, one self-contained file for claude.ai |
+| `scripts/import_clips.py` | Re-downloads and converts the preview clips (needs ffmpeg) |
+| `tests/` | `npm test`: full flow for two prompts × three AI modes, plus custom options |
+
+## Tests
+
+```bash
+npx playwright install chromium   # first time only
+npm test
+```
+
+The tests never call Claude: they use fake answers for both AI routes (claude.ai `sample` and `/api/ai`). To test the single-file build:
+
+```bash
+npm run build:single && FILE=dist/turbo.html npm test
+```
+
+## Publishing to claude.ai
+
+Run `npm run build:single`, then publish `dist/turbo.html` as an artifact with the `sample` capability. On claude.ai, Claude's suggestions run through the viewer's session, so no key or server is needed.
+
+## Notes
+
+- The preview clips are from GIPHY (see `presets/SOURCES.md`). Check each creator's terms before using them outside internal prototyping.
+- Figtree stands in for the licensed Sailec font.

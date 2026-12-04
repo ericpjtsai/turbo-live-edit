@@ -1,0 +1,16 @@
+Information Security SOP
+Policy owner: Laura Becker
+Applies to: all new hires in EMEA
+
+1. Passwords must be at least 14 characters long.
+2. MFA is mandatory for every company account.
+3. Never share your password, even with IT.
+4. Report suspected phishing within 24 hours.
+
+Incident hotline: +44 20 7946 0000 (24/7)
+Email: security@example.com
+
+Quiz
+Q1. How long must a password be?
+Q2. Is MFA optional for some accounts?
+Q3. Who do you call to report an incident?
