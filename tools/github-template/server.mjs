@@ -1,6 +1,6 @@
 // Local server for the Turbo prototype.
-//  - serves index.html, src/ and presets/
-//  - POST /api/ai  { task: "directions" | "expand" | "revise", prompt }  →  JSON answer from Claude
+//  - serves index.html, src/, presets/ and scenes/
+//  - POST /api/ai  { task: "directions" | "expand" | "revise" | "scenes" | "editScene", prompt }  →  JSON answer from Claude
 //
 // The API key stays on the server (never in the browser). Config comes from .env:
 //   ANTHROPIC_API_KEY   required for AI suggestions (without it /api/ai answers 501 and the page uses its templates)
@@ -26,7 +26,7 @@ const client = hasCredentials ? new Anthropic() : null;
 
 const MAX_PROMPT = 8000;   // the prompts are short; this keeps the endpoint from being used as a general proxy
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.md': 'text/markdown' };
-const PUBLIC = [/^\/index\.html$/, /^\/src\/[\w.-]+\.(js|css)$/, /^\/presets\/[\w.-]+\.(mp4|jpg|png)$/];
+const PUBLIC = [/^\/index\.html$/, /^\/src\/[\w.-]+\.(js|css)$/, /^\/presets\/[\w.-]+\.(mp4|jpg|png)$/, /^\/scenes\/[\w.-]+\.(jpg|png)$/];
 
 const send = (res, status, body, type = 'application/json') => {
   res.writeHead(status, { 'Content-Type': type });

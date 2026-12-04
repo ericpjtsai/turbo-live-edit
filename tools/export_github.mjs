@@ -8,7 +8,7 @@
 //   src/styles.css      all CSS
 //   src/ai-prompts.js   every Claude prompt + the JSON schema each answer must follow
 //   src/app.js          all flow logic and algorithms (inference, ranking, story judgement, briefs)
-//   presets/            preview clips as real files instead of inlined data URIs
+//   presets/, scenes/   preview clips and sample scene art as real files instead of inlined data URIs
 // plus the files in tools/github-template/ (Claude server, build script, docs, tests).
 // Re-run any time; the output folder is replaced.
 import fs from 'node:fs';
@@ -47,6 +47,7 @@ app = app.replace(pm[0], '  const AI_PROMPTS = window.AI_PROMPTS;   // defined i
 let page = html
   .replace(/<style>[\s\S]*?<\/style>/, '<link rel="stylesheet" href="src/styles.css">')
   .replace(/<!-- PRESET-MEDIA:START[\s\S]*?<!-- PRESET-MEDIA:END -->\n?/, '')
+  .replace(/<!-- SCENE-MEDIA:START[\s\S]*?<!-- SCENE-MEDIA:END -->\n?/, '')
   .replace(appMatch[0], `<script>
   // Where the browser sends AI requests when it is not running on claude.ai (see server.mjs).
   // Remove this line to run without AI: Turbo then uses its built-in suggestion templates.
@@ -64,6 +65,7 @@ write('src/ai-prompts.js', prompts);
 write('src/app.js', `// Vyond Turbo prototype: flow, algorithms and UI. Exported from index.html by tools/export_github.mjs.\n${app.replace(/^\n/, '')}`);
 fs.mkdirSync(path.join(out, 'presets'), { recursive: true });
 for (const f of fs.readdirSync(path.join(root, 'presets'))) fs.copyFileSync(path.join(root, 'presets', f), path.join(out, 'presets', f) ) ;
+fs.cpSync(path.join(root, 'scenes'), path.join(out, 'scenes'), { recursive: true });
 fs.cpSync(path.join(here, 'github-template'), out, { recursive: true });
 fs.copyFileSync(path.join(here, 'import_clips.py'), path.join(out, 'scripts', 'import_clips.py'));
 

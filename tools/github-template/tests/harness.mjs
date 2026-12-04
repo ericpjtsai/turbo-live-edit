@@ -1,5 +1,5 @@
 // Shared test setup: opens the prototype in Chromium with the project files served from disk.
-// AI modes:  'none'   – no claude.ai runtime, /api/ai answers 501 → built-in templates
+// AI modes (tasks: directions, expand, revise, scenes, editScene, rewriteScript):  'none'   – no claude.ai runtime, /api/ai answers 501 → built-in templates
 //            'sample' – a fake claude.ai `sample` capability (as on claude.ai)
 //            'server' – a fake /api/ai endpoint (as with server.mjs and a real key)
 // No API key is needed and nothing is sent to Claude.
@@ -15,6 +15,9 @@ export const BASE = 'http://proto.test/';
 // Same fake answers for both AI transports, chosen from the task
 export const fakeAnswer = (task, prompt) => {
   const q = (prompt.match(/Question: (.*)/) || [])[1] || '';
+  if (task === 'scenes') { const n = +(prompt.match(/with exactly (\d+) items/) || [])[1] || 3; return { scenes: Array.from({ length: n }, (_, i) => ({ script: `“Claude script for scene ${i + 1}.”`, onscreen: `Claude text ${i + 1}`, imagePrompt: `Claude picture for scene ${i + 1}.` })) }; }
+  if (task === 'rewriteScript') return { text: `Claude rewrite ${/different version/.test(prompt) ? 'again' : 'one'}.` };
+  if (task === 'editScene') { const n = (prompt.match(/Scene (\d+) of/) || [])[1]; return { reply: `Got it — Claude is changing scene ${n}.`, script: `“Claude edit of scene ${n}.”`, onscreen: `Claude text ${n}`, imagePrompt: `Claude picture ${n}.`, looks: ['darker'] }; }
   if (task === 'directions') return { directions: ['A', 'B', 'C'].map(x => ({ label: `Direction ${x}`, full: `Idea ${x} for: ${q}` })) };
   if (task === 'revise') return { full: 'Revised draft, shorter and punchier.' };
   return { full: `Expanded draft for "${q}" with concrete detail across three sentences.` };
@@ -22,12 +25,12 @@ export const fakeAnswer = (task, prompt) => {
 
 export async function launch() { return chromium.launch(); }
 
-export async function openPage(browser, { ai = 'none', file = 'index.html' } = {}) {
+export async function openPage(browser, { ai = 'none', file = 'index.html', start = true } = {}) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   if (ai === 'sample') await page.addInitScript(() => {
-    const taskOf = (p) => /exactly 3/.test(p) ? 'directions' : /^Revise/.test(p) ? 'revise' : 'expand';
+    const taskOf = (p) => /^Rewrite part of a voiceover/.test(p) ? 'rewriteScript' : /^Write the storyboard/.test(p) ? 'scenes' : /^You edit one scene/.test(p) ? 'editScene' : /exactly 3/.test(p) ? 'directions' : /^Revise/.test(p) ? 'revise' : 'expand';
     const s = async () => ({ text: '' });
     s.json = async (p) => { await new Promise(r => setTimeout(r, 300)); return window.__fakeAnswer(taskOf(p), p); };
     window.claude = { use: async (n) => n === 'sample' ? s : null };
@@ -46,7 +49,7 @@ export async function openPage(browser, { ai = 'none', file = 'index.html' } = {
     if (!p.startsWith(root) || !fs.existsSync(p)) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ contentType: TYPES[path.extname(p)] || 'application/octet-stream', body: fs.readFileSync(p) });
   });
-  await page.goto(BASE);
+  await page.goto(BASE + (start ? '#start' : ''));   // the page opens on the sample video; #start shows the start page and full flow
   await page.waitForTimeout(400);
   return { page, errors };
 }

@@ -2,7 +2,9 @@
 
 A clickable prototype of the Turbo video-creation flow:
 
-prompt → close-ended questions → preset → video brief → story questions (with Claude's suggestions) → project brief, which you confirm. The prototype stops there.
+prompt → close-ended questions → preset → video brief → story questions (with Claude's suggestions) → project brief, which you confirm → storyboard → generated video, which you edit live, one scene at a time.
+
+The page opens on a finished sample video so the live editing can be tried right away. Open `/#start` for the full flow from the start page.
 
 ## Run it
 
@@ -24,9 +26,10 @@ Without a key the prototype still runs. The story step then uses its built-in su
 | `src/styles.css` | Styles |
 | `server.mjs` | Static server + `/api/ai`, which calls Claude with your key |
 | `presets/` | Preset preview clips; credits in `presets/SOURCES.md` |
+| `scenes/` | Scene pictures for the sample video (from the "Video output" design) |
 | `scripts/build-single.mjs` | `npm run build:single` → `dist/turbo.html`, one self-contained file for claude.ai |
 | `scripts/import_clips.py` | Re-downloads and converts the preview clips (needs ffmpeg) |
-| `tests/` | `npm test`: full flow for two prompts × three AI modes, plus custom options |
+| `tests/` | `npm test`: full flow for two prompts × three AI modes, custom options, live editing (`live-edit.test.mjs`) and the script editor (`script-editor.test.mjs`) |
 
 ## Tests
 

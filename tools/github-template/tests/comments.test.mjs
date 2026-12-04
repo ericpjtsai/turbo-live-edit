@@ -20,7 +20,7 @@ await p.route('http://proto.test/**', (route) => {
   const u = new URL(route.request().url()), f = path.join(root, u.pathname === '/' ? (process.env.FILE || 'index.html') : u.pathname.slice(1));
   return fs.existsSync(f) ? route.fulfill({ contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }) : route.fulfill({ status: 404, body: '' });
 });
-await p.goto('http://proto.test/'); await p.waitForTimeout(500);
+await p.goto('http://proto.test/#start'); await p.waitForTimeout(500);   // #start: the start page (the bare URL opens on the sample video)
 await p.fill('#prompt', 'create a product launch video');
 r.check('Typing in a text field is unaffected', (await p.inputValue('#prompt')).includes('product') && !(await p.locator('#cmtBanner').isVisible()));
 await p.click('#sendBtn'); await p.waitForTimeout(600);

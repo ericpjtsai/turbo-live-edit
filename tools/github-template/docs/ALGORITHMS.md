@@ -139,7 +139,38 @@ Sections, in order:
 2. **Content requirements**: references, branding, palette, and the user's notes if any.
 3. **Video brief**: the same table and rows as the homepage card before "Shape my story" (`briefRowsHTML`), with the same edit pop-ups. It covers the goal and call to action, audience, scene and the timed narrative beats, so there is no separate overview or narrative-flow section. Source files and notes are left out here, because Content requirements already lists them.
 
-The prototype ends here. **Confirm** locks the brief (read-only) and offers "Start another".
+**Confirm** locks the brief (read-only) and moves on to the storyboard.
+
+## 7b. Storyboard, video and live editing (`startStoryboard`, `generateVideo`, `regen`)
+
+**Storyboard.** Each timed beat (`timedBeats`) becomes one scene with the beat's length. Claude (`scenes` task) writes each scene's script, on-screen text and image prompt; without Claude the beat text is used. A **Video** tab opens with the scenes as dashed placeholders. Chat edits change the text right away, because nothing is rendered yet.
+
+**Generation.** "Generate video" (in the chat or on the player) renders every scene. Scenes appear one by one as they finish, and the player turns on when all are ready. In the prototype, rendering is simulated (`FIRST_MS`, `GEN_MS`). The pictures are the ranked preset clips (one per scene), or, in the sample video, the five illustrations from the design.
+
+**Player.** One clock runs across all scenes, with one progress segment per scene; a segment click seeks to that scene. The scene under the playhead is shown, selected and narrated with the browser's speech voice, with on-screen text and captions over the picture. It has play/pause, a time readout, narration mute and volume, full screen, and a menu for captions, speed (1×, 1.5×, 2×) and restart. Keys: Space or K plays and pauses, and ← and → move between scenes.
+
+**One scene at a time.** Every change re-renders only the scene it touches, so the rest of the video stays playable. While a scene renders, its thumbnail and picture fade and show "Generating". Each render adds a **version**: the card lists v1, v2… and any version can be shown again. The chat message for each update has **Undo**.
+
+How a change reaches a scene:
+| Way | What happens |
+|---|---|
+| **Edit scene** on the card | Pins "Editing · Scene NN" to the composer, with quick actions (Shorten the script, Make it darker, Closer shot, New take). The next message changes only that scene. × or Esc unpins it. |
+| Scene number in a message | "scene 3", "scenes 2 and 4", "scenes 2 to 4", "all scenes" (`scenesIn`). Several scenes render in parallel. |
+| No scene named | Turbo asks "Which scene should I change?" with one button per scene and "All scenes". |
+| Pencil on Script or On-screen text | Inline edit. Saving marks the scene **Edited**, and its Generate button applies the edit as a new version (or Discard). |
+| **Generate** on the card | A new take of the scene, with the same text and different framing. |
+| Music in a message | Picks a track (calm, energetic, upbeat, or no music). No scene is re-rendered. |
+
+**What an edit changes.** Claude (`editScene` task) gets the scene, the other scenes for context and the request. It returns the new script, on-screen text and image prompt, plus `looks`: picture adjustments from a fixed list (darker, brighter, warmer, cooler, red, mono, vivid, muted, closer, wider, flip). Without Claude, a keyword pass handles the common requests: quoted or "to …" text for the script or on-screen text, "shorten", and the same look words. Anything else is added to the image prompt as "Change: …" and the scene gets a new framing. The prototype can't draw new pictures, so it shows each look as a filter, colour wash or framing change on the scene's picture.
+
+**Script editor.** The scene card's script is a list of word tokens, so it can be edited by selecting words:
+- **Speaking time.** "5.0 sec spoken · scene 5.0 sec" is estimated from the word count (2.6 words a second at 1×), the voice's pace and the speed, plus any pauses. When the script runs longer than the scene, the time turns orange and a **Fit to N sec** chip appears.
+- **Selection toolbar.** Selecting words shows Rewrite, Shorten, Emphasize and Add pause. Emphasis is stored as `*word*` and shown bold. A pause is stored as `[pause 0.5s]` and shown as a chip: a click makes it longer (0.5 → 1 → 1.5 → 2 s), and × removes it. Captions and the speaking voice skip both marks.
+- **Rewrite chips.** Shorten, Expand, Friendlier, More formal and More dramatic rewrite the whole script. A rewrite never applies directly: a **Suggested** preview shows the old words struck out and the new words, with their speaking time, and offers Replace, Try again and Discard. Claude writes it (`rewriteScript` task); without Claude, built-in rules do it (drop filler words or sentences, add or remove contractions, add a closing line, add a dramatic break). Pause marks are kept whole.
+- **Voice.** Voice (Narrator, Warm, Bright, Deep) and Speed (0.8× to 1.5×) are stored on the scene's version. **Listen** reads the script in that voice, pauses included, and highlights each word as it goes.
+- **Edited and Undo.** On a generated video, every change marks the scene **Edited** until Generate makes it a new version. Each change can be undone one step at a time. On the storyboard, changes apply at once, with Undo.
+
+**Sample video.** The page opens on a finished 24-second video built from the "Video output" design (five hand-drawn elf scenes), so the editing can be tried without going through the questions. The new-video button reopens a fresh copy. `#start` shows the original start page and the full flow; there, the link under the composer (or `#live-edit`) opens the sample video.
 
 ## 8. Saved choices (browser storage)
 

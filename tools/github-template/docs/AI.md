@@ -11,8 +11,11 @@ All prompts and their answer schemas are in **`src/ai-prompts.js`**. The browser
 | `directions` | Each open-ended question: 3 distinct directions for this video | `{ directions: [{ label, full }] }` |
 | `expand` | The user picks a direction: a fuller 3–4 sentence answer to confirm | `{ full }` |
 | `revise` | The user types feedback on a draft | `{ full }` |
+| `scenes` | Brief confirmed: one scene per timed beat | `{ scenes: [{ script, onscreen, imagePrompt }] }` |
+| `editScene` | A change to one generated scene | `{ reply, script, onscreen, imagePrompt, looks: [...] }` (`looks` from a fixed list the player can show) |
+| `rewriteScript` | A rewrite chip or the selection toolbar in the script editor: rewrite the whole script or the selected words | `{ text }` (keeps `[pause Xs]` and `*emphasis*` marks where they still fit) |
 
-Every prompt includes the video context from `briefContext()` in `src/app.js`: the request, video type, audience, goal, tone, length, format, language and subtitles, preset, scene, character, the planned beats (including must-include items), source links and the story answers so far. The `directions` task also gets a per-question `guide`.
+Every prompt includes the video context from `briefContext()` in `src/app.js` (the sample video passes only its request instead): the request, video type, audience, goal, tone, length, format, language and subtitles, preset, scene, character, the planned beats (including must-include items), source links and the story answers so far. The `directions` task also gets a per-question `guide`.
 
 **Source links:** the browser can't read other websites, so a link is passed to Claude by address only. To ground the brief in the page itself, fetch it on the server (`server.mjs`) and add its text to the prompt. Answers come back in the video's language.
 

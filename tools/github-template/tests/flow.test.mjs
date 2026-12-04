@@ -1,4 +1,4 @@
-// End-to-end: prompt → close-ended questions → preset → video brief → story questions → project brief (confirm).
+// End-to-end: prompt → close-ended questions → preset → video brief → story questions → project brief (confirm) → storyboard → video.
 // Runs every prompt with each AI transport (none / claude.ai sample / server endpoint).
 //   node tests/flow.test.mjs            (or: npm test)
 //   FILE=dist/turbo.html node tests/flow.test.mjs   to test the single-file build
@@ -63,8 +63,17 @@ for (const ai of ['none', 'sample', 'server']) for (const c of CASES) {
   r.check(`${tag} Video brief mentions the topic`, (await p.evaluate(() => document.querySelector('#paneBrief [data-sec="Video brief"]').innerText)).includes(c.title));
   if (confirm) {
     await p.locator('[data-proceed]').last().click(); await p.waitForTimeout(700);
-    r.check(`${tag} Confirm ends the prototype at the brief`, (await p.locator('.p-bot').last().textContent()).includes('confirmed') && !(await p.locator('#paneBoard, .sb-card').count()));
     r.check(`${tag} confirmed brief is read-only`, await p.evaluate(() => document.querySelector('#paneBrief').classList.contains('readonly')));
+    // Confirm → storyboard on the new Video tab → generate → finished video
+    await p.waitForSelector('.p-bot [data-genvideo]', { timeout: 12000 });
+    const nScenes = await p.locator('#paneVideo .vthumb').count();
+    r.check(`${tag} Confirm opens the storyboard on a Video tab`, await p.locator('.p-tab[data-tab="video"][aria-selected="true"]').count() === 1 && nScenes >= 3, `${nScenes} scenes`);
+    if (ai !== 'none') r.check(`${tag} storyboard script comes from Claude`, (await p.locator('#vCard .sc-v').first().textContent()).includes('Claude script for scene 1'));
+    texts.push(await p.evaluate(() => document.querySelector('#paneVideo').innerText));
+    await p.locator('.p-bot [data-genvideo]').click();
+    await p.waitForFunction(() => !document.querySelector('#vp .vp-cover') && !!document.querySelector('#vp [data-play]:not([disabled])'), null, { timeout: 15000 });
+    r.check(`${tag} the video is generated`, (await p.locator('.p-bot').last().textContent()).includes('The video you requested is done'));
+    texts.push(await p.evaluate(() => document.querySelector('#paneVideo').innerText));
   }
   const bad = texts.filter(t => BAD.test(t));
   r.check(`${tag} no undefined/null/template text anywhere`, !bad.length, bad[0]?.slice(0, 120));
