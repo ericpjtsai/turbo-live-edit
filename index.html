@@ -61,6 +61,14 @@
   .icon-btn svg { width: 24px; height: 24px; flex: none; }
   .icon-btn .lbl { font-size: 14px; line-height: 20px; color: var(--text-label); display: none; }
   .navbar.expanded .icon-btn .lbl { display: inline; }
+  .nav-recent { display: none; flex-direction: column; gap: 2px; margin-top: 8px; }
+  .navbar.expanded .nav-recent { display: flex; }
+  .nr-h { padding: 0 8px 4px; font-size: 12px; line-height: 16px; color: var(--text-body); }
+  .nr-i { display: flex; flex-direction: column; align-items: flex-start; padding: 6px 8px; border-radius: 4px; font-size: 14px; line-height: 20px; color: var(--text-label); text-align: left; white-space: nowrap; }
+  .nr-i small { font-size: 12px; line-height: 16px; color: var(--text-body); }
+  .nr-i:hover { background: var(--slate-95); }
+  .nr-i.on { background: var(--slate-95); color: var(--text-strong); }
+  .nr-i:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 
   .avatar {
     width: 24px; height: 24px; border-radius: 50%; flex: none;
@@ -858,11 +866,20 @@
   .vp-sp { flex: 1; }
   .vp-vol { width: 68px; height: 16px; accent-color: var(--brand); cursor: pointer; }
   .vp-more { position: relative; }
-  .vp-menu { position: absolute; right: 0; bottom: 32px; min-width: 180px; padding: 6px; border-radius: 8px; background: #fff; color: var(--text-label); box-shadow: var(--shadow-4); display: flex; flex-direction: column; }
+  .vp-menu { position: absolute; right: 0; bottom: 34px; width: 232px; border-radius: 8px; background: #fff; color: var(--text-label); box-shadow: var(--shadow-4); display: flex; flex-direction: column; }
   .vp-menu[hidden] { display: none; }
-  .vp-menu button { height: 32px; padding: 0 10px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; text-align: left; }
-  .vp-menu button:hover { background: var(--slate-95); }
-  .vp-menu small { color: var(--text-body); font-size: 12px; }
+  .vp-menu > button { position: relative; height: 52px; padding: 0 16px; display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; text-align: left; color: var(--text-label); }
+  .vp-menu > button + button { border-top: 1px solid var(--slate-90); }
+  .vp-menu > button:first-child { border-radius: 8px 8px 0 0; }
+  .vp-menu > button:last-child { border-radius: 0 0 8px 8px; }
+  .vp-menu > button:hover, .vp-menu > button:focus-visible { background: var(--slate-95); outline: none; }
+  .vp-menu > button[aria-disabled="true"] { color: #B5BFC4; cursor: default; }
+  .vp-menu > button[aria-disabled="true"]:hover { background: none; }
+  .vm-beta { margin-left: auto; height: 22px; padding: 0 7px; border-radius: 4px; background: #E9EEF1; color: var(--text-label); font-size: 12px; line-height: 22px; }
+  .vm-tip { position: absolute; z-index: 2; right: 0; top: calc(100% - 6px); padding: 5px 10px; border-radius: 4px; background: #2B363B; color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; }
+  .vp-menu > button:hover .vm-tip, .vp-menu > button:focus-visible .vm-tip { opacity: 1; }
+  .vp-btn.txt { width: auto; min-width: 28px; height: 24px; padding: 0 5px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .vp-btn.txt[aria-pressed="false"] { opacity: .55; text-decoration: line-through; }
   .vp-cover { position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--slate-95); color: var(--text-label); font-size: 14px; line-height: 20px; text-align: center; padding: 24px; }
   .vp-cover b { font-size: 16px; font-weight: 500; color: var(--text-strong); }
   .vp-cover .btn-sm { height: 32px; padding: 0 14px; font-size: 13px; }
@@ -893,14 +910,13 @@
   .sc-h .sp { flex: 1; }
   .pill { height: 24px; min-width: 40px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--slate-90); background: #fff; color: var(--text-body); font-size: 12px; line-height: 16px; white-space: nowrap; }
   .pill:hover { background: var(--slate-95); color: var(--text-label); }
-  .pill:focus-visible, .icon-btn:focus-visible, .p-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .pill:focus-visible, #paneVideo .icon-btn:focus-visible, .p-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .pill.on { border-color: #F3A983; background: #FFF4EC; color: #8A3410; }
   .pill.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
   .pill.primary:hover { background: #B44212; }
   .pill:disabled { opacity: .5; cursor: default; background: #fff; }
-  .icon-btn { width: 24px; height: 24px; padding: 4px; border-radius: 4px; color: var(--icon); display: grid; place-items: center; flex: none; }
-  .icon-btn:hover { background: var(--slate-95); }
-  .icon-btn svg { width: 16px; height: 16px; }
+  #paneVideo .icon-btn { width: 24px; min-width: 0; height: 24px; padding: 4px; border-radius: 4px; color: var(--icon); display: grid; place-items: center; flex: none; }
+  #paneVideo .icon-btn svg { width: 16px; height: 16px; }
   .scard [data-toggle] svg { transition: transform .15s; }
   .scard:not(.open) [data-toggle] svg { transform: rotate(180deg); }
   .sc-f { display: flex; flex-direction: column; gap: 4px; }
@@ -1029,6 +1045,11 @@
           </svg>
           <span class="lbl">Search</span>
         </button>
+        <div class="nav-recent" id="navRecent" aria-label="Recent videos">
+          <span class="nr-h">Recent</span>
+          <button type="button" class="nr-i" data-recent="latest">Elf office, Monday</button>
+          <button type="button" class="nr-i" data-recent="older">Elf office, first cut<small>Made before Export</small></button>
+        </div>
       </div>
       <div class="nav-items">
         <button class="icon-btn" data-tip="Account" aria-label="Account">
@@ -3663,7 +3684,7 @@ ${known || '(nothing yet)'}`;
   const makeScene = ({ title, dur, script, onscreen, imagePrompt, art, voice }) =>
     ({ title, dur, art, versions: [{ script, onscreen, imagePrompt, voice: { style: 'Narrator', speed: 1, ...(voice || {}) }, look: { fx: [], frame: 0, flip: false }, note: 'First version' }], cur: 0, draft: null, hist: [], state: 'idle' });
   const newVideo = (scenes, extra = {}) => ({ scenes, sel: 0, at: -1, t: 0, playing: false, status: 'board', editing: null, open: false, inline: null,
-    vol: .8, muted: false, captions: true, speed: 1, menu: false, ...extra });
+    vol: .8, muted: false, captions: true, speed: 1, menu: false, exporting: false, legacy: false, ...extra });
 
   // ── Timers belong to one video; leaving it (Start another, reset) stops them ──
   let vRaf = 0, vLast = 0;
@@ -3699,6 +3720,8 @@ ${known || '(nothing yet)'}`;
       ? `<div class="vp-cover"><b>Storyboard · ${v.scenes.length} scenes · ${fmtT(total)}</b><span>Check the scenes below, then generate the video.</span><button type="button" class="btn-sm" data-genvideo>Generate video</button></div>`
       : v.status === 'rendering'
         ? `<div class="vp-cover" aria-live="polite"><span class="spin"></span><b>Generating your video</b><span>${firstReady} of ${v.scenes.length} scenes ready</span></div>` : '';
+    // Export: off while another export runs, and for videos made before Export existed (until generated again)
+    const noExport = v.exporting ? 'Currently exporting video, try again later' : v.legacy ? 'Generate this video again to enable export' : '';
     vp.innerHTML = `
       <div class="vp-stage">${v.scenes.map(layer).join('')}</div>
       <div class="vp-cap" aria-live="off"></div>
@@ -3707,14 +3730,15 @@ ${known || '(nothing yet)'}`;
         <div class="vp-bar">
           <button type="button" class="vp-btn" data-play aria-label="${v.playing ? 'Pause' : 'Play'}" ${ready ? '' : 'disabled'}>${v.playing ? BIG_PAUSE : BIG_PLAY}</button>
           <span class="vp-time"></span><span class="vp-sp"></span>
+          <button type="button" class="vp-btn txt" data-cap aria-pressed="${v.captions}" aria-label="Captions" title="Captions">CC</button>
+          <button type="button" class="vp-btn txt" data-speed aria-label="Playback speed ${v.speed}×" title="Playback speed">${v.speed}×</button>
           <button type="button" class="vp-btn sm" data-mute aria-label="${v.muted ? 'Turn narration on' : 'Mute narration'}" title="Narration">${v.muted ? VOL_OFF : VOL_ON}</button>
           <input type="range" class="vp-vol" min="0" max="100" value="${v.muted ? 0 : Math.round(v.vol * 100)}" aria-label="Narration volume">
           <button type="button" class="vp-btn sm" data-full aria-label="Full screen" title="Full screen">${FULL}</button>
-          <div class="vp-more"><button type="button" class="vp-btn sm" data-more aria-label="More options" aria-haspopup="true" aria-expanded="${v.menu}">${MORE}</button>
+          <div class="vp-more"><button type="button" class="vp-btn sm" data-more aria-label="More options" aria-haspopup="true" aria-expanded="${v.menu}" ${v.status === 'ready' ? '' : 'disabled'}>${MORE}</button>
             <div class="vp-menu" role="menu" ${v.menu ? '' : 'hidden'}>
-              <button type="button" role="menuitem" data-cap>Captions <small>${v.captions ? 'On' : 'Off'}</small></button>
-              <button type="button" role="menuitem" data-speed>Speed <small>${v.speed}×</small></button>
-              <button type="button" role="menuitem" data-restart>Restart</button>
+              <button type="button" role="menuitem" data-download>Download</button>
+              <button type="button" role="menuitem" data-export ${noExport ? `aria-disabled="true" aria-describedby="vmTip"` : ''}>Export to Vyond Studio<span class="vm-beta">Beta</span>${noExport ? `<span class="vm-tip" id="vmTip" role="tooltip">${noExport}</span>` : ''}</button>
             </div></div>
         </div>
       </div>${cover}`;
@@ -4226,6 +4250,7 @@ ${known || '(nothing yet)'}`;
     if (!list.length && /\b(music|track|song|soundtrack)\b/i.test(text)) { await changeMusic(text); return; }
     if (!list.length && /^(thanks|thank you|great|perfect|looks good|love it|nice|ok(ay)?)\b/i.test(text)) { await wait(350); pBot(v.status === 'board' ? '<p>Great. Hit Generate video when you’re ready.</p>' : '<p>Glad it works. Your video is ready.</p>'); return; }
     if (pinned !== null && pinned !== undefined) setEditing(null);
+    if (!list.length && v.status === 'ready' && /\b(re-?generate|generate)\b.*\b(again|video|whole)\b|\bre-?generate\b/i.test(text)) { generateVideo(); return; }
     if (!list.length) { await wait(350); askWhich(text); return; }
     applyTo(list, text);
   };
@@ -4248,10 +4273,12 @@ ${known || '(nothing yet)'}`;
     m.querySelector('[data-genvideo]').addEventListener('click', () => generateVideo());
   };
   const generateVideo = async () => {
-    const v = V(); if (!v || v.status !== 'board') return;
+    const v = V(); if (!v || !(v.status === 'board' || (v.status === 'ready' && !v.scenes.some(s => s.state !== 'idle')))) return;
+    const again = v.status === 'ready';
+    if (again) { stopVideo(); v.menu = false; }
     if (v.inline) { v.inline = null; }
     document.querySelectorAll('[data-genvideo]').forEach(b => { b.disabled = true; });
-    if (!pStream.lastElementChild?.matches('.p-user')) pUser('Generate video');
+    if (!pStream.lastElementChild?.matches('.p-user')) pUser(again ? 'Generate the video again' : 'Generate video');
     v.status = 'rendering'; S.mode = 'rendering'; setEditing(null);
     v.scenes.forEach(sc => { sc.state = 'first'; });
     showTab('video'); renderVideo();
@@ -4261,12 +4288,34 @@ ${known || '(nothing yet)'}`;
       if (!alive(v)) return; sc.state = 'idle'; renderThumbs(); renderPlayer();
     })));
     if (!alive(v)) return;
-    v.status = 'ready'; S.mode = 'video';
+    v.status = 'ready'; S.mode = 'video'; v.legacy = false;
     renderVideo(); seekTo(0);
     row.done('Video ready');
     pInput.placeholder = 'What would you like to do next?';
+    if (again) { pBot(`<p>The video is generated again. You can export it to Vyond Studio now.</p><div class="p-links">${linkHTML('Check the video', 'data-goto="video"')}</div>`); return; }
     pBot(`<p>The video you requested is done! Please review it and tell me anything you’d like to change. Click “Edit scene” to change one scene; the rest of the video stays as it is.</p>
       <div class="p-links">${linkHTML('Check the finished video', 'data-goto="video"')}</div>`);
+  };
+
+  const EXPORT_MS = 8000, DOWNLOAD_MS = 1500;
+  const downloadVideo = async () => {
+    const v = V(), row = workRow('Preparing the download…');
+    await wait(DOWNLOAD_MS); if (!alive(v)) return;
+    row.done('Video downloaded (MP4)');
+  };
+  const exportVideo = async () => {
+    const v = V(); if (v.exporting || v.legacy) return;
+    v.exporting = true; renderPlayer();
+    const row = workRow('Exporting to Vyond Studio…');
+    await wait(EXPORT_MS); if (!alive(v)) return;
+    v.exporting = false; renderPlayer();
+    row.done('Exported to Vyond Studio');
+    pBot('<p>Your video is in Vyond Studio now, ready to open and edit there.</p>');
+  };
+  const offerRegenerate = () => {
+    const m = pBot(`<p>This video was made before Export to Vyond Studio was available. Generate it again to export it. Your scenes and edits stay the same.</p>
+      <div class="p-cta"><span>It takes about a minute.</span><button type="button" class="btn-sm" data-again>Generate again</button></div>`);
+    m.querySelector('[data-again]').addEventListener('click', (e) => { e.currentTarget.disabled = true; generateVideo(); });
   };
 
   // ── Pane events ──
@@ -4279,10 +4328,15 @@ ${known || '(nothing yet)'}`;
     if (t.closest('[data-play]')) { setPlaying(!v.playing); return; }
     if (t.closest('[data-mute]')) { v.muted = !v.muted; if (!v.muted && v.vol === 0) v.vol = .8; if (v.muted) stopSpeech(); else if (v.playing) narrate(v.at); renderPlayer(); return; }
     if (t.closest('[data-full]')) { const vp = $('#vp'); try { await (document.fullscreenElement ? document.exitFullscreen() : vp.requestFullscreen()); } catch (x) { toast('Full screen isn’t available here'); } return; }
-    if (t.closest('[data-more]')) { v.menu = !v.menu; renderPlayer(); return; }
-    if (t.closest('[data-cap]')) { v.captions = !v.captions; v.menu = false; renderPlayer(); return; }
-    if (t.closest('[data-speed]')) { v.speed = v.speed === 1 ? 1.5 : v.speed === 1.5 ? 2 : 1; v.menu = false; renderPlayer(); return; }
-    if (t.closest('[data-restart]')) { v.menu = false; seekTo(0); renderPlayer(); setPlaying(true); return; }
+    if (t.closest('[data-more]')) { v.menu = !v.menu; renderPlayer(); (v.menu ? $('#vp .vp-menu > button') : $('#vp [data-more]'))?.focus(); return; }
+    if (t.closest('[data-cap]')) { v.captions = !v.captions; renderPlayer(); return; }
+    if (t.closest('[data-speed]')) { v.speed = v.speed === 1 ? 1.5 : v.speed === 1.5 ? 2 : 1; renderPlayer(); return; }
+    if (t.closest('[data-download]')) { v.menu = false; renderPlayer(); downloadVideo(); return; }
+    const ex = t.closest('[data-export]'); if (ex) {
+      if (ex.getAttribute('aria-disabled') !== 'true') { v.menu = false; renderPlayer(); exportVideo(); }
+      else if (v.legacy && !v.exporting) { v.menu = false; renderPlayer(); offerRegenerate(); }
+      return;
+    }
     if (t.closest('.vp-stage') && v.status === 'ready') { setPlaying(!v.playing); return; }
     if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
@@ -4316,14 +4370,18 @@ ${known || '(nothing yet)'}`;
     if (e.key === ' ' && !e.target.closest('button') || e.key === 'k') { e.preventDefault(); setPlaying(!v.playing); }
     else if (e.key === 'ArrowRight' && e.target.closest('.vthumbs, .vp')) { e.preventDefault(); selectScene(Math.min(v.scenes.length - 1, v.sel + 1)); paneVideo.querySelector('.vthumb.sel')?.focus(); }
     else if (e.key === 'ArrowLeft' && e.target.closest('.vthumbs, .vp')) { e.preventDefault(); selectScene(Math.max(0, v.sel - 1)); paneVideo.querySelector('.vthumb.sel')?.focus(); }
-    else if (e.key === 'Escape' && v.menu) { v.menu = false; renderPlayer(); }
+    else if (e.key === 'Escape' && v.menu) { v.menu = false; renderPlayer(); $('#vp [data-more]')?.focus(); }
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.closest('.vp-menu')) { e.preventDefault(); const its = [...paneVideo.querySelectorAll('.vp-menu > button')]; its[(its.indexOf(e.target.closest('button')) + (e.key === 'ArrowDown' ? 1 : its.length - 1)) % its.length]?.focus(); }
   });
+  // Esc also closes the menu when focus has left the pane (a re-render can drop it)
+  document.addEventListener('keydown', (e) => { const v = V(); if (e.key === 'Escape' && v?.menu && !paneVideo.contains(e.target)) { v.menu = false; renderPlayer(); } });
 
   // ── Sample video: the page opens straight into this finished elf-office video (the "Video output" screens) ──
-  const openDemo = () => {
+  const openDemo = ({ legacy = false } = {}) => {
     if (S) reset();
+    document.querySelectorAll('#navRecent [data-recent]').forEach(b => { const on = (b.dataset.recent === 'older') === legacy; b.classList.toggle('on', on); b.setAttribute('aria-current', on); });
     S = { brandKit: null, prompt: DEMO.prompt, files: [], title: DEMO.prompt, answers: { music: 'Calm focus', language: 'English', length: '24 sec' }, auto: {}, skipped: {}, custom: {}, notes: [], details: {}, story: {}, mode: 'video', demo: true };
-    S.video = newVideo(DEMO.scenes.map(s => makeScene({ ...s, art: { img: SCENE_ART(s.art) } })), { musicName: DEMO.music });
+    S.video = newVideo(DEMO.scenes.map(s => makeScene({ ...s, art: { img: SCENE_ART(s.art) } })), { musicName: DEMO.music, legacy });
     main.classList.add('in-project'); project.hidden = false;
     const pt = $('#pTitle'); pt.textContent = DEMO.prompt; pt.title = DEMO.prompt;
     pStream.innerHTML = '';
@@ -4347,6 +4405,7 @@ ${known || '(nothing yet)'}`;
     pInput.placeholder = 'What would you like to do next?';
   };
   pStream.addEventListener('click', (e) => { const b = e.target.closest('[data-tabgo]'); if (b) showTab(b.dataset.tabgo); });
+  $('#navRecent').addEventListener('click', (e) => { const b = e.target.closest('[data-recent]'); if (!b) return; const legacy = b.dataset.recent === 'older'; try { history.replaceState(null, '', legacy ? '#older-video' : '#live-edit'); } catch (x) {} openDemo({ legacy }); });
   $('#demoLink')?.addEventListener('click', () => { try { history.replaceState(null, '', '#live-edit'); } catch (e) {} openDemo(); });
 
   // ── Entry point ──
@@ -4528,8 +4587,9 @@ ${known || '(nothing yet)'}`;
   refresh();
   // The prototype opens on the finished sample video. #start shows the original start page (prompt → questions → brief → video).
   const atStart = () => location.hash === '#start';
-  if (!atStart()) openDemo();
-  window.addEventListener('hashchange', () => { if (atStart()) { if (S) reset(); } else if (location.hash === '#live-edit' && !S?.demo) openDemo(); });
+  // #older-video opens the sample as a video made before Export was released (Export is off until it is generated again)
+  if (!atStart()) openDemo({ legacy: location.hash === '#older-video' });
+  window.addEventListener('hashchange', () => { if (atStart()) { if (S) reset(); } else if (location.hash === '#older-video') openDemo({ legacy: true }); else if (location.hash === '#live-edit' && !S?.demo) openDemo(); });
 })();
 </script>
 </body>

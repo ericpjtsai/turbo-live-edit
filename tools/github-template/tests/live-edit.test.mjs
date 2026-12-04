@@ -65,7 +65,7 @@ for (const ai of ['none', 'sample']) {
   r.check(`${tag} Scene 03 becomes v2`, th[2].pill === 'v2' && (await lastBot(p)).includes('Scene 03 is updated'));
   r.check(`${tag} Versions lists v1 and v2`, (await p.locator('#vCard [data-ver]').allTextContents()).join('|') === 'v1|v2 · showing');
   if (ai === 'sample') {
-    r.check(`${tag} Claude’s rewrite is applied`, (await p.locator('#vCard .sc-v').first().textContent()).includes('Claude edit of scene 03') && th[2].filter.includes('brightness'));
+    r.check(`${tag} Claude’s rewrite is applied`, (await p.locator('#vCard .sc-script').first().textContent()).includes('Claude edit of scene 03') && th[2].filter.includes('brightness'));
   } else {
     r.check(`${tag} the image prompt records the change`, (await p.locator('#vCard [data-f="imagePrompt"] .sc-v').textContent()).includes('Change: Add more elfs to the working office.'));
   }
@@ -95,7 +95,7 @@ for (const ai of ['none', 'sample']) {
   r.check(`${tag} an inline edit marks the scene Edited`, (await state(p))[0].pill === 'Edited' && await p.locator('#vCard .sc-note').count() === 1 && await p.locator('#vCard [data-genscene].primary').count() === 1);
   await p.click('#vCard [data-genscene]');
   await p.waitForFunction(() => !document.querySelector('.vthumb.gen'), null, { timeout: 8000 });
-  r.check(`${tag} Generate applies the edit as v2`, (await state(p))[0].pill === 'v2' && (await p.locator('#vCard .sc-v').first().textContent()).includes('For now.'));
+  r.check(`${tag} Generate applies the edit as v2`, (await state(p))[0].pill === 'v2' && (await p.locator('#vCard .sc-script').first().textContent()).includes('For now.'));
   r.check(`${tag} the player shows the new on-screen text and caption`, (await p.locator('#vp .vp-cap').textContent()).includes('For now.'));
 
   // Quick action: New take
@@ -109,11 +109,11 @@ for (const ai of ['none', 'sample']) {
   await send(p, 'make the music more energetic'); await p.waitForTimeout(600);
   r.check(`${tag} music changes from the chat`, (await p.locator('#vMusic .mtile span').textContent()) === 'Avocado Inferno' && !(await state(p)).some(t => t.gen));
 
-  // Player menu
-  await p.click('#vp [data-more]'); await p.click('#vp [data-cap]');
-  r.check(`${tag} captions can be turned off`, await p.locator('#vp.no-cap').count() === 1);
-  await p.click('#vp [data-more]'); await p.click('#vp [data-speed]');
-  r.check(`${tag} playback speed changes`, (await p.evaluate(() => { document.querySelector('#vp [data-more]').click(); return document.querySelector('#vp [data-speed] small').textContent; })) === '1.5×');
+  // Player buttons
+  await p.click('#vp [data-cap]');
+  r.check(`${tag} captions can be turned off`, await p.locator('#vp.no-cap').count() === 1 && (await p.getAttribute('#vp [data-cap]', 'aria-pressed')) === 'false');
+  await p.click('#vp [data-speed]');
+  r.check(`${tag} playback speed changes`, (await p.locator('#vp [data-speed]').textContent()) === '1.5×');
 
   const text = await p.evaluate(() => document.querySelector('#project').innerText);
   r.check(`${tag} no undefined/null/template text`, !BAD.test(text), (text.match(BAD) || [])[0]);

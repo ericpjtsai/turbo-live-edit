@@ -147,7 +147,7 @@ Sections, in order:
 
 **Generation.** "Generate video" (in the chat or on the player) renders every scene. Scenes appear one by one as they finish, and the player turns on when all are ready. In the prototype, rendering is simulated (`FIRST_MS`, `GEN_MS`). The pictures are the ranked preset clips (one per scene), or, in the sample video, the five illustrations from the design.
 
-**Player.** One clock runs across all scenes, with one progress segment per scene; a segment click seeks to that scene. The scene under the playhead is shown, selected and narrated with the browser's speech voice, with on-screen text and captions over the picture. It has play/pause, a time readout, narration mute and volume, full screen, and a menu for captions, speed (1×, 1.5×, 2×) and restart. Keys: Space or K plays and pauses, and ← and → move between scenes.
+**Player.** One clock runs across all scenes, with one progress segment per scene; a segment click seeks to that scene. The scene under the playhead is shown, selected and narrated with the browser's speech voice, with on-screen text and captions over the picture. It has play/pause, a time readout, captions (CC), speed (1×, 1.5×, 2×), narration mute and volume, full screen, and a ⋯ menu. Keys: Space or K plays and pauses, and ← and → move between scenes.
 
 **One scene at a time.** Every change re-renders only the scene it touches, so the rest of the video stays playable. While a scene renders, its thumbnail and picture fade and show "Generating". Each render adds a **version**: the card lists v1, v2… and any version can be shown again. The chat message for each update has **Undo**.
 
@@ -169,6 +169,15 @@ How a change reaches a scene:
 - **Rewrite chips.** Shorten, Expand, Friendlier, More formal and More dramatic rewrite the whole script. A rewrite never applies directly: a **Suggested** preview shows the old words struck out and the new words, with their speaking time, and offers Replace, Try again and Discard. Claude writes it (`rewriteScript` task); without Claude, built-in rules do it (drop filler words or sentences, add or remove contractions, add a closing line, add a dramatic break). Pause marks are kept whole.
 - **Voice.** Voice (Narrator, Warm, Bright, Deep) and Speed (0.8× to 1.5×) are stored on the scene's version. **Listen** reads the script in that voice, pauses included, and highlights each word as it goes.
 - **Edited and Undo.** On a generated video, every change marks the scene **Edited** until Generate makes it a new version. Each change can be undone one step at a time. On the storyboard, changes apply at once, with Undo.
+
+**⋯ menu: Download and Export.** The menu has Download and Export to Vyond Studio (Beta). Both are simulated: Download shows a short progress row in the chat, and Export takes about 8 seconds.
+| State | Export to Vyond Studio |
+|---|---|
+| 1. Latest video | On |
+| 1-1. Another export is running | Greyed out. Hover: "Currently exporting video, try again later" |
+| 1-2. Video made before Export was released | Greyed out. Hover: "Generate this video again to enable export". Clicking it offers **Generate again** in the chat; "generate the video again" in the chat does the same. Once the whole video is generated again, Export turns on. |
+
+Download stays on in every state. To show state 1-2, open the sidebar and pick **Elf office, first cut** under Recent (or open `#older-video`).
 
 **Sample video.** The page opens on a finished 24-second video built from the "Video output" design (five hand-drawn elf scenes), so the editing can be tried without going through the questions. The new-video button reopens a fresh copy. `#start` shows the original start page and the full flow; there, the link under the composer (or `#live-edit`) opens the sample video.
 

@@ -29,7 +29,7 @@ Without a key the prototype still runs. The story step then uses its built-in su
 | `scenes/` | Scene pictures for the sample video (from the "Video output" design) |
 | `scripts/build-single.mjs` | `npm run build:single` → `dist/turbo.html`, one self-contained file for claude.ai |
 | `scripts/import_clips.py` | Re-downloads and converts the preview clips (needs ffmpeg) |
-| `tests/` | `npm test`: full flow for two prompts × three AI modes, custom options, live editing (`live-edit.test.mjs`) and the script editor (`script-editor.test.mjs`) |
+| `tests/` | `npm test`: full flow for two prompts × three AI modes, custom options, live editing (`live-edit.test.mjs`) the script editor (`script-editor.test.mjs`) and the ⋯ menu's Download / Export states (`export-menu.test.mjs`) |
 
 ## Tests
 

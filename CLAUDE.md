@@ -3,7 +3,7 @@
 ## Source of truth
 - `index.html` holds everything: markup, CSS and one main `<script>` (the last `<script>` block). Edit it directly.
 - Preview clips are embedded as data URIs between `<!-- PRESET-MEDIA:START -->` and `<!-- PRESET-MEDIA:END -->`, and the sample video's scene pictures between `<!-- SCENE-MEDIA:START -->` and `<!-- SCENE-MEDIA:END -->`. Never hand-edit those blocks; change `presets/` or `scenes/` and run `python3 tools/inline_media.py`.
-- After Confirm, the "Video" section of the script runs the storyboard, generation and live editing (see `tools/github-template/docs/ALGORITHMS.md` §7b). The page opens on the finished sample video; `#start` shows the original start page and full flow (the tests use it).
+- After Confirm, the "Video" section of the script runs the storyboard, generation and live editing (see `tools/github-template/docs/ALGORITHMS.md` §7b). The page opens on the finished sample video; `#start` shows the original start page and full flow (the tests use it); `#older-video` opens it as a video made before Export was released.
 - Claude prompts and their answer schemas live in one block between `// AI-PROMPTS:START` and `// AI-PROMPTS:END` (exported to `src/ai-prompts.js`).
 
 ## Check a change

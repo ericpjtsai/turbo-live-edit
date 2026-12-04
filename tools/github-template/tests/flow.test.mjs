@@ -68,7 +68,7 @@ for (const ai of ['none', 'sample', 'server']) for (const c of CASES) {
     await p.waitForSelector('.p-bot [data-genvideo]', { timeout: 12000 });
     const nScenes = await p.locator('#paneVideo .vthumb').count();
     r.check(`${tag} Confirm opens the storyboard on a Video tab`, await p.locator('.p-tab[data-tab="video"][aria-selected="true"]').count() === 1 && nScenes >= 3, `${nScenes} scenes`);
-    if (ai !== 'none') r.check(`${tag} storyboard script comes from Claude`, (await p.locator('#vCard .sc-v').first().textContent()).includes('Claude script for scene 1'));
+    if (ai !== 'none') r.check(`${tag} storyboard script comes from Claude`, (await p.locator('#vCard .sc-script').first().textContent()).includes('Claude script for scene 1'));
     texts.push(await p.evaluate(() => document.querySelector('#paneVideo').innerText));
     await p.locator('.p-bot [data-genvideo]').click();
     await p.waitForFunction(() => !document.querySelector('#vp .vp-cover') && !!document.querySelector('#vp [data-play]:not([disabled])'), null, { timeout: 15000 });
