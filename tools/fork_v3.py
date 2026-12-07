@@ -158,6 +158,15 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .v3-crtip{position:absolute;bottom:calc(100% + 6px);left:50%;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:var(--color-background-layer-inverse-hover);color:#fff;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,2px);transition:opacity .15s ease,transform .15s ease;}
 .project .p-composer .cr-btn:hover .v3-crtip,.project .p-composer .cr-btn:focus-visible .v3-crtip{opacity:1;transform:translate(-50%,0);}
 .project .p-composer .cr-btn[aria-expanded="true"] .v3-crtip{opacity:0;}
+/* Credit balance menu, laid out like Claude's usage limits: a quiet title, one row with the reset date and % used, a thin bar */
+.project .p-composer .cr-pop{padding:16px;display:flex;flex-direction:column;gap:8px;border-radius:12px;}
+.project .p-composer .cr-pop .cr-t{min-height:0;padding:0 0 4px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-subtle);}
+.v3-cr-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-heading);}
+.v3-cr-meta{display:inline-flex;gap:8px;color:var(--color-text-subtle);white-space:nowrap;}
+.v3-cr-pct{min-width:3ch;text-align:right;color:var(--color-text-body);font-variant-numeric:tabular-nums;}
+.project .p-composer .cr-pop .cr-bar{height:4px;border-radius:9999px;background:var(--color-background-surface-subtle);}
+.project .p-composer .cr-pop .cr-bar i{border-radius:9999px;background:var(--color-brand);transition:width .4s var(--v3-ease);}
+.v3-cr-left{font-size:var(--font-size-caption-para);line-height:var(--line-height-caption-para);color:var(--color-text-subtle);font-variant-numeric:tabular-nums;}
 /* both cards start their content 16px from the top */
 .project .p-chat .p-stream{padding-top:16px;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
@@ -216,11 +225,21 @@ js = r"""<script>
     const crBtn = credits.querySelector('#crBtn');
     crBtn.removeAttribute('title');
     crBtn.insertAdjacentHTML('beforeend', '<svg class="v3-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="7.5"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100" stroke-dasharray="0 100"/></svg><span class="v3-crtip" aria-hidden="true"></span>');
+    const pop = credits.querySelector('#crPop');
+    pop.innerHTML = '<h2 class="cr-t" id="crTitle">Turbo credit balance</h2>'
+      + '<div class="v3-cr-row"><span>Credits used</span><span class="v3-cr-meta"><span data-cr="resets"></span><span class="v3-cr-pct" data-cr="percent"></span></span></div>'
+      + '<div class="cr-bar" data-cr="bar" role="progressbar" aria-label="Credits used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i style="width:0%"></i></div>'
+      + '<div class="v3-cr-left"><span data-cr="available"></span> credits available</div>';
     const ring = crBtn.querySelector('.v3-ring .fg'), tip = crBtn.querySelector('.v3-crtip');
     const showUse = (b) => {
       b = b || (window.TurboCredits && TurboCredits.get()); if (!b) return;
       const used = b.total > 0 ? Math.max(0, Math.min(100, Math.round((1 - b.available / b.total) * 100))) : 0;
       ring.setAttribute('stroke-dasharray', `${used} 100`);
+      const q = (k) => pop.querySelector(`[data-cr="${k}"]`);
+      q('percent').textContent = `${used}%`;
+      q('available').textContent = Math.max(0, Math.floor(b.available)).toLocaleString('en-US');
+      const d = new Date(`${b.resetsOn}T00:00:00`); q('resets').textContent = isNaN(d) ? '' : `Resets ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+      q('bar').setAttribute('aria-valuenow', used); q('bar').firstElementChild.style.width = `${used}%`;
       tip.textContent = `${used}% used`;
       crBtn.setAttribute('aria-label', `Turbo credits: ${used}% used`);
     };
