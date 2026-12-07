@@ -1262,6 +1262,9 @@
 #paneVideo #vCard .v10-script-head{position:static;background:none;border:0;border-radius:0;padding:0 0 10px;font-size:13px;line-height:20px;min-height:0;}
 #paneVideo #vCard .v10-script-head strong{font-weight:500;}
 #paneVideo #vCard .v10-script-list{padding:0 0 12px;}
+/* Script row edit icon: no fade (rows re-render while scenes load, which made it blink); hidden while its scene is loading */
+#vCard .v10-actions,#paneVideo .v10-editic{transition:none;}
+#paneVideo #vCard .v10-editic:disabled{visibility:hidden;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
