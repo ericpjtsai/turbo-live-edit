@@ -139,6 +139,11 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 @keyframes v3rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 .project #paneVideo.v3-enter{animation:v3fade .35s var(--v3-ease) both;}
 .project #paneBrief.v3-enter{animation:v3rise .4s var(--v3-ease) both;}
+/* thumbnails never shrink below a readable size; on narrow players the strip scrolls instead */
+@media (max-width:900px){
+  .project #paneVideo .vthumb{flex:none;width:96px;min-width:96px;}
+  .project #paneVideo .vthumbs{overflow-x:auto;overflow-y:hidden;gap:8px;padding:2px 2px 8px;scroll-padding-inline:2px;}
+}
 /* both cards start their content 16px from the top */
 .project .p-chat .p-stream{padding-top:16px;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
