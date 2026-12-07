@@ -1772,6 +1772,13 @@
 .project .p-chat .p-bubble{background:var(--color-background-surface-hover);}
 /* switching tabs: the layout jumps straight to its new size (the slide is kept for opening and closing the chat) */
 .project.v3-snap .p-work > *,.project.v3-snap .p-chat,.project.v3-snap .v3-chatbtn,.project.v3-snap #vCard{transition:none!important;}
+/* the card holding the panes stays inside the window, so a long brief scrolls inside it */
+.project .p-work > .p-card{min-height:0;}
+/* switching views: the new view fades in (the brief also rises a little) */
+@keyframes v3fade{from{opacity:0;}to{opacity:1;}}
+@keyframes v3rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.project #paneVideo.v3-enter{animation:v3fade .35s var(--v3-ease) both;}
+.project #paneBrief.v3-enter{animation:v3rise .4s var(--v3-ease) both;}
 /* both cards start their content 16px from the top */
 .project .p-chat .p-stream{padding-top:16px;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
@@ -5676,7 +5683,11 @@ ${known || '(nothing yet)'}`;
 </script>
 <script>
 (()=>{const pv=document.getElementById('paneVideo'),pr=pv&&pv.closest('.project');if(!pr)return;
-  new MutationObserver(()=>{pr.classList.add('v3-snap');requestAnimationFrame(()=>requestAnimationFrame(()=>pr.classList.remove('v3-snap')));})
+  const pb=document.getElementById('paneBrief');
+  const enter=el=>{if(!el||el.hidden)return;el.classList.remove('v3-enter');void el.offsetWidth;el.classList.add('v3-enter');};
+  [pv,pb].forEach(el=>el&&el.addEventListener('animationend',e=>{if(e.target===el)el.classList.remove('v3-enter');}));
+  new MutationObserver(()=>{pr.classList.add('v3-snap');requestAnimationFrame(()=>requestAnimationFrame(()=>pr.classList.remove('v3-snap')));
+      enter(pv.hidden?pb:pv);})
     .observe(pv,{attributes:true,attributeFilter:['hidden']});})();
 
 /* Version 3 layout: top bar with the title, chat button and view switcher */
