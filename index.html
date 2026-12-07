@@ -1422,6 +1422,12 @@
 .p-editbox,.p-pending{grid-template-columns:minmax(0,1fr);}
 .pe-list{grid-template-columns:minmax(0,1fr);}
 .pe-item{min-width:0;}
+.p-composer .p-submit{width:auto;height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:13px;line-height:20px;font-weight:500;background:#27323A;color:#fff;}
+.p-editbox.has-pending .p-composer{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"txt txt txt" "up . send";gap:4px 8px;padding:12px 10px 10px 12px;align-items:center;}
+.p-editbox.has-pending .p-composer textarea{grid-area:txt;width:100%;padding:0 4px;}
+.p-editbox.has-pending .p-composer .up{grid-area:up;}
+.p-editbox.has-pending .p-composer .p-submit{grid-area:send;}
+.p-editbox.has-pending .p-composer .p-ctx{display:none;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4657,7 +4663,7 @@ ${known || '(nothing yet)'}`;
     const ed = v.pendEdit;
     pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list"${list.length ? '' : ' hidden'}>${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}"><span class="pe-t" title="${esc(p.text)}"><b>${sceneNo(p.i)}</b>${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>`;
     const lbl = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : 'Submit edits';
-    pSubmit.setAttribute('aria-label', lbl); pSubmit.title = lbl;
+    pSubmit.textContent = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : `Submit ${list.length > 1 ? `${list.length} edits` : 'edit'}`; pSubmit.removeAttribute('aria-label'); pSubmit.removeAttribute('title');
     pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'Add additional comments';
     pRefresh();
   };
