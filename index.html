@@ -1190,8 +1190,8 @@
 .p-user .p-bubble{white-space:pre-line;}
 #paneVideo .vt-editbtn{position:absolute;z-index:3;right:6px;bottom:6px;width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:#F5F6F8;border:1px solid #E3E6E8;color:#53656F;opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
 #paneVideo .vt-editbtn svg{width:16px;height:16px;}
-#paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb.hot .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
-#paneVideo .vthumb:hover .vt-dur,#paneVideo .vthumb.hot .vt-dur{opacity:0;}
+#paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
+#paneVideo .vthumb:hover .vt-dur{opacity:0;}
 #paneVideo .vt-editbtn:hover{background:#ECEEF0;}
 #paneVideo .v10-editic{width:32px;height:32px;border-radius:999px;border:1px solid #E3E6E8;background:#F5F6F8;color:#53656F;display:grid;place-items:center;transition:opacity .15s,background .15s;}
 #paneVideo .v10-editic svg{width:16px;height:16px;}
@@ -4636,9 +4636,6 @@ ${known || '(nothing yet)'}`;
   };
 
   // ── Pane events ──
-  // Hovering a script row lights up its thumbnail's Edit button too
-  paneVideo.addEventListener('mouseover', (e) => { const r = e.target.closest('#vCard .v10-row'); paneVideo.querySelectorAll('.vthumb.hot').forEach(x => { if (!r || x.dataset.sc !== r.dataset.sc) x.classList.remove('hot'); }); if (r) paneVideo.querySelector(`.vthumb[data-sc="${r.dataset.sc}"]`)?.classList.add('hot'); });
-  paneVideo.addEventListener('mouseleave', () => paneVideo.querySelectorAll('.vthumb.hot').forEach(x => x.classList.remove('hot')));
   paneVideo.addEventListener('click', async (e) => {
     const v = V(); if (!v) return;
     const t = e.target;
