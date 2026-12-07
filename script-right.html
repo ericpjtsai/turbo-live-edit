@@ -1336,6 +1336,7 @@
 .p-composer .p-submit:disabled{background:#E3E6E8;color:#9AA1A7;}
 /* Duration label: always on top of the thumbnail, including while it loads and fades in; no transition */
 #paneVideo .vt-dur{z-index:3;transition:none;animation:none;}
+#vCard .v10-time-ld{position:relative;display:inline-block;vertical-align:middle;width:34px;height:14px;border-radius:4px;overflow:hidden;margin:3px 0;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:20px;padding-bottom:20px;}
@@ -4426,7 +4427,7 @@ ${known || '(nothing yet)'}`;
     list.addEventListener('pointerdown',e=>{if(e.clientX>=list.getBoundingClientRect().right-15)suspend();});
     list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${fmtT(startOf(v,i))}</button>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="v10-editic${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${['first','audio'].includes(sc.state)?`<span class="v10-time-ld" aria-hidden="true"><span class="vt-load" style="--ld:${ldPhase()}"></span></span>`:fmtT(startOf(v,i))}</button>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="v10-editic${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
     }).join('');
     list.scrollTop=top;
   };
