@@ -1241,6 +1241,10 @@
 #vp .vp-ui.ui-off{visibility:hidden;opacity:0;}
 #vp .vp-ui.ui-in{animation:vtReveal .7s cubic-bezier(.33,0,.2,1) both;}
 #vp.prep .vp-stage{cursor:default;}
+/* Script rows: whole row is the click target; rounded, no left accent bar */
+#vCard .v10-row{cursor:pointer;border-left:0;border-radius:12px;padding-left:15px;}
+#vCard .v10-row.is-active{border-left:0;border-bottom-color:transparent;}
+#vCard .v10-row:has(+ .v10-row.is-active){border-bottom-color:transparent;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4699,6 +4703,7 @@ ${known || '(nothing yet)'}`;
   paneVideo.addEventListener('click', async (e) => {
     const v = V(); if (!v) return;
     const t = e.target;
+    const rowHit=t.closest('#vCard .v10-row');if(rowHit&&!t.closest('[data-v10seek]')&&!t.closest('button,a,input,textarea,select,[contenteditable]')){setPlaying(false);v.solo=null;v.scriptSync=true;selectScene(+rowHit.dataset.sc);renderPlayer();return;}
     const scriptSeek=t.closest('[data-v10seek]');if(scriptSeek){setPlaying(false);v.solo=null;v.scriptSync=true;selectScene(+scriptSeek.dataset.v10seek);renderPlayer();return;}
     if(t.closest('[data-prev]')){selectScene(Math.max(0,v.sel-1));return;} if(t.closest('[data-next]')){selectScene(Math.min(v.scenes.length-1,v.sel+1));return;}
     if(t.closest('[data-exitsolo]')){setPlaying(false);v.solo=null;renderPlayer();return;}
