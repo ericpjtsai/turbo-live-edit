@@ -1315,6 +1315,18 @@
 /* Edit icon only on hover or keyboard focus. Mouse focus left on the button (e.g. after closing the popover) no longer pins it. */
 #vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-actions{opacity:0;pointer-events:none;}
 #paneVideo #vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-editic:not(.on){opacity:0;}
+/* Notice: optical centring — the brand font sits its glyphs high in the line box */
+#paneVideo .v5-asset-notice .nt{display:block;line-height:16px;padding-top:1px;}
+@supports (text-box: trim-both cap alphabetic){#paneVideo .v5-asset-notice .nt{padding-top:0;text-box:trim-both cap alphabetic;}}
+/* Pending edits card: page type scale and weights (400/500), no monospace, no heavy bold */
+.pe-head b{font-size:14px;line-height:20px;font-weight:500;}
+.pe-head span{font:400 12px/20px inherit;font-family:inherit;color:var(--text-muted,#6B737A);font-variant-numeric:tabular-nums;}
+.pe-item{font-size:14px;line-height:20px;}
+.pe-item .pe-t b{font-weight:500;}
+.pe-item .pe-t{font-weight:400;}
+.pe-item.on i{font-style:normal;font-size:12px;}
+.p-composer .p-submit{font-size:13px;font-weight:500;background:var(--brand);}
+.p-composer .p-submit:disabled{background:#E3E6E8;color:#9AA1A7;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:20px;padding-bottom:20px;}
@@ -4571,7 +4583,7 @@ ${known || '(nothing yet)'}`;
     const ed = v.pendEdit;
     pPending.innerHTML = `<div class="pe-head"><b>Pending Video Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list">${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}"><span class="pe-t" title="${esc(p.text)}"><b>${sceneNo(p.i)}</b>${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>`;
     pSubmit.textContent = ed != null ? 'Update' : 'Submit';
-    pInput.placeholder = ed != null ? 'Describe what to change…' : 'Add additional comments, notes, or media …';
+    pInput.placeholder = ed != null ? 'Describe what to change…' : 'Add notes or media…';
     pRefresh();
   };
   pPending.addEventListener('click', e => {
