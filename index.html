@@ -1275,7 +1275,7 @@
 #paneVideo #vCard .v10-row:hover:not(.is-active){background:#F3F4F6;}
 #paneVideo #vCard .v10-row.is-active,#paneVideo #vCard .v10-row.is-active:hover{background:#FFF6F0;box-shadow:inset 0 0 0 2px var(--brand)!important;}
 /* Player: full width (timeline spans it), height capped so the Scenes row always fits on screen; video letterboxed inside */
-#paneVideo .v7-sticky .vp{aspect-ratio:auto;height:min(calc(100cqw * 9 / 16), calc(100dvh - 332px));min-height:180px;max-height:none;background:#0d1418;}
+#paneVideo .v7-sticky .vp{aspect-ratio:16/9;height:auto;width:max(320px, min(100%, calc((100dvh - 332px) * 16 / 9)));margin-inline:auto;max-height:none;}
 #paneVideo .vp .vp-media,#paneVideo .vp .v8-frozen-avatar{object-fit:contain!important;}
 </style></head>
 <body>
@@ -4401,6 +4401,25 @@ ${known || '(nothing yet)'}`;
     else { if(v.demo)abcAudio.pause(); cancelAnimationFrame(vRaf); vRaf = 0; stopSpeech(); highlightWord(null); $('#vp')?.querySelectorAll('video').forEach(x => x.pause()); }
   };
   const seekTo = (t) => { const v = V(); v.t = Math.max(0, Math.min(totalOf(v) - .01, t)); if(v.playing)syncVideoMusic(); v.at = -1; paint(); };
+  // Scene row: glide the selected thumbnail to the centre (clamped at both ends, so the first scenes stay left-aligned).
+  // A hand-rolled tween re-reads #vThumbs every frame, so re-renders mid-scroll don't cut it short.
+  let railAnim = 0;
+  const centerThumb = (i) => {
+    const rail0 = $('#vThumbs'); const th0 = rail0?.querySelector(`.vthumb[data-sc="${i}"]`); if (!th0) return;
+    const max = rail0.scrollWidth - rail0.clientWidth;
+    const a = th0.getBoundingClientRect(), b = rail0.getBoundingClientRect();
+    const target = Math.max(0, Math.min(max, rail0.scrollLeft + (a.left - b.left) - (rail0.clientWidth - a.width) / 2));
+    const from = rail0.scrollLeft, d = target - from; if (Math.abs(d) < 1) return;
+    const id = ++railAnim, t0 = performance.now(), dur = Math.min(650, 320 + Math.abs(d) * 0.35);
+    const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const step = (now) => {
+      if (id !== railAnim) return; const rail = $('#vThumbs'); if (!rail) return;
+      const k = Math.min(1, (now - t0) / dur);
+      rail.style.scrollSnapType = 'none'; rail.scrollLeft = from + d * ease(k);
+      if (k < 1) requestAnimationFrame(step); else rail.style.scrollSnapType = '';
+    };
+    requestAnimationFrame(step);
+  };
   const selectScene = (i, { seek = true, scroll = false, still = false } = {}) => {   // still: keep the page and the scene row where they are
     const v = V(); if (!v || i < 0 || i >= v.scenes.length) return;
     if (v.inline) { v.inline = null; }
@@ -4410,7 +4429,7 @@ ${known || '(nothing yet)'}`;
     renderThumbs(); renderCard(true);
     const th = paneVideo.querySelector(`.vthumb[data-sc="${i}"]`);
     const rail = $('#vThumbs');
-    if(th && rail && !still){const a=th.getBoundingClientRect(), b=rail.getBoundingClientRect(); if(a.left<b.left)rail.scrollLeft+=a.left-b.left-2; else if(a.right>b.right)rail.scrollLeft+=a.right-b.right+2;}
+    if(th && rail) centerThumb(i);
     if (!still && (seek || v.scriptSync!==false || scroll)) syncScriptRow(); if(scroll) flashCard();
   };
   const flashCard = () => { const c = $('#vCard .v10-row.is-active'); if (c) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1400); } };
@@ -4796,8 +4815,8 @@ ${known || '(nothing yet)'}`;
       return;
     }
     if (e.key === ' ' && !e.target.closest('button') || e.key === 'k') { e.preventDefault(); setPlaying(!v.playing); }
-    else if (e.key === 'ArrowRight' && e.target.closest('.vthumbs, .vp')) { e.preventDefault(); selectScene(Math.min(v.scenes.length - 1, v.sel + 1)); paneVideo.querySelector('.vthumb.sel')?.focus(); }
-    else if (e.key === 'ArrowLeft' && e.target.closest('.vthumbs, .vp')) { e.preventDefault(); selectScene(Math.max(0, v.sel - 1)); paneVideo.querySelector('.vthumb.sel')?.focus(); }
+    else if (e.key === 'ArrowRight' && e.target.closest('.vthumbs, .vp')) { e.preventDefault(); selectScene(Math.min(v.scenes.length - 1, v.sel + 1)); paneVideo.querySelector('.vthumb.sel')?.focus({preventScroll:true}); }
+    else if (e.key === 'ArrowLeft' && e.target.closest('.vthumbs, .vp')) { e.preventDefault(); selectScene(Math.max(0, v.sel - 1)); paneVideo.querySelector('.vthumb.sel')?.focus({preventScroll:true}); }
     else if (e.key === 'Escape' && v.menu) { v.menu = false; renderPlayer(); $('#vp [data-more]')?.focus(); }
     else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.closest('.vp-menu')) { e.preventDefault(); const its = [...paneVideo.querySelectorAll('.vp-menu > button')]; its[(its.indexOf(e.target.closest('button')) + (e.key === 'ArrowDown' ? 1 : its.length - 1)) % its.length]?.focus(); }
   });
