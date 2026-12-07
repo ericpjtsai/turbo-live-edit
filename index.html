@@ -1146,6 +1146,10 @@
 #paneVideo .vt-edit{position:absolute;z-index:2;right:6px;top:6px;height:20px;padding:0 7px;border-radius:999px;background:#fff;color:#8A3410;font-size:11px;line-height:20px;font-weight:500;}
 #paneVideo .vthumb.editing .vt-img{box-shadow:0 0 0 2px #F3A983;}
 #paneVideo .vthumb.sel.editing .vt-img{box-shadow:0 0 0 2px var(--brand);}
+/* Main action in the tab bar */
+.p-tabact{margin-left:auto;align-self:flex-start;margin-top:-6px;}
+.p-tabact .btn-sm{height:32px;padding:0 14px;font-size:13px;white-space:nowrap;}
+.p-tabact .btn-sm:disabled{opacity:.45;cursor:default;}
 /* Scene rail: snap thumbnails 2px in from the edge so the selected ring isn't clipped */
 #paneVideo .vthumbs{scroll-padding-inline:2px;}
 </style></head>
@@ -3169,7 +3173,12 @@
     if (name !== 'video' && S?.video?.playing) setPlaying(false);
     pScroll.scrollTop = 0;
   };
-  pTabs.addEventListener('click', (e) => { const t = e.target.closest('.p-tab'); if (t) showTab(t.dataset.tab); });
+  pTabs.addEventListener('click', (e) => {
+    const t = e.target.closest('.p-tab'); if (t) { showTab(t.dataset.tab); return; }
+    const v = V(); if (!v) return;
+    if (e.target.closest('[data-genvideo]')) { showTab('video'); generateVideo(); }
+    else if (e.target.closest('[data-download]') && v.finalReady) downloadVideo();
+  });
 
   // ───────── Shape my story: open-ended questions, asked one by one in the project chat ─────────
   const STORY_QS = [
@@ -3830,7 +3839,7 @@ ${known || '(nothing yet)'}`;
   const renderVideo = () => {
     const v = V(); if (!v) return;
     paneVideo.innerHTML = `
-      <div class="v7-sticky"><div id="vSummary" class="v2-summary"></div><div class="vp" id="vp" tabindex="-1" aria-label="Video player"></div></div><div class="v7-scenes"><div class="v7-nav"><strong>Scenes</strong><span id="v7-count"></span><button class="pill" data-prev aria-label="Previous scene">‹</button><button class="pill" data-next aria-label="Next scene">›</button></div><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div></div><div id="vCard"></div>
+      <div class="v7-sticky"><div class="vp" id="vp" tabindex="-1" aria-label="Video player"></div></div><div class="v7-scenes"><div class="v7-nav"><strong>Scenes</strong><span id="v7-count"></span><button class="pill" data-prev aria-label="Previous scene">‹</button><button class="pill" data-next aria-label="Next scene">›</button></div><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div></div><div id="vCard"></div>
       `;
     renderPlayer(); renderThumbs(); renderCard(true); renderMusic();
     const stickyStack=paneVideo.querySelector('.v7-scenes');
@@ -3912,7 +3921,12 @@ ${known || '(nothing yet)'}`;
   };
   const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
     const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=`${sceneName(v.sel)} of ${v.scenes.length}`;
-    if(summary) summary.innerHTML = `<div class="v15-summary-state">${v.finalReady ? '<b>Video</b>' : `<b>Storyboard</b> · ${v.finalizing ? 'Generating video…' : count===v.scenes.length ? 'Ready for review' : `${count}/${v.scenes.length} previews ready`}`}</div><div class="v2-plan-actions">${v.finalReady ? '<button type="button" class="btn-sm" data-download>Download</button>' : `<button class="btn-sm" data-genvideo ${count!==v.scenes.length || v.finalizing?'disabled':''}>${v.finalizing?'Rendering…':'Generate video'}</button>`}</div>${!v.finalReady&&!v.finalizing&&count===v.scenes.length?'<div class="vt-generation-note">Animation, video footage and lip-sync will be completed during video generation.</div>':''}`;
+    // Main action, at the right end of the tab bar (it never scrolls): Generate video → Rendering… → Download
+    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.createElement('div'); act.className = 'p-tabact'; }
+    pTabs.appendChild(act);
+    const waiting = count !== v.scenes.length;
+    act.innerHTML = v.finalReady ? '<button type="button" class="btn-sm" data-download>Download</button>'
+      : `<button type="button" class="btn-sm" data-genvideo ${waiting || v.finalizing ? 'disabled' : ''} title="${v.finalizing ? 'Generating the final video' : waiting ? `${count} of ${v.scenes.length} scenes ready` : 'Adds animation, video footage and lip-sync'}">${v.finalizing ? 'Rendering…' : 'Generate video'}</button>`;
   };
 
   // ── Script editor (scene card): words you can select, pauses, emphasis, voice, timing, rewrites with a preview ──
@@ -4235,17 +4249,17 @@ ${known || '(nothing yet)'}`;
     else { if(v.demo)abcAudio.pause(); cancelAnimationFrame(vRaf); vRaf = 0; stopSpeech(); highlightWord(null); $('#vp')?.querySelectorAll('video').forEach(x => x.pause()); }
   };
   const seekTo = (t) => { const v = V(); v.t = Math.max(0, Math.min(totalOf(v) - .01, t)); if(v.playing)syncVideoMusic(); v.at = -1; paint(); };
-  const selectScene = (i, { seek = true, scroll = false } = {}) => {
+  const selectScene = (i, { seek = true, scroll = false, still = false } = {}) => {   // still: keep the page and the scene row where they are
     const v = V(); if (!v || i < 0 || i >= v.scenes.length) return;
     if (v.inline) { v.inline = null; }
     if (v.sel !== i) { v.sugg = null; stopListen(); }
     v.sel = i;
-    if (seek) { v.scriptSync=true; if(v.solo!=null&&v.solo!==i){v.solo=null;renderPlayer();} seekTo(startOf(v, i)); }
+    if (seek) { if(!still) v.scriptSync=true; if(v.solo!=null&&v.solo!==i){v.solo=null;renderPlayer();} seekTo(startOf(v, i)); }
     renderThumbs(); renderCard(true);
     const th = paneVideo.querySelector(`.vthumb[data-sc="${i}"]`);
     const rail = $('#vThumbs');
-    if(th && rail){const a=th.getBoundingClientRect(), b=rail.getBoundingClientRect(); if(a.left<b.left)rail.scrollLeft+=a.left-b.left-2; else if(a.right>b.right)rail.scrollLeft+=a.right-b.right+2;}
-    if (seek || v.scriptSync!==false || scroll) syncScriptRow(); if(scroll) flashCard();
+    if(th && rail && !still){const a=th.getBoundingClientRect(), b=rail.getBoundingClientRect(); if(a.left<b.left)rail.scrollLeft+=a.left-b.left-2; else if(a.right>b.right)rail.scrollLeft+=a.right-b.right+2;}
+    if (!still && (seek || v.scriptSync!==false || scroll)) syncScriptRow(); if(scroll) flashCard();
   };
   const flashCard = () => { const c = $('#vCard .v10-row.is-active'); if (c) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1400); } };
 
@@ -4504,7 +4518,7 @@ ${known || '(nothing yet)'}`;
     const sel=t.closest('[data-v2select]');if(sel){selectScene(+sel.dataset.v2select);return;}
     const ed=t.closest('[data-v2edit]');if(ed){setEditing(+ed.dataset.v2edit,true);return;}
     if(t.closest('[data-boardexport]')){v.menu=false;renderPlayer();$('#vp [data-more]')?.focus();const txt=v.scenes.map((sc,i)=>`${sceneName(i)} — ${sc.title} (${sc.dur}s)\n${verOf(sc).script}\nScene heading: ${verOf(sc).onscreen}\nImage prompt: ${verOf(sc).imagePrompt}`).join('\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='storyboard.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return;}
-    const th = t.closest('.vthumb'); if (th) { setPlaying(false);v.solo=null;v.scriptSync=true;selectScene(+th.dataset.sc);renderPlayer(); return; }
+    const th = t.closest('.vthumb'); if (th) { setPlaying(false);v.solo=null;selectScene(+th.dataset.sc,{still:true});renderPlayer(); return; }
     const seg = t.closest('[data-seek]'); if (seg) { v.scriptSync=true; seekTo(startOf(v, +seg.dataset.seek)); selectScene(+seg.dataset.seek, { seek: false }); return; }
     if (t.closest('[data-play]')) { setPlaying(!v.playing); return; }
     if (t.closest('[data-mute]')) { v.muted = !v.muted; if (!v.muted && v.vol === 0) v.vol = .8; if (v.muted) stopSpeech(); else if (v.playing) narrate(v.at); renderPlayer(); return; }
