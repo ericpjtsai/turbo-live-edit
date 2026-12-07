@@ -1250,13 +1250,18 @@
 #vCard .v10-meta .v10-time{font-size:13px;line-height:20px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--text-muted,#6B737A);padding:0;min-width:0;}
 #vCard .v10-row.is-active .v10-meta .v10-time{color:var(--brand);}
 /* Script card: no bold anywhere */
-#vCard .v10-script-head,#vCard .v10-script-head *,#vCard .v10-row .v10-time,#vCard .v10-row .v10-meta b,#vCard .v10-row .v10-meta span,#vCard .v10-row .v10-text p,#vCard .v10-row.is-active .v10-text p{font-weight:400;}
+#vCard .v10-row .v10-time,#vCard .v10-row .v10-meta b,#vCard .v10-row .v10-meta span,#vCard .v10-row .v10-text p,#vCard .v10-row.is-active .v10-text p{font-weight:400;}
 /* Storyboard content lines up with the tab bar's left and right edges (both inset 20px) */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){padding-left:20px;padding-right:20px;}
   #paneVideo{max-width:none;}
   #paneVideo .v7-sticky::before,#paneVideo .v7-scenes::before{width:calc(100cqw + 40px);}
 }
+/* Script: no card around it; heading matches the "Scenes" title */
+#paneVideo #vCard{background:none;border:0;border-radius:0;box-shadow:none;}
+#paneVideo #vCard .v10-script-head{position:static;background:none;border:0;border-radius:0;padding:0 0 10px;font-size:13px;line-height:20px;min-height:0;}
+#paneVideo #vCard .v10-script-head strong{font-weight:500;}
+#paneVideo #vCard .v10-script-list{padding:0 0 12px;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
