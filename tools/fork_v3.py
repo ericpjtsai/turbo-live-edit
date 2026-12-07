@@ -64,6 +64,13 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   /* the script card spans the full height on the right, next to the bar */
   .project .p-work{--v3-sr:0px;}
   .project .p-work:has(#paneVideo:not([hidden])){--v3-sr:var(--v3-scriptw);}   /* same room on both sides of the player */
+}
+/* Wide screens keep the chat open in every view, so every view keeps the script card's room on the right:
+   the work area is the same width on all tabs and nothing grows when you switch */
+@media (min-width:1200px){
+  .project .p-work{--v3-sr:var(--v3-scriptw);}
+}
+@media (min-width:901px){
   .project .p-work > .v3-bar,.project .p-work > .p-card{margin-right:var(--v3-sr);transition:margin-right var(--v3-dur) var(--v3-ease);}
   .project #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr)!important;column-gap:0!important;}
   .project #paneVideo #vCard{position:absolute!important;top:0;right:0;bottom:0;left:auto;width:var(--v3-scriptw);margin:0!important;padding:12px 6px 0 12px;background:var(--color-background-surface)!important;border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;box-shadow:var(--shadow-4)!important;z-index:3;transition:transform var(--v3-dur) var(--v3-ease),opacity .35s var(--v3-ease),visibility 0s;}
