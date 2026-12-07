@@ -1469,8 +1469,10 @@
 .pe-send:disabled{background:#E9ECEE;color:#9AA1A7;cursor:default;}
 /* smooth expand / collapse of the Edits list */
 .p-editbox .p-pending{gap:0;}
-.pe-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s cubic-bezier(.2,.7,.2,1);}
-.pe-inner{min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:8px;transition:opacity .2s;}
+.pe-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.65,0,.35,1);}
+.pe-inner{min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:0;transition:opacity .35s cubic-bezier(.65,0,.35,1);}
+.pe-inner > :first-child{margin-top:8px;}
+.p-editbox .p-pending.p-pending,.p-editbox.has-pending:not(.drafting) .p-pending.p-pending{gap:0;}
 .p-pending.collapsed .pe-body{grid-template-rows:0fr;}
 .p-pending.collapsed .pe-inner{opacity:0;}
 .p-pending.collapsed .pe-list,.p-pending.collapsed .pe-cta{display:revert;}
@@ -1485,6 +1487,28 @@
 .p-editbox.drafting:not(.existing) .p-composer{border-color:var(--slate-90);box-shadow:none;background:#fff;}
 .p-editbox.drafting:not(.existing) .p-composer:focus-within{border-color:#B8C3C9;box-shadow:none;background:#fff;}
 .p-editbox.drafting:not(.existing) .p-pending .pe-item{background:#fff;}
+/* smoother state changes */
+#vCard .v10-row:not(.sel-in):not(.sel-out){transition:background-color .18s ease;}
+@property --selc{syntax:'<color>';inherits:false;initial-value:rgba(203,77,22,0);}
+@property --selbg{syntax:'<color>';inherits:false;initial-value:rgba(255,246,240,0);}
+@keyframes rowSelIn{from{--selc:rgba(203,77,22,0);--selbg:#F2F4F5}to{--selc:#CB4D16;--selbg:#FFF6F0}}
+@keyframes rowSelOut{from{--selc:#CB4D16;--selbg:#FFF6F0}to{--selc:rgba(203,77,22,0);--selbg:rgba(255,246,240,0)}}
+#paneVideo #vCard .v10-row.is-active.sel-in,#paneVideo #vCard .v10-row.is-active.sel-in:hover{box-shadow:inset 0 0 0 2px var(--selc)!important;background:var(--selbg)!important;animation:rowSelIn .36s cubic-bezier(.65,0,.35,1) both;transition:none!important;}
+#paneVideo #vCard .v10-row.sel-out:not(:hover){box-shadow:inset 0 0 0 2px var(--selc)!important;background:var(--selbg)!important;animation:rowSelOut .36s cubic-bezier(.65,0,.35,1) both;transition:none!important;}
+@keyframes tabIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#vCard .tab-in{animation:tabIn .32s cubic-bezier(.65,0,.35,1) both;}
+#vCard .v10-tab{transition:background-color .18s ease,color .18s ease;}
+.p-editbox{transition:border-color .25s ease,background-color .25s ease,box-shadow .25s ease;}
+.p-editbox .p-composer{transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease;}
+.pe-item{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease;}
+@media (prefers-reduced-motion:reduce){#vCard .v10-row.sel-in,#vCard .v10-row.sel-out,#vCard .tab-in{animation:none;}}
+/* queued edit items: actions on hover, scene number on the thumbnail (timeline badge style) */
+.pe-item button{opacity:0;transition:opacity .2s cubic-bezier(.65,0,.35,1);}
+.pe-item:hover button,.pe-item:focus-within button,.pe-item.on button{opacity:1;}
+@media (hover:none){.pe-item button{opacity:1;}}
+.pe-th{position:relative;flex:none;display:block;line-height:0;}
+.pe-th .pe-no{position:absolute;z-index:1;left:3px;top:3px;padding:0 3px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:10px;line-height:14px;font-variant-numeric:tabular-nums;}
+#vCard .v10-row.sel-in,#vCard .v10-row.sel-out{}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4556,6 +4580,14 @@ ${known || '(nothing yet)'}`;
       return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="v10-editic${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
     }).join('');
     list.scrollTop=top;
+    const selAge = performance.now() - (v._selAt || -1e9);
+    if (selAge < 400) {
+      const on = list.querySelector('.v10-row.is-active'), off = list.querySelector(`.v10-row[data-sc="${v._selFrom}"]`);
+      on?.classList.add('sel-in'); off?.classList.add('sel-out');
+      [on, off].forEach(r => r && (r.style.animationDelay = `-${Math.round(selAge)}ms`));
+    }
+    const tabAge = performance.now() - (v._tabAt || -1e9);
+    if (tabAge < 360) { const pane = tab === 'music' ? $('#vMusic') : list; pane.classList.add('tab-in'); pane.style.animationDelay = `-${Math.round(tabAge)}ms`; }
   };
 
   const renderMusic = () => {
@@ -4642,7 +4674,7 @@ ${known || '(nothing yet)'}`;
   const selectScene = (i, { seek = true, scroll = false, still = false } = {}) => {   // still: keep the page and the scene row where they are
     const v = V(); if (!v || i < 0 || i >= v.scenes.length) return;
     if (v.inline) { v.inline = null; }
-    if (v.sel !== i) { v.sugg = null; stopListen(); }
+    if (v.sel !== i) { v.sugg = null; stopListen(); v._selFrom = v.sel; v._selAt = performance.now(); }
     v.sel = i;
     if (seek) { if(!still) v.scriptSync=true; if(v.solo!=null&&v.solo!==i){v.solo=null;renderPlayer();} seekTo(startOf(v, i)); }
     renderThumbs(); renderCard(true);
@@ -4711,8 +4743,17 @@ ${known || '(nothing yet)'}`;
   const pDraft = $('#pDraft');
   pDraft.addEventListener('click', e => { if (e.target.closest('[data-pdclose]')) { cancelDraft(); pInput.focus(); } });
   const PE_COLLAPSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22.0298 1.9699C22.3226 2.26278 22.3226 2.73763 22.0298 3.0305L16.2317 8.82858L21.1276 8.82858C21.5417 8.82858 21.8775 9.16435 21.8775 9.57854C21.8775 9.99273 21.5417 10.3285 21.1276 10.3285L14.4226 10.3285C14.2237 10.3285 14.0329 10.2495 13.8923 10.1088C13.7517 9.96819 13.6726 9.77744 13.6726 9.57854L13.6726 2.87358C13.6726 2.45939 14.0084 2.12363 14.4226 2.12363C14.8368 2.12363 15.1726 2.45939 15.1726 2.87358L15.1726 7.76652L20.9692 1.9699C21.262 1.67702 21.7369 1.67702 22.0298 1.9699ZM2.12241 14.4203C2.12241 14.0061 2.45818 13.6704 2.87237 13.6704H9.57732C9.99151 13.6704 10.3273 14.0061 10.3273 14.4203V21.1253C10.3273 21.5395 9.99151 21.8752 9.57732 21.8752C9.16313 21.8752 8.82736 21.5395 8.82736 21.1253V16.2324L3.03075 22.029C2.73787 22.3218 2.26302 22.3218 1.97015 22.029C1.67727 21.7361 1.67727 21.2612 1.97015 20.9684L7.76822 15.1703H2.87237C2.45818 15.1703 2.12241 14.8345 2.12241 14.4203Z"/></svg>', PE_EXPAND = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M2.50041 13.2495C2.9146 13.2495 3.25038 13.5852 3.2504 13.9994L3.25068 19.6882L9.46973 13.4691C9.7626 13.1763 10.2374 13.1763 10.5303 13.4691C10.8232 13.762 10.8232 14.2369 10.5303 14.5297L4.31152 20.7486L9.99901 20.7481C10.4132 20.7481 10.749 21.0838 10.749 21.498C10.7491 21.9122 10.4133 22.248 9.99913 22.248L2.50087 22.2486C2.30197 22.2486 2.1112 22.1696 1.97055 22.029C1.82989 21.8884 1.75086 21.6976 1.75086 21.4987L1.75049 13.9995C1.75047 13.5853 2.08622 13.2495 2.50041 13.2495Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M21.4994 10.7493C21.0852 10.7493 20.7494 10.4135 20.7494 9.99933L20.7491 4.31055L14.5301 10.5296C14.2372 10.8225 13.7624 10.8225 13.4695 10.5296C13.1766 10.2367 13.1766 9.76187 13.4695 9.46899L19.6883 3.25018L14.0008 3.25063C13.5866 3.25066 13.2508 2.91492 13.2508 2.50073C13.2508 2.08654 13.5865 1.75075 14.0007 1.75071L21.499 1.75012C21.6979 1.75011 21.8886 1.82911 22.0293 1.96975C22.1699 2.11038 22.249 2.30114 22.249 2.50004L22.2493 9.99926C22.2494 10.4134 21.9136 10.7492 21.4994 10.7493Z"/></svg>';
-  const peThumb = (i) => { const sc = V()?.scenes[i]; const src = sc?.art?.img || sc?.art?.poster, look = sc ? verOf(sc).look : null; return src ? `<img class="pe-img" src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : ''; };
-  const renderPending = () => {
+  const peThumb = (i) => { const sc = V()?.scenes[i]; const src = sc?.art?.img || sc?.art?.poster, look = sc ? verOf(sc).look : null; return src ? `<span class="pe-th"><span class="pe-no" aria-hidden="true">${i + 1}</span><img class="pe-img" src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}"></span>` : ''; };
+  const renderPending = () => { const h0 = pEditBox.offsetHeight, hadDraft = !pDraft.hidden; renderPending0();
+    const h1 = pEditBox.offsetHeight;
+    if (h0 && h1 && Math.abs(h1 - h0) > 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pEditBox._an?.cancel(); pEditBox.style.overflow = 'hidden';
+      const an = pEditBox.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });
+      pEditBox._an = an; an.onfinish = an.oncancel = () => { pEditBox.style.overflow = ''; };
+    }
+    if (!hadDraft && !pDraft.hidden) pDraft.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.65,0,.35,1)' });
+  };
+  const renderPending0 = () => {
     const v = V(), list = v?.pending || [], dr = v?.pendDraft ?? (v?.pendEdit != null ? list[v.pendEdit]?.i : null), on = list.length > 0 || dr != null;
     pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pPending.classList.toggle('collapsed', !!v?.pendCollapsed && dr == null); pEditBox.classList.toggle('existing', dr != null && v?.pendDraft == null); pPending.hidden = !list.length; pSubmit.hidden = !on;
     pDraft.hidden = v?.pendDraft == null;   // a new edit gets a small scene label; editing a queued one just highlights that item
@@ -5018,7 +5059,7 @@ ${known || '(nothing yet)'}`;
       document.querySelectorAll('#vp .v5-asset-notice').forEach(n => { n.classList.toggle('off', off); n.querySelector('.ni').tabIndex = off ? 0 : -1; n.querySelector('.nx').tabIndex = off ? -1 : 0; });
       return; }
     if (t.closest('.vp-stage') && !v.finalizing && !$('#vp').classList.contains('prep')) { setPlaying(!v.playing); return; }
-    const ct = t.closest('[data-cardtab]'); if (ct) { v.cardTab = ct.dataset.cardtab; if (v.cardTab !== 'music') stopAudio(); renderCard(true); $(`#vCard [data-cardtab="${v.cardTab}"]`)?.focus(); return; }
+    const ct = t.closest('[data-cardtab]'); if (ct) { if (v.cardTab !== ct.dataset.cardtab && !(v.cardTab == null && ct.dataset.cardtab === 'script')) v._tabAt = performance.now(); v.cardTab = ct.dataset.cardtab; if (v.cardTab !== 'music') stopAudio(); renderCard(true); $(`#vCard [data-cardtab="${v.cardTab}"]`)?.focus(); return; }
     if (t.closest('[data-musicedit]')) { stopAudio(); pInput.value = 'Change the background music to '; pRefresh?.(); pInput.focus(); pInput.setSelectionRange(pInput.value.length, pInput.value.length); return; }
     if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
