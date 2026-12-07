@@ -1452,6 +1452,12 @@
 .pe-item.on button:hover{background:rgba(0,0,0,.05);}
 .pe-item.on button svg{width:10px;height:10px;}
 .pe-send:disabled{background:#E9ECEE;color:#9AA1A7;cursor:default;}
+.pe-item.on .pe-t em.ph{color:var(--brand);}
+.pe-item.on .pe-t em:not(.ph){color:var(--text-strong,#1E2227);}
+.p-editbox.editing .p-composer,.p-editbox.editing .p-composer:focus-within{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:#FFF6F0;}
+.p-editbox.editing .p-composer textarea{background:transparent;}
+.p-editbox.editing{position:relative;}
+.p-editbox.editing .p-pending{border-bottom-left-radius:16px;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4678,6 +4684,9 @@ ${known || '(nothing yet)'}`;
   const pDraft = $('#pDraft');
   pDraft.addEventListener('click', e => { if (e.target.closest('[data-pdclose]')) { cancelDraft(); pInput.focus(); } });
   const peThumb = (i) => { const sc = V()?.scenes[i]; const src = sc?.art?.img || sc?.art?.poster, look = sc ? verOf(sc).look : null; return src ? `<img class="pe-img" src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : ''; };
+  // While a scene edit is being written, the focused queue item mirrors the input as you type
+  const liveEdit = () => { const em = pPending.querySelector('[data-live]'); if (!em) return; const t = pInput.value.trim(); em.textContent = t || em.dataset.empty; em.classList.toggle('ph', !t); };
+  pInput.addEventListener('input', liveEdit);
   const renderPending = () => {
     const v = V(), list = v?.pending || [], dr = v?.pendDraft ?? (v?.pendEdit != null ? list[v.pendEdit]?.i : null), on = list.length > 0 || dr != null;
     pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.remove('drafting'); pEditBox.classList.toggle('editing', dr != null);
@@ -4689,8 +4698,9 @@ ${known || '(nothing yet)'}`;
     if (v.pendDraft != null) rows.push({ i: v.pendDraft, text: '', k: 'draft', on: true });
     rows.sort((a, b) => a.i - b.i);
     const n = list.length;
-    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${n}/${PEND_MAX}</span></div><div class="pe-list">${rows.map(r => `<div class="pe-item${r.on ? ' on' : ''}" data-k="${r.k}">${peThumb(r.i)}<span class="pe-t" title="${sceneNo(r.i)}${r.text ? ': ' + esc(r.text) : ''}"><b>${r.i + 1}.</b>${r.on ? `<em>${r.k === 'draft' ? 'New edit' : 'Editing'}</em>` : esc(r.text)}</span>${r.on ? `<button type="button" data-pcancel aria-label="Cancel editing ${sceneNo(r.i)}" title="Cancel">${XS}</button>` : `<button type="button" data-pedit="${r.k}" aria-label="Edit ${sceneNo(r.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${r.k}" aria-label="Remove ${sceneNo(r.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${n ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit ${dr != null ? 'disabled title="Finish the edit you are writing first"' : ''}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Submit ${n} edit${n > 1 ? 's' : ''}</button></div>` : ''}`;
+    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${n}/${PEND_MAX}</span></div><div class="pe-list">${rows.map(r => `<div class="pe-item${r.on ? ' on' : ''}" data-k="${r.k}">${peThumb(r.i)}<span class="pe-t" title="${sceneNo(r.i)}${r.text ? ': ' + esc(r.text) : ''}"><b>${r.i + 1}.</b>${r.on ? `<em data-live data-empty="${r.k === 'draft' ? 'New edit' : 'Editing'}"></em>` : esc(r.text)}</span>${r.on ? `<button type="button" data-pcancel aria-label="Cancel editing ${sceneNo(r.i)}" title="Cancel">${XS}</button>` : `<button type="button" data-pedit="${r.k}" aria-label="Edit ${sceneNo(r.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${r.k}" aria-label="Remove ${sceneNo(r.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${n ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit ${dr != null ? 'disabled title="Finish the edit you are writing first"' : ''}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Submit ${n} edit${n > 1 ? 's' : ''}</button></div>` : ''}`;
     pInput.placeholder = dr != null ? `Describe what to change in ${sceneNo(dr)}…` : 'Add additional comments';
+    liveEdit();
     pSend.setAttribute('aria-label', v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : 'Submit edits');
     pRefresh();
   };
