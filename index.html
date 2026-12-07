@@ -1275,8 +1275,15 @@
 #paneVideo #vCard .v10-row:hover:not(.is-active){background:#F3F4F6;}
 #paneVideo #vCard .v10-row.is-active,#paneVideo #vCard .v10-row.is-active:hover{background:#FFF6F0;box-shadow:inset 0 0 0 2px var(--brand)!important;}
 /* Player: full width (timeline spans it), height capped so the Scenes row always fits on screen; video letterboxed inside */
-#paneVideo .v7-sticky .vp{aspect-ratio:16/9;height:auto;width:max(320px, min(100%, calc((100dvh - 332px) * 16 / 9)));margin-inline:auto;max-height:none;}
+#paneVideo .v7-sticky .vp{aspect-ratio:16/9;height:auto;width:max(320px, min(100%, calc((100dvh - 304px) * 16 / 9)));margin-inline:auto;max-height:none;}
 #paneVideo .vp .vp-media,#paneVideo .vp .v8-frozen-avatar{object-fit:contain!important;}
+/* Scene row: no header; an always-visible slim scrollbar with a gap below the thumbnails */
+#paneVideo .vthumbs{padding:2px 2px 14px;overflow-x:scroll;}
+#paneVideo .vthumbs::-webkit-scrollbar{height:6px;}
+#paneVideo .vthumbs::-webkit-scrollbar-track{background:rgba(0,0,0,.06);border-radius:999px;}
+#paneVideo .vthumbs::-webkit-scrollbar-thumb{background:#B9C0C5;border-radius:999px;}
+#paneVideo .vthumbs::-webkit-scrollbar-thumb:hover{background:#9AA3A9;}
+@supports not selector(::-webkit-scrollbar){#paneVideo .vthumbs{scrollbar-width:thin;scrollbar-color:#B9C0C5 rgba(0,0,0,.06);}}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3982,7 +3989,7 @@ ${known || '(nothing yet)'}`;
   const renderVideo = () => {
     const v = V(); if (!v) return;
     paneVideo.innerHTML = `
-      <div class="v7-sticky"><div class="vp" id="vp" tabindex="-1" aria-label="Video player"></div></div><div class="v7-scenes"><div class="v7-nav"><strong>Scenes</strong><span id="v7-count"></span><button class="pill" data-prev aria-label="Previous scene">‹</button><button class="pill" data-next aria-label="Next scene">›</button></div><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div></div><div id="vCard"></div>
+      <div class="v7-sticky"><div class="vp" id="vp" tabindex="-1" aria-label="Video player"></div></div><div class="v7-scenes"><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div></div><div id="vCard"></div>
       `;
     renderPlayer(); renderThumbs(); renderCard(true); renderMusic();
     const stickyStack=paneVideo.querySelector('.v7-scenes');
