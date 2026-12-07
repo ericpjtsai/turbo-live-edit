@@ -5724,15 +5724,12 @@ ${known || '(nothing yet)'}`;
   bar.insertBefore(pTabs, bar.querySelector('.v3-scriptbtn'));
   work.insertBefore(bar, card);
 
-  // Under the chat box: the AI disclaimer behind an info icon (left) and the credits pill (right)
+  // The credits move into the chat box; the AI disclaimer is removed
   const disc = $('.p-chat .p-disc'), credits = $('#credits');
   if (disc && credits) {
-    const foot = document.createElement('div'); foot.className = 'v3-chatfoot';
-    const text = disc.textContent.trim();
-    foot.innerHTML = `<span class="v3-info" tabindex="0" role="note" aria-label="${text}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v3.6" stroke-linecap="round"/><circle cx="8" cy="5.1" r=".6" fill="currentColor" stroke="none"/></svg><span class="tip" role="tooltip" aria-hidden="true">${text}</span></span>`;
-    disc.replaceWith(foot);
+    disc.remove();   // no disclaimer under the chat box
     const comp = $('.p-chat .p-composer');
-    (comp || foot).appendChild(credits);
+    if (comp) comp.appendChild(credits);
     const crBtn = credits.querySelector('#crBtn');
     crBtn.removeAttribute('title');
     crBtn.insertAdjacentHTML('beforeend', '<svg class="v3-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="7.5"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100" stroke-dasharray="0 100"/></svg><span class="v3-crtip" aria-hidden="true"></span>');
