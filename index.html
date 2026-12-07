@@ -1201,6 +1201,13 @@
 #paneVideo #vCard .v10-row .v10-editic:not(.on){opacity:0;}
 #paneVideo #vCard .v10-row:hover .v10-editic:not(.on),#paneVideo #vCard .v10-row:focus-within .v10-editic:not(.on){opacity:1;}
 #paneVideo #vCard .v10-row:hover .v10-editic:disabled{opacity:.4;}
+#paneVideo .v5-asset-notice{left:12px;right:auto;display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 9px;}
+#paneVideo .v5-asset-notice button{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;color:#fff;opacity:.75;}
+#paneVideo .v5-asset-notice button:hover{opacity:1;background:rgba(255,255,255,.15);}
+#paneVideo .v5-asset-notice button svg{width:8px;height:8px;}
+.p-tab-l{display:inline-flex;align-items:center;gap:8px;}
+.p-draft{height:20px;padding:0 7px;border:1px solid var(--brand);color:var(--brand);border-radius:999px;font-size:11px;line-height:18px;font-weight:500;}
+.p-draft[hidden]{display:none;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3932,9 +3939,9 @@ ${known || '(nothing yet)'}`;
       const kind=sc.kind||'clip';
       const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media v5-skeleton ${sc.state==='layout'?'layout':''} ${kind}">${sc.state==='layout'?`<div class="v5-layout-copy"><strong style="color:#fff;font-size:clamp(12px,2vw,24px)">${esc(sc.title)}</strong><i></i><i></i></div>${kind==='graphic'?'<div class="v5-layout-bars"><i></i><i></i><i></i></div>':'<div class="v5-media-slot"><span>Visual pending</span></div>'}`:''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
-      const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
+      const notice = !early && !v.finalizing && !v.noticeOff ? pendingSceneLabel(v, sc) : '';
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${media}${frozen}${notice?`<span class="v5-asset-notice">${notice}</span>`:''}${sc.state === 'first' ? '<span class="v2-stage-label">Scene structure ready · preparing audio…</span>' : sc.state === 'audio' ? '<span class="v2-stage-label">Audio preview · visuals pending</span>' : sc.state === 'layout' ? '<span class="v2-stage-label">Layout preview · visual assets pending</span>' : ''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${media}${frozen}${notice?`<span class="v5-asset-notice">${notice}<button type="button" data-closenotice aria-label="Dismiss">${XS}</button></span>`:''}${sc.state === 'first' ? '<span class="v2-stage-label">Scene structure ready · preparing audio…</span>' : sc.state === 'audio' ? '<span class="v2-stage-label">Audio preview · visuals pending</span>' : sc.state === 'layout' ? '<span class="v2-stage-label">Layout preview · visual assets pending</span>' : ''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>` : ''; 
@@ -3975,7 +3982,7 @@ ${known || '(nothing yet)'}`;
     return `<button type="button" role="listitem" class="vthumb${i === v.sel ? ' sel' : ''}${gen ? ' gen' : ''}${board ? ' board' : ''}${editing ? ' editing' : ''}" data-sc="${i}" aria-current="${i === v.sel}" title="${sceneName(i)}: ${esc(sc.title)}${pending ? ' · '+esc(pending) : ''}" aria-label="${sceneName(i)}: ${esc(sc.title)}${pending ? ', '+esc(pending) : ''}${editing ? ', editing' : ''}">
       <span class="vt-img">${img}${!v.demo && !first && ver.onscreen ? `<span class="vt-ost">${esc(ver.onscreen)}</span>` : ''}<span class="vt-num" aria-hidden="true">${i + 1}</span>${editing ? '<span class="vt-edit" aria-hidden="true">Editing</span>' : ''}<span class="vt-dur">${fmtT(sc.dur)}</span>${sc.state==='idle' && !v.finalizing ? `<span class="vt-editbtn" role="button" tabindex="-1" data-editthumb="${i}" aria-label="Edit ${sceneName(i)}" title="Edit ${sceneName(i)}">${WAND}</span>` : ''}</span></button>`;
   };
-  const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
+  const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!v.finalReady; const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
     const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=`${sceneName(v.sel)} of ${v.scenes.length}`;
     // Main action, at the right end of the tab bar (it never scrolls): Generate video → Rendering… → Download
     let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.createElement('div'); act.className = 'p-tabact'; }
@@ -4591,7 +4598,7 @@ ${known || '(nothing yet)'}`;
 
   // ── Steps: confirm → storyboard → generate ──
   const addVideoTab = () => {
-    if (!pTabs.querySelector('[data-tab="video"]')) pTabs.insertAdjacentHTML('beforeend', '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="video">Storyboard</button>');
+    if (!pTabs.querySelector('[data-tab="video"]')) pTabs.insertAdjacentHTML('beforeend', '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="video"><span class="p-tab-l">Storyboard<span class="p-draft">Draft</span></span></button>');
   };
   const beginPreview = async (v) => {
     v.status='preview'; v.finalReady=false; S.mode='video'; v.scenes.forEach(sc=>sc.state='first');
@@ -4664,6 +4671,7 @@ ${known || '(nothing yet)'}`;
       else if (v.legacy && !v.exporting) { v.menu = false; renderPlayer(); offerRegenerate(); }
       return;
     }
+    if (t.closest('[data-closenotice]')) { v.noticeOff = true; renderPlayer(); return; }
     if (t.closest('.vp-stage') && !v.finalizing) { setPlaying(!v.playing); return; }
     if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
