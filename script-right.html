@@ -4704,7 +4704,7 @@ ${known || '(nothing yet)'}`;
     pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pSubmit.hidden = !on;
     pDraft.hidden = dr == null;
     if (dr != null) { const sc = v.scenes[dr], src = sc.art?.img || sc.art?.poster, look = verOf(sc).look;
-      pDraft.innerHTML = `${src ? `<img src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="ep-ph"></span>'}<span class="pd-t">Edit ${sceneNo(dr)}</span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`; }
+      pDraft.innerHTML = `${src ? `<img src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="ep-ph"></span>'}<span class="pd-t" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Edit ${sceneNo(dr)}</span><span style="flex:1"></span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`; }
     if (!on) { if (v) v.pendEdit = null; pInput.placeholder = (v?.targets||[]).length ? 'Describe what to change…' : 'What would you like to change?'; pPending.innerHTML = ''; pRefresh(); return; }
     const ed = v.pendEdit;
     pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list"${list.length ? '' : ' hidden'}>${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}">${peThumb(p.i)}<span class="pe-t" title="${sceneNo(p.i)}: ${esc(p.text)}"><b>${p.i + 1}.</b>${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${dr == null ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Submit ${list.length} edit${list.length > 1 ? 's' : ''}</button></div>` : ''}`;
@@ -5004,7 +5004,7 @@ ${known || '(nothing yet)'}`;
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
     const i = +card.dataset.sc, sc = v.scenes[i];
     if (t.closest('[data-toggle]')) { v.open = !v.open; renderCard(true); return; }
-    if (t.closest('[data-editscene]')) { openEditPop(i, t.closest('[data-editscene]')); return; }
+    if (t.closest('[data-editscene]')) { setPlaying(false); v.solo = null; v.scriptSync = true; selectScene(i, { still: true }); renderPlayer(); openEditPop(i, t.closest('[data-editscene]')); return; }
     if (t.closest('[data-genscene]')) { const d = !!sc.draft; pUser(d ? `Generate ${sceneName(i)} with my edits` : `New take of ${sceneName(i)}`); regen(i, { take: !d, fromDraft: d }); return; }
     if (t.closest('[data-discard]')) { sc.draft = null; sc.hist = []; v.sugg = null; renderThumbs(); renderCard(true); return; }
     if (t.closest('[data-inline]')) { v.inline = t.closest('[data-inline]').dataset.inline; if (v.inline === 'onscreen') v.open = true; renderCard(true); return; }
