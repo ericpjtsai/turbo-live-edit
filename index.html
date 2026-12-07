@@ -1219,6 +1219,11 @@
 #paneVideo .v5-asset-notice.off .nx{pointer-events:none;}
 #paneVideo .v5-asset-notice.off .ni{cursor:pointer;}
 #paneVideo .v5-asset-notice.off:hover{background:#253139;}
+/* Loading state: a slow-moving warm gradient instead of status text */
+.vt-load{position:absolute;inset:0;display:block;background:linear-gradient(110deg,#fcf8f3 0%,#fde6d2 20%,#fff1e3 35%,#f9d9c4 50%,#fcf3ef 65%,#fde6d2 80%,#fcf8f3 100%);background-size:300% 100%;animation:vtLoad 2.6s ease-in-out infinite;}
+@keyframes vtLoad{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+#vp .vp-l .vp-media.vt-load{visibility:visible!important;opacity:1;}
+@media (prefers-reduced-motion:reduce){.vt-load{animation:none;}}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3949,7 +3954,7 @@ ${known || '(nothing yet)'}`;
       const ver = verOf(sc), F = FRAMES[ver.look.frame] || FRAMES[0];
       const early=['first','audio','layout'].includes(sc.state);
       const kind=sc.kind||'clip';
-      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media v5-skeleton ${sc.state==='layout'?'layout':''} ${kind}">${sc.state==='layout'?`<div class="v5-layout-copy"><strong style="color:#fff;font-size:clamp(12px,2vw,24px)">${esc(sc.title)}</strong><i></i><i></i></div>${kind==='graphic'?'<div class="v5-layout-bars"><i></i><i></i><i></i></div>':'<div class="v5-media-slot"><span>Visual pending</span></div>'}`:''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
+      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" aria-label="Loading scene"></div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
       const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
@@ -3986,7 +3991,7 @@ ${known || '(nothing yet)'}`;
     const v = V(), board = false, first = ['first','audio','layout'].includes(sc.state), gen = sc.state === 'gen';
     const ver = verOf(sc), src = sc.art.img || sc.art.poster;
     const img = board ? `<span class="vt-ph">${esc(sc.title)}</span>`
-      : first ? (sc.state==='layout'?`<span class="v8-layout-thumb"><b>${esc(sc.title)}</b><i></i><i></i><em></em></span>`:`<span class="vt-ph">${sc.state==='first'?'Preparing':'Audio ready'}</span>`)
+      : first ? `<span class="vt-load" aria-hidden="true"></span>`
       : `<img src="${src}" alt="" style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}">`;
     const pending = pendingSceneLabel(v, sc);
     // The number badge says which scene it is; what is still pending is in the tooltip and the label
