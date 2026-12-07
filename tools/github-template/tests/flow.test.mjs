@@ -69,13 +69,13 @@ for (const ai of ['none', 'sample', 'server']) for (const c of CASES) {
     await p.waitForSelector('#paneVideo .vthumb', { timeout: 12000 });
     const nScenes = await p.locator('#paneVideo .vthumb').count();
     r.check(`${tag} Confirm opens the live storyboard on a Storyboard tab`, await p.locator('.p-tab[data-tab="video"][aria-selected="true"]').count() === 1 && nScenes >= 3, `${nScenes} scenes`);
-    await p.waitForSelector('#vSummary [data-genvideo]:not([disabled])', { timeout: 40000 });
-    r.check(`${tag} every scene gets a preview`, (await p.locator('#vSummary').innerText()).includes('Ready for review') && (await p.locator('.p-bot').last().innerText()).includes('Your preview is ready'));
+    await p.waitForSelector('[data-genvideo]:not([disabled])', { timeout: 40000 });
+    r.check(`${tag} every scene gets a preview`, await p.evaluate(() => [...document.querySelectorAll('#paneVideo .vthumb')].every(t => t.querySelector('img'))) && (await p.locator('.p-bot').last().innerText()).includes('Your preview is ready'));
     if (ai !== 'none') r.check(`${tag} storyboard script comes from Claude`, (await p.locator('#vCard .v10-text').first().innerText()).includes('Claude script for scene 1'));
     texts.push(await p.evaluate(() => document.querySelector('#paneVideo').innerText));
-    await p.click('#vSummary [data-genvideo]');
+    await p.click('[data-genvideo]');
     await p.waitForFunction(() => [...document.querySelectorAll('.p-wrow .wr-t')].some(x => x.textContent === 'Video ready'), null, { timeout: 15000 });
-    r.check(`${tag} the video is generated`, (await p.locator('#vSummary').innerText()).startsWith('Video') && await p.locator('#vSummary [data-download]').count() === 1 && !(await p.locator('#vp [data-play]').isDisabled()));
+    r.check(`${tag} the video is generated`, (await p.getAttribute('#vp [data-download]', 'aria-disabled')) === null && await p.evaluate(() => document.querySelector('.p-tab[data-tab="video"] .p-draft').hidden) && !(await p.locator('#vp [data-play]').isDisabled()));
     if (first) {
       // Export state 1-1 (another export running) — the sample video only simulates Export, so it is checked here
       first = false;

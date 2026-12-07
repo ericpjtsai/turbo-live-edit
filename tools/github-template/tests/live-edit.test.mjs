@@ -1,6 +1,7 @@
 // The sample video (ABC Company payroll explainer, what the page opens on; also #live-edit):
-// a live storyboard that fills in scene by scene → review and edit scenes from the transcript or the chat (only the touched
-// scenes re-render, with Undo) → Generate video → Download / Export.
+// a live storyboard that fills in scene by scene → review the scenes from the player, the thumbnails and the script →
+// queue edits per scene (Edit scene → Add to edits → Submit) or ask in the chat (only the touched scenes re-render, with Undo)
+// → Generate video → Download / Export.
 // Runs without Claude (keyword fallback) and with a faked claude.ai `sample` capability.
 //   node tests/live-edit.test.mjs
 import { openPage, launch, reporter } from './harness.mjs';
@@ -11,11 +12,15 @@ const browser = await launch();
 const file = process.env.FILE || 'index.html';
 
 const thumbs = (p) => p.evaluate(() => [...document.querySelectorAll('#paneVideo .vthumb')].map(t => ({
-  gen: t.classList.contains('gen'), sel: t.classList.contains('sel'), img: !!t.querySelector('img'), pending: (t.title.split(' · ')[1] || ''), num: t.querySelector('.vt-num')?.textContent, label: !!t.querySelector('.vt-l, .vt-pending'), editing: t.classList.contains('editing') && !!t.querySelector('.vt-edit') })));
+  gen: t.classList.contains('gen'), sel: t.classList.contains('sel'), img: !!t.querySelector('img'), pending: (t.title.split(' · ')[1] || ''), num: t.querySelector('.vt-num')?.textContent, label: !!t.querySelector('.vt-l, .vt-pending'), editBtn: !!t.querySelector('[data-editthumb]') })));
 const send = async (p, text) => { await p.fill('#pInput', text); await p.press('#pInput', 'Enter'); };
 const lastBot = (p) => p.locator('.p-bot').last().innerText();
-const summary = (p) => p.locator('#vSummary').innerText().then(s => s.replace(/\s+/g, ' ').trim());
-const idle = (p, ms = 12000) => p.waitForFunction(() => !document.querySelector('.vthumb.gen') && !document.querySelector('.p-wrow.busy'), null, { timeout: ms });
+const gen = (p) => p.locator('[data-genvideo]');
+const time = (p) => p.locator('#vp .vp-time').textContent();
+const queue = (p) => p.locator('#pPending .pe-item .pe-t').allInnerTexts();
+const idle = (p, ms = 15000) => p.waitForFunction(() => !document.querySelector('.vthumb.gen') && !document.querySelector('.p-wrow.busy'), null, { timeout: ms });
+const rowDone = (p, text, timeout = 15000) => p.waitForFunction((t) => [...document.querySelectorAll('.p-wrow .wr-t')].some(x => x.textContent === t), text, { timeout });
+const editScene = async (p, i) => { await p.locator(`#vCard .v10-row[data-sc="${i}"]`).hover(); await p.click(`#vCard .v10-row[data-sc="${i}"] [data-editscene]`); await p.waitForTimeout(150); };
 
 for (const ai of ['none', 'sample']) {
   const tag = `[${ai}]`;
@@ -28,58 +33,98 @@ for (const ai of ['none', 'sample']) {
   await p.waitForTimeout(400);
 
   // Live storyboard
-  r.check(`${tag} opens on the Storyboard tab, not the start page`, await p.locator('.p-tab[data-tab="video"][aria-selected="true"]').textContent() === 'Storyboard' && !(await p.locator('#prompt').isVisible()));
+  r.check(`${tag} opens on the Storyboard tab, not the start page`, (await p.locator('.p-tab[data-tab="video"][aria-selected="true"]').textContent()).startsWith('Storyboard') && !(await p.locator('#prompt').isVisible()));
+  r.check(`${tag} the Storyboard tab is marked Draft`, await p.locator('.p-tab[data-tab="video"] .p-draft').isVisible() || await p.evaluate(() => !document.querySelector('.p-tab[data-tab="video"] .p-draft').hidden));
   r.check(`${tag} the chat shows the request and the confirmed brief`, (await p.locator('.p-user').first().innerText()).includes('ABC Company on payroll') && (await lastBot(p)).includes('Preparing your live storyboard'));
   let th = await thumbs(p);
-  r.check(`${tag} 15 scenes start as placeholders`, th.length === 15 && th.every(t => !t.img) && (await summary(p)).startsWith('Storyboard · 0/15 previews ready'), await summary(p));
-  r.check(`${tag} Generate video waits for every scene`, await p.locator('#vSummary [data-genvideo]').isDisabled());
-  r.check(`${tag} the player shows the stage of the scene`, (await p.locator('#vp .vp-l[data-l="0"] .v2-stage-label').textContent()).includes('preparing audio'));
-  r.check(`${tag} the player has the full length`, (await p.locator('#vp .vp-time').textContent()) === '0:00 / 2:15' && await p.locator('#vp .vp-seg').count() === 15);
-  await p.waitForFunction(() => /\d+\/15 previews ready/.test(document.querySelector('#vSummary')?.innerText || '') && !/ 0\/15/.test(document.querySelector('#vSummary').innerText), null, { timeout: 15000 });
-  r.check(`${tag} scenes fill in one by one`, /[1-9]\d?\/15 previews ready/.test(await summary(p)), await summary(p));
-  await p.waitForFunction(() => [...document.querySelectorAll('.p-wrow .wr-t')].some(x => x.textContent === 'Live preview ready'), null, { timeout: 40000 });
+  r.check(`${tag} 15 scenes start as placeholders`, th.length === 15 && th.every(t => !t.img));
+  r.check(`${tag} Generate video waits for every scene`, await gen(p).isDisabled() && /0 of 15 scenes ready/.test(await gen(p).getAttribute('title')), await gen(p).getAttribute('title'));
+  r.check(`${tag} no Edit buttons while the storyboard loads`, th.every(t => !t.editBtn) && await p.locator('#vCard [data-editscene]').count() === 0);
+  r.check(`${tag} the player has the full length`, (await time(p)) === '0:00 / 2:15' && await p.locator('#vp .vp-seg').count() === 15, await time(p));
+  r.check(`${tag} script rows show the scene number before the time loads`, (await p.locator('#vCard .v10-row[data-sc="0"] .v10-time').innerText()).trim() === '1');
+  await p.waitForFunction(() => { const t = [...document.querySelectorAll('#paneVideo .vthumb')]; const n = t.filter(x => x.querySelector('img')).length; return n > 0 && n < t.length; }, null, { timeout: 20000 });
+  r.check(`${tag} scenes fill in one by one`, true);
+  await rowDone(p, 'Live preview ready', 45000);
   th = await thumbs(p);
-  r.check(`${tag} the preview becomes ready for review`, (await summary(p)).startsWith('Storyboard · Ready for review') && !(await p.locator('#vSummary [data-genvideo]').isDisabled()) && th.every(t => t.img), await summary(p));
-  r.check(`${tag} it says what generation will still add`, (await summary(p)).includes('Animation, video footage and lip-sync will be completed during video generation.') && (await lastBot(p)).includes('Your preview is ready'));
+  r.check(`${tag} the preview becomes ready for review`, !(await gen(p).isDisabled()) && th.every(t => t.img) && (await lastBot(p)).includes('Your preview is ready'));
   r.check(`${tag} each scene's tooltip says what is still to come`, th[0].pending === 'Animation & lip-sync not generated' && th[1].pending === 'Animation not generated' && th[2].pending === 'Video footage not generated', th.slice(0, 3).map(t => t.pending).join(' | '));
   r.check(`${tag} thumbnails show a number badge, no text underneath`, th.every((t, k) => t.num === String(k + 1) && !t.label));
-  r.check(`${tag} the transcript lists every scene with its start time`, await p.locator('#vCard .v10-row').count() === 15 && (await p.locator('#vCard .v10-row[data-sc="1"] .v10-time').textContent()) === '0:10');
+  r.check(`${tag} the script lists every scene with its number and start time`, await p.locator('#vCard .v10-row').count() === 15 && (await p.locator('#vCard .v10-row[data-sc="1"] .v10-time').innerText()).replace(/\s+/g, '') === '2|0:10', await p.locator('#vCard .v10-row[data-sc="1"] .v10-time').innerText());
+  r.check(`${tag} Edit buttons come back once every scene is ready`, th.every(t => t.editBtn) && await p.locator('#vCard [data-editscene]').count() === 15);
+
+  // Script / Music tabs
+  await p.click('#vCard [data-cardtab="music"]'); await p.waitForTimeout(200);
+  r.check(`${tag} the Music tab shows the background track`, await p.locator('#vMusic .vm-name').isVisible() && (await p.locator('#vMusic .vm-name').innerText()).length > 0);
+  await p.click('#vCard [data-cardtab="script"]'); await p.waitForTimeout(200);
+  r.check(`${tag} …and Script brings the scenes back`, await p.locator('#v10ScriptList .v10-row').first().isVisible());
+
+  // Credits: the balance button opens its details
+  r.check(`${tag} the credit balance shows`, (await p.locator('#crBtn').innerText()).trim() === '1.5M' && await p.locator('#crPop').isHidden());
+  await p.click('#crBtn');
+  const cr = (await p.locator('#crPop').innerText()).replace(/\s+/g, ' ');
+  r.check(`${tag} clicking it shows the details`, await p.locator('#crPop').isVisible() && cr.includes('Turbo credit balance') && cr.includes('Available credits 1,500,000') && cr.includes('100% remaining') && cr.includes('Resets on Jan 1'), cr);
+  await p.keyboard.press('Escape');
+  r.check(`${tag} …Esc closes them`, await p.locator('#crPop').isHidden() && (await p.getAttribute('#crBtn', 'aria-expanded')) === 'false');
+  await p.click('#crBtn'); await p.mouse.click(5, 450);
+  r.check(`${tag} …so does a click elsewhere`, await p.locator('#crPop').isHidden());
 
   // Playback and picking scenes
   await p.click('#vp [data-play]'); await p.waitForTimeout(1300);
-  const tPlay = await p.locator('#vp .vp-time').textContent();
+  const tPlay = await time(p);
   await p.click('#vp [data-play]');
   r.check(`${tag} play moves the playhead`, /^0:0[1-2] \//.test(tPlay), tPlay);
-  await p.click('.vthumb[data-sc="2"]'); await p.waitForTimeout(200);
-  r.check(`${tag} clicking a thumbnail selects the scene and seeks to it`, (await p.locator('#v7-count').textContent()) === 'Scene 03 of 15' && (await p.locator('#vp .vp-time').textContent()).startsWith('0:23') && await p.locator('#vCard .v10-row.is-active[data-sc="2"]').count() === 1);
-  await p.click('#paneVideo [data-next]');
-  r.check(`${tag} › moves to the next scene`, (await p.locator('#v7-count').textContent()) === 'Scene 04 of 15');
-  await p.click('#vCard .v10-row[data-sc="5"] .v10-text'); await p.waitForTimeout(200);
-  r.check(`${tag} clicking a line of the transcript jumps to its scene`, (await p.locator('#v7-count').textContent()) === 'Scene 06 of 15' && await p.locator('#vCard .v10-row.is-active[data-sc="5"]').count() === 1);
+  await p.click('.vthumb[data-sc="2"]'); await p.waitForTimeout(250);
+  r.check(`${tag} clicking a thumbnail selects the scene and seeks to it`, (await thumbs(p))[2].sel && (await time(p)).startsWith('0:23') && await p.locator('#vCard .v10-row.is-active[data-sc="2"]').count() === 1, await time(p));
+  await p.click('#vCard .v10-row[data-sc="5"] .v10-text'); await p.waitForTimeout(250);
+  r.check(`${tag} clicking a line of the script jumps to its scene`, (await thumbs(p))[5].sel && await p.locator('#vCard .v10-row.is-active[data-sc="5"]').count() === 1);
 
-  // Edit scene → the scene is pinned to the composer; several scenes can be pinned
-  await p.locator('#vCard .v10-row[data-sc="2"]').hover(); await p.click('#vCard .v10-row[data-sc="2"] [data-editscene]');
-  r.check(`${tag} Edit scene pins the scene to the composer`, (await p.locator('#pCtx .ctx-chip').allInnerTexts()).map(s => s.trim()).join('|') === 'Scene 03' && (await p.getAttribute('#pInput', 'placeholder')) === 'Describe what to change…');
-  r.check(`${tag} …and marks it Editing`, (await thumbs(p))[2].editing && (await p.locator('#vCard .v10-row[data-sc="2"] [data-editscene]').textContent()) === 'Editing');
-  await p.locator('#vCard .v10-row[data-sc="4"]').hover(); await p.click('#vCard .v10-row[data-sc="4"] [data-editscene]');
-  r.check(`${tag} a second scene can be added`, (await p.locator('#pCtx .ctx-chip').allInnerTexts()).map(s => s.trim()).join('|') === 'Scene 03|Scene 05');
-  await p.click('#pCtx [data-unpin="4"]');
-  r.check(`${tag} a pinned scene can be removed`, (await p.locator('#pCtx .ctx-chip').count()) === 1);
+  // Edit scene → a small edit card in the chat; Add to edits queues it
+  await p.fill('#pInput', 'note for later');
+  await editScene(p, 2);
+  r.check(`${tag} Edit scene opens an edit for that scene in the chat`, await p.locator('#pDraft').isVisible() && (await p.locator('#pDraft .pd-t').innerText()).trim() === 'Scene 3' && (await p.getAttribute('#pInput', 'placeholder')) === 'Describe what to change in this scene…' && await p.evaluate(() => document.activeElement.id === 'pInput'));
+  r.check(`${tag} …selects that scene`, (await thumbs(p))[2].sel);
+  r.check(`${tag} …and starts empty, keeping what was typed in the chat`, (await p.inputValue('#pInput')) === '');
+  await p.fill('#pInput', 'Add more people to the office');
+  r.check(`${tag} the button reads Add to edits`, (await p.locator('#pSubmit').innerText()).trim() === 'Add to edits');
+  await p.click('#pSubmit'); await p.waitForTimeout(200);
+  r.check(`${tag} the edit joins the queue and the chat text comes back`, (await queue(p)).join('|') === 'Add more people to the office' && (await p.inputValue('#pInput')) === 'note for later' && await p.locator('#pDraft').isHidden(), `${(await queue(p)).join('|')} / “${await p.inputValue('#pInput')}”`);
+  r.check(`${tag} the queue counts its edits`, (await p.locator('#pPending .pe-head').innerText()).includes('1/10') && (await p.locator('#pPending [data-psubmit]').innerText()).trim() === 'Submit 1 edit', await p.locator('#pPending [data-psubmit]').innerText());
+  await editScene(p, 4); await p.fill('#pInput', 'Make it darker'); await p.click('#pSubmit'); await p.waitForTimeout(200);
+  r.check(`${tag} a second scene can be queued`, (await queue(p)).length === 2 && (await p.locator('#pPending [data-psubmit]').innerText()).trim() === 'Submit 2 edits');
+  await p.locator('#pPending .pe-item').nth(1).hover(); await p.click('#pPending [data-pedit="1"]'); await p.waitForTimeout(150);
+  r.check(`${tag} a queued edit can be changed (button reads Done)`, (await p.inputValue('#pInput')) === 'Make it darker' && (await p.locator('#pSubmit').innerText()).trim() === 'Done' && await p.locator('#pPending .pe-item.on').count() === 1);
+  await p.fill('#pInput', 'Make it much darker'); await p.click('#pSubmit'); await p.waitForTimeout(150);
+  r.check(`${tag} …and saved`, (await queue(p))[1] === 'Make it much darker' && (await p.inputValue('#pInput')) === 'note for later', `${(await queue(p)).join('|')} / “${await p.inputValue('#pInput')}”`);
+  await p.locator('#pPending .pe-item').nth(1).hover(); await p.click('#pPending [data-pdel="1"]'); await p.waitForTimeout(150);
+  r.check(`${tag} a queued edit can be removed`, (await queue(p)).length === 1);
+  await p.click('#pPending [data-petoggle]'); await p.waitForTimeout(500);
+  r.check(`${tag} the queue collapses`, await p.locator('#pPending.collapsed').count() === 1 && await p.evaluate(() => document.querySelector('#pPending .pe-inner').getBoundingClientRect().height < 2));
+  await p.click('#pPending [data-petoggle]'); await p.waitForTimeout(500);
 
-  // One scene: only that scene re-renders
-  await send(p, 'Add more people to the office'); await p.waitForTimeout(300);
+  // Submit: only the queued scene re-renders; the chat text stays
+  await p.click('#pPending [data-psubmit]'); await p.waitForTimeout(300);
   th = await thumbs(p);
-  r.check(`${tag} only the pinned scene regenerates`, th[2].gen && th.filter(t => t.gen).length === 1);
+  r.check(`${tag} Submit re-renders only the queued scene`, th[2].gen && th.filter(t => t.gen).length === 1 && await p.locator('#pPending').isHidden());
+  r.check(`${tag} …and leaves the chat text alone`, (await p.inputValue('#pInput')) === 'note for later', `“${await p.inputValue('#pInput')}”`);
   r.check(`${tag} a live “working on it” row appears`, (await p.locator('.p-wrow.busy .wr-t').last().textContent()).startsWith('Ok, working on it'));
   await idle(p);
   r.check(`${tag} Turbo says what it changed`, ai === 'none' ? (await p.locator('.p-bot').nth(-2).innerText()).includes('adding more people to the office in scene 03') : (await p.locator('.p-bot').nth(-2).innerText()).includes('Claude is changing scene 03'), await p.locator('.p-bot').nth(-2).innerText());
   r.check(`${tag} …and that the scene is updated, with Undo`, (await lastBot(p)).includes('Scene 03 is updated') && await p.locator('.p-bot').last().locator('[data-undo]').count() === 1);
-  if (ai === 'sample') r.check(`${tag} Claude’s rewrite reaches the transcript`, (await p.locator('#vCard .v10-row[data-sc="2"] .v10-text').innerText()).includes('Claude edit of scene 03'));
+  if (ai === 'sample') r.check(`${tag} Claude’s rewrite reaches the script`, (await p.locator('#vCard .v10-row[data-sc="2"] .v10-text').innerText()).includes('Claude edit of scene 03'));
   const before = await p.locator('#vCard .v10-row[data-sc="2"] .v10-text').innerText();
   await p.locator('.p-bot [data-undo]').last().click();
   r.check(`${tag} Undo brings back the earlier version`, (await lastBot(p)).includes('back to v1') && (ai === 'none' || (await p.locator('#vCard .v10-row[data-sc="2"] .v10-text').innerText()) !== before));
+  await p.fill('#pInput', '');
 
-  // Several scenes: Turbo asks to confirm the scope first
+  // While Turbo works on something, Submit waits
+  await editScene(p, 6); await p.fill('#pInput', 'Brighter'); await p.click('#pSubmit'); await p.waitForTimeout(150);
+  await send(p, 'make scene 1 darker'); await p.waitForTimeout(250);
+  r.check(`${tag} Submit is off while another request runs`, await p.locator('#pPending [data-psubmit]').isDisabled());
+  await idle(p);
+  r.check(`${tag} …and on again when it finishes`, !(await p.locator('#pPending [data-psubmit]').isDisabled()));
+  await p.locator('#pPending .pe-item').first().hover(); await p.click('#pPending [data-pdel="0"]'); await p.waitForTimeout(150);
+
+  // Several scenes from the chat: Turbo asks to confirm the scope first
   await send(p, 'make scenes 4 and 5 darker'); await p.waitForTimeout(500);
   r.check(`${tag} several scenes → Turbo lists them and asks to confirm`, (await lastBot(p)).includes('Please confirm the scope') && await p.locator('.p-bot').last().locator('.v2-plan-row').count() === 2);
   await p.locator('.p-bot').last().locator('[data-scope="cancel"]').click(); await p.waitForTimeout(200);
@@ -102,17 +147,35 @@ for (const ai of ['none', 'sample']) {
   // Music
   await send(p, 'make the music more energetic'); await p.waitForTimeout(700);
   r.check(`${tag} music changes from the chat without re-rendering scenes`, (await lastBot(p)).includes('Music changed to') && !(await thumbs(p)).some(t => t.gen));
+  await p.click('#vCard [data-cardtab="music"]'); await p.waitForTimeout(150);
+  r.check(`${tag} …and the Music tab shows the new track`, (await lastBot(p)).includes(await p.locator('#vMusic .vm-name').innerText()));
+  await p.click('#vMusic [data-musicedit]'); await p.waitForTimeout(150);
+  r.check(`${tag} the music pencil starts a request in the chat`, (await p.inputValue('#pInput')) === 'Change the background music to ' && await p.evaluate(() => document.activeElement.id === 'pInput'));
+  await p.fill('#pInput', ''); await p.click('#vCard [data-cardtab="script"]');
+
+  // Before generating: the player's ⋯ menu has Download and Export, both waiting for the video
+  await p.click('#vp [data-more]');
+  r.check(`${tag} before generating, Download and Export are greyed out`, (await p.getAttribute('#vp [data-download]', 'aria-disabled')) === 'true' && (await p.getAttribute('#vp [data-export]', 'aria-disabled')) === 'true');
+  await p.keyboard.press('Escape');
 
   // Generate the final video
-  r.check(`${tag} before generating there is no Export`, await p.evaluate(() => { document.querySelector('#vp [data-more]').click(); const ok = !document.querySelector('#vp [data-export]') && !!document.querySelector('#vp [data-boardexport]'); document.querySelector('#vp [data-more]').click(); return ok; }));
-  await p.click('#vSummary [data-genvideo]'); await p.waitForTimeout(300);
-  r.check(`${tag} Generate video renders the final video`, (await p.locator('#vp .vp-cover').innerText()).includes('Generating') && (await summary(p)).includes('Generating video…'));
-  await p.waitForFunction(() => [...document.querySelectorAll('.p-wrow .wr-t')].some(x => x.textContent === 'Video ready'), null, { timeout: 15000 });
+  await gen(p).click(); await p.waitForTimeout(300);
+  r.check(`${tag} Generate video renders the final video`, (await p.locator('#vp .vp-cover').innerText()).length > 0 && await gen(p).isDisabled() && (await gen(p).innerText()).includes('Generating'));
+  r.check(`${tag} …and the chat shows its progress`, (await p.locator('.p-user').last().innerText()).includes('Generate video') && await p.locator('.p-wrow.busy').count() >= 1);
+  await rowDone(p, 'Video ready');
   th = await thumbs(p);
-  r.check(`${tag} the video is ready: no pending labels, Download offered`, (await summary(p)).startsWith('Video') && th.every(t => !t.pending) && await p.locator('#vSummary [data-download]').count() === 1);
-  await p.click('#vSummary [data-download]');
-  await p.waitForFunction(() => [...document.querySelectorAll('.p-wrow .wr-t')].some(x => x.textContent === 'Source video downloaded'), null, { timeout: 5000 });
+  r.check(`${tag} the video is ready: no pending labels, no Draft`, th.every(t => !t.pending) && await p.evaluate(() => document.querySelector('.p-tab[data-tab="video"] .p-draft').hidden));
+  r.check(`${tag} Generate stays off while the video is up to date`, await gen(p).isDisabled());
+  await p.click('#vp [data-more]');
+  r.check(`${tag} Download is on`, (await p.getAttribute('#vp [data-download]', 'aria-disabled')) === null);
+  await p.click('#vp [data-download]');
+  await rowDone(p, 'Source video downloaded', 6000);
   r.check(`${tag} Download gives the source video`, true);
+
+  // An edit turns Generate on again
+  await editScene(p, 1); await p.fill('#pInput', 'Shorter title'); await p.click('#pSubmit'); await p.waitForTimeout(150);
+  await p.click('#pPending [data-psubmit]'); await idle(p);
+  r.check(`${tag} after an edit, Generate video turns on again`, !(await gen(p).isDisabled()));
 
   const text = await p.evaluate(() => document.querySelector('#project').innerText);
   r.check(`${tag} no undefined/null/template text`, !BAD.test(text), (text.match(BAD) || [])[0]);

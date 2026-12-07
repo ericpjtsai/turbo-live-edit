@@ -1294,6 +1294,8 @@
 #paneVideo .vt-editbtn{right:3px;bottom:3px;width:24px;height:24px;}
 #paneVideo .vt-editbtn svg{width:12px;height:12px;}
 @container (max-width:70px){#paneVideo .vt-dur{display:none;}#paneVideo .vt-num{min-width:14px;height:14px;line-height:14px;font-size:9px;padding:0 3px;}}
+/* small thumbnails: the edit button moves to the top-right corner so the middle of the thumbnail still selects the scene */
+@container (max-width:90px){#paneVideo .vt-editbtn{width:18px;height:18px;right:2px;top:2px;bottom:auto;}#paneVideo .vt-editbtn svg{width:11px;height:11px;}}
 #paneVideo #vCard .v10-text p{max-width:none;}
 /* Spacing: video → thumbnails 8px; thumbnails → "Script" 24px; "Script" → rows 8px */
 #paneVideo .v7-scenes{margin-top:-16px;padding:6px 0 4px;}
@@ -1516,6 +1518,23 @@
 .pe-item .pe-acts-bg{position:absolute;top:1px;bottom:1px;right:1px;width:96px;border-radius:0 11px 11px 0;background:linear-gradient(90deg,transparent,var(--peb,#fff) 32px);opacity:0;pointer-events:none;transition:opacity .2s cubic-bezier(.65,0,.35,1);}
 .pe-item:hover .pe-acts-bg,.pe-item:focus-within .pe-acts-bg{opacity:1;} .pe-item:hover{--peb:#F7F8F9;}
 @media (hover:none){.pe-item .pe-acts-bg{opacity:1;}}
+
+/* Turbo credits: balance pill (top right of the project) and its details */
+.cr{position:relative;flex:none;}
+.cr-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px;border-radius:9999px;background:#fff;box-shadow:inset 0 0 0 1px var(--slate-90);font-size:11px;line-height:17.6px;font-weight:400;color:var(--text-label);font-variant-numeric:tabular-nums;transition:background-color .2s ease,box-shadow .2s ease;}
+.cr-btn:hover{background:#F7F8F9;}
+.cr-btn[aria-expanded="true"]{background:var(--slate-95);box-shadow:inset 0 0 0 1px #C7CED2;}
+.cr-ic{display:block;width:16px;height:16px;flex:none;}
+.cr-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:302px;padding:8px 0;background:#fff;border-radius:8px;box-shadow:0 6px 12px rgba(0,0,0,.12),0 0 12px rgba(0,0,0,.08);overflow:hidden;cursor:default;}
+.cr-pop:not([hidden]){animation:crIn .2s cubic-bezier(.65,0,.35,1);}
+@keyframes crIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.cr-t{display:flex;align-items:center;min-height:40px;margin:0;padding:8px 16px;font-size:16px;line-height:24px;font-weight:500;color:var(--text-label);}
+.cr-sec{display:flex;flex-direction:column;gap:8px;padding:12px 16px;}
+.cr-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:12px;line-height:16px;font-weight:500;color:var(--text-label);}
+.cr-row b{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;font-weight:700;font-variant-numeric:tabular-nums;}
+.cr-row small{font-size:11px;line-height:17.6px;font-weight:400;}
+.cr-bar{height:8px;border-radius:9999px;background:var(--slate-95);overflow:hidden;}
+.cr-bar i{display:block;height:100%;border-radius:9999px 0 0 9999px;background:var(--text-label);}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:16px;padding-bottom:20px;}
@@ -1634,7 +1653,17 @@
     </section>
     <!-- Project view: shown after "Create video" -->
     <div class="project" id="project" hidden>
-      <header class="p-top"><div class="p-title" id="pTitle"></div></header>
+      <header class="p-top"><div class="p-title" id="pTitle"></div>
+        <div class="cr" id="credits">
+          <button type="button" class="cr-btn" id="crBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="crPop" aria-label="Turbo credits: 1,500,000 available" title="Turbo credits"><svg class="cr-ic" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="url(#crCoinA)"/><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.03634 4.02254C7.94296 3.97897 7.83242 3.99979 7.76097 4.0744C7.68952 4.14901 7.67284 4.26103 7.71942 4.35348C8.12109 5.20777 8.1522 6.18401 7.82007 7.05341C7.71354 7.33229 7.42413 7.52405 7.1427 7.42446C6.55851 7.21773 5.78357 6.82821 5.44214 7.34536C5.12751 7.82191 4.96722 8.39777 5.0056 8.99174C5.00596 10.6533 6.34315 12 7.99254 12C9.63255 11.9777 10.9567 10.6438 10.9788 8.99174C11.1756 6.86689 9.98585 4.85775 8.03634 4.02254Z"/><path fill="#EF8E38" d="M8.01672 1.87036C10.1073 1.87042 11.9683 2.84955 13.1691 4.37329C11.8125 3.12778 10.0035 2.36747 8.01672 2.36743C6.03116 2.36743 4.22268 3.12628 2.86633 4.37036C4.06724 2.84826 5.92743 1.87036 8.01672 1.87036Z"/><defs><linearGradient id="crCoinA" x1="8" y1=".667" x2="8" y2="15" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBC48"/><stop offset="1" stop-color="#DF5F27"/></linearGradient></defs></svg><span class="cr-amt">1.5M</span></button>
+          <div class="cr-pop" id="crPop" role="dialog" aria-labelledby="crTitle" hidden>
+            <h2 class="cr-t" id="crTitle">Turbo credit balance</h2>
+            <div class="cr-sec"><div class="cr-row"><span>Available credits</span><b><svg class="cr-ic" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="url(#crCoinB)"/><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.03634 4.02254C7.94296 3.97897 7.83242 3.99979 7.76097 4.0744C7.68952 4.14901 7.67284 4.26103 7.71942 4.35348C8.12109 5.20777 8.1522 6.18401 7.82007 7.05341C7.71354 7.33229 7.42413 7.52405 7.1427 7.42446C6.55851 7.21773 5.78357 6.82821 5.44214 7.34536C5.12751 7.82191 4.96722 8.39777 5.0056 8.99174C5.00596 10.6533 6.34315 12 7.99254 12C9.63255 11.9777 10.9567 10.6438 10.9788 8.99174C11.1756 6.86689 9.98585 4.85775 8.03634 4.02254Z"/><path fill="#EF8E38" d="M8.01672 1.87036C10.1073 1.87042 11.9683 2.84955 13.1691 4.37329C11.8125 3.12778 10.0035 2.36747 8.01672 2.36743C6.03116 2.36743 4.22268 3.12628 2.86633 4.37036C4.06724 2.84826 5.92743 1.87036 8.01672 1.87036Z"/><defs><linearGradient id="crCoinB" x1="8" y1=".667" x2="8" y2="15" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBC48"/><stop offset="1" stop-color="#DF5F27"/></linearGradient></defs></svg><span>1,500,000</span></b></div></div>
+            <div class="cr-sec"><div class="cr-row"><span>100% remaining</span><small>Resets on Jan 1</small></div>
+              <div class="cr-bar" role="progressbar" aria-label="Credits remaining" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i style="width:100%"></i></div></div>
+          </div>
+        </div>
+      </header>
       <div class="p-main">
         <aside class="p-chat" aria-label="Conversation">
           <div class="p-stream" id="pStream" aria-live="polite"></div>
@@ -1715,6 +1744,13 @@
   });
   $('#newChat').addEventListener('click', () => { if (location.hash === '#start') { reset(); prompt.focus(); } else openDemo(); });   // outside #start, "new" reopens a fresh sample video
   $('#searchBtn').addEventListener('click', () => toast('Search your videos (not wired in prototype)'));
+
+  // Turbo credits: the balance button opens its details (static numbers for now)
+  const crBtn = $('#crBtn'), crPop = $('#crPop');
+  const crOpen = (on) => { crPop.hidden = !on; crBtn.setAttribute('aria-expanded', on); };
+  crBtn.addEventListener('click', () => crOpen(crPop.hidden));
+  document.addEventListener('pointerdown', (e) => { if (!crPop.hidden && !e.target.closest('#credits')) crOpen(false); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !crPop.hidden) { crOpen(false); crBtn.focus(); } });
 
   // Textarea auto-grow + send state
   const files = [];

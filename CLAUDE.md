@@ -4,12 +4,14 @@
 - `index.html` holds everything: markup, CSS and one main `<script>` (the last `<script>` block). Edit it directly.
 - Preview clips are embedded as data URIs between `<!-- PRESET-MEDIA:START -->` and `<!-- PRESET-MEDIA:END -->`, and the sample video's source MP4, scene frames and stand-in art between `<!-- SCENE-MEDIA:START -->` and `<!-- SCENE-MEDIA:END -->`. Never hand-edit those blocks; change `presets/` or `scenes/` and run `python3 tools/inline_media.py`.
 - After Confirm, the "Video" section of the script runs the live storyboard, editing and final generation (see `tools/github-template/docs/ALGORITHMS.md` §7b). The page opens on the sample video (ABC Company payroll explainer) as a live storyboard; `#start` shows the original start page and full flow (the tests use it); `#older-video` opens it as a video made before Export was released.
+- Two layout variants are generated from `index.html`, never edited by hand: `script-right.html` (Version 2: script panel on the right) and `version-3.html` (Version 3: chat and script as cards on the surface, top bar with a view switcher). After any change to `index.html`, run `python3 tools/fork_v2.py && python3 tools/fork_v3.py`; if a patch no longer matches, the script stops with the text it could not find.
 - Claude prompts and their answer schemas live in one block between `// AI-PROMPTS:START` and `// AI-PROMPTS:END` (exported to `src/ai-prompts.js`).
 
 ## Check a change
 1. Syntax: extract the last `<script>` block and run `node --check` on it.
 2. Tests: `node tools/export_github.mjs`, then in `export/`: `npm install --omit=dev`, link Playwright if it is preinstalled globally, and `npm test` (runs `tests/*.test.mjs`; no API key needed — Claude is faked).
    - One-file build too: `npm run build:single && FILE=dist/turbo.html npm test`.
+   - The variants: copy `script-right.html` and `version-3.html` into `export/`, then `FILE=script-right.html npm test` and `FILE=version-3.html npm test` (`tests/v3-layout.test.mjs` only runs on Version 3).
 3. Keep the test files in `tools/github-template/tests/` up to date — `export/` is regenerated and overwritten.
 
 ## Claude (AI suggestions)
