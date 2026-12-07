@@ -1220,10 +1220,13 @@
 #paneVideo .v5-asset-notice.off .ni{cursor:pointer;}
 #paneVideo .v5-asset-notice.off:hover{background:#253139;}
 /* Loading state: a slow-moving warm gradient instead of status text */
-.vt-load{position:absolute;inset:0;display:block;background:linear-gradient(110deg,#fcf8f3 0%,#fde6d2 20%,#fff1e3 35%,#f9d9c4 50%,#fcf3ef 65%,#fde6d2 80%,#fcf8f3 100%);background-size:300% 100%;animation:vtLoad 2.6s ease-in-out infinite;}
-@keyframes vtLoad{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+.vt-load{position:absolute;inset:0;display:block;overflow:hidden;background:#fcf6f0;}
+.vt-load::before{content:'';position:absolute;top:0;bottom:0;left:0;width:200%;will-change:transform;
+  background:linear-gradient(90deg,#fcf5ee 0%,#fbe6d6 15%,#fde9dc 25%,#fcf5ee 40%,#fcf5ee 50%,#fbe6d6 65%,#fde9dc 75%,#fcf5ee 90%,#fcf5ee 100%);
+  animation:vtLoad 5s linear infinite;animation-delay:var(--ld,0s);}
+@keyframes vtLoad{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 #vp .vp-l .vp-media.vt-load{visibility:visible!important;opacity:1;}
-@media (prefers-reduced-motion:reduce){.vt-load{animation:none;}}
+@media (prefers-reduced-motion:reduce){.vt-load::before{animation:none;}}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3824,6 +3827,8 @@ ${known || '(nothing yet)'}`;
   const GEN_MS = 4200, FIRST_MS = 1100, FIRST_STEP = 450;   // simulated render times: one scene, first render
   const two = (n) => String(n).padStart(2, '0');
   const sceneName = (i) => `Scene ${two(i + 1)}`;
+  // Loading shimmer: every loader shares one clock, so re-renders never restart or jump the loop
+  const ldPhase = () => `-${((performance.now() / 1000) % 5).toFixed(3)}s`;
   const INFO_IC = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3ZM1.5 12C1.5 6.20101 6.20101 1.5 12 1.5C17.799 1.5 22.5 6.20101 22.5 12C22.5 17.799 17.799 22.5 12 22.5C6.20101 22.5 1.5 17.799 1.5 12Z"/><path d="M13.0263 7.38158C13.0263 7.9484 12.5668 8.4079 12 8.4079C11.4332 8.4079 10.9737 7.9484 10.9737 7.38158C10.9737 6.81476 11.4332 6.35526 12 6.35526C12.5668 6.35526 13.0263 6.81476 13.0263 7.38158Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M9.40283 10.4605C9.40283 10.0463 9.73862 9.71053 10.1528 9.71053H12.2055C12.6197 9.71053 12.9555 10.0463 12.9555 10.4605V17.6447C12.9555 18.059 12.6197 18.3947 12.2055 18.3947C11.7913 18.3947 11.4555 18.059 11.4555 17.6447V11.2105H10.1528C9.73862 11.2105 9.40283 10.8747 9.40283 10.4605Z"/></svg>';
   const WAND = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';
   const isMarked = (v, i) => (v?.targets||[]).includes(i) || !!(v?.pending||[]).some(p => p.i === i);
@@ -3954,7 +3959,7 @@ ${known || '(nothing yet)'}`;
       const ver = verOf(sc), F = FRAMES[ver.look.frame] || FRAMES[0];
       const early=['first','audio','layout'].includes(sc.state);
       const kind=sc.kind||'clip';
-      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" aria-label="Loading scene"></div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
+      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene"></div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
       const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
@@ -3991,7 +3996,7 @@ ${known || '(nothing yet)'}`;
     const v = V(), board = false, first = ['first','audio','layout'].includes(sc.state), gen = sc.state === 'gen';
     const ver = verOf(sc), src = sc.art.img || sc.art.poster;
     const img = board ? `<span class="vt-ph">${esc(sc.title)}</span>`
-      : first ? `<span class="vt-load" aria-hidden="true"></span>`
+      : first ? `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span>`
       : `<img src="${src}" alt="" style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}">`;
     const pending = pendingSceneLabel(v, sc);
     // The number badge says which scene it is; what is still pending is in the tooltip and the label
