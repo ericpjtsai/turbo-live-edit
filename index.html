@@ -1218,7 +1218,7 @@
 #paneVideo .v5-asset-notice.off .nt,#paneVideo .v5-asset-notice.off .nx{opacity:0;transition:opacity .12s;}
 #paneVideo .v5-asset-notice.off .nx{pointer-events:none;}
 #paneVideo .v5-asset-notice.off .ni{cursor:pointer;}
-#paneVideo .v5-asset-notice.off:hover{background:#253139;}
+#paneVideo .v5-asset-notice.off:hover{background:rgba(20,28,33,.6);}
 /* Loading state: a slow-moving warm gradient instead of status text */
 .vt-load{position:absolute;inset:0;display:block;overflow:hidden;background:#fcf6f0;}
 .vt-load::before{content:'';position:absolute;top:0;bottom:0;left:0;width:200%;will-change:transform;
@@ -1245,6 +1245,7 @@
 #vCard .v10-row{cursor:pointer;border-left:0;border-radius:12px;padding-left:15px;}
 #vCard .v10-row.is-active{border-left:0;border-bottom-color:transparent;}
 #vCard .v10-row:has(+ .v10-row.is-active){border-bottom-color:transparent;}
+#paneVideo .v5-asset-notice{background:rgba(20,28,33,.38);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);text-shadow:0 1px 2px rgba(0,0,0,.25);}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
