@@ -1188,13 +1188,11 @@
 .p-editbox.has-pending .p-composer .send-btn{display:none;}
 .p-composer.has-ctx .p-submit{grid-area:send;}
 .p-user .p-bubble{white-space:pre-line;}
-#paneVideo .vt-editbtn{position:absolute;z-index:3;right:6px;bottom:6px;height:32px;min-width:32px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transform:scale(.9);transition:opacity .15s,transform .15s,background .15s,color .15s;pointer-events:none;cursor:pointer;}
-#paneVideo .vt-editbtn svg{width:16px;height:16px;flex:none;}
-#paneVideo .vt-editbtn em{font-style:normal;font-size:13px;font-weight:500;max-width:0;overflow:hidden;transition:max-width .15s;}
-#paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb.hot .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;transform:none;pointer-events:auto;}
+#paneVideo .vt-editbtn{position:absolute;z-index:3;right:6px;bottom:6px;width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:#F5F6F8;border:1px solid #E3E6E8;color:#53656F;opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
+#paneVideo .vt-editbtn svg{width:16px;height:16px;}
+#paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb.hot .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
 #paneVideo .vthumb:hover .vt-dur,#paneVideo .vthumb.hot .vt-dur{opacity:0;}
-#paneVideo .vt-editbtn:hover{background:#fff;color:var(--text-strong,#1E2227);box-shadow:0 0 0 2px #7CC8F0;padding:0 10px;}
-#paneVideo .vt-editbtn:hover em{max-width:40px;}
+#paneVideo .vt-editbtn:hover{background:#ECEEF0;}
 #paneVideo .v10-editic{width:32px;height:32px;border-radius:999px;border:1px solid #E3E6E8;background:#F5F6F8;color:#53656F;display:grid;place-items:center;transition:opacity .15s,background .15s;}
 #paneVideo .v10-editic svg{width:16px;height:16px;}
 #paneVideo .v10-editic:hover{background:#ECEEF0;}
@@ -3975,7 +3973,7 @@ ${known || '(nothing yet)'}`;
     // The number badge says which scene it is; what is still pending is in the tooltip and the label
     const editing = isMarked(v,i);
     return `<button type="button" role="listitem" class="vthumb${i === v.sel ? ' sel' : ''}${gen ? ' gen' : ''}${board ? ' board' : ''}${editing ? ' editing' : ''}" data-sc="${i}" aria-current="${i === v.sel}" title="${sceneName(i)}: ${esc(sc.title)}${pending ? ' · '+esc(pending) : ''}" aria-label="${sceneName(i)}: ${esc(sc.title)}${pending ? ', '+esc(pending) : ''}${editing ? ', editing' : ''}">
-      <span class="vt-img">${img}${!v.demo && !first && ver.onscreen ? `<span class="vt-ost">${esc(ver.onscreen)}</span>` : ''}<span class="vt-num" aria-hidden="true">${i + 1}</span>${editing ? '<span class="vt-edit" aria-hidden="true">Editing</span>' : ''}<span class="vt-dur">${fmtT(sc.dur)}</span>${sc.state==='idle' && !v.finalizing ? `<span class="vt-editbtn" role="button" tabindex="-1" data-editthumb="${i}" aria-label="Edit ${sceneName(i)}" title="Edit ${sceneName(i)}">${WAND}<em>Edit</em></span>` : ''}</span></button>`;
+      <span class="vt-img">${img}${!v.demo && !first && ver.onscreen ? `<span class="vt-ost">${esc(ver.onscreen)}</span>` : ''}<span class="vt-num" aria-hidden="true">${i + 1}</span>${editing ? '<span class="vt-edit" aria-hidden="true">Editing</span>' : ''}<span class="vt-dur">${fmtT(sc.dur)}</span>${sc.state==='idle' && !v.finalizing ? `<span class="vt-editbtn" role="button" tabindex="-1" data-editthumb="${i}" aria-label="Edit ${sceneName(i)}" title="Edit ${sceneName(i)}">${WAND}</span>` : ''}</span></button>`;
   };
   const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
     const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=`${sceneName(v.sel)} of ${v.scenes.length}`;
