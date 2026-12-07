@@ -14,7 +14,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .project{background:transparent;}
 .project .p-top{display:none;}
 .project .p-main{padding:16px;overflow:hidden;}
-.project .p-chat{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-radius:16px;box-shadow:var(--shadow-4);overflow:clip;}
+.project .p-chat{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-radius:16px;box-shadow:none;overflow:clip;}
 .project .p-composer-wrap{background:transparent;}
 .project .p-work{position:relative;padding:0;flex-direction:column;min-width:0;}
 .project .p-card{position:static;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;}
@@ -141,7 +141,8 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 @media (min-width:901px){.project .v3-bar{height:36px;margin-top:17px;margin-bottom:3px;}}
 /* Colour, not shadow, sets the boxes apart: light grey cards, a plain white chat box */
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{box-shadow:none!important;}
-.project .p-chat .p-composer,.project .p-chat .p-composer:focus-within{background:var(--color-background-surface-subtle);border-color:transparent;box-shadow:none;}
+.project .p-chat .p-composer{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);box-shadow:none;}
+.project .p-chat .p-composer:focus-within{border-color:var(--color-border-hover);box-shadow:none;}
 </style></head>"""
 rep('</style></head>', css)
 
