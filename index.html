@@ -1434,7 +1434,7 @@
 .p-editbox.has-pending:not(.drafting) .p-composer{display:flex;border:1px solid var(--slate-90);border-radius:16px;box-shadow:var(--shadow-4);padding:16px;min-height:0;gap:12px;align-items:center;}
 .p-editbox.has-pending:not(.drafting) .p-composer textarea{padding:0;}
 .p-editbox.has-pending:not(.drafting) .p-composer .p-submit{display:none;}
-.p-editbox.has-pending:not(.drafting) .p-composer .send-btn{display:grid;}
+.p-editbox.has-pending:not(.drafting) .p-composer .send-btn:not(:disabled){display:grid;}
 .pe-cta{border-top:1px solid #E9ECEE;margin:4px -12px 0;padding:12px 12px 0;}
 .pe-send{width:100%;height:40px;border-radius:10px;background:#27323A;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;}
 .pe-send:hover{background:#1B2328;}
@@ -1453,6 +1453,13 @@
 .p-editbox.drafting.existing .p-composer,.p-editbox.drafting.existing .p-composer:focus-within{border-color:var(--slate-90);box-shadow:none;background:#fff;}
 .p-editbox.drafting:has(.p-pending:not([hidden])) .pd-head{border-top:1px solid #E9ECEE;margin:4px -12px 0;padding:12px 12px 0;}
 .pd-head{min-height:24px;}
+/* inset dividers inside the Edits card; ghost icon buttons (Turbo style) */
+.p-editbox.drafting:has(.p-pending:not([hidden])) .pd-head{margin:4px 0 0;padding:12px 0 0;}
+.pe-cta{margin:4px 0 0;padding:12px 0 0;}
+.pe-item button{border:0;background:transparent;border-radius:4px;width:28px;height:28px;color:var(--icon,#52636E);}
+.pe-item button:hover{background:#EEF1F3;color:#27323A;}
+.pe-item button svg{width:16px;height:16px;}
+.pe-item{gap:6px;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4018,7 +4025,7 @@ ${known || '(nothing yet)'}`;
     if (!text && !fileList.length) return;
     if (S.mode === 'generating' || (S.mode === 'board' && !S.video)) { toast('Turbo is still working. Try again in a moment.'); return; }
     if (S.paneEditing) return;   // the chat is locked while an item is edited on the right
-    if (!fileList.length && S.video && (V()?.pending?.length || V()?.pendDraft != null)) { pendingSend(); return; }
+    if (!fileList.length && S.video && (V()?.pendDraft != null || V()?.pendEdit != null)) { pendingSend(); return; }   // only while writing an edit; otherwise the message goes to the agent
     if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }
     if (S.mode === 'story' && fileList.length) {
       pInput.value = ''; pRefresh();
@@ -4687,10 +4694,10 @@ ${known || '(nothing yet)'}`;
       pDraft.innerHTML = `<span class="pd-t">${sceneNo(dr)}</span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`; }
     if (!on) { if (v) v.pendEdit = null; pInput.placeholder = (v?.targets||[]).length ? 'Describe what to change…' : 'What would you like to change?'; pPending.innerHTML = ''; pRefresh(); return; }
     const ed = v.pendEdit;
-    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list"${list.length ? '' : ' hidden'}>${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}">${peThumb(p.i)}<span class="pe-t" title="${sceneNo(p.i)}: ${esc(p.text)}"><b>${p.i + 1}.</b>${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${dr == null ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Submit ${list.length} edit${list.length > 1 ? 's' : ''}</button></div>` : ''}`;
+    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list"${list.length ? '' : ' hidden'}>${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}">${peThumb(p.i)}<span class="pe-t" title="${sceneNo(p.i)}: ${esc(p.text)}">${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${dr == null ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Submit ${list.length} edit${list.length > 1 ? 's' : ''}</button></div>` : ''}`;
     const lbl = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : 'Submit edits';
     pSubmit.textContent = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Done' : `Submit ${list.length > 1 ? `${list.length} edits` : 'edit'}`; pSubmit.removeAttribute('aria-label'); pSubmit.removeAttribute('title');
-    pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'Add additional comments';
+    pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'What would you like to change?';
     pRefresh();
   };
   pPending.addEventListener('click', e => {
@@ -4716,9 +4723,9 @@ ${known || '(nothing yet)'}`;
     if (v.finalizing) { toast('The final video is rendering. Please wait until it finishes.'); return; }
     const items = v.pending.slice();
     if (items.some(p => v.scenes[p.i].state !== 'idle')) { toast('Some of these scenes are still generating. Try again when they are ready.'); return; }
-    v.pending = []; pInput.value = ''; v.pendNote = ''; renderPending();
-    pUser(items.map(p => `${sceneNo(p.i)}: ${p.text}`).join('\n') + (text ? `\n\nNotes: ${text}` : ''));
-    await Promise.all(items.map(p => regen(p.i, { text: text ? `${p.text}. ${text}` : p.text, grouped: items.length > 1 })));
+    v.pending = []; renderPending();   // the chat input is separate: whatever is typed there stays
+    pUser(items.map(p => `${sceneNo(p.i)}: ${p.text}`).join('\n'));
+    await Promise.all(items.map(p => regen(p.i, { text: p.text, grouped: items.length > 1 })));
     if (alive(v) && items.length > 1) pBot(`<p>${items.map(p => sceneName(p.i)).join(', ')} updated. Other scenes remain unchanged.</p>`);
   };
 
