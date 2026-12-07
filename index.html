@@ -1246,6 +1246,9 @@
 #vCard .v10-row.is-active{border-left:0;border-bottom-color:transparent;}
 #vCard .v10-row:has(+ .v10-row.is-active){border-bottom-color:transparent;}
 #paneVideo .v5-asset-notice{background:rgba(20,28,33,.38);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);text-shadow:0 1px 2px rgba(0,0,0,.25);}
+#vCard .v10-row{grid-template-columns:minmax(0,1fr);}
+#vCard .v10-meta .v10-time{font-size:13px;line-height:20px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-muted,#6B737A);padding:0;min-width:0;}
+#vCard .v10-row.is-active .v10-meta .v10-time{color:var(--brand);}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4308,7 +4311,7 @@ ${known || '(nothing yet)'}`;
     list.addEventListener('pointerdown',e=>{if(e.clientX>=list.getBoundingClientRect().right-15)suspend();});
     list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${['first','audio'].includes(sc.state)?'—':fmtT(startOf(v,i))}</button><div><div class="v10-meta"><b>${sceneName(i)}</b>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="v10-editic${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${['first','audio'].includes(sc.state)?'—':fmtT(startOf(v,i))}</button>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="v10-editic${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
     }).join('');
     list.scrollTop=top;
   };
