@@ -1251,6 +1251,12 @@
 #vCard .v10-row.is-active .v10-meta .v10-time{color:var(--brand);}
 /* Script card: no bold anywhere */
 #vCard .v10-script-head,#vCard .v10-script-head *,#vCard .v10-row .v10-time,#vCard .v10-row .v10-meta b,#vCard .v10-row .v10-meta span,#vCard .v10-row .v10-text p,#vCard .v10-row.is-active .v10-text p{font-weight:400;}
+/* Storyboard content lines up with the tab bar's left and right edges (both inset 20px) */
+@media (min-width:901px){
+  .p-scroll:has(> #paneVideo:not([hidden])){padding-left:20px;padding-right:20px;}
+  #paneVideo{max-width:none;}
+  #paneVideo .v7-sticky::before,#paneVideo .v7-scenes::before{width:calc(100cqw + 40px);}
+}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
