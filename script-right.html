@@ -1480,6 +1480,11 @@
 .pe-head{min-height:20px;}
 .pe-tog{width:20px;height:20px;margin-right:-2px;}
 .pe-tog svg{width:14px;height:14px;}
+/* New scene edit: the whole Edits card is highlighted; the input keeps its normal look and focus style */
+.p-editbox.drafting:not(.existing){border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand),0 2px 10px rgba(0,0,0,.06);background:#FFF6F0;}
+.p-editbox.drafting:not(.existing) .p-composer{border-color:var(--slate-90);box-shadow:none;background:#fff;}
+.p-editbox.drafting:not(.existing) .p-composer:focus-within{border-color:#B8C3C9;box-shadow:none;background:#fff;}
+.p-editbox.drafting:not(.existing) .p-pending .pe-item{background:#fff;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:16px;padding-bottom:20px;}
