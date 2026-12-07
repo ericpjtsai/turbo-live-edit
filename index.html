@@ -1460,6 +1460,13 @@
 .pe-item button:hover{background:#EEF1F3;color:#27323A;}
 .pe-item button svg{width:16px;height:16px;}
 .pe-item{gap:6px;}
+.pe-head{align-items:center;gap:8px;}
+.pe-head b{margin-right:auto;}
+.pe-tog{width:24px;height:24px;margin-right:-4px;border-radius:4px;display:grid;place-items:center;color:#53656F;flex:none;}
+.pe-tog:hover{background:#EEF1F3;}
+.pe-tog svg{width:16px;height:16px;}
+.p-pending.collapsed .pe-list,.p-pending.collapsed .pe-cta{display:none;}
+.pe-send:disabled{background:#E9ECEE;color:#9AA1A7;cursor:default;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4685,21 +4692,27 @@ ${known || '(nothing yet)'}`;
   };
   const pDraft = $('#pDraft');
   pDraft.addEventListener('click', e => { if (e.target.closest('[data-pdclose]')) { cancelDraft(); pInput.focus(); } });
+  const PE_COLLAPSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22.0298 1.9699C22.3226 2.26278 22.3226 2.73763 22.0298 3.0305L16.2317 8.82858L21.1276 8.82858C21.5417 8.82858 21.8775 9.16435 21.8775 9.57854C21.8775 9.99273 21.5417 10.3285 21.1276 10.3285L14.4226 10.3285C14.2237 10.3285 14.0329 10.2495 13.8923 10.1088C13.7517 9.96819 13.6726 9.77744 13.6726 9.57854L13.6726 2.87358C13.6726 2.45939 14.0084 2.12363 14.4226 2.12363C14.8368 2.12363 15.1726 2.45939 15.1726 2.87358L15.1726 7.76652L20.9692 1.9699C21.262 1.67702 21.7369 1.67702 22.0298 1.9699ZM2.12241 14.4203C2.12241 14.0061 2.45818 13.6704 2.87237 13.6704H9.57732C9.99151 13.6704 10.3273 14.0061 10.3273 14.4203V21.1253C10.3273 21.5395 9.99151 21.8752 9.57732 21.8752C9.16313 21.8752 8.82736 21.5395 8.82736 21.1253V16.2324L3.03075 22.029C2.73787 22.3218 2.26302 22.3218 1.97015 22.029C1.67727 21.7361 1.67727 21.2612 1.97015 20.9684L7.76822 15.1703H2.87237C2.45818 15.1703 2.12241 14.8345 2.12241 14.4203Z"/></svg>', PE_EXPAND = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M2.50041 13.2495C2.9146 13.2495 3.25038 13.5852 3.2504 13.9994L3.25068 19.6882L9.46973 13.4691C9.7626 13.1763 10.2374 13.1763 10.5303 13.4691C10.8232 13.762 10.8232 14.2369 10.5303 14.5297L4.31152 20.7486L9.99901 20.7481C10.4132 20.7481 10.749 21.0838 10.749 21.498C10.7491 21.9122 10.4133 22.248 9.99913 22.248L2.50087 22.2486C2.30197 22.2486 2.1112 22.1696 1.97055 22.029C1.82989 21.8884 1.75086 21.6976 1.75086 21.4987L1.75049 13.9995C1.75047 13.5853 2.08622 13.2495 2.50041 13.2495Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M21.4994 10.7493C21.0852 10.7493 20.7494 10.4135 20.7494 9.99933L20.7491 4.31055L14.5301 10.5296C14.2372 10.8225 13.7624 10.8225 13.4695 10.5296C13.1766 10.2367 13.1766 9.76187 13.4695 9.46899L19.6883 3.25018L14.0008 3.25063C13.5866 3.25066 13.2508 2.91492 13.2508 2.50073C13.2508 2.08654 13.5865 1.75075 14.0007 1.75071L21.499 1.75012C21.6979 1.75011 21.8886 1.82911 22.0293 1.96975C22.1699 2.11038 22.249 2.30114 22.249 2.50004L22.2493 9.99926C22.2494 10.4134 21.9136 10.7492 21.4994 10.7493Z"/></svg>';
   const peThumb = (i) => { const sc = V()?.scenes[i]; const src = sc?.art?.img || sc?.art?.poster, look = sc ? verOf(sc).look : null; return src ? `<img class="pe-img" src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : ''; };
   const renderPending = () => {
     const v = V(), list = v?.pending || [], dr = v?.pendDraft ?? (v?.pendEdit != null ? list[v.pendEdit]?.i : null), on = list.length > 0 || dr != null;
-    pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pEditBox.classList.toggle('existing', dr != null && v?.pendDraft == null); pPending.hidden = !list.length; pSubmit.hidden = !on;
+    pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pPending.classList.toggle('collapsed', !!v?.pendCollapsed && dr == null); pEditBox.classList.toggle('existing', dr != null && v?.pendDraft == null); pPending.hidden = !list.length; pSubmit.hidden = !on;
     pDraft.hidden = v?.pendDraft == null;   // a new edit gets a small scene label; editing a queued one just highlights that item
     if (dr != null) { const sc = v.scenes[dr], src = sc.art?.img || sc.art?.poster, look = verOf(sc).look;
       pDraft.innerHTML = `<span class="pd-t">${sceneNo(dr)}</span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`; }
     if (!on) { if (v) v.pendEdit = null; pInput.placeholder = (v?.targets||[]).length ? 'Describe what to change…' : 'What would you like to change?'; pPending.innerHTML = ''; pRefresh(); return; }
     const ed = v.pendEdit;
-    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list"${list.length ? '' : ' hidden'}>${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}">${peThumb(p.i)}<span class="pe-t" title="${sceneNo(p.i)}: ${esc(p.text)}">${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${dr == null ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Submit ${list.length} edit${list.length > 1 ? 's' : ''}</button></div>` : ''}`;
+    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span>${dr == null ? `<button type="button" class="pe-tog" data-petoggle aria-expanded="${!v.pendCollapsed}" aria-label="${v.pendCollapsed ? 'Expand edits' : 'Collapse edits'}" title="${v.pendCollapsed ? 'Expand' : 'Collapse'}">${v.pendCollapsed ? PE_EXPAND : PE_COLLAPSE}</button>` : ''}</div><div class="pe-list"${list.length ? '' : ' hidden'}>${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}">${peThumb(p.i)}<span class="pe-t" title="${sceneNo(p.i)}: ${esc(p.text)}">${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${dr == null ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit>Submit ${list.length} edit${list.length > 1 ? 's' : ''}</button></div>` : ''}`;
     const lbl = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : 'Submit edits';
     pSubmit.textContent = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Done' : `Submit ${list.length > 1 ? `${list.length} edits` : 'edit'}`; pSubmit.removeAttribute('aria-label'); pSubmit.removeAttribute('title');
     pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'What would you like to change?';
+    pendBusy();
     pRefresh();
   };
+  // Submit waits while Turbo is working on something else (a chat prompt, an edit, the final render)
+  const pendBusy = () => { const b = pPending.querySelector('[data-psubmit]'); if (!b) return; const v = V();
+    const busy = !!pStream.querySelector('.p-wrow.busy') || !!v?.finalizing || !!v?.scenes?.some(sc => sc.state !== 'idle');
+    b.disabled = busy; b.title = busy ? 'Turbo is working on another request. Submit when it finishes.' : ''; };
   pPending.addEventListener('click', e => {
     const v = V(); if (!v) return;
     const ed = e.target.closest('[data-pedit]'), del = e.target.closest('[data-pdel]');
@@ -4710,7 +4723,8 @@ ${known || '(nothing yet)'}`;
       if (sc0 != null) { showTab('video'); setPlaying(false); v.solo = null; selectScene(sc0, { still: true }); renderPlayer(); pScroll?.scrollTo({ top: 0, behavior: 'smooth' }); }
     }
     if (ed) { const k = +ed.dataset.pedit; if (v.pendEdit == null && v.pendDraft == null) v.pendNote = pInput.value; v.pendDraft = null; v.pendEdit = k; pInput.value = v.pending[k].text; renderPending(); pInput.focus(); return; }
-    if (e.target.closest('[data-psubmit]')) { pendingSend(); return; }
+    if (e.target.closest('[data-petoggle]')) { v.pendCollapsed = !v.pendCollapsed; renderPending(); pPending.querySelector('[data-petoggle]')?.focus(); return; }
+    if (e.target.closest('[data-psubmit]')) { if (!e.target.closest('[data-psubmit]').disabled) pendingSend(); return; }
     if (del) { v.pending.splice(+del.dataset.pdel, 1); renderPending(); renderThumbs(); renderCard(true); }
   });
   pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' && (v?.pendEdit != null || v?.pendDraft != null)) { e.preventDefault(); cancelDraft(); } });
@@ -4734,10 +4748,10 @@ ${known || '(nothing yet)'}`;
     const el = document.createElement('div'); el.className = 'p-wrow busy'; el.setAttribute('role', 'status');
     el.innerHTML = `<span class="wr-ic">${SPARK}</span><span class="wr-t"></span><span aria-hidden="true">•</span><span class="wr-s">0s</span>`;
     el.querySelector('.wr-t').textContent = label;
-    pStream.appendChild(el); pScrollDown();
+    pStream.appendChild(el); pScrollDown(); pendBusy();
     const t0 = Date.now(), sec = el.querySelector('.wr-s');
     const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); sec.textContent = `${Math.round((Date.now() - t0) / 1000)}s`; }, 250);
-    return { set: (text) => { el.querySelector('.wr-t').textContent = text; }, done: (text) => { clearInterval(iv); el.classList.remove('busy'); el.classList.add('done'); el.querySelector('.wr-ic').innerHTML = CHECK; el.querySelector('.wr-t').textContent = text; sec.textContent = `${Math.max(1, Math.round((Date.now() - t0) / 1000))}s`; } };
+    return { set: (text) => { el.querySelector('.wr-t').textContent = text; }, done: (text) => { clearInterval(iv); el.classList.remove('busy'); el.classList.add('done'); el.querySelector('.wr-ic').innerHTML = CHECK; el.querySelector('.wr-t').textContent = text; sec.textContent = `${Math.max(1, Math.round((Date.now() - t0) / 1000))}s`; setTimeout(pendBusy); } };
   };
   const linkHTML = (label, attrs) => `<button type="button" class="p-link" ${attrs}>${esc(label)}${ARROW}</button>`;
   pStream.addEventListener('click', (e) => {
