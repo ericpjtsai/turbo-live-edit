@@ -1327,6 +1327,13 @@
 .pe-item.on i{font-style:normal;font-size:12px;}
 .p-composer .p-submit{font-size:13px;font-weight:500;background:var(--brand);}
 .p-composer .p-submit:disabled{background:#E3E6E8;color:#9AA1A7;}
+.pe-item{cursor:pointer;}
+.pe-item:hover:not(.on){background:#F7F8F9;}
+/* Submit = round arrow button */
+.p-composer .p-submit{width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;background:#27323A;color:#fff;}
+.p-composer .p-submit svg{width:18px;height:18px;}
+.p-composer .p-submit:hover:not(:disabled){background:#1B2328;}
+.p-composer .p-submit:disabled{background:#E3E6E8;color:#9AA1A7;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:20px;padding-bottom:20px;}
@@ -1463,7 +1470,7 @@
               <button type="button" class="send-btn" id="pSend" aria-label="Send" title="Send" disabled>
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
               </button>
-              <button type="button" class="p-submit" id="pSubmit" hidden disabled>Submit</button>
+              <button type="button" class="p-submit" id="pSubmit" hidden disabled aria-label="Submit edits" title="Submit edits"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
             </div>
             </div>
             <p class="p-disc">AI can make mistakes, please check responses.</p>
@@ -4579,16 +4586,22 @@ ${known || '(nothing yet)'}`;
   const renderPending = () => {
     const v = V(), list = v?.pending || [], on = list.length > 0;
     pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pSubmit.hidden = !on;
-    if (!on) { if (v) v.pendEdit = null; pSubmit.textContent = 'Submit'; pInput.placeholder = (v?.targets||[]).length ? 'Describe what to change…' : 'What would you like to change?'; pPending.innerHTML = ''; pRefresh(); return; }
+    if (!on) { if (v) v.pendEdit = null; pInput.placeholder = (v?.targets||[]).length ? 'Describe what to change…' : 'What would you like to change?'; pPending.innerHTML = ''; pRefresh(); return; }
     const ed = v.pendEdit;
-    pPending.innerHTML = `<div class="pe-head"><b>Pending Video Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list">${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}"><span class="pe-t" title="${esc(p.text)}"><b>${sceneNo(p.i)}</b>${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>`;
-    pSubmit.textContent = ed != null ? 'Update' : 'Submit';
-    pInput.placeholder = ed != null ? 'Describe what to change…' : 'Add notes or media…';
+    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list">${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}"><span class="pe-t" title="${esc(p.text)}"><b>${sceneNo(p.i)}</b>${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>`;
+    pSubmit.setAttribute('aria-label', ed != null ? 'Update edit' : 'Submit edits'); pSubmit.title = ed != null ? 'Update edit' : 'Submit edits';
+    pInput.placeholder = ed != null ? 'Describe what to change…' : 'Add additional comments';
     pRefresh();
   };
   pPending.addEventListener('click', e => {
     const v = V(); if (!v) return;
     const ed = e.target.closest('[data-pedit]'), del = e.target.closest('[data-pdel]');
+    // Any click on an item (except delete) shows its scene: storyboard scrolled to the top, that scene selected
+    const item = e.target.closest('.pe-item');
+    if (item && !del) {
+      const k0 = ed ? +ed.dataset.pedit : [...pPending.querySelectorAll('.pe-item')].indexOf(item), sc0 = v.pending[k0]?.i;
+      if (sc0 != null) { showTab('video'); setPlaying(false); v.solo = null; selectScene(sc0, { still: true }); renderPlayer(); pScroll?.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }
     if (ed) { const k = +ed.dataset.pedit; if (v.pendEdit == null) v.pendNote = pInput.value; v.pendEdit = k; pInput.value = v.pending[k].text; renderPending(); pInput.focus(); return; }
     if (del) { v.pending.splice(+del.dataset.pdel, 1); renderPending(); renderThumbs(); renderCard(true); }
   });
