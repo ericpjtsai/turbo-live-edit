@@ -13,7 +13,7 @@ All prompts and their answer schemas are in **`src/ai-prompts.js`**. The browser
 | `revise` | The user types feedback on a draft | `{ full }` |
 | `scenes` | Brief confirmed: one scene per timed beat | `{ scenes: [{ script, onscreen, imagePrompt }] }` |
 | `editScene` | A change to one generated scene | `{ reply, script, onscreen, imagePrompt, looks: [...] }` (`looks` from a fixed list the player can show) |
-| `rewriteScript` | A rewrite chip or the selection toolbar in the script editor: rewrite the whole script or the selected words | `{ text }` (keeps `[pause Xs]` and `*emphasis*` marks where they still fit) |
+| `rewriteScript` | The script editor's rewrites (not shown in the current layout; see ALGORITHMS §7b) | `{ text }` (keeps `[pause Xs]` and `*emphasis*` marks where they still fit) |
 
 Every prompt includes the video context from `briefContext()` in `src/app.js` (the sample video passes only its request instead): the request, video type, audience, goal, tone, length, format, language and subtitles, preset, scene, character, the planned beats (including must-include items), source links and the story answers so far. The `directions` task also gets a per-question `guide`.
 

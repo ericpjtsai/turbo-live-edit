@@ -12,6 +12,7 @@ const CASES = [
 const r = reporter('Full flow');
 const browser = await launch();
 
+let first = true;   // the export checks run once
 for (const ai of ['none', 'sample', 'server']) for (const c of CASES) {
   const tag = `[${ai}] ${c.prompt}:`;
   const { page: p, errors } = await openPage(browser, { ai, file: process.env.FILE || 'index.html' });
@@ -64,15 +65,33 @@ for (const ai of ['none', 'sample', 'server']) for (const c of CASES) {
   if (confirm) {
     await p.locator('[data-proceed]').last().click(); await p.waitForTimeout(700);
     r.check(`${tag} confirmed brief is read-only`, await p.evaluate(() => document.querySelector('#paneBrief').classList.contains('readonly')));
-    // Confirm → storyboard on the new Video tab → generate → finished video
-    await p.waitForSelector('.p-bot [data-genvideo]', { timeout: 12000 });
+    // Confirm → live storyboard on the new Storyboard tab → Generate video → finished video
+    await p.waitForSelector('#paneVideo .vthumb', { timeout: 12000 });
     const nScenes = await p.locator('#paneVideo .vthumb').count();
-    r.check(`${tag} Confirm opens the storyboard on a Video tab`, await p.locator('.p-tab[data-tab="video"][aria-selected="true"]').count() === 1 && nScenes >= 3, `${nScenes} scenes`);
-    if (ai !== 'none') r.check(`${tag} storyboard script comes from Claude`, (await p.locator('#vCard .sc-script').first().textContent()).includes('Claude script for scene 1'));
+    r.check(`${tag} Confirm opens the live storyboard on a Storyboard tab`, await p.locator('.p-tab[data-tab="video"][aria-selected="true"]').count() === 1 && nScenes >= 3, `${nScenes} scenes`);
+    await p.waitForSelector('#vSummary [data-genvideo]:not([disabled])', { timeout: 40000 });
+    r.check(`${tag} every scene gets a preview`, (await p.locator('#vSummary').innerText()).includes('Ready for review') && (await p.locator('.p-bot').last().innerText()).includes('Your preview is ready'));
+    if (ai !== 'none') r.check(`${tag} storyboard script comes from Claude`, (await p.locator('#vCard .v10-text').first().innerText()).includes('Claude script for scene 1'));
     texts.push(await p.evaluate(() => document.querySelector('#paneVideo').innerText));
-    await p.locator('.p-bot [data-genvideo]').click();
-    await p.waitForFunction(() => !document.querySelector('#vp .vp-cover') && !!document.querySelector('#vp [data-play]:not([disabled])'), null, { timeout: 15000 });
-    r.check(`${tag} the video is generated`, (await p.locator('.p-bot').last().textContent()).includes('The video you requested is done'));
+    await p.click('#vSummary [data-genvideo]');
+    await p.waitForFunction(() => [...document.querySelectorAll('.p-wrow .wr-t')].some(x => x.textContent === 'Video ready'), null, { timeout: 15000 });
+    r.check(`${tag} the video is generated`, (await p.locator('#vSummary').innerText()).startsWith('Video') && await p.locator('#vSummary [data-download]').count() === 1 && !(await p.locator('#vp [data-play]').isDisabled()));
+    if (first) {
+      // Export state 1-1 (another export running) — the sample video only simulates Export, so it is checked here
+      first = false;
+      await p.click('#vp [data-more]'); await p.click('#vp [data-export]');
+      r.check(`${tag} Export to Vyond Studio starts an export`, (await p.locator('.p-wrow.busy .wr-t').last().textContent()).includes('Exporting to Vyond Studio'));
+      await p.click('#vp [data-more]');
+      r.check(`${tag} while it runs, Export is greyed out`, (await p.getAttribute('#vp [data-export]', 'aria-disabled')) === 'true');
+      await p.hover('#vp [data-export]'); await p.waitForTimeout(250);
+      r.check(`${tag} …hover shows “Currently exporting video, try again later”`, (await p.locator('#vp .vm-tip').textContent()) === 'Currently exporting video, try again later'
+        && await p.evaluate(() => getComputedStyle(document.querySelector('#vp .vm-tip')).opacity === '1'));
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => [...document.querySelectorAll('.p-wrow .wr-t')].some(x => x.textContent === 'Exported to Vyond Studio'), null, { timeout: 12000 });
+      await p.click('#vp [data-more]');
+      r.check(`${tag} after the export, Export is on again`, (await p.getAttribute('#vp [data-export]', 'aria-disabled')) === null);
+      await p.keyboard.press('Escape');
+    }
     texts.push(await p.evaluate(() => document.querySelector('#paneVideo').innerText));
   }
   const bad = texts.filter(t => BAD.test(t));

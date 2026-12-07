@@ -26,7 +26,7 @@ const client = hasCredentials ? new Anthropic() : null;
 
 const MAX_PROMPT = 8000;   // the prompts are short; this keeps the endpoint from being used as a general proxy
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.md': 'text/markdown' };
-const PUBLIC = [/^\/index\.html$/, /^\/src\/[\w.-]+\.(js|css)$/, /^\/presets\/[\w.-]+\.(mp4|jpg|png)$/, /^\/scenes\/[\w.-]+\.(jpg|png)$/];
+const PUBLIC = [/^\/index\.html$/, /^\/src\/[\w.-]+\.(js|css)$/, /^\/presets\/[\w.-]+\.(mp4|jpg|png)$/, /^\/scenes\/[\w.-]+\.(jpg|png|mp4)$/];
 
 const send = (res, status, body, type = 'application/json') => {
   res.writeHead(status, { 'Content-Type': type });
