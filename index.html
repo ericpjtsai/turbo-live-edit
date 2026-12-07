@@ -1265,6 +1265,12 @@
 /* Script row edit icon: no fade (rows re-render while scenes load, which made it blink); hidden while its scene is loading */
 #vCard .v10-actions,#paneVideo .v10-editic{transition:none;}
 #paneVideo #vCard .v10-editic:disabled{visibility:hidden;}
+/* Script rows: time sits right above its text; clear gaps between rows */
+#paneVideo #vCard .v10-row{position:relative;padding:14px 56px 14px 16px;border-bottom:0;}
+#paneVideo #vCard .v10-row+.v10-row{margin-top:8px;}
+#paneVideo #vCard .v10-meta{min-height:0;margin-bottom:2px;}
+#paneVideo #vCard .v10-actions{position:absolute;top:10px;right:10px;margin:0;}
+#paneVideo #vCard .v10-text p{line-height:1.65;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
