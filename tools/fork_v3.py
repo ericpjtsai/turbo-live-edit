@@ -87,7 +87,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project .p-main{padding:8px;gap:8px;overflow:visible;}
   .project .p-chat{width:auto;}
   .project .v3-bar{padding:0 4px;}
-  .project .p-composer-wrap{background:var(--color-background-surface-hover);border-radius:0 0 15px 15px;}   /* sticky under the chat: hide the messages behind it */
+  .project .p-composer-wrap{background:var(--color-background-surface);border-radius:0 0 15px 15px;}   /* sticky under the chat: hide the messages behind it */
   .project .p-scroll,.project .p-scroll:has(> #paneVideo:not([hidden])){padding:4px 8px 24px!important;}
   .project #paneVideo #vCard{background:var(--color-background-surface)!important;border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;box-shadow:var(--shadow-4)!important;padding:12px 8px 0 12px;}
   /* Storyboard view on a small screen: the chat opens as a sheet over the page */
@@ -140,9 +140,8 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 /* Wide screens: the title bar lines up with the first thing inside each card (card top + 1px border + 16px) */
 @media (min-width:901px){.project .v3-bar{height:36px;margin-top:17px;margin-bottom:3px;}}
 /* Colour, not shadow, sets the boxes apart: light grey cards, a plain white chat box */
-.project .p-chat{background:var(--color-background-surface-hover)!important;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{box-shadow:none!important;}
-.project .p-chat .p-composer,.project .p-chat .p-composer:focus-within{background:var(--color-background-surface);border-color:transparent;box-shadow:none;}
+.project .p-chat .p-composer,.project .p-chat .p-composer:focus-within{background:var(--color-background-surface-subtle);border-color:transparent;box-shadow:none;}
 </style></head>"""
 rep('</style></head>', css)
 
