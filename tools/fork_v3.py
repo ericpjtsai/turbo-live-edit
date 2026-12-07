@@ -114,8 +114,9 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .v3-info svg{width:16px;height:16px;}
 .v3-info .tip{top:auto;bottom:calc(100% + 6px);left:-4px;max-width:min(240px,calc(var(--v3-chatw) - 48px));transform:translateY(2px);}
 .v3-info:hover .tip,.v3-info:focus .tip{opacity:1;transform:none;}
-.v3-chatfoot .cr-pop{top:auto;bottom:calc(100% + 8px);left:0;right:0;width:auto;}   /* as wide as the chat box */
-.v3-chatfoot .cr-pop:not([hidden]){animation-name:v3crUp;}
+.project .p-chat .p-composer{position:relative;}
+.project .p-composer .cr-pop{top:auto;bottom:calc(100% + 8px);left:-1px;right:-1px;width:auto;}   /* as wide as the chat box, just above it */
+.project .p-composer .cr-pop:not([hidden]){animation-name:v3crUp;}
 @keyframes v3crUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
 @keyframes v3up{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 @media (max-width:900px){.project #vCard > .p-tabact{position:sticky;bottom:8px;margin:8px -8px 0 -12px;border-radius:0 0 15px 15px;box-shadow:0 -8px 16px rgba(255,255,255,.9);}}
@@ -144,11 +145,24 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project #paneVideo .vthumb{flex:none;width:96px;min-width:96px;}
   .project #paneVideo .vthumbs{overflow-x:auto;overflow-y:hidden;gap:8px;padding:2px 2px 8px;scroll-padding-inline:2px;}
 }
+/* Credits: a usage ring next to the upload button. Hover shows the % used, click opens the balance */
+.project .p-composer .cr{grid-area:cr;position:static;}
+.project .p-composer .cr-btn{position:relative;width:32px;height:32px;padding:0;gap:0;background:transparent;box-shadow:none;border-radius:8px;color:var(--color-icon-default);}
+.project .p-composer .cr-btn:hover,.project .p-composer .cr-btn[aria-expanded="true"]{background:var(--color-background-surface-subtle);box-shadow:none;}
+.project .p-composer .cr-btn > :not(.v3-ring):not(.v3-crtip){display:none;}
+.v3-ring{width:18px;height:18px;transform:rotate(-90deg);}
+.v3-ring circle{fill:none;stroke-width:2.5;}
+.v3-ring .bg{stroke:var(--color-border-subtle);}
+.v3-ring .fg{stroke:var(--color-icon-default);stroke-linecap:round;transition:stroke-dasharray .4s var(--v3-ease);}
+.project .p-composer .cr[data-level="low"] .v3-ring .fg{stroke:var(--color-brand);}
+.v3-crtip{position:absolute;bottom:calc(100% + 6px);left:50%;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:var(--color-background-layer-inverse-hover);color:#fff;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,2px);transition:opacity .15s ease,transform .15s ease;}
+.project .p-composer .cr-btn:hover .v3-crtip,.project .p-composer .cr-btn:focus-visible .v3-crtip{opacity:1;transform:translate(-50%,0);}
+.project .p-composer .cr-btn[aria-expanded="true"] .v3-crtip{opacity:0;}
 /* both cards start their content 16px from the top */
 .project .p-chat .p-stream{padding-top:16px;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
 /* chat box laid out like Claude's: the text runs the full width, the upload and send buttons sit in a row below */
-.project .p-chat .p-composer{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ctx ctx ctx" "txt txt txt" "up . send";align-items:center;gap:8px;min-height:0;padding:12px;}
+.project .p-chat .p-composer{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ctx ctx ctx ctx" "txt txt txt txt" "up cr . send";grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px 4px;min-height:0;padding:12px;}
 .project .p-chat .p-composer .p-ctx{grid-area:ctx;}
 .project .p-chat .p-composer textarea{grid-area:txt;padding:0 4px;}
 .project .p-chat .p-composer .up{grid-area:up;width:32px;height:32px;padding:8px;border-radius:8px;}
@@ -199,7 +213,22 @@ js = r"""<script>
     const foot = document.createElement('div'); foot.className = 'v3-chatfoot';
     const text = disc.textContent.trim();
     foot.innerHTML = `<span class="v3-info" tabindex="0" role="note" aria-label="${text}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v3.6" stroke-linecap="round"/><circle cx="8" cy="5.1" r=".6" fill="currentColor" stroke="none"/></svg><span class="tip" role="tooltip" aria-hidden="true">${text}</span></span>`;
-    foot.appendChild(credits); disc.replaceWith(foot);
+    disc.replaceWith(foot);
+    const comp = $('.p-chat .p-composer');
+    (comp || foot).appendChild(credits);
+    const crBtn = credits.querySelector('#crBtn');
+    crBtn.removeAttribute('title');
+    crBtn.insertAdjacentHTML('beforeend', '<svg class="v3-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="7.5"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100" stroke-dasharray="0 100"/></svg><span class="v3-crtip" aria-hidden="true"></span>');
+    const ring = crBtn.querySelector('.v3-ring .fg'), tip = crBtn.querySelector('.v3-crtip');
+    const showUse = (b) => {
+      b = b || (window.TurboCredits && TurboCredits.get()); if (!b) return;
+      const used = b.total > 0 ? Math.max(0, Math.min(100, Math.round((1 - b.available / b.total) * 100))) : 0;
+      ring.setAttribute('stroke-dasharray', `${used} 100`);
+      tip.textContent = `${used}% used`;
+      crBtn.setAttribute('aria-label', `Turbo credits: ${used}% used`);
+    };
+    window.addEventListener('turbo:credits', (e) => showUse(e.detail));
+    showUse();
   }
 
   // Chat panel on smaller screens
