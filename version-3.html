@@ -1798,6 +1798,9 @@
 .v3-crtip{position:absolute;bottom:calc(100% + 6px);left:50%;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:var(--color-background-layer-inverse-hover);color:#fff;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,2px);transition:opacity .15s ease,transform .15s ease;}
 .project .p-composer .cr-btn:hover .v3-crtip,.project .p-composer .cr-btn:focus-visible .v3-crtip{opacity:1;transform:translate(-50%,0);}
 .project .p-composer .cr-btn[aria-expanded="true"] .v3-crtip{opacity:0;}
+/* credit menu spacing as in the Turbo design: 8px above and below each section */
+.project .p-composer .cr-sec{padding:8px 16px;}
+.project .p-composer .cr-row{align-items:flex-start;}
 /* both cards start their content 16px from the top */
 .project .p-chat .p-stream{padding-top:16px;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
@@ -5743,6 +5746,8 @@ ${known || '(nothing yet)'}`;
     };
     window.addEventListener('turbo:credits', (e) => showUse(e.detail));
     showUse();
+    // demo only (no credits server): a partly used balance, so the ring and the bar show something
+    if (!window.TURBO_CREDITS_ENDPOINT && window.TurboCredits) TurboCredits.set({ available: 1200000, total: 1500000 });
   }
 
   // Chat panel on smaller screens
