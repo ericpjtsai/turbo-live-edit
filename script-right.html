@@ -1299,6 +1299,19 @@
 /* Spacing: video → thumbnails 8px; thumbnails → "Script" 24px; "Script" → rows 8px */
 #paneVideo .v7-scenes{margin-top:-16px;padding:6px 0 4px;}
 #paneVideo #vCard .v10-script-head{padding:0 0 8px;}
+/* Edit popover v2: compact header (thumb · "Edit Scene N" · close), plain textarea, action row; page font weights (400/500) */
+.ep-pop{width:360px;padding:14px;gap:10px;border-radius:16px;}
+.ep-pop .ep-head{gap:10px;}
+.ep-pop .ep-head img,.ep-pop .ep-head .ep-ph{width:64px;border-radius:6px;}
+.ep-pop .ep-t{flex:1;font-size:14px;line-height:20px;font-weight:500;color:var(--text-strong,#1E2227);}
+.ep-pop .ep-x{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--text-body,#3B4248);flex:none;}
+.ep-pop .ep-x:hover{background:#F2F4F5;}
+.ep-pop .ep-x svg{width:10px;height:10px;}
+.ep-pop .ep-ta{width:100%;min-height:84px;max-height:200px;resize:none;border:1px solid #E3E6E8;border-radius:10px;background:#fff;padding:10px 12px;font:inherit;font-size:14px;line-height:20px;font-weight:400;color:var(--text-strong,#1E2227);outline:none;}
+.ep-pop .ep-ta:focus{border-color:#B8C3C9;}
+.ep-pop .ep-foot{display:flex;justify-content:flex-end;}
+.ep-pop .ep-go{height:32px;padding:0 16px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:500;}
+.ep-pop .ep-go:disabled{background:#E3E6E8;color:#9AA1A7;opacity:1;cursor:default;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:20px;padding-bottom:20px;}
@@ -4523,7 +4536,8 @@ ${known || '(nothing yet)'}`;
     if (!had && v.pending.length >= PEND_MAX) { toast(`Up to ${PEND_MAX} pending edits. Submit them first.`); return; }
     epScene = i;
     const src = sc.art?.img || sc.art?.poster, look = verOf(sc).look;
-    epPop.innerHTML = `<div class="ep-head">${src ? `<img src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="ep-ph"></span>'}<div><b>${esc(sc.title)}</b><span>${sceneNo(i)}</span></div></div><div class="ep-box"><textarea rows="3" placeholder="Describe what to change in this scene…" aria-label="What to change in ${sceneNo(i)}"></textarea><button type="button" class="ep-go" disabled>Continue</button></div>`;
+    epPop.innerHTML = `<div class="ep-head">${src ? `<img src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="ep-ph"></span>'}<span class="ep-t">Edit ${sceneNo(i)}</span><button type="button" class="ep-x" aria-label="Close">${XS}</button></div><textarea class="ep-ta" rows="3" placeholder="Describe what to change in this scene…" aria-label="What to change in ${sceneNo(i)}"></textarea><div class="ep-foot"><button type="button" class="ep-go" disabled>Continue</button></div>`;
+    epPop.querySelector('.ep-x').addEventListener('click', () => { closeEditPop(); anchor?.focus?.(); });
     const ta = epPop.querySelector('textarea'), go = epPop.querySelector('.ep-go');
     ta.value = had?.text || '';
     const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; go.disabled = !ta.value.trim(); };
