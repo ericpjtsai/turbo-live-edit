@@ -1,12 +1,15 @@
 // Local server for the Turbo prototype.
 //  - serves index.html, src/, presets/ and scenes/
 //  - POST /api/ai  { task: "directions" | "expand" | "revise" | "scenes" | "editScene", prompt }  →  JSON answer from Claude
+//  - GET  /api/credits  →  { available, total, resetsOn }  the Turbo credit balance (a stand-in: see docs/CREDITS.md)
 //
 // The API key stays on the server (never in the browser). Config comes from .env:
 //   ANTHROPIC_API_KEY   required for AI suggestions (without it /api/ai answers 501 and the page uses its templates)
 //   TURBO_MODEL         default claude-haiku-5-5 (the cheapest Claude model; switch to claude-opus-5-5 for richer drafts)
 //   TURBO_EFFORT        default low (fast answers; the story step waits at most 5–6 s before using templates)
 //   PORT                default 3000
+//   TURBO_CREDITS_AVAILABLE / TURBO_CREDITS_TOTAL / TURBO_CREDITS_RESETS_ON   demo balance for /api/credits
+//                       (defaults 1500000 / 1500000 / 2027-01-01)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,6 +80,17 @@ async function handleAI(req, res) {
   }
 }
 
+// CREDITS: stand-in for the billing service. Replace the body with a lookup of the signed-in user's balance;
+// the page only needs this JSON shape. `reason` says why the page asked: load, generate or scene-render.
+function handleCredits(req, res) {
+  const n = (v, d) => (Number.isFinite(+v) && v !== '' && v !== undefined ? +v : d);
+  send(res, 200, {
+    available: n(process.env.TURBO_CREDITS_AVAILABLE, 1500000),
+    total: n(process.env.TURBO_CREDITS_TOTAL, 1500000),
+    resetsOn: process.env.TURBO_CREDITS_RESETS_ON || '2027-01-01',
+  });
+}
+
 function serveFile(req, res) {
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const rel = url === '/' ? '/index.html' : url;
@@ -88,7 +102,8 @@ function serveFile(req, res) {
 const server = http.createServer((req, res) => {
   if (req.method === 'POST' && req.url === '/api/ai') {
     handleAI(req, res).catch((err) => { console.error(err); send(res, 500, { error: 'Server error' }); });
-  } else if (req.method === 'GET') serveFile(req, res);
+  } else if (req.method === 'GET' && new URL(req.url, 'http://x').pathname === '/api/credits') handleCredits(req, res);
+  else if (req.method === 'GET') serveFile(req, res);
   else send(res, 405, { error: 'Method not allowed' });
 });
 

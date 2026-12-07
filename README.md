@@ -12,4 +12,4 @@ prompt → close-ended questions → preset → video brief → "Shape my story"
 - `tools/import_clips.py` — downloads and converts the GIPHY clips (needs ffmpeg).
 - `tools/export_github.mjs` — splits `index.html` into a runnable project in `export/` (`src/app.js`, `src/ai-prompts.js`, `src/styles.css`, `server.mjs`, docs, tests). The extra files come from `tools/github-template/`.
 
-See `CLAUDE.md` for how to work on it, and `tools/github-template/docs/` for how every rule and Claude prompt works.
+See `CLAUDE.md` for how to work on it, and `tools/github-template/docs/` for how every rule and Claude prompt works, the Turbo style rules (`STYLE.md`) and how to connect the credit balance (`CREDITS.md`).

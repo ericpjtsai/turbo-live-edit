@@ -6,6 +6,12 @@
 - After Confirm, the "Video" section of the script runs the live storyboard, editing and final generation (see `tools/github-template/docs/ALGORITHMS.md` §7b). The page opens on the sample video (ABC Company payroll explainer) as a live storyboard; `#start` shows the original start page and full flow (the tests use it); `#older-video` opens it as a video made before Export was released.
 - Two layout variants are generated from `index.html`, never edited by hand: `script-right.html` (Version 2: script panel on the right) and `version-3.html` (Version 3: chat and script as cards on the surface, top bar with a view switcher). After any change to `index.html`, run `python3 tools/fork_v2.py && python3 tools/fork_v3.py`; if a patch no longer matches, the script stops with the text it could not find.
 - Claude prompts and their answer schemas live in one block between `// AI-PROMPTS:START` and `// AI-PROMPTS:END` (exported to `src/ai-prompts.js`).
+- Turbo credits (the balance pill and its details) live in one block between `// CREDITS:START` and `// CREDITS:END`. It is ready to connect: `TurboCredits.set({ available, total, resetsOn })` or a `window.TURBO_CREDITS_ENDPOINT` that answers that JSON. On claude.ai it shows a demo balance. See `tools/github-template/docs/CREDITS.md`.
+
+## Style (Turbo rules)
+- Colours, type, radii and shadows are tokens in the first `:root` block of `index.html`; names and values follow the Turbo Figma library (`--color-text-heading`, `--color-text-body`, `--color-text-subtle`, `--color-border-subtle`, …). Use them; never hard-code a UI colour.
+- Type: only the Turbo pairs (11/16, 11/17.6, 12/16, 12/19.2, 14/20, 14/22.4, 16/24, 20/28, 24/32, 32/42) and weights 400/500/700. Spacing: 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48. Radius: 4, 8, 12, 16, full.
+- The full rules, and the colours deliberately left out (scene art, the player's dark controls, page gradients), are in `tools/github-template/docs/STYLE.md`.
 
 ## Check a change
 1. Syntax: extract the last `<script>` block and run `node --check` on it.

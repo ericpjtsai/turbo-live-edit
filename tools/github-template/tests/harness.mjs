@@ -11,6 +11,7 @@ import { chromium } from 'playwright';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
 export const BASE = 'http://proto.test/';
+export const CREDITS = { available: 1500000, total: 1500000, resetsOn: '2027-01-01' };   // server.mjs's demo balance
 
 // Same fake answers for both AI transports, chosen from the task
 export const fakeAnswer = (task, prompt) => {
@@ -44,6 +45,7 @@ export async function openPage(browser, { ai = 'none', file = 'index.html', star
       await new Promise(r => setTimeout(r, 300));
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify(fakeAnswer(task, prompt)) });
     }
+    if (url.pathname === '/api/credits') return route.fulfill({ contentType: 'application/json', body: JSON.stringify(CREDITS) });   // as server.mjs
     const rel = url.pathname === '/' ? file : url.pathname.slice(1);
     const p = path.join(root, rel);
     if (!p.startsWith(root) || !fs.existsSync(p)) return route.fulfill({ status: 404, body: '' });

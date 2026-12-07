@@ -14,7 +14,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .project{background:transparent;}
 .project .p-top{display:none;}
 .project .p-main{padding:8px;padding-left:8px;overflow:hidden;}
-.project .p-chat{background:#fff;border:1px solid var(--slate-90);border-radius:16px;box-shadow:var(--shadow-4);overflow:clip;}
+.project .p-chat{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-radius:16px;box-shadow:var(--shadow-4);overflow:clip;}
 .project .p-composer-wrap{background:transparent;}
 .project .p-work{position:relative;padding:0;flex-direction:column;min-width:0;}
 .project .p-card{position:static;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;}
@@ -24,38 +24,38 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 /* top bar: title, chat button, view switcher, Generate */
 .v3-bar{display:none;}
 .project .v3-bar{display:flex;align-items:center;gap:8px;flex:none;height:56px;padding:0 var(--v3-gap);min-width:0;}
-.v3-bar #pTitle{flex:0 1 auto;min-width:0;max-width:none;font-size:14px;line-height:20px;font-weight:500;color:var(--text-strong);}
-.v3-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--icon);flex:none;position:relative;transition:background-color .2s ease,color .2s ease;}
-.v3-ic:hover{background:var(--slate-95);color:var(--text-strong);}
+.v3-bar #pTitle{flex:0 1 auto;min-width:0;max-width:none;font-size:14px;line-height:20px;font-weight:500;color:var(--color-text-heading);}
+.v3-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--color-icon-default);flex:none;position:relative;transition:background-color .2s ease,color .2s ease;}
+.v3-ic:hover{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
 .v3-ic svg{width:20px;height:20px;}
 .v3-chatbtn{width:0;margin-left:-8px;opacity:0;visibility:hidden;overflow:hidden;transition:width var(--v3-dur) var(--v3-ease),margin var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),background-color .2s ease,visibility 0s linear var(--v3-dur);}
-.v3-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 2px var(--v3-surface);}
+.v3-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--color-brand);box-shadow:0 0 0 2px var(--v3-surface);}
 .v3-dot[hidden]{display:none;}
-.v3-sep{width:1px;height:20px;background:var(--slate-90);flex:none;margin:0 4px;}
+.v3-sep{width:1px;height:20px;background:var(--color-border-subtle);flex:none;margin:0 4px;}
 .v3-dd{position:relative;flex:none;}
-.v3-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 14px;border:1px solid var(--slate-90);border-radius:12px;background:#fff;font-size:14px;line-height:20px;font-weight:500;color:var(--text-label);transition:background-color .2s ease,border-color .2s ease;}
-.v3-pill:hover{background:#F8F9FA;}
-.v3-pill[aria-expanded="true"]{border-color:#B8C3C9;}
-.v3-pill > svg{width:16px;height:16px;color:var(--icon);transition:transform .25s var(--v3-ease);}
+.v3-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);font-size:14px;line-height:20px;font-weight:500;color:var(--color-text-body);transition:background-color .2s ease,border-color .2s ease;}
+.v3-pill:hover{background:var(--color-background-surface-hover);}
+.v3-pill[aria-expanded="true"]{border-color:var(--color-border-hover);}
+.v3-pill > svg{width:16px;height:16px;color:var(--color-icon-default);transition:transform .25s var(--v3-ease);}
 .v3-pill[aria-expanded="true"] > svg{transform:rotate(180deg);}
-.v3-pill.single{pointer-events:none;padding-right:14px;}
+.v3-pill.single{pointer-events:none;padding-right:16px;}
 .v3-pill.single > svg{display:none;}
 .v3-pill .p-tab-l,.v3-mi .p-tab-l{display:inline-flex;align-items:center;gap:8px;}
-.v3-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:200px;padding:8px 0;background:#fff;border:1px solid var(--slate-90);border-radius:12px;box-shadow:0 8px 24px rgba(43,54,59,.12),0 2px 4px rgba(0,0,0,.06);transform-origin:top left;}
+.v3-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:200px;padding:8px 0;background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-radius:12px;box-shadow:0 8px 24px rgba(43,54,59,.12),0 2px 4px rgba(0,0,0,.06);transform-origin:top left;}
 .v3-menu:not([hidden]){animation:v3menu .2s var(--v3-ease);}
 @keyframes v3menu{from{opacity:0;transform:translateY(-4px) scale(.98);}to{opacity:1;transform:none;}}
-.v3-mi{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 16px;font-size:14px;line-height:20px;color:var(--text-label);text-align:left;}
-.v3-mi:hover,.v3-mi:focus-visible{background:var(--slate-95);outline:none;}
-.v3-mi .ck{margin-left:auto;width:16px;height:16px;color:var(--brand);visibility:hidden;}
-.v3-mi[aria-checked="true"]{color:var(--text-strong);font-weight:500;}
+.v3-mi{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 16px;font-size:14px;line-height:20px;color:var(--color-text-body);text-align:left;}
+.v3-mi:hover,.v3-mi:focus-visible{background:var(--color-background-surface-subtle);outline:none;}
+.v3-mi .ck{margin-left:auto;width:16px;height:16px;color:var(--color-brand);visibility:hidden;}
+.v3-mi[aria-checked="true"]{color:var(--color-text-heading);font-weight:500;}
 .v3-mi[aria-checked="true"] .ck{visibility:visible;}
 .v3-bar #pTabs{height:auto;padding:0;background:none;gap:8px;margin-left:auto;align-items:center;flex:none;z-index:auto;}
 .v3-bar #pTabs::after{display:none;}
 .v3-bar #pTabs .p-tab{display:none;}
 .v3-bar .p-tabact{margin:0;align-self:center;}
-.v3-scriptbtn{display:none;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:1px solid var(--slate-90);border-radius:8px;background:#fff;font-size:13px;line-height:20px;font-weight:500;color:var(--text-label);flex:none;}
-.v3-scriptbtn:hover{background:#F8F9FA;}
-.v3-scriptbtn svg{width:16px;height:16px;color:var(--icon);}
+.v3-scriptbtn{display:none;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);font-size:14px;line-height:20px;font-weight:500;color:var(--color-text-body);flex:none;}
+.v3-scriptbtn:hover{background:var(--color-background-surface-hover);}
+.v3-scriptbtn svg{width:16px;height:16px;color:var(--color-icon-default);}
 @keyframes v3in{from{opacity:0;transform:translateX(6px);}to{opacity:1;transform:none;}}
 
 @media (min-width:901px){
@@ -66,7 +66,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project .p-work:has(#paneVideo:not([hidden])){--v3-sr:var(--v3-scriptw);}   /* same room on both sides of the player */
   .project .p-work > .v3-bar,.project .p-work > .p-card{margin-right:var(--v3-sr);transition:margin-right var(--v3-dur) var(--v3-ease);}
   .project #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr)!important;column-gap:0!important;}
-  .project #paneVideo #vCard{position:absolute!important;top:0;right:0;bottom:0;left:auto;width:var(--v3-scriptw);margin:0!important;padding:14px 6px 0 12px;background:#fff!important;border:1px solid var(--slate-90)!important;border-radius:16px!important;box-shadow:var(--shadow-4)!important;z-index:3;transition:transform var(--v3-dur) var(--v3-ease),opacity .35s var(--v3-ease),visibility 0s;}
+  .project #paneVideo #vCard{position:absolute!important;top:0;right:0;bottom:0;left:auto;width:var(--v3-scriptw);margin:0!important;padding:12px 6px 0 12px;background:var(--color-background-surface)!important;border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;box-shadow:var(--shadow-4)!important;z-index:3;transition:transform var(--v3-dur) var(--v3-ease),opacity .35s var(--v3-ease),visibility 0s;}
   .project #paneVideo #vCard .v10-script-head{padding:0 8px 10px 4px!important;}
   .project #paneVideo:not([hidden]){grid-template-rows:auto auto!important;align-content:center;row-gap:0!important;}
   .project #paneVideo .v7-sticky{grid-row:1;}
@@ -77,7 +77,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
    opening it pushes the script card out, and the Script button brings it back */
 @media (min-width:901px) and (max-width:1199px){
   .project:has(#paneVideo:not([hidden])) .v3-chatbtn{width:32px;margin-left:0;opacity:1;visibility:visible;transition:width var(--v3-dur) var(--v3-ease),margin var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),background-color .2s ease,visibility 0s;}
-  .project.v3-chat-open .v3-chatbtn{background:var(--slate-95);color:var(--text-strong);}
+  .project.v3-chat-open .v3-chatbtn{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
   .project:has(#paneVideo:not([hidden])):not(.v3-chat-open) .p-chat{width:0;margin-right:0;opacity:0;visibility:hidden;transition:width var(--v3-dur) var(--v3-ease),margin var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),visibility 0s linear var(--v3-dur);}
   .project.v3-chat-open .p-work{--v3-sr:0px!important;}
   .project.v3-chat-open #paneVideo #vCard{transform:translateX(calc(100% + 8px));opacity:0;visibility:hidden;transition:transform var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),visibility 0s linear var(--v3-dur);}
@@ -88,7 +88,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project .p-chat{width:auto;}
   .project .v3-bar{padding:0 4px;}
   .project .p-scroll,.project .p-scroll:has(> #paneVideo:not([hidden])){padding:4px 8px 24px!important;}
-  .project #paneVideo #vCard{background:#fff!important;border:1px solid var(--slate-90)!important;border-radius:16px!important;box-shadow:var(--shadow-4)!important;padding:14px 8px 0 12px;}
+  .project #paneVideo #vCard{background:var(--color-background-surface)!important;border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;box-shadow:var(--shadow-4)!important;padding:12px 8px 0 12px;}
   /* Storyboard view on a small screen: the chat opens as a sheet over the page */
   .project:has(#paneVideo:not([hidden])) .v3-chatbtn{width:32px;margin-left:0;opacity:1;visibility:visible;transition:width var(--v3-dur) var(--v3-ease),margin var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),visibility 0s;}
   .project:has(#paneVideo:not([hidden])) .p-chat{position:fixed;z-index:40;top:8px;bottom:8px;left:8px;width:min(360px,calc(100vw - 16px));margin:0;box-shadow:0 12px 40px rgba(43,54,59,.22);transform:translateX(calc(-100% - 16px));visibility:hidden;transition:transform var(--v3-dur) var(--v3-ease),visibility 0s linear var(--v3-dur);}
@@ -101,15 +101,15 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 @keyframes v3fade{from{opacity:0;}to{opacity:1;}}
 /* Generate video lives at the bottom of the script card and only shows when it can be used */
 .v3-bar .p-tabact{display:none;}
-.project #vCard > .p-tabact{flex:none;align-self:stretch;margin:auto -6px 0 -12px;padding:12px 16px 16px;border-top:1px solid #E9ECEE;background:#fff;border-radius:0 0 15px 15px;animation:v3up .35s var(--v3-ease) both;}
+.project #vCard > .p-tabact{flex:none;align-self:stretch;margin:auto -6px 0 -12px;padding:12px 16px 16px;border-top:1px solid var(--color-border-subtle);background:var(--color-background-surface);border-radius:0 0 15px 15px;animation:v3up .35s var(--v3-ease) both;}
 .project #vCard > .p-tabact .btn-sm{width:100%;height:40px;padding:0 16px;border-radius:8px;font-size:14px;line-height:20px;}
 .project #vCard > .p-tabact:has(.btn-sm:disabled){display:none;}
 /* under the chat box: an info icon for the AI disclaimer (tooltip) on the left, the credits pill on the right;
    the credit details open above the pill, inside the card */
 .v3-chatfoot{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 0 4px;}
 .v3-chatfoot .cr{position:static;}
-.v3-info{position:relative;flex:none;width:24px;height:24px;display:inline-grid;place-items:center;border-radius:6px;color:var(--icon);cursor:help;transition:background-color .2s ease,color .2s ease;}
-.v3-info:hover,.v3-info:focus-visible{background:var(--slate-95);color:var(--text-label);}
+.v3-info{position:relative;flex:none;width:24px;height:24px;display:inline-grid;place-items:center;border-radius:4px;color:var(--color-icon-default);cursor:help;transition:background-color .2s ease,color .2s ease;}
+.v3-info:hover,.v3-info:focus-visible{background:var(--color-background-surface-subtle);color:var(--color-text-body);}
 .v3-info svg{width:16px;height:16px;}
 .v3-info .tip{top:auto;bottom:calc(100% + 6px);left:-4px;max-width:min(240px,calc(var(--v3-chatw) - 48px));transform:translateY(2px);}
 .v3-info:hover .tip,.v3-info:focus .tip{opacity:1;transform:none;}

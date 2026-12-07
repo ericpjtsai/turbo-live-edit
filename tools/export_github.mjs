@@ -52,6 +52,8 @@ let page = html
   // Where the browser sends AI requests when it is not running on claude.ai (see server.mjs).
   // Remove this line to run without AI: Turbo then uses its built-in suggestion templates.
   window.TURBO_AI_ENDPOINT = '/api/ai';
+  // Where the credit pill reads the balance (see server.mjs and docs/CREDITS.md). Remove it to show the demo balance.
+  window.TURBO_CREDITS_ENDPOINT = '/api/credits';
 </script>
 <script src="src/ai-prompts.js"></script>
 <script src="src/app.js"></script>`);

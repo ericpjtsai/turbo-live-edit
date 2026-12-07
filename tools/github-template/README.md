@@ -23,8 +23,8 @@ Without a key the prototype still runs. The story step then uses its built-in su
 | `index.html` | Page markup |
 | `src/app.js` | Flow, UI and all the decision rules ([docs/ALGORITHMS.md](docs/ALGORITHMS.md)) |
 | `src/ai-prompts.js` | Every Claude prompt and its answer schema ([docs/AI.md](docs/AI.md)) |
-| `src/styles.css` | Styles |
-| `server.mjs` | Static server + `/api/ai`, which calls Claude with your key |
+| `src/styles.css` | Styles; the Turbo design tokens are in its first `:root` block ([docs/STYLE.md](docs/STYLE.md)) |
+| `server.mjs` | Static server + `/api/ai`, which calls Claude with your key, + `/api/credits`, a stand-in for the credit balance ([docs/CREDITS.md](docs/CREDITS.md)) |
 | `presets/` | Preset preview clips; credits in `presets/SOURCES.md` |
 | `scenes/` | The sample video's source MP4 and one frame per scene, plus stand-in scene art (see `scenes/SOURCES.md`) |
 | `scripts/build-single.mjs` | `npm run build:single` → `dist/turbo.html`, one self-contained file for claude.ai |

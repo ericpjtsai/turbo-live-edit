@@ -68,6 +68,19 @@ for (const ai of ['none', 'sample']) {
   await p.click('#crBtn'); await p.mouse.click(5, 450);
   r.check(`${tag} …so does a click elsewhere`, await p.locator('#crPop').isHidden());
 
+  // Credits are ready to connect: TurboCredits.set() and a balance endpoint (docs/CREDITS.md) update everything
+  const crState = () => p.evaluate(() => { const q = (s) => document.querySelector(s); return { short: q('#crBtn').innerText.trim(), pop: q('#crPop').textContent.replace(/\s+/g, ' '), now: q('#crPop [data-cr="bar"]').getAttribute('aria-valuenow'), w: q('#crPop [data-cr="bar"] i').style.width, label: q('#crBtn').getAttribute('aria-label') }; });
+  const crEvent = p.evaluate(() => new Promise((res) => window.addEventListener('turbo:credits', (e) => res(e.detail), { once: true })));
+  await p.evaluate(() => TurboCredits.set({ available: 1495797, total: 1869746, resetsOn: '2026-12-01' }));
+  let crs = await crState();
+  r.check(`${tag} TurboCredits.set() updates the pill and the details`, crs.short === '1.4M' && crs.pop.includes('1,495,797') && crs.pop.includes('80% remaining') && crs.pop.includes('Resets on Dec 1') && crs.now === '80' && crs.w === '80%' && crs.label === 'Turbo credits: 1,495,797 available', JSON.stringify(crs));
+  r.check(`${tag} …and announces the change`, (await crEvent).available === 1495797);
+  await p.route('**/credits-test**', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ available: 950000, total: 1500000, resetsOn: '2027-02-01' }) }));
+  await p.evaluate(() => { window.__crEp = window.TURBO_CREDITS_ENDPOINT; window.TURBO_CREDITS_ENDPOINT = '/credits-test'; return TurboCredits.refresh('test'); });
+  crs = await crState();
+  r.check(`${tag} …a balance endpoint does the same`, crs.short === '950K' && crs.pop.includes('950,000') && crs.pop.includes('63% remaining') && crs.pop.includes('Resets on Feb 1'), JSON.stringify(crs));
+  await p.evaluate(() => { window.TURBO_CREDITS_ENDPOINT = window.__crEp; TurboCredits.set({ available: 1500000, total: 1500000, resetsOn: '2027-01-01' }); });
+
   // Playback and picking scenes
   await p.click('#vp [data-play]'); await p.waitForTimeout(1300);
   const tPlay = await time(p);

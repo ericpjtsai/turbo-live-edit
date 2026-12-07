@@ -20,16 +20,16 @@ css = """/* ── Variant: script panel on the right of the player (wide screen
   /* thumbnails at full size in a scrolling row, with an always-visible scrollbar below */
   #paneVideo .vthumbs{overflow-x:scroll;gap:10px;padding:2px 2px 12px;scroll-snap-type:none;}
   #paneVideo .vthumb{flex:none;width:136px;}
-  #paneVideo .vt-dur{display:block;right:5px;bottom:5px;font-size:11px;line-height:16px;padding:0 5px;}
-  #paneVideo .vt-num{left:5px;top:5px;font-size:11px;line-height:16px;padding:0 5px;}
-  #paneVideo .vt-editbtn{right:5px;bottom:5px;width:28px;height:28px;}
+  #paneVideo .vt-dur{display:block;right:4px;bottom:4px;font-size:11px;line-height:16px;padding:0 4px;}
+  #paneVideo .vt-num{left:4px;top:4px;font-size:11px;line-height:16px;padding:0 4px;}
+  #paneVideo .vt-editbtn{right:4px;bottom:4px;width:28px;height:28px;}
   #paneVideo .vt-editbtn svg{width:14px;height:14px;}
   /* script column: full height, scrolls on its own */
   #paneVideo #vCard{grid-column:2;grid-row:1 / span 3;min-height:0;margin:0;display:flex;flex-direction:column;overflow:hidden;}
   #paneVideo #vCard .v10-script-head{position:static;flex:none;padding:0 0 8px;}
   #paneVideo #vCard .v10-script-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 8px 0;scrollbar-width:thin;}
-  #paneVideo #vCard .v10-text p{font-size:14px;line-height:1.6;}
-  #paneVideo #vCard .v10-row{padding:12px 48px 12px 14px;}
+  #paneVideo #vCard .v10-text p{font-size:14px;line-height:22.4px;}
+  #paneVideo #vCard .v10-row{padding:12px 48px 12px 16px;}
 }
 </style></head>"""
 s=s.replace("</style></head>", css)
