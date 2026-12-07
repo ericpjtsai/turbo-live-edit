@@ -137,6 +137,8 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .project .p-chat .p-composer textarea{grid-area:txt;padding:0 4px;}
 .project .p-chat .p-composer .up{grid-area:up;width:32px;height:32px;padding:8px;border-radius:8px;}
 .project .p-chat .p-composer .send-btn,.project .p-chat .p-composer .p-submit{grid-area:send;}
+/* Wide screens: the title bar lines up with the first thing inside each card (card top + 1px border + 16px) */
+@media (min-width:901px){.project .v3-bar{height:36px;margin-top:17px;margin-bottom:3px;}}
 /* Colour, not shadow, sets the boxes apart: light grey cards, a plain white chat box */
 .project .p-chat{background:var(--color-background-surface-hover)!important;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{box-shadow:none!important;}
