@@ -1653,7 +1653,7 @@
 .page:has(> .main.in-project) .navbar,.page:has(> .main.in-project) .nav-main{background:transparent;}
 .project{background:transparent;}
 .project .p-top{display:none;}
-.project .p-main{padding:8px;padding-left:8px;overflow:hidden;}
+.project .p-main{padding:16px;overflow:hidden;}
 .project .p-chat{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-radius:16px;box-shadow:var(--shadow-4);overflow:clip;}
 .project .p-composer-wrap{background:transparent;}
 .project .p-work{position:relative;padding:0;flex-direction:column;min-width:0;}
@@ -1720,7 +1720,7 @@
   .project.v3-chat-open .v3-chatbtn{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
   .project:has(#paneVideo:not([hidden])):not(.v3-chat-open) .p-chat{width:0;margin-right:0;opacity:0;visibility:hidden;transition:width var(--v3-dur) var(--v3-ease),margin var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),visibility 0s linear var(--v3-dur);}
   .project.v3-chat-open .p-work{--v3-sr:0px!important;}
-  .project.v3-chat-open #paneVideo #vCard{transform:translateX(calc(100% + 8px));opacity:0;visibility:hidden;transition:transform var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),visibility 0s linear var(--v3-dur);}
+  .project.v3-chat-open #paneVideo #vCard{transform:translateX(calc(100% + 16px));opacity:0;visibility:hidden;transition:transform var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),visibility 0s linear var(--v3-dur);}
   .project.v3-chat-open:has(#paneVideo:not([hidden])) .v3-scriptbtn{display:inline-flex;animation:v3in .35s var(--v3-ease) both;}
 }
 @media (max-width:900px){
@@ -1768,7 +1768,15 @@
 .project .p-chat .p-stream{padding-left:16px;padding-right:16px;}
 .v3-chatfoot{padding:0;}
 .project #paneVideo #vCard .v10-script-head .v10-dl{margin-right:0;}
-.project .p-chat .p-composer{padding:16px;gap:12px;}
+/* both cards start their content 16px from the top */
+.project .p-chat .p-stream{padding-top:16px;}
+#paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
+/* chat box laid out like Claude's: the text runs the full width, the upload and send buttons sit in a row below */
+.project .p-chat .p-composer{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ctx ctx ctx" "txt txt txt" "up . send";align-items:center;gap:8px;min-height:0;padding:12px;}
+.project .p-chat .p-composer .p-ctx{grid-area:ctx;}
+.project .p-chat .p-composer textarea{grid-area:txt;padding:0 4px;}
+.project .p-chat .p-composer .up{grid-area:up;width:32px;height:32px;padding:8px;border-radius:8px;}
+.project .p-chat .p-composer .send-btn,.project .p-chat .p-composer .p-submit{grid-area:send;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
