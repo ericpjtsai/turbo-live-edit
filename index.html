@@ -1195,8 +1195,14 @@
 #paneVideo .vthumb:hover .vt-dur,#paneVideo .vthumb.hot .vt-dur{opacity:0;}
 #paneVideo .vt-editbtn:hover{background:#fff;color:var(--text-strong,#1E2227);box-shadow:0 0 0 2px #7CC8F0;padding:0 10px;}
 #paneVideo .vt-editbtn:hover em{max-width:40px;}
-#paneVideo #vCard .v10-row .v10-actions .pill:not(.on){opacity:0;transition:opacity .15s;}
-#paneVideo #vCard .v10-row:hover .v10-actions .pill,#paneVideo #vCard .v10-row:focus-within .v10-actions .pill{opacity:1;}
+#paneVideo .v10-editic{width:32px;height:32px;border-radius:999px;border:1px solid #E3E6E8;background:#F5F6F8;color:#53656F;display:grid;place-items:center;transition:opacity .15s,background .15s;}
+#paneVideo .v10-editic svg{width:16px;height:16px;}
+#paneVideo .v10-editic:hover{background:#ECEEF0;}
+#paneVideo .v10-editic:disabled{opacity:.4;cursor:default;}
+#paneVideo .v10-editic.on{color:var(--brand);border-color:currentColor;background:#fff;}
+#paneVideo #vCard .v10-row .v10-editic:not(.on){opacity:0;}
+#paneVideo #vCard .v10-row:hover .v10-editic:not(.on),#paneVideo #vCard .v10-row:focus-within .v10-editic:not(.on){opacity:1;}
+#paneVideo #vCard .v10-row:hover .v10-editic:disabled{opacity:.4;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3797,7 +3803,7 @@ ${known || '(nothing yet)'}`;
   const GEN_MS = 4200, FIRST_MS = 1100, FIRST_STEP = 450;   // simulated render times: one scene, first render
   const two = (n) => String(n).padStart(2, '0');
   const sceneName = (i) => `Scene ${two(i + 1)}`;
-  const WAND = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.5l9-9 1.5 1.5-9 9z"/><path d="M12.5 7.5l1.6-1.6 1.5 1.5-1.6 1.6"/><path d="M8 3.2v2M7 4.2h2M15.8 11.5v2M14.8 12.5h2M16 3l.5 1.2L17.7 4.7 16.5 5.2 16 6.4 15.5 5.2 14.3 4.7 15.5 4.2z"/></svg>';
+  const WAND = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';
   const isMarked = (v, i) => (v?.targets||[]).includes(i) || !!(v?.pending||[]).some(p => p.i === i);
   const fmtT = (x) => { x = Math.max(0, Math.round(x)); return `${Math.floor(x / 60)}:${two(x % 60)}`; };
   const V = () => S?.video || null;
@@ -4239,7 +4245,7 @@ ${known || '(nothing yet)'}`;
     list.addEventListener('pointerdown',e=>{if(e.clientX>=list.getBoundingClientRect().right-15)suspend();});
     list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${['first','audio'].includes(sc.state)?'—':fmtT(startOf(v,i))}</button><div><div class="v10-meta"><b>${sceneName(i)}</b>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="pill${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-pressed="${target}">${target?'Editing':'Edit scene'}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${['first','audio'].includes(sc.state)?'—':fmtT(startOf(v,i))}</button><div><div class="v10-meta"><b>${sceneName(i)}</b>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="v10-editic${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
     }).join('');
     list.scrollTop=top;
   };
@@ -4341,7 +4347,7 @@ ${known || '(nothing yet)'}`;
   //    above the chat composer, 3) Submit applies every pending edit at once (each item can be edited or removed) ──
   const PEND_MAX = 10;
   const sceneNo = (i) => `Scene ${i + 1}`;
-  const PE_EDIT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5h5M3 10.5l7-7 2 2-7 7H3v-2z"/><path d="M10 13.5h3.5M11.5 11h2"/></svg>';
+  const PE_EDIT = WAND;
   const PE_DEL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v5M9.2 6.5v5"/></svg>';
   const pPending = $('#pPending'), pEditBox = $('#pEditBox'), pSubmit = $('#pSubmit');
   const epPop = document.createElement('div'); epPop.className = 'ep-pop'; epPop.hidden = true; epPop.setAttribute('role', 'dialog'); epPop.setAttribute('aria-label', 'Edit scene'); document.body.appendChild(epPop);
