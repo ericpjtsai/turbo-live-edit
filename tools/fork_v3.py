@@ -130,6 +130,8 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .project #paneVideo #vCard .v10-script-head .v10-dl{margin-right:0;}
 /* lighter grey for the person's own messages */
 .project .p-chat .p-bubble{background:var(--color-background-surface-hover);}
+/* switching tabs: the layout jumps straight to its new size (the slide is kept for opening and closing the chat) */
+.project.v3-snap .p-work > *,.project.v3-snap .p-chat,.project.v3-snap .v3-chatbtn,.project.v3-snap #vCard{transition:none!important;}
 /* both cards start their content 16px from the top */
 .project .p-chat .p-stream{padding-top:16px;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
@@ -149,6 +151,10 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 rep('</style></head>', css)
 
 js = r"""<script>
+(()=>{const pv=document.getElementById('paneVideo'),pr=pv&&pv.closest('.project');if(!pr)return;
+  new MutationObserver(()=>{pr.classList.add('v3-snap');requestAnimationFrame(()=>requestAnimationFrame(()=>pr.classList.remove('v3-snap')));})
+    .observe(pv,{attributes:true,attributeFilter:['hidden']});})();
+
 /* Version 3 layout: top bar with the title, chat button and view switcher */
 (() => {
   const $ = s => document.querySelector(s);
