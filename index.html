@@ -1140,6 +1140,12 @@
 @media(max-width:900px){#paneVideo .v7-scenes::before{width:calc(100cqw + 24px);}}
 @media(max-width:900px),(max-height:650px){#paneVideo #vCard .v10-script-head{top:var(--script-sticky-offset,0px);}}
 @media(max-width:900px){.p-card:has(#paneVideo:not([hidden])){overflow:clip;}}
+/* Thumbnails: a number badge instead of the label and status text underneath */
+#paneVideo .vt-num{position:absolute;z-index:2;left:6px;top:6px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(20,26,30,.72);color:#fff;font-size:11px;line-height:20px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;}
+#paneVideo .vthumb.sel .vt-num{background:var(--brand);}
+#paneVideo .vt-edit{position:absolute;z-index:2;right:6px;top:6px;height:20px;padding:0 7px;border-radius:999px;background:#fff;color:#8A3410;font-size:11px;line-height:20px;font-weight:500;}
+#paneVideo .vthumb.editing .vt-img{box-shadow:0 0 0 2px #F3A983;}
+#paneVideo .vthumb.sel.editing .vt-img{box-shadow:0 0 0 2px var(--brand);}
 /* Scene rail: snap thumbnails 2px in from the edge so the selected ring isn't clipped */
 #paneVideo .vthumbs{scroll-padding-inline:2px;}
 </style></head>
@@ -3899,10 +3905,10 @@ ${known || '(nothing yet)'}`;
       : first ? (sc.state==='layout'?`<span class="v8-layout-thumb"><b>${esc(sc.title)}</b><i></i><i></i><em></em></span>`:`<span class="vt-ph">${sc.state==='first'?'Preparing':'Audio ready'}</span>`)
       : `<img src="${src}" alt="" style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}">`;
     const pending = pendingSceneLabel(v, sc);
-    const pill = pending ? `<span class="vt-pending">${esc(pending)}</span>` : '';
-    return `<button type="button" role="listitem" class="vthumb${i === v.sel ? ' sel' : ''}${gen ? ' gen' : ''}${board ? ' board' : ''}" data-sc="${i}" aria-current="${i === v.sel}" aria-label="${sceneName(i)}: ${esc(sc.title)}${pending ? ', '+esc(pending) : ''}">
-      <span class="vt-img">${img}${!v.demo && !first && ver.onscreen ? `<span class="vt-ost">${esc(ver.onscreen)}</span>` : ''}<span class="vt-dur">${fmtT(sc.dur)}</span></span>
-      <span class="vt-l"><span>${sceneName(i)}</span>${(v.targets||[]).includes(i)?'<span class="vt-pill edited">Editing</span>':''}</span>${pill}</button>`;
+    // The number badge says which scene it is; what is still pending is in the tooltip and the label
+    const editing = (v.targets||[]).includes(i);
+    return `<button type="button" role="listitem" class="vthumb${i === v.sel ? ' sel' : ''}${gen ? ' gen' : ''}${board ? ' board' : ''}${editing ? ' editing' : ''}" data-sc="${i}" aria-current="${i === v.sel}" title="${sceneName(i)}: ${esc(sc.title)}${pending ? ' · '+esc(pending) : ''}" aria-label="${sceneName(i)}: ${esc(sc.title)}${pending ? ', '+esc(pending) : ''}${editing ? ', editing' : ''}">
+      <span class="vt-img">${img}${!v.demo && !first && ver.onscreen ? `<span class="vt-ost">${esc(ver.onscreen)}</span>` : ''}<span class="vt-num" aria-hidden="true">${i + 1}</span>${editing ? '<span class="vt-edit" aria-hidden="true">Editing</span>' : ''}<span class="vt-dur">${fmtT(sc.dur)}</span></span></button>`;
   };
   const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
     const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=`${sceneName(v.sel)} of ${v.scenes.length}`;

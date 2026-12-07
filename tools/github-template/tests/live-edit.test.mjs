@@ -11,7 +11,7 @@ const browser = await launch();
 const file = process.env.FILE || 'index.html';
 
 const thumbs = (p) => p.evaluate(() => [...document.querySelectorAll('#paneVideo .vthumb')].map(t => ({
-  gen: t.classList.contains('gen'), sel: t.classList.contains('sel'), img: !!t.querySelector('img'), pending: t.querySelector('.vt-pending')?.textContent || '', editing: !!t.querySelector('.vt-pill.edited') })));
+  gen: t.classList.contains('gen'), sel: t.classList.contains('sel'), img: !!t.querySelector('img'), pending: (t.title.split(' · ')[1] || ''), num: t.querySelector('.vt-num')?.textContent, label: !!t.querySelector('.vt-l, .vt-pending'), editing: t.classList.contains('editing') && !!t.querySelector('.vt-edit') })));
 const send = async (p, text) => { await p.fill('#pInput', text); await p.press('#pInput', 'Enter'); };
 const lastBot = (p) => p.locator('.p-bot').last().innerText();
 const summary = (p) => p.locator('#vSummary').innerText().then(s => s.replace(/\s+/g, ' ').trim());
@@ -41,7 +41,8 @@ for (const ai of ['none', 'sample']) {
   th = await thumbs(p);
   r.check(`${tag} the preview becomes ready for review`, (await summary(p)).startsWith('Storyboard · Ready for review') && !(await p.locator('#vSummary [data-genvideo]').isDisabled()) && th.every(t => t.img), await summary(p));
   r.check(`${tag} it says what generation will still add`, (await summary(p)).includes('Animation, video footage and lip-sync will be completed during video generation.') && (await lastBot(p)).includes('Your preview is ready'));
-  r.check(`${tag} each scene says what is still to come`, th[0].pending === 'Animation & lip-sync not generated' && th[1].pending === 'Animation not generated' && th[2].pending === 'Video footage not generated', th.slice(0, 3).map(t => t.pending).join(' | '));
+  r.check(`${tag} each scene's tooltip says what is still to come`, th[0].pending === 'Animation & lip-sync not generated' && th[1].pending === 'Animation not generated' && th[2].pending === 'Video footage not generated', th.slice(0, 3).map(t => t.pending).join(' | '));
+  r.check(`${tag} thumbnails show a number badge, no text underneath`, th.every((t, k) => t.num === String(k + 1) && !t.label));
   r.check(`${tag} the transcript lists every scene with its start time`, await p.locator('#vCard .v10-row').count() === 15 && (await p.locator('#vCard .v10-row[data-sc="1"] .v10-time').textContent()) === '0:10');
 
   // Playback and picking scenes
