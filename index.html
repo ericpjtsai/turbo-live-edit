@@ -1201,21 +1201,24 @@
 #paneVideo #vCard .v10-row .v10-editic:not(.on){opacity:0;}
 #paneVideo #vCard .v10-row:hover .v10-editic:not(.on),#paneVideo #vCard .v10-row:focus-within .v10-editic:not(.on){opacity:1;}
 #paneVideo #vCard .v10-row:hover .v10-editic:disabled{opacity:.4;}
-#paneVideo .v5-asset-notice{left:12px;right:auto;display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 9px;}
-#paneVideo .v5-asset-notice button{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;color:#fff;opacity:.75;}
-#paneVideo .v5-asset-notice button:hover{opacity:1;background:rgba(255,255,255,.15);}
-#paneVideo .v5-asset-notice button svg{width:8px;height:8px;}
 .p-tab-l{display:inline-flex;align-items:center;gap:8px;}
 .p-draft{height:20px;padding:0 7px;border:1px solid var(--brand);color:var(--brand);border-radius:999px;font-size:11px;line-height:18px;font-weight:500;}
 .p-draft[hidden]{display:none;}
 /* One continuous background: the bands are transparent; the Scenes band only gets the page colour while pinned */
 #paneVideo .v7-sticky::before{display:none;}
 #paneVideo .v7-scenes:not(.stuck)::before{background:none;}
-#paneVideo .v5-asset-notice .ni{display:grid;place-items:center;}
-#paneVideo .v5-asset-notice .ni svg{width:14px;height:14px;}
-#paneVideo .v5-asset-notice.mini{width:30px;height:30px;padding:0;border-radius:999px;display:grid;place-items:center;color:#fff;cursor:pointer;}
-#paneVideo .v5-asset-notice.mini svg{width:16px;height:16px;}
-#paneVideo .v5-asset-notice.mini:hover{background:#253139;}
+#paneVideo .v5-asset-notice{left:12px;right:auto;top:12px;height:30px;padding:0 4px 0 0;border-radius:15px;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;line-height:30px;max-width:420px;transition:max-width .32s cubic-bezier(.2,.7,.2,1),padding .32s cubic-bezier(.2,.7,.2,1),background .2s;}
+#paneVideo .v5-asset-notice .ni{width:30px;height:30px;flex:none;display:grid;place-items:center;color:#fff;border-radius:50%;cursor:default;}
+#paneVideo .v5-asset-notice .ni svg{width:15px;height:15px;}
+#paneVideo .v5-asset-notice .nt{transition:opacity .22s .08s;}
+#paneVideo .v5-asset-notice .nx{width:22px;height:22px;margin-left:4px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:.75;transition:opacity .2s;}
+#paneVideo .v5-asset-notice .nx:hover{opacity:1;background:rgba(255,255,255,.15);}
+#paneVideo .v5-asset-notice .nx svg{width:8px;height:8px;}
+#paneVideo .v5-asset-notice.off{max-width:30px;padding:0;}
+#paneVideo .v5-asset-notice.off .nt,#paneVideo .v5-asset-notice.off .nx{opacity:0;transition:opacity .12s;}
+#paneVideo .v5-asset-notice.off .nx{pointer-events:none;}
+#paneVideo .v5-asset-notice.off .ni{cursor:pointer;}
+#paneVideo .v5-asset-notice.off:hover{background:#253139;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3950,7 +3953,7 @@ ${known || '(nothing yet)'}`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
       const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${media}${frozen}${notice?(v.noticeOff?`<button type="button" class="v5-asset-notice mini" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}">${INFO_IC}</button>`:`<span class="v5-asset-notice"><span class="ni">${INFO_IC}</span>${notice}<button type="button" data-closenotice aria-label="Collapse">${XS}</button></span>`):''}${sc.state === 'first' ? '<span class="v2-stage-label">Scene structure ready · preparing audio…</span>' : sc.state === 'audio' ? '<span class="v2-stage-label">Audio preview · visuals pending</span>' : sc.state === 'layout' ? '<span class="v2-stage-label">Layout preview · visual assets pending</span>' : ''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${media}${frozen}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}"><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}${sc.state === 'first' ? '<span class="v2-stage-label">Scene structure ready · preparing audio…</span>' : sc.state === 'audio' ? '<span class="v2-stage-label">Audio preview · visuals pending</span>' : sc.state === 'layout' ? '<span class="v2-stage-label">Layout preview · visual assets pending</span>' : ''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>` : ''; 
@@ -4680,8 +4683,9 @@ ${known || '(nothing yet)'}`;
       else if (v.legacy && !v.exporting) { v.menu = false; renderPlayer(); offerRegenerate(); }
       return;
     }
-    if (t.closest('[data-closenotice]')) { v.noticeOff = true; renderPlayer(); $('#vp [data-opennotice]')?.focus(); return; }
-    if (t.closest('[data-opennotice]')) { v.noticeOff = false; renderPlayer(); return; }
+    if (t.closest('[data-closenotice]') || t.closest('[data-opennotice]')) { const off = !!t.closest('[data-closenotice]'); if (!off && !v.noticeOff) return; v.noticeOff = off;
+      document.querySelectorAll('#vp .v5-asset-notice').forEach(n => { n.classList.toggle('off', off); n.querySelector('.ni').tabIndex = off ? 0 : -1; n.querySelector('.nx').tabIndex = off ? -1 : 0; });
+      return; }
     if (t.closest('.vp-stage') && !v.finalizing) { setPlaying(!v.playing); return; }
     if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
