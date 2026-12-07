@@ -1771,12 +1771,28 @@
 /* both cards start their content 16px from the top */
 .project .p-chat .p-stream{padding-top:16px;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
-/* chat box laid out like Claude's: the text runs the full width, the upload and send buttons sit in a row below */
-.project .p-chat .p-composer{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ctx ctx ctx" "txt txt txt" "up . send";align-items:center;gap:8px;min-height:0;padding:12px;}
-.project .p-chat .p-composer .p-ctx{grid-area:ctx;}
-.project .p-chat .p-composer textarea{grid-area:txt;padding:0 4px;}
-.project .p-chat .p-composer .up{grid-area:up;width:32px;height:32px;padding:8px;border-radius:8px;}
-.project .p-chat .p-composer .send-btn,.project .p-chat .p-composer .p-submit{grid-area:send;}
+/* Chat box: one white pill with a soft shadow and no border; the send button is a circle inside it on the right */
+.project .p-chat .p-composer{display:flex;align-items:flex-end;gap:4px;min-height:56px;padding:8px 8px 8px 8px;border:0;border-radius:28px;background:var(--color-background-surface);box-shadow:0 1px 2px rgba(43,54,59,.06),0 4px 16px rgba(43,54,59,.08);}
+.project .p-chat .p-composer:focus-within{box-shadow:0 1px 2px rgba(43,54,59,.08),0 6px 20px rgba(43,54,59,.12);}
+.project .p-chat .p-composer textarea{flex:1;align-self:center;padding:8px 4px;min-height:36px;}
+.project .p-chat .p-composer .up{width:40px;height:40px;padding:12px;border-radius:9999px;}
+.project .p-chat .p-composer .send-btn{width:40px;height:40px;border-radius:9999px;flex:none;}
+.project .p-chat .p-composer .send-btn:disabled{background:var(--color-background-surface-subtle);color:var(--color-text-disabled);}
+.project .p-chat .p-composer .p-submit{align-self:center;}
+/* while a scene is being edited, its chip sits on its own row above the text */
+.project .p-chat .p-composer.has-ctx{flex-wrap:wrap;border-radius:24px;padding:12px 8px 8px;}
+.project .p-chat .p-composer.has-ctx .p-ctx{flex:0 0 100%;margin:0 4px 4px;}
+/* Layers on a wide screen: the chat sits flat on the page; the script is the only card, as tall as the title,
+   video and scene strip, which now start at the top */
+@media (min-width:901px){
+  .project .p-chat{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;}
+  .project .p-chat .p-stream{padding:16px 8px 16px 0;}
+  .project .p-chat .p-composer-wrap{padding:0 8px 0 0;}
+  .project .p-chat .v3-chatfoot{padding:0 4px;}
+  .project .p-scroll{align-items:flex-start!important;}
+  .project #paneVideo{align-content:start!important;}
+  .project #paneVideo #vCard{bottom:auto!important;height:var(--v3-cardh,auto);box-shadow:none!important;border-color:var(--color-border-subtle)!important;}
+}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5734,6 +5750,21 @@ ${known || '(nothing yet)'}`;
   document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('.v3-dd')) openMenu(false); }, true);
   new MutationObserver(sync).observe(pTabs, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
   sync();
+})();
+/* Wide screens: the script card ends where the scene strip ends */
+(() => {
+  const card = document.getElementById('vCard'), pane = document.getElementById('paneVideo'); if (!card || !pane) return;
+  const fit = () => {
+    const work = card.offsetParent, strip = pane.querySelector('.v7-scenes');
+    if (!work || !strip || pane.hidden || innerWidth < 901) { card.style.removeProperty('--v3-cardh'); return; }
+    const h = strip.getBoundingClientRect().bottom - work.getBoundingClientRect().top;
+    card.style.setProperty('--v3-cardh', `${Math.max(420, Math.round(h))}px`);
+  };
+  const soon = () => requestAnimationFrame(fit);
+  addEventListener('resize', soon);
+  const ro = new ResizeObserver(soon); ro.observe(pane); pane.querySelectorAll('.v7-sticky, .v7-scenes').forEach(e => ro.observe(e));
+  new MutationObserver(soon).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+  soon();
 })();
 /* The chat card is narrow: when the chat box is empty and its placeholder doesn't fit on one line, show it on two
    (a textarea placeholder can't be cut short with an ellipsis) */
