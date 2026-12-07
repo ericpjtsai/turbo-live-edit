@@ -1339,6 +1339,9 @@
 #paneVideo .vt-num{display:block;z-index:3;left:6px;top:6px;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:rgba(32,38,44,.82);color:#fff;font-size:11px;line-height:20px;font-weight:500;text-align:center;}
 #paneVideo .vthumb.sel .vt-num{background:rgba(32,38,44,.82);}
 @container (max-width:70px){#paneVideo .vt-num{left:3px;top:3px;min-width:15px;height:15px;line-height:15px;font-size:9px;padding:0 3px;border-radius:4px;}}
+#vCard .v10-meta .v10-time{display:inline-flex;align-items:center;}
+#vCard .v10-time .v10-sep{margin:0 8px;opacity:.35;}
+#vCard .v10-time .v10-time-ld{margin:0;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4403,7 +4406,7 @@ ${known || '(nothing yet)'}`;
     list.addEventListener('pointerdown',e=>{if(e.clientX>=list.getBoundingClientRect().right-15)suspend();});
     list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${['first','audio'].includes(sc.state)?`<span class="v10-time-ld" aria-hidden="true"><span class="vt-load" style="--ld:${ldPhase()}"></span></span>`:fmtT(startOf(v,i))}</button>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="v10-editic${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span><span class="v10-sep" aria-hidden="true">|</span>${['first','audio'].includes(sc.state)?`<span class="v10-time-ld" aria-hidden="true"><span class="vt-load" style="--ld:${ldPhase()}"></span></span>`:fmtT(startOf(v,i))}</button>${target?'<span>Editing</span>':''}<div class="v10-actions"><button type="button" class="v10-editic${target?' on':''}" data-editscene ${busy||gen?'disabled':''} aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button></div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
     }).join('');
     list.scrollTop=top;
   };
