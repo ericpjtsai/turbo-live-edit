@@ -1371,6 +1371,25 @@
 #paneVideo #vCard .v10-script-head .v10-dl svg{width:16px;height:16px;}
 #paneVideo #vCard .v10-script-head .v10-dl:hover{background:#EEF1F3;color:#27323A;}
 #paneVideo #vCard .v10-script-head .v10-dl:focus-visible{outline:2px solid var(--brand);outline-offset:1px;}
+#paneVideo #vCard .v10-tabs{display:flex;gap:4px;}
+#paneVideo #vCard .v10-tab{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:13px;line-height:20px;font-weight:400;color:var(--text-muted,#6B737A);cursor:pointer;}
+#paneVideo #vCard .v10-tab:hover{background:#EEF1F3;color:#27323A;}
+#paneVideo #vCard .v10-tab[aria-selected="true"]{background:#EEF1F3;color:#27323A;font-weight:500;}
+#paneVideo #vCard .v10-tab:focus-visible{outline:2px solid var(--brand);outline-offset:1px;}
+#paneVideo #vCard [hidden]{display:none!important;}
+#paneVideo #vCard .v10-music{padding:2px 0 8px;}
+#paneVideo #vCard .vm-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px #E4E8EA;}
+#paneVideo #vCard .vm-play,#paneVideo #vCard .vm-ic{width:36px;height:36px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:#27323A;color:#fff;cursor:pointer;}
+#paneVideo #vCard .vm-ic{background:#EEF1F3;color:#6B737A;cursor:default;}
+#paneVideo #vCard .vm-play svg{width:14px;height:14px;}
+#paneVideo #vCard .vm-ic svg{width:18px;height:18px;}
+#paneVideo #vCard .vm-play:hover{background:#3A4750;}
+#paneVideo #vCard .vm-play:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+#paneVideo #vCard .vm-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+#paneVideo #vCard .vm-name{font-size:14px;line-height:20px;color:#27323A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#paneVideo #vCard .vm-sub{font-size:12px;line-height:16px;color:var(--text-muted,#6B737A);}
+#paneVideo #vCard .vm-edit{position:static;opacity:1;}
+#paneBrief{max-width:none;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:20px;padding-bottom:20px;}
@@ -4456,7 +4475,9 @@ ${known || '(nothing yet)'}`;
   const renderCard = (force = false) => {
     const v=V(), el=$('#vCard'); if(!v||!el)return;
     const old=$('#v10ScriptList'), top=old?.scrollTop||0;
-    el.innerHTML=`<div class="v10-script-head"><strong>Script</strong><button type="button" class="v10-dl" data-boardexport aria-label="Download storyboard" title="Download storyboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script"></div>`;
+    const tab=v.cardTab==='music'?'music':'script';
+    el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script and music"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Music</button></div><button type="button" ${tab==='script'?'':'hidden'} class="v10-dl" data-boardexport aria-label="Download storyboard" title="Download storyboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Background music" ${tab==='music'?'':'hidden'}></div>`;
+    renderMusic();
     const list=$('#v10ScriptList');
     const suspend=()=>{v.scriptSync=false;};
     list.addEventListener('wheel',suspend,{passive:true});
@@ -4474,8 +4495,13 @@ ${known || '(nothing yet)'}`;
     const el = $('#vMusic'), v = V(); if (!el || !v) return;
     const key = S.answers.music, none = key === 'No music';
     const name = v.musicName || MUSIC_INFO[key]?.[0] || key || 'Formally Yours';
-    el.innerHTML = `<div class="mcard"><span class="lbl">Music</span>${none ? '<span class="sc-v" style="font-size:14px">No music. Voiceover only.</span>'
-      : `<div class="mtile"><span>${esc(name)}</span><button type="button" class="play-btn" data-music aria-label="Play ${esc(name)}">${PLAY_ICON}</button></div>`}</div>`;
+    const playing = typeof audio !== 'undefined' && audio?.name === (key || 'Upbeat corporate');
+    el.innerHTML = `<div class="vm-row${none ? ' none' : ''}">
+      ${none ? `<span class="vm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><path d="M3 3l18 18"/></svg></span>`
+        : `<button type="button" class="vm-play${playing ? ' is-playing' : ''}" data-music aria-label="Listen to ${esc(name)}">${playing ? PAUSE_ICON : PLAY_ICON}</button>`}
+      <div class="vm-txt"><span class="vm-name">${none ? 'No music' : esc(name)}</span><span class="vm-sub">${none ? 'Voiceover only' : `Background music${!v.musicName && MUSIC_INFO[key]?.[1] ? ` · ${MUSIC_INFO[key][1]} BPM` : ''} · plays under every scene`}</span></div>
+      <button type="button" class="v10-editic vm-edit" data-musicedit aria-label="Ask to edit the music" title="Ask to edit">${WAND}</button>
+    </div>`;
   };
 
   // ── Playback: one clock across all scenes; the scene under the playhead is shown, narrated and selected ──
@@ -4917,6 +4943,8 @@ ${known || '(nothing yet)'}`;
       document.querySelectorAll('#vp .v5-asset-notice').forEach(n => { n.classList.toggle('off', off); n.querySelector('.ni').tabIndex = off ? 0 : -1; n.querySelector('.nx').tabIndex = off ? -1 : 0; });
       return; }
     if (t.closest('.vp-stage') && !v.finalizing && !$('#vp').classList.contains('prep')) { setPlaying(!v.playing); return; }
+    const ct = t.closest('[data-cardtab]'); if (ct) { v.cardTab = ct.dataset.cardtab; if (v.cardTab !== 'music') stopAudio(); renderCard(true); $(`#vCard [data-cardtab="${v.cardTab}"]`)?.focus(); return; }
+    if (t.closest('[data-musicedit]')) { stopAudio(); pInput.value = 'Change the background music to '; pRefresh?.(); pInput.focus(); pInput.setSelectionRange(pInput.value.length, pInput.value.length); return; }
     if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
     const i = +card.dataset.sc, sc = v.scenes[i];
