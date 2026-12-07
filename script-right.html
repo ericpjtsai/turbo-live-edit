@@ -1434,8 +1434,7 @@
 .p-editbox.has-pending:not(.drafting) .p-composer{display:flex;border:1px solid var(--slate-90);border-radius:16px;box-shadow:var(--shadow-4);padding:16px;min-height:0;gap:12px;align-items:center;}
 .p-editbox.has-pending:not(.drafting) .p-composer textarea{padding:0;}
 .p-editbox.has-pending:not(.drafting) .p-composer .p-submit{display:none;}
-.p-editbox.has-pending:not(.drafting) .p-composer .send-btn:not(:disabled){display:grid;}
-.p-editbox.has-pending .p-composer{min-height:56px;}
+.p-editbox.has-pending:not(.drafting) .p-composer .send-btn{display:grid;}
 .pe-cta{border-top:1px solid #E9ECEE;margin:4px -12px 0;padding:12px 12px 0;}
 .pe-send{width:100%;height:40px;border-radius:10px;background:#27323A;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:20px;font-weight:500;cursor:pointer;}
 .pe-send:hover{background:#1B2328;}
@@ -1445,13 +1444,6 @@
 .pe-item .pe-img{width:48px;height:27px;border-radius:5px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.06);}
 .pe-item .pe-t{color:var(--text-body,#3D4A52);}
 .pe-item .pe-t b{font-weight:400;color:var(--text-body,#3D4A52);margin-right:4px;}
-.pe-item.on{background:#FFF6F0;border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);}
-.pe-item.on .pe-t,.pe-item.on .pe-t b{color:var(--text-body,#3D4A52);}
-.pe-item.on .pe-t em{font-style:normal;color:var(--brand);}
-.pe-item.on button{border-color:transparent;background:transparent;}
-.pe-item.on button:hover{background:rgba(0,0,0,.05);}
-.pe-item.on button svg{width:10px;height:10px;}
-.pe-send:disabled{background:#E9ECEE;color:#9AA1A7;cursor:default;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:16px;padding-bottom:20px;}
@@ -4709,18 +4701,16 @@ ${known || '(nothing yet)'}`;
   const peThumb = (i) => { const sc = V()?.scenes[i]; const src = sc?.art?.img || sc?.art?.poster, look = sc ? verOf(sc).look : null; return src ? `<img class="pe-img" src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : ''; };
   const renderPending = () => {
     const v = V(), list = v?.pending || [], dr = v?.pendDraft ?? (v?.pendEdit != null ? list[v.pendEdit]?.i : null), on = list.length > 0 || dr != null;
-    pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.remove('drafting'); pEditBox.classList.toggle('editing', dr != null);
-    pSubmit.hidden = true; pDraft.hidden = true;
+    pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pSubmit.hidden = !on;
+    pDraft.hidden = dr == null;
+    if (dr != null) { const sc = v.scenes[dr], src = sc.art?.img || sc.art?.poster, look = verOf(sc).look;
+      pDraft.innerHTML = `${src ? `<img src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="ep-ph"></span>'}<span class="pd-t">Edit ${sceneNo(dr)}</span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`; }
     if (!on) { if (v) v.pendEdit = null; pInput.placeholder = (v?.targets||[]).length ? 'Describe what to change…' : 'What would you like to change?'; pPending.innerHTML = ''; pRefresh(); return; }
     const ed = v.pendEdit;
-    // The scene being written (new or existing) shows as the focused item; its text is in the main input below
-    const rows = list.map((p, k) => ({ i: p.i, text: p.text, k, on: ed === k }));
-    if (v.pendDraft != null) rows.push({ i: v.pendDraft, text: '', k: 'draft', on: true });
-    rows.sort((a, b) => a.i - b.i);
-    const n = list.length;
-    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${n}/${PEND_MAX}</span></div><div class="pe-list">${rows.map(r => `<div class="pe-item${r.on ? ' on' : ''}" data-k="${r.k}">${peThumb(r.i)}<span class="pe-t" title="${sceneNo(r.i)}${r.text ? ': ' + esc(r.text) : ''}"><b>${r.i + 1}.</b>${r.on ? `<em>${r.k === 'draft' ? 'New edit' : 'Editing'}</em>` : esc(r.text)}</span>${r.on ? `<button type="button" data-pcancel aria-label="Cancel editing ${sceneNo(r.i)}" title="Cancel">${XS}</button>` : `<button type="button" data-pedit="${r.k}" aria-label="Edit ${sceneNo(r.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${r.k}" aria-label="Remove ${sceneNo(r.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${n ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit ${dr != null ? 'disabled title="Finish the edit you are writing first"' : ''}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Submit ${n} edit${n > 1 ? 's' : ''}</button></div>` : ''}`;
-    pInput.placeholder = dr != null ? `Describe what to change in ${sceneNo(dr)}…` : 'Add additional comments';
-    pSend.setAttribute('aria-label', v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : 'Submit edits');
+    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span></div><div class="pe-list"${list.length ? '' : ' hidden'}>${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}">${peThumb(p.i)}<span class="pe-t" title="${sceneNo(p.i)}: ${esc(p.text)}"><b>${p.i + 1}.</b>${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${dr == null ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Submit ${list.length} edit${list.length > 1 ? 's' : ''}</button></div>` : ''}`;
+    const lbl = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : 'Submit edits';
+    pSubmit.textContent = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : `Submit ${list.length > 1 ? `${list.length} edits` : 'edit'}`; pSubmit.removeAttribute('aria-label'); pSubmit.removeAttribute('title');
+    pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'Add additional comments';
     pRefresh();
   };
   pPending.addEventListener('click', e => {
@@ -4729,12 +4719,11 @@ ${known || '(nothing yet)'}`;
     // Any click on an item (except delete) shows its scene: storyboard scrolled to the top, that scene selected
     const item = e.target.closest('.pe-item');
     if (item && !del) {
-      const k0 = ed ? ed.dataset.pedit : item.dataset.k, sc0 = k0 === 'draft' ? v.pendDraft : v.pending[+k0]?.i;
+      const k0 = ed ? +ed.dataset.pedit : [...pPending.querySelectorAll('.pe-item')].indexOf(item), sc0 = v.pending[k0]?.i;
       if (sc0 != null) { showTab('video'); setPlaying(false); v.solo = null; selectScene(sc0, { still: true }); renderPlayer(); pScroll?.scrollTo({ top: 0, behavior: 'smooth' }); }
     }
     if (ed) { const k = +ed.dataset.pedit; if (v.pendEdit == null && v.pendDraft == null) v.pendNote = pInput.value; v.pendDraft = null; v.pendEdit = k; pInput.value = v.pending[k].text; renderPending(); pInput.focus(); return; }
-    if (e.target.closest('[data-pcancel]')) { cancelDraft(); pInput.focus(); return; }
-    if (e.target.closest('[data-psubmit]')) { if (v.pendDraft == null && v.pendEdit == null) pendingSend(); return; }
+    if (e.target.closest('[data-psubmit]')) { pendingSend(); return; }
     if (del) { v.pending.splice(+del.dataset.pdel, 1); renderPending(); renderThumbs(); renderCard(true); }
   });
   pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' && (v?.pendEdit != null || v?.pendDraft != null)) { e.preventDefault(); cancelDraft(); } });
