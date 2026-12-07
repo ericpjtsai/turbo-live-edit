@@ -3380,6 +3380,7 @@
   const showTab = (name) => {
     pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); });
     paneBrief.hidden = name !== 'brief';
+    if (name !== 'video' && !paneVideo.hidden && S?.video) S.video.noticeOff = true;   // the player notice opens on its own only the first time
     paneVideo.hidden = name !== 'video';
     if (name !== 'video' && S?.video?.playing) setPlaying(false);
     pScroll.scrollTop = 0;
@@ -4153,14 +4154,15 @@ ${known || '(nothing yet)'}`;
     return `<button type="button" role="listitem" class="vthumb${i === v.sel ? ' sel' : ''}${gen ? ' gen' : ''}${board ? ' board' : ''}${editing ? ' editing' : ''}" data-sc="${i}" aria-current="${i === v.sel}" title="${sceneName(i)}: ${esc(sc.title)}${pending ? ' · '+esc(pending) : ''}" aria-label="${sceneName(i)}: ${esc(sc.title)}${pending ? ', '+esc(pending) : ''}${editing ? ', editing' : ''}">
       <span class="vt-img">${img}${!v.demo && !first && ver.onscreen ? `<span class="vt-ost">${esc(ver.onscreen)}</span>` : ''}<span class="vt-num" aria-hidden="true">${i + 1}</span>${editing ? '<span class="vt-edit" aria-hidden="true">Editing</span>' : ''}<span class="vt-dur">${fmtT(sc.dur)}</span>${sc.state==='idle' && !v.finalizing ? `<span class="vt-editbtn" role="button" tabindex="-1" data-editthumb="${i}" aria-label="Edit ${sceneName(i)}" title="Edit ${sceneName(i)}">${WAND}</span>` : ''}</span></button>`;
   };
+  const genSig = (v) => v.scenes.map(sc => { const ver = verOf(sc); return `${sc.cur}/${sc.versions.length}/${ver.script}/${ver.onscreen}/${sc.draft ? 1 : 0}`; }).join('|');
   const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!v.finalReady; const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
     const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=`${sceneName(v.sel)} of ${v.scenes.length}`;
     // Main action, at the right end of the tab bar (it never scrolls): Generate video → Rendering… → Download
     let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.createElement('div'); act.className = 'p-tabact'; }
     pTabs.appendChild(act);
     const waiting = count !== v.scenes.length;
-    act.innerHTML = v.finalReady ? '<button type="button" class="btn-sm" data-download>Download</button>'
-      : `<button type="button" class="btn-sm" data-genvideo ${waiting || v.finalizing ? 'disabled' : ''} title="${v.finalizing ? 'Generating the final video' : waiting ? `${count} of ${v.scenes.length} scenes ready` : 'Adds animation, video footage and lip-sync'}">${v.finalizing ? 'Rendering…' : 'Generate video'}</button>`;
+    const upToDate = !v.finalizing && v.genSig != null && v.genSig === genSig(v);
+    act.innerHTML = `${v.finalReady && upToDate ? '<button type="button" class="btn-line btn-sm" data-download>Download</button>' : ''}<button type="button" class="btn-sm" data-genvideo ${waiting || v.finalizing || upToDate ? 'disabled' : ''} title="${v.finalizing ? 'Generating the final video' : waiting ? `${count} of ${v.scenes.length} scenes ready` : upToDate ? 'Video is up to date. Edit a scene to generate again' : 'Adds animation, video footage and lip-sync'}">${v.finalizing ? 'Generating…' : 'Generate video'}</button>`;
   };
 
   // ── Script editor (scene card): words you can select, pauses, emphasis, voice, timing, rewrites with a preview ──
@@ -4631,7 +4633,7 @@ ${known || '(nothing yet)'}`;
     pStream.appendChild(el); pScrollDown();
     const t0 = Date.now(), sec = el.querySelector('.wr-s');
     const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); sec.textContent = `${Math.round((Date.now() - t0) / 1000)}s`; }, 250);
-    return { done: (text) => { clearInterval(iv); el.classList.remove('busy'); el.classList.add('done'); el.querySelector('.wr-ic').innerHTML = CHECK; el.querySelector('.wr-t').textContent = text; sec.textContent = `${Math.max(1, Math.round((Date.now() - t0) / 1000))}s`; } };
+    return { set: (text) => { el.querySelector('.wr-t').textContent = text; }, done: (text) => { clearInterval(iv); el.classList.remove('busy'); el.classList.add('done'); el.querySelector('.wr-ic').innerHTML = CHECK; el.querySelector('.wr-t').textContent = text; sec.textContent = `${Math.max(1, Math.round((Date.now() - t0) / 1000))}s`; } };
   };
   const linkHTML = (label, attrs) => `<button type="button" class="p-link" ${attrs}>${esc(label)}${ARROW}</button>`;
   pStream.addEventListener('click', (e) => {
@@ -4820,8 +4822,8 @@ ${known || '(nothing yet)'}`;
   };
   const generateVideo = async () => {
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
-    stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating final video…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';renderPlayer();await wait(1500);if(!alive(v))return;
-    v.finalizing=false;v.finalReady=true;v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');pBot('<p>Final generation simulated. The original presenter motion and footage are now available; no new lip-sync or MP4 was generated.</p>');
+    pUser('Generate video');stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
+    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');pBot('<p>Your video is ready. Download it from the top right. If you edit a scene, Generate video turns on again.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
   };
 
   const EXPORT_MS = 8000, DOWNLOAD_MS = 1500;
