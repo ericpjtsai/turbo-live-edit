@@ -1125,6 +1125,13 @@
 </style>
 <style>
 .vp-l.layout .v5-skeleton{visibility:visible!important}.v5-skeleton{background:#29343a;position:absolute;inset:0}.v5-skeleton.layout{background:#f9eee3;display:flex;align-items:center;justify-content:space-around;padding:8%;gap:7%;box-sizing:border-box}.v5-layout-copy{width:48%;display:grid;gap:15px}.v5-layout-copy i{height:12px;border-radius:5px;background:#c4b5aa}.v5-layout-copy i:first-child{height:25px;width:85%;background:#9b8b80}.v5-layout-copy i:last-child{width:62%}.v5-media-slot{width:44%;height:78%;display:grid;place-items:center;background:#e6dbd0;border:1px dashed #a69c92;border-radius:8px;color:#655c55;font-size:13px}.v5-layout-bars{width:40%;height:70%;display:flex;align-items:end;gap:12px}.v5-layout-bars i{background:#d84f16;width:30%;height:45%;border-radius:4px}.v5-layout-bars i:nth-child(2){height:70%}.v5-layout-bars i:nth-child(3){height:95%}.v5-asset-notice{position:absolute;top:12px;right:12px;background:#253139e8;color:white;border-radius:5px;padding:6px 9px;font-size:11px;z-index:4}.v5-solo{display:flex;justify-content:space-between;align-items:center;color:white;font-size:12px;padding:4px 8px}.v5-solo button{background:transparent;border:0;color:white;text-decoration:underline;cursor:pointer}.v2-scene-row .pill{white-space:nowrap}.vp-l.on .vp-media[src*="graphic"]{animation:v5graphic 6s ease-in-out infinite alternate;animation-play-state:paused}.vp:has([data-play][aria-label="Pause"]) .vp-l.on .vp-media[src*="graphic"]{animation-play-state:running}@keyframes v5graphic{from{opacity:.75}to{opacity:1}}
+
+/* Player section: scrolls with the page (not pinned) and its background runs the full width of the panel */
+.p-scroll:has(> #paneVideo:not([hidden])){container-type:inline-size;overflow-x:clip;}
+#paneVideo .v7-sticky{position:relative;top:auto;z-index:1;background:none;}
+#paneVideo .v7-sticky::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:calc(100cqw + 48px);transform:translateX(-50%);background:linear-gradient(90deg,#fcf8f3 0%,#fff4e8 25%,#fff1e3 50%,#fcf3ef 75%,#fcf8f7 100%);}
+#paneVideo .v7-sticky .vp{max-height:none;}
+@media(max-width:900px){#paneVideo .v7-sticky::before{width:calc(100cqw + 24px);}}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
