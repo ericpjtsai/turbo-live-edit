@@ -1228,7 +1228,10 @@
 #vp .vp-l .vp-media.vt-load{visibility:visible!important;opacity:1;}
 @media (prefers-reduced-motion:reduce){.vt-load::before{animation:none;}}
 /* Loading → ready: the result fades in over the shimmer; re-renders resume the same fade (negative delay) */
-.vt-reveal{animation:vtReveal 1.1s cubic-bezier(.33,0,.2,1) both;}
+.vt-reveal{animation:vtReveal 1.4s cubic-bezier(.4,0,.2,1) both;}
+.vt-reveal.soft{animation:vtRevealSoft 1.8s cubic-bezier(.4,0,.2,1) both;}
+@keyframes vtRevealSoft{0%{opacity:0;filter:blur(18px) saturate(.7)}55%{opacity:1}100%{opacity:1;filter:blur(0) saturate(1)}}
+.vt-late{animation:vtReveal .6s ease-out both;}
 .vt-reveal.gen{animation-name:vtRevealGen;}
 @keyframes vtReveal{from{opacity:0}to{opacity:1}}
 @keyframes vtRevealGen{from{opacity:.35}to{opacity:1}}
@@ -3840,7 +3843,7 @@ ${known || '(nothing yet)'}`;
   const sceneName = (i) => `Scene ${two(i + 1)}`;
   // Loading shimmer: every loader shares one clock, so re-renders never restart or jump the loop
   const ldPhase = () => `-${((performance.now() / 1000) % 5).toFixed(3)}s`;
-  const REVEAL_MS = 1100;
+  const REVEAL_MS = 1800;
   const revealOf = (sc) => {
     const ld = ['first','audio','layout'].includes(sc.state) ? 'load' : sc.state === 'gen' ? 'gen' : '';
     if (ld) { sc._ld = ld; return null; }
@@ -3981,11 +3984,11 @@ ${known || '(nothing yet)'}`;
       const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene"></div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
       const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
-      const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load" style="animation-delay:-${rv.age}ms` : '';
+      const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load soft" style="animation-delay:-${rv.age}ms` : '';
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}"><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>` : ''; 
