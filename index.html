@@ -1136,7 +1136,7 @@
 #paneVideo .v7-sticky{padding-bottom:0;}
 #paneVideo .v7-scenes{position:sticky;top:0;z-index:8;display:grid;gap:10px;margin-top:-16px;padding:16px 0 14px;isolation:isolate;}
 #paneVideo .v7-scenes::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:calc(100cqw + 48px);transform:translateX(-50%);background:linear-gradient(90deg,#fcf8f3 0%,#fff4e8 25%,#fff1e3 50%,#fcf3ef 75%,#fcf8f7 100%);}
-#paneVideo .v7-scenes.stuck::before{box-shadow:0 1px 0 #EDE3DA, 0 4px 8px -6px rgba(0,0,0,.12);}
+#paneVideo .v7-scenes.stuck::before{box-shadow:none;background:linear-gradient(90deg,#fff 0%,rgba(255,238,219,.5) 25%,rgba(255,238,219,.75) 50%,rgba(250,237,232,.5) 75%,#fff 100%) #fff;}
 @media(max-width:900px){#paneVideo .v7-scenes::before{width:calc(100cqw + 24px);}}
 @media(max-width:900px),(max-height:650px){#paneVideo #vCard .v10-script-head{top:var(--script-sticky-offset,0px);}}
 @media(max-width:900px){.p-card:has(#paneVideo:not([hidden])){overflow:clip;}}
