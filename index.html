@@ -1334,6 +1334,8 @@
 .p-composer .p-submit svg{width:18px;height:18px;}
 .p-composer .p-submit:hover:not(:disabled){background:#1B2328;}
 .p-composer .p-submit:disabled{background:#E3E6E8;color:#9AA1A7;}
+/* Duration label: always on top of the thumbnail, including while it loads and fades in; no transition */
+#paneVideo .vt-dur{z-index:3;transition:none;animation:none;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>

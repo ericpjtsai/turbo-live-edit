@@ -1334,6 +1334,8 @@
 .p-composer .p-submit svg{width:18px;height:18px;}
 .p-composer .p-submit:hover:not(:disabled){background:#1B2328;}
 .p-composer .p-submit:disabled{background:#E3E6E8;color:#9AA1A7;}
+/* Duration label: always on top of the thumbnail, including while it loads and fades in; no transition */
+#paneVideo .vt-dur{z-index:3;transition:none;animation:none;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:20px;padding-bottom:20px;}
