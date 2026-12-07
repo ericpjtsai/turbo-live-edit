@@ -1132,6 +1132,16 @@
 #paneVideo .v7-sticky::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:calc(100cqw + 48px);transform:translateX(-50%);background:linear-gradient(90deg,#fcf8f3 0%,#fff4e8 25%,#fff1e3 50%,#fcf3ef 75%,#fcf8f7 100%);}
 #paneVideo .v7-sticky .vp{max-height:none;}
 @media(max-width:900px){#paneVideo .v7-sticky::before{width:calc(100cqw + 24px);}}
+/* Scenes row: pinned to the top while the summary and player scroll away; its background runs the full panel width */
+#paneVideo .v7-sticky{padding-bottom:0;}
+#paneVideo .v7-scenes{position:sticky;top:0;z-index:8;display:grid;gap:10px;margin-top:-16px;padding:16px 0 14px;isolation:isolate;}
+#paneVideo .v7-scenes::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:calc(100cqw + 48px);transform:translateX(-50%);background:linear-gradient(90deg,#fcf8f3 0%,#fff4e8 25%,#fff1e3 50%,#fcf3ef 75%,#fcf8f7 100%);}
+#paneVideo .v7-scenes.stuck::before{box-shadow:0 1px 0 #EDE3DA, 0 4px 8px -6px rgba(0,0,0,.12);}
+@media(max-width:900px){#paneVideo .v7-scenes::before{width:calc(100cqw + 24px);}}
+@media(max-width:900px),(max-height:650px){#paneVideo #vCard .v10-script-head{top:var(--script-sticky-offset,0px);}}
+@media(max-width:900px){.p-card:has(#paneVideo:not([hidden])){overflow:clip;}}
+/* Scene rail: snap thumbnails 2px in from the edge so the selected ring isn't clipped */
+#paneVideo .vthumbs{scroll-padding-inline:2px;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3814,15 +3824,18 @@ ${known || '(nothing yet)'}`;
   const renderVideo = () => {
     const v = V(); if (!v) return;
     paneVideo.innerHTML = `
-      <div class="v7-sticky"><div id="vSummary" class="v2-summary"></div><div class="vp" id="vp" tabindex="-1" aria-label="Video player"></div><div class="v7-nav"><strong>Scenes</strong><span id="v7-count"></span><button class="pill" data-prev aria-label="Previous scene">‹</button><button class="pill" data-next aria-label="Next scene">›</button></div><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div></div><div id="vCard"></div>
+      <div class="v7-sticky"><div id="vSummary" class="v2-summary"></div><div class="vp" id="vp" tabindex="-1" aria-label="Video player"></div></div><div class="v7-scenes"><div class="v7-nav"><strong>Scenes</strong><span id="v7-count"></span><button class="pill" data-prev aria-label="Previous scene">‹</button><button class="pill" data-next aria-label="Next scene">›</button></div><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div></div><div id="vCard"></div>
       `;
     renderPlayer(); renderThumbs(); renderCard(true); renderMusic();
-    const stickyStack=paneVideo.querySelector('.v7-sticky');
+    const stickyStack=paneVideo.querySelector('.v7-scenes');
     paneVideo._scriptHeaderObserver?.disconnect();
     const measureScriptHeader=()=>{const pinned=getComputedStyle(stickyStack).position==='sticky';paneVideo.style.setProperty('--script-sticky-offset',`${pinned?stickyStack.getBoundingClientRect().height:0}px`);};
     measureScriptHeader();
     paneVideo._scriptHeaderObserver=new ResizeObserver(measureScriptHeader);
     paneVideo._scriptHeaderObserver.observe(stickyStack);
+    const scrollBox=paneVideo.closest('.p-scroll'), markStuck=()=>{const sb=getComputedStyle(scrollBox).overflowY==='visible'?null:scrollBox;const top=sb?sb.getBoundingClientRect().top:0;stickyStack.classList.toggle('stuck',stickyStack.getBoundingClientRect().top<=top+.5&&(sb?sb.scrollTop:scrollY)>0);};
+    if(!scrollBox._stuckWatch){scrollBox._stuckWatch=true;scrollBox.addEventListener('scroll',()=>paneVideo.querySelector('.v7-scenes')&&paneVideo._markStuck?.(),{passive:true});addEventListener('scroll',()=>paneVideo._markStuck?.(),{passive:true});}
+    paneVideo._markStuck=markStuck; markStuck();
   };
 
   const pendingSceneLabel = (v, sc) => {
@@ -4128,7 +4141,7 @@ ${known || '(nothing yet)'}`;
   const syncScriptRow = () => {
     const v=V(), list=$('#v10ScriptList'); if(!v||!list)return;
     const row=list.querySelector(`.v10-row[data-sc="${v.sel}"]`); if(!row)return;
-    const scroll=paneVideo.closest('.p-scroll'), sticky=paneVideo.querySelector('.v7-sticky');
+    const scroll=paneVideo.closest('.p-scroll'), sticky=paneVideo.querySelector('.v7-scenes');
     if(!scroll||!sticky)return;
     const a=row.getBoundingClientRect(), b=scroll.getBoundingClientRect(), h=sticky.getBoundingClientRect();
     const header=paneVideo.querySelector('.v10-script-head');

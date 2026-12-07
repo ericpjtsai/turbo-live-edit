@@ -147,7 +147,7 @@ Sections, in order:
 
 **What a preview still lacks.** Until the final video is generated, each scene says what is missing, depending on its kind: "Animation & lip-sync not generated" (presenter and graphics), "Animation not generated" (graphics) or "Video footage not generated" (footage).
 
-**Player.** One clock runs across all scenes, with one progress segment per scene. It has play/pause, a time readout, audio mute and volume, full screen and a ⋯ menu. For videos made in the full flow, a music button sets the background music's volume, or mutes it, for the whole video. The sample video plays its own soundtrack instead. The player, the scene rail ("Scene 03 of 15", ‹ ›) and the summary stay pinned while the script scrolls.
+**Player.** One clock runs across all scenes, with one progress segment per scene. It has play/pause, a time readout, audio mute and volume, full screen and a ⋯ menu. For videos made in the full flow, a music button sets the background music's volume, or mutes it, for the whole video. The sample video plays its own soundtrack instead. The summary and player scroll with the page, and their background runs the full width of the panel. The Scenes row ("Scene 03 of 15", ‹ ›, thumbnails) pins to the top once it reaches it, with the Script heading pinned under it.
 
 **Script.** Under the player, the script lists every scene with its start time. Clicking a line jumps to that scene, and during playback the current line is highlighted and kept in view. Scrolling the script yourself stops it following playback until you pick a scene again. **Edit scene** appears on hover.
 
