@@ -138,9 +138,8 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .project .p-chat .p-composer .up{grid-area:up;width:32px;height:32px;padding:8px;border-radius:8px;}
 .project .p-chat .p-composer .send-btn,.project .p-chat .p-composer .p-submit{grid-area:send;}
 /* Colour, not shadow, sets the boxes apart: light grey cards, a plain white chat box */
-#paneVideo #vCard.p-card,.project .p-chat,.project #paneVideo #vCard{background:var(--color-background-surface-hover)!important;}
+.project .p-chat{background:var(--color-background-surface-hover)!important;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{box-shadow:none!important;}
-.project #vCard > .p-tabact{background:var(--color-background-surface-hover);}
 .project .p-chat .p-composer,.project .p-chat .p-composer:focus-within{background:var(--color-background-surface);border-color:transparent;box-shadow:none;}
 </style></head>"""
 rep('</style></head>', css)
