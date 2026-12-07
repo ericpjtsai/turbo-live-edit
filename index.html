@@ -1208,6 +1208,9 @@
 .p-tab-l{display:inline-flex;align-items:center;gap:8px;}
 .p-draft{height:20px;padding:0 7px;border:1px solid var(--brand);color:var(--brand);border-radius:999px;font-size:11px;line-height:18px;font-weight:500;}
 .p-draft[hidden]{display:none;}
+/* One continuous background: the bands are transparent; the Scenes band only gets the page colour while pinned */
+#paneVideo .v7-sticky::before{display:none;}
+#paneVideo .v7-scenes:not(.stuck)::before{background:none;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
