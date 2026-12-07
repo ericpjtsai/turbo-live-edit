@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.mjs",
     "build:single": "node scripts/build-single.mjs",
-    "test": "node tests/flow.test.mjs && node tests/custom-options.test.mjs && node tests/story-pane.test.mjs && node tests/questions.test.mjs && node tests/music.test.mjs && node tests/usability.test.mjs && node tests/usability-round2.test.mjs && node tests/comments.test.mjs && node tests/live-edit.test.mjs && node tests/export-menu.test.mjs && node tests/v3-layout.test.mjs"
+    "test": "node tests/flow.test.mjs && node tests/custom-options.test.mjs && node tests/story-pane.test.mjs && node tests/questions.test.mjs && node tests/music.test.mjs && node tests/usability.test.mjs && node tests/usability-round2.test.mjs && node tests/comments.test.mjs && node tests/live-edit.test.mjs && node tests/export-menu.test.mjs && node tests/v3-layout.test.mjs && node tests/mobile-type.test.mjs"
   },
   "engines": { "node": ">=20.12" },
   "dependencies": {

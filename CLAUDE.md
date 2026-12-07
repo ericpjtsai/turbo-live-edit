@@ -10,14 +10,14 @@
 
 ## Style (Turbo rules)
 - Colours, type, radii and shadows are tokens in the first `:root` block of `index.html`; names and values follow the Turbo Figma library (`--color-text-heading`, `--color-text-body`, `--color-text-subtle`, `--color-border-subtle`, …). Use them; never hard-code a UI colour.
-- Type: only the Turbo pairs (11/16, 11/17.6, 12/16, 12/19.2, 14/20, 14/22.4, 16/24, 20/28, 24/32, 32/42) and weights 400/500/700. Spacing: 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48. Radius: 4, 8, 12, 16, full.
+- Type: only the Turbo pairs (11/16, 11/17.6, 12/16, 12/19.2, 14/20, 14/22.4, 16/24, 20/28, 24/32, 32/42) and weights 400/500/700, written as tokens (`font-size: var(--font-size-body); line-height: var(--line-height-body);`), never px. On phones (≤640px, or touch ≤900px) the tokens switch to the iPhone text styles: reading text and chat 16/24, controls 15/20, labels 13/18, text fields 16px. One media query after `:root` does this; see STYLE.md, "Mobile type". Spacing: 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48. Radius: 4, 8, 12, 16, full.
 - The full rules, and the colours deliberately left out (scene art, the player's dark controls, page gradients), are in `tools/github-template/docs/STYLE.md`.
 
 ## Check a change
 1. Syntax: extract the last `<script>` block and run `node --check` on it.
 2. Tests: `node tools/export_github.mjs`, then in `export/`: `npm install --omit=dev`, link Playwright if it is preinstalled globally, and `npm test` (runs `tests/*.test.mjs`; no API key needed — Claude is faked).
    - One-file build too: `npm run build:single && FILE=dist/turbo.html npm test`.
-   - The variants: copy `script-right.html` and `version-3.html` into `export/`, then `FILE=script-right.html npm test` and `FILE=version-3.html npm test` (`tests/v3-layout.test.mjs` only runs on Version 3).
+   - The variants: copy `script-right.html` and `version-3.html` into `export/`, then `FILE=script-right.html npm test` and `FILE=version-3.html npm test` (`tests/v3-layout.test.mjs` only runs on Version 3; `tests/mobile-type.test.mjs` checks the phone sizes).
 3. Keep the test files in `tools/github-template/tests/` up to date — `export/` is regenerated and overwritten.
 
 ## Claude (AI suggestions)

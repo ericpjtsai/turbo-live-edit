@@ -71,6 +71,35 @@ Sailec, with Figtree as the stand-in when Sailec isn't installed. Weights: **400
 
 Single-line UI uses the tight pairs (11/16, 12/16, 14/20); text that wraps over several lines uses the 1.6 pairs (11/17.6, 12/19.2, 14/22.4).
 
+Every pair is a token in `:root`: `font-size: var(--font-size-body); line-height: var(--line-height-body);`. Use the tokens, not px, so the phone sizes below apply. The names are `caption`, `caption-para`, `label-sm`, `para-sm`, `body`, `para`, `heading-sm`, `heading`, `heading-lg` and `display`, plus two that look like Body on desktop but grow on phones: `input` (text fields) and `message` (chat messages). Fixed-size boxes stay in px: the stand-in scene art, the scene number on a thumbnail and the "+" on the new-option tile.
+
+### Mobile type
+
+On phones the tokens switch to the iPhone text styles at the default text size, the scale native phone apps such as the Claude app start from (Claude doesn't publish its own sizes). That means reading text and chat messages at 16/24, controls at 15/20, labels at 13/18 and captions at 12/16. "Phone" means a window up to 640px wide, or a touch screen up to 900px (phones in landscape, tablets in the stacked layout). The switch is one media query after `:root`; no component sets its own phone size.
+
+| Token | Desktop | Phone | iPhone text style |
+|---|---|---|---|
+| `caption` | 11 / 16 | 12 / 16 | Caption 1 |
+| `caption-para` | 11 / 17.6 | 12 / 18 | Caption 1, multi-line |
+| `label-sm` | 12 / 16 | 13 / 18 | Footnote |
+| `para-sm` | 12 / 19.2 | 13 / 20 | Footnote, multi-line |
+| `body` | 14 / 20 | 15 / 20 | Subheadline: buttons, tabs, menu items |
+| `para` | 14 / 22.4 | 16 / 24 | Reading text: the script, briefs, links in the chat |
+| `message` | 14 / 20 | 16 / 24 | Reading text: chat messages |
+| `input` | 14 / 20 | 16 / 24 | Text fields: 16px, so iOS doesn't zoom in when one gets focus |
+| `heading-sm` | 16 / 24 | 17 / 24 | Headline: card and popover titles |
+| `heading` | 20 / 28 | 20 / 28 | Title 3: question titles |
+| `heading-lg` | 24 / 32 | 22 / 28 | Title 2: modal titles |
+| `display` | 32 / 42 | 28 / 34 | Title 1: the start headline |
+
+Weights stay 400 / 500 / 700. To keep the larger text fitting on a phone:
+
+- footer buttons don't wrap their labels; on screens narrower than 390px the last button moves to a second row;
+- long suggestion chips wrap inside the chip;
+- in the original layout and Version 2, "Generate video" gets its own full-width row above the project tabs.
+
+`tests/mobile-type.test.mjs` checks the sizes on a phone and on desktop, and checks that nothing runs off a 390px screen.
+
 ## Spacing
 
 Padding, margin and gap use **2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48**. 2, 6 and 10 are for small insets inside components, as in the Turbo designs. 1px and 0.5px appear only as optical nudges, for example to centre an icon on a text line. Larger one-off values are allowed only to keep room for controls placed over a box: for example 56px on a script row for its edit button, or 76px on an option for its play and ⋯ buttons. The stand-in scene art is exempt.

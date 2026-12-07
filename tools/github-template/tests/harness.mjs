@@ -26,8 +26,9 @@ export const fakeAnswer = (task, prompt) => {
 
 export async function launch() { return chromium.launch(); }
 
-export async function openPage(browser, { ai = 'none', file = 'index.html', start = true } = {}) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+// mobile: a phone (touch screen, mobile viewport); pass viewport for its size, e.g. { width: 390, height: 844 }
+export async function openPage(browser, { ai = 'none', file = 'index.html', start = true, viewport = { width: 1280, height: 900 }, mobile = false } = {}) {
+  const page = mobile ? await (await browser.newContext({ viewport, isMobile: true, hasTouch: true })).newPage() : await browser.newPage({ viewport });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   if (ai === 'sample') await page.addInitScript(() => {
