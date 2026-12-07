@@ -1227,6 +1227,17 @@
 @keyframes vtLoad{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 #vp .vp-l .vp-media.vt-load{visibility:visible!important;opacity:1;}
 @media (prefers-reduced-motion:reduce){.vt-load::before{animation:none;}}
+/* Loading → ready: the result fades in over the shimmer; re-renders resume the same fade (negative delay) */
+.vt-reveal{animation:vtReveal 1.1s cubic-bezier(.33,0,.2,1) both;}
+.vt-reveal.gen{animation-name:vtRevealGen;}
+@keyframes vtReveal{from{opacity:0}to{opacity:1}}
+@keyframes vtRevealGen{from{opacity:.35}to{opacity:1}}
+.vt-img img.vt-reveal{position:relative;z-index:1;}
+#vp .vp-l .vp-media.vt-reveal{z-index:1;}
+@media (prefers-reduced-motion:reduce){.vt-reveal{animation-duration:.01s;}}
+#vp .vp-ui.ui-off{visibility:hidden;opacity:0;}
+#vp .vp-ui.ui-in{animation:vtReveal .7s cubic-bezier(.33,0,.2,1) both;}
+#vp.prep .vp-stage{cursor:default;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3829,6 +3840,14 @@ ${known || '(nothing yet)'}`;
   const sceneName = (i) => `Scene ${two(i + 1)}`;
   // Loading shimmer: every loader shares one clock, so re-renders never restart or jump the loop
   const ldPhase = () => `-${((performance.now() / 1000) % 5).toFixed(3)}s`;
+  const REVEAL_MS = 1100;
+  const revealOf = (sc) => {
+    const ld = ['first','audio','layout'].includes(sc.state) ? 'load' : sc.state === 'gen' ? 'gen' : '';
+    if (ld) { sc._ld = ld; return null; }
+    if (sc._ld) { sc._rvFrom = sc._ld; sc._ld = ''; sc._rv = performance.now(); }
+    const age = sc._rv ? performance.now() - sc._rv : Infinity;
+    return age < REVEAL_MS ? { age: Math.round(age), from: sc._rvFrom } : null;
+  };
   const INFO_IC = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3ZM1.5 12C1.5 6.20101 6.20101 1.5 12 1.5C17.799 1.5 22.5 6.20101 22.5 12C22.5 17.799 17.799 22.5 12 22.5C6.20101 22.5 1.5 17.799 1.5 12Z"/><path d="M13.0263 7.38158C13.0263 7.9484 12.5668 8.4079 12 8.4079C11.4332 8.4079 10.9737 7.9484 10.9737 7.38158C10.9737 6.81476 11.4332 6.35526 12 6.35526C12.5668 6.35526 13.0263 6.81476 13.0263 7.38158Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M9.40283 10.4605C9.40283 10.0463 9.73862 9.71053 10.1528 9.71053H12.2055C12.6197 9.71053 12.9555 10.0463 12.9555 10.4605V17.6447C12.9555 18.059 12.6197 18.3947 12.2055 18.3947C11.7913 18.3947 11.4555 18.059 11.4555 17.6447V11.2105H10.1528C9.73862 11.2105 9.40283 10.8747 9.40283 10.4605Z"/></svg>';
   const WAND = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';
   const isMarked = (v, i) => (v?.targets||[]).includes(i) || !!(v?.pending||[]).some(p => p.i === i);
@@ -3962,17 +3981,26 @@ ${known || '(nothing yet)'}`;
       const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene"></div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
       const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
+      const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load" style="animation-delay:-${rv.age}ms` : '';
+      const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
+      const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${media}${frozen}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}"><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}"><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>` : ''; 
     // Export: off while another export runs, and for videos made before Export existed (until generated again)
     const noExport = v.exporting ? 'Currently exporting video, try again later' : v.legacy ? 'Generate this video again to enable export' : '';
+    // Controls stay hidden until every scene has rendered (and while the final video renders), then fade in
+    const uiReady = !v.finalizing && v.scenes.every(sc => !['first','audio','layout'].includes(sc.state));
+    if (!uiReady) v._uiAt = null; else if (v._uiAt === null) v._uiAt = performance.now();
+    const uiAge = v._uiAt ? performance.now() - v._uiAt : Infinity;
+    const uiCls = !uiReady ? ' ui-off' : uiAge < 700 ? ' ui-in' : '', uiSty = uiReady && uiAge < 700 ? ` style="animation-delay:-${Math.round(uiAge)}ms"` : '';
+    vp.classList.toggle('prep', !uiReady);
     vp.innerHTML = `
       <div class="vp-stage">${v.scenes.map(layer).join('')}</div>
       <div class="vp-cap" aria-live="off"></div>
-      <div class="vp-ui">${v.solo!=null?`<div class="v5-solo">Previewing ${sceneName(v.solo)} <button data-exitsolo>Back to full video</button></div>`:""}
+      <div class="vp-ui${uiCls}"${uiSty} ${uiReady ? '' : 'aria-hidden="true" inert'}>${v.solo!=null?`<div class="v5-solo">Previewing ${sceneName(v.solo)} <button data-exitsolo>Back to full video</button></div>`:""}
         <div class="vp-segs">${v.scenes.map((sc, i) => v.solo!=null&&v.solo!==i?'':`<button type="button" class="vp-seg${sc.state === 'gen' ? ' gen' : ''}" data-seek="${i}" aria-label="Play from ${sceneName(i)}" ${ready ? '' : 'disabled'}><i></i></button>`).join('')}</div>
         <div class="vp-bar">
           <button type="button" class="vp-btn" data-play aria-label="${v.playing ? 'Pause' : 'Play'}" ${ready ? '' : 'disabled'}>${v.playing ? BIG_PAUSE : BIG_PLAY}</button>
@@ -3996,8 +4024,8 @@ ${known || '(nothing yet)'}`;
     const v = V(), board = false, first = ['first','audio','layout'].includes(sc.state), gen = sc.state === 'gen';
     const ver = verOf(sc), src = sc.art.img || sc.art.poster;
     const img = board ? `<span class="vt-ph">${esc(sc.title)}</span>`
-      : first ? `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span>`
-      : `<img src="${src}" alt="" style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}">`;
+      : first ? (revealOf(sc), `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span>`)
+      : (() => { const rv = revealOf(sc); return `${rv && rv.from === 'load' ? `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span>` : ''}<img src="${src}" alt=""${rv ? ` class="vt-reveal ${rv.from}"` : ''} style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}${rv ? `;animation-delay:-${rv.age}ms` : ''}">`; })();
     const pending = pendingSceneLabel(v, sc);
     // The number badge says which scene it is; what is still pending is in the tooltip and the label
     const editing = isMarked(v,i);
@@ -4696,7 +4724,7 @@ ${known || '(nothing yet)'}`;
     if (t.closest('[data-closenotice]') || t.closest('[data-opennotice]')) { const off = !!t.closest('[data-closenotice]'); if (!off && !v.noticeOff) return; v.noticeOff = off;
       document.querySelectorAll('#vp .v5-asset-notice').forEach(n => { n.classList.toggle('off', off); n.querySelector('.ni').tabIndex = off ? 0 : -1; n.querySelector('.nx').tabIndex = off ? -1 : 0; });
       return; }
-    if (t.closest('.vp-stage') && !v.finalizing) { setPlaying(!v.playing); return; }
+    if (t.closest('.vp-stage') && !v.finalizing && !$('#vp').classList.contains('prep')) { setPlaying(!v.playing); return; }
     if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
     const i = +card.dataset.sc, sc = v.scenes[i];
