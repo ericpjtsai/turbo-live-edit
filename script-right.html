@@ -1312,6 +1312,9 @@
 .ep-pop .ep-foot{display:flex;justify-content:flex-end;}
 .ep-pop .ep-go{height:32px;padding:0 16px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:500;}
 .ep-pop .ep-go:disabled{background:#E3E6E8;color:#9AA1A7;opacity:1;cursor:default;}
+/* Edit icon only on hover or keyboard focus. Mouse focus left on the button (e.g. after closing the popover) no longer pins it. */
+#vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-actions{opacity:0;pointer-events:none;}
+#paneVideo #vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-editic:not(.on){opacity:0;}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:20px;padding-bottom:20px;}

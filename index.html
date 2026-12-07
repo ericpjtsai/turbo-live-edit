@@ -1312,6 +1312,9 @@
 .ep-pop .ep-foot{display:flex;justify-content:flex-end;}
 .ep-pop .ep-go{height:32px;padding:0 16px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:500;}
 .ep-pop .ep-go:disabled{background:#E3E6E8;color:#9AA1A7;opacity:1;cursor:default;}
+/* Edit icon only on hover or keyboard focus. Mouse focus left on the button (e.g. after closing the popover) no longer pins it. */
+#vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-actions{opacity:0;pointer-events:none;}
+#paneVideo #vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-editic:not(.on){opacity:0;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
