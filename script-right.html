@@ -1336,12 +1336,9 @@
 /* Duration label: always on top of the thumbnail, including while it loads and fades in; no transition */
 #paneVideo .vt-dur{z-index:3;transition:none;animation:none;}
 #vCard .v10-time-ld{position:relative;display:inline-block;vertical-align:middle;width:34px;height:14px;border-radius:4px;overflow:hidden;margin:3px 0;}
-#paneVideo .vt-num{display:block;z-index:3;left:6px;top:6px;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:rgba(32,38,44,.82);color:#fff;font-size:11px;line-height:20px;font-weight:500;text-align:center;}
-#paneVideo .vthumb.sel .vt-num{background:rgba(32,38,44,.82);}
-@container (max-width:70px){#paneVideo .vt-num{left:3px;top:3px;min-width:15px;height:15px;line-height:15px;font-size:9px;padding:0 3px;border-radius:4px;}}
-#vCard .v10-meta .v10-time{display:inline-flex;align-items:center;}
-#vCard .v10-time .v10-sep{margin:0 8px;opacity:.35;}
-#vCard .v10-time .v10-time-ld{margin:0;}
+#paneVideo .vt-num{display:block;z-index:3;left:3px;top:3px;min-width:0;height:auto;padding:0 3px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:10px;line-height:14px;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}
+#paneVideo .vthumb.sel .vt-num{background:rgba(43,54,59,.72);}
+#paneVideo .vthumb.board .vt-num{background:var(--slate-95);color:var(--text-body);}
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:20px;padding-bottom:20px;}
@@ -1355,6 +1352,7 @@
   #paneVideo .vthumbs{overflow-x:scroll;gap:10px;padding:2px 2px 12px;scroll-snap-type:none;}
   #paneVideo .vthumb{flex:none;width:136px;}
   #paneVideo .vt-dur{display:block;right:5px;bottom:5px;font-size:11px;line-height:16px;padding:0 5px;}
+  #paneVideo .vt-num{left:5px;top:5px;font-size:11px;line-height:16px;padding:0 5px;}
   #paneVideo .vt-editbtn{right:5px;bottom:5px;width:28px;height:28px;}
   #paneVideo .vt-editbtn svg{width:14px;height:14px;}
   /* script column: full height, scrolls on its own */
