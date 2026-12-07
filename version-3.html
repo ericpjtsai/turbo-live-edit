@@ -1787,8 +1787,9 @@
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{box-shadow:none!important;border-color:transparent!important;}
 /* Wide screens: the script column sits on the page itself, set off from the video by one faint line */
 @media (min-width:901px){
-  .project #paneVideo #vCard{background:transparent!important;border:0!important;border-radius:0!important;}
-  .project #paneVideo #vCard::before{content:"";position:absolute;left:0;top:16px;bottom:0;border-left:1px solid var(--color-border-subtle);pointer-events:none;}   /* starts level with the Script tab */
+  .project #paneVideo #vCard{background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;}
+  /* the line sits halfway: 24px from the video, 24px from the script */
+  .project #paneVideo #vCard::before{content:"";position:absolute;left:-8px;top:16px;bottom:0;border-left:1px solid var(--color-border-subtle);pointer-events:none;}   /* starts level with the Script tab */
   .project #vCard > .p-tabact{background:transparent;border-radius:0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.08);}
 }
 .project .p-chat .p-composer{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);box-shadow:var(--shadow-4);}
