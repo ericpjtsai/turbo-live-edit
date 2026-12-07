@@ -1211,6 +1211,11 @@
 /* One continuous background: the bands are transparent; the Scenes band only gets the page colour while pinned */
 #paneVideo .v7-sticky::before{display:none;}
 #paneVideo .v7-scenes:not(.stuck)::before{background:none;}
+#paneVideo .v5-asset-notice .ni{display:grid;place-items:center;}
+#paneVideo .v5-asset-notice .ni svg{width:14px;height:14px;}
+#paneVideo .v5-asset-notice.mini{width:30px;height:30px;padding:0;border-radius:999px;display:grid;place-items:center;color:#fff;cursor:pointer;}
+#paneVideo .v5-asset-notice.mini svg{width:16px;height:16px;}
+#paneVideo .v5-asset-notice.mini:hover{background:#253139;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3811,6 +3816,7 @@ ${known || '(nothing yet)'}`;
   const GEN_MS = 4200, FIRST_MS = 1100, FIRST_STEP = 450;   // simulated render times: one scene, first render
   const two = (n) => String(n).padStart(2, '0');
   const sceneName = (i) => `Scene ${two(i + 1)}`;
+  const INFO_IC = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3ZM1.5 12C1.5 6.20101 6.20101 1.5 12 1.5C17.799 1.5 22.5 6.20101 22.5 12C22.5 17.799 17.799 22.5 12 22.5C6.20101 22.5 1.5 17.799 1.5 12Z"/><path d="M13.0263 7.38158C13.0263 7.9484 12.5668 8.4079 12 8.4079C11.4332 8.4079 10.9737 7.9484 10.9737 7.38158C10.9737 6.81476 11.4332 6.35526 12 6.35526C12.5668 6.35526 13.0263 6.81476 13.0263 7.38158Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M9.40283 10.4605C9.40283 10.0463 9.73862 9.71053 10.1528 9.71053H12.2055C12.6197 9.71053 12.9555 10.0463 12.9555 10.4605V17.6447C12.9555 18.059 12.6197 18.3947 12.2055 18.3947C11.7913 18.3947 11.4555 18.059 11.4555 17.6447V11.2105H10.1528C9.73862 11.2105 9.40283 10.8747 9.40283 10.4605Z"/></svg>';
   const WAND = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';
   const isMarked = (v, i) => (v?.targets||[]).includes(i) || !!(v?.pending||[]).some(p => p.i === i);
   const fmtT = (x) => { x = Math.max(0, Math.round(x)); return `${Math.floor(x / 60)}:${two(x % 60)}`; };
@@ -3942,9 +3948,9 @@ ${known || '(nothing yet)'}`;
       const kind=sc.kind||'clip';
       const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media v5-skeleton ${sc.state==='layout'?'layout':''} ${kind}">${sc.state==='layout'?`<div class="v5-layout-copy"><strong style="color:#fff;font-size:clamp(12px,2vw,24px)">${esc(sc.title)}</strong><i></i><i></i></div>${kind==='graphic'?'<div class="v5-layout-bars"><i></i><i></i><i></i></div>':'<div class="v5-media-slot"><span>Visual pending</span></div>'}`:''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
-      const notice = !early && !v.finalizing && !v.noticeOff ? pendingSceneLabel(v, sc) : '';
+      const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${media}${frozen}${notice?`<span class="v5-asset-notice">${notice}<button type="button" data-closenotice aria-label="Dismiss">${XS}</button></span>`:''}${sc.state === 'first' ? '<span class="v2-stage-label">Scene structure ready · preparing audio…</span>' : sc.state === 'audio' ? '<span class="v2-stage-label">Audio preview · visuals pending</span>' : sc.state === 'layout' ? '<span class="v2-stage-label">Layout preview · visual assets pending</span>' : ''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${media}${frozen}${notice?(v.noticeOff?`<button type="button" class="v5-asset-notice mini" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}">${INFO_IC}</button>`:`<span class="v5-asset-notice"><span class="ni">${INFO_IC}</span>${notice}<button type="button" data-closenotice aria-label="Collapse">${XS}</button></span>`):''}${sc.state === 'first' ? '<span class="v2-stage-label">Scene structure ready · preparing audio…</span>' : sc.state === 'audio' ? '<span class="v2-stage-label">Audio preview · visuals pending</span>' : sc.state === 'layout' ? '<span class="v2-stage-label">Layout preview · visual assets pending</span>' : ''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>` : ''; 
@@ -4674,7 +4680,8 @@ ${known || '(nothing yet)'}`;
       else if (v.legacy && !v.exporting) { v.menu = false; renderPlayer(); offerRegenerate(); }
       return;
     }
-    if (t.closest('[data-closenotice]')) { v.noticeOff = true; renderPlayer(); return; }
+    if (t.closest('[data-closenotice]')) { v.noticeOff = true; renderPlayer(); $('#vp [data-opennotice]')?.focus(); return; }
+    if (t.closest('[data-opennotice]')) { v.noticeOff = false; renderPlayer(); return; }
     if (t.closest('.vp-stage') && !v.finalizing) { setPlaying(!v.playing); return; }
     if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
