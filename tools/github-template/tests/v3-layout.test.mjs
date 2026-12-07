@@ -110,6 +110,22 @@ r.check('clicking the scrim closes it', !(await box('.p-chat')).vis && await p.l
 // Back to wide: everything shows again
 await p.setViewportSize({ width: 1440, height: 900 }); await settle();
 r.check('back on a wide screen both cards show', (await box('.p-chat')).w > 250 && (await box('#vCard')).vis && !(await box('.v3-chatbtn')).vis);
+
+// Both side cards: every piece sits 16px from the card's left and right edges
+const insets = await p.evaluate(() => {
+  const out = {};
+  const ins = (card, sel) => { const c = document.querySelector(card), e = [...c.querySelectorAll(sel)].find(x => x.getBoundingClientRect().width); if (!e) return null;
+    const cr = c.getBoundingClientRect(), cs = getComputedStyle(c), r = e.getBoundingClientRect();
+    return [Math.round(r.left - cr.left - parseFloat(cs.borderLeftWidth)), Math.round(cr.right - parseFloat(cs.borderRightWidth) - r.right)]; };
+  for (const s of ['.p-bubble', '.p-bot p', '.p-wrow', '.p-composer', '.v3-chatfoot']) out['chat ' + s] = ins('.p-chat', s);
+  for (const s of ['.v10-script-head', '.v10-row', '.p-tabact .btn-sm']) out['script ' + s] = ins('#vCard', s);
+  out['script .v10-script-head'] = (() => { const h = document.querySelector('#vCard .v10-script-head'), c = getComputedStyle(h); return [parseFloat(c.paddingLeft), parseFloat(c.paddingRight)]; })();
+  return out;
+});
+const off = Object.entries(insets).filter(([, v]) => v && (v[0] !== 16 || v[1] !== 16));
+r.check('chat and script pieces are inset 16px on both sides', !off.length, JSON.stringify(off));
+const ph = await p.evaluate(() => { const t = document.getElementById('pInput'); return t.value ? 'typed' : t.getBoundingClientRect().height; });
+r.check('the empty chat box shows its whole placeholder (two lines when it is long)', ph === 40 || ph === 20, String(ph));
 r.check('no JS errors', !errors.length, errors[0]);
 await browser.close();
 r.done();

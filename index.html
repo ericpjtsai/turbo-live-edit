@@ -1277,7 +1277,7 @@
 #paneVideo .vt-editbtn{position:absolute;z-index:3;right:6px;bottom:6px;width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:var(--color-background-surface-hover);border:1px solid var(--color-border-subtle);color:var(--color-icon-default);opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
 #paneVideo .vt-editbtn svg{width:16px;height:16px;}
 #paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
-#paneVideo .vthumb:hover .vt-dur{opacity:0;}
+#paneVideo .vthumb:has(.vt-editbtn):hover .vt-dur{opacity:0;}   /* the edit button takes the duration's place; without it, keep the duration */
 #paneVideo .vt-editbtn:hover{background:var(--color-background-surface-subtle);}
 #paneVideo .v10-editic{width:32px;height:32px;border-radius:999px;border:1px solid var(--color-border-subtle);background:var(--color-background-surface-hover);color:var(--color-icon-default);display:grid;place-items:center;transition:opacity .15s,background .15s;}
 #paneVideo .v10-editic svg{width:16px;height:16px;}
@@ -1288,7 +1288,9 @@
 #paneVideo #vCard .v10-row:hover .v10-editic:not(.on),#paneVideo #vCard .v10-row:focus-within .v10-editic:not(.on){opacity:1;}
 #paneVideo #vCard .v10-row:hover .v10-editic:disabled{opacity:.4;}
 .p-tab-l{display:inline-flex;align-items:center;gap:8px;}
-.p-draft{height:20px;padding:0 8px;border:1px solid var(--color-brand);color:var(--color-brand);border-radius:999px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;}
+.p-draft{display:inline-flex;align-items:center;height:20px;padding:1px 8px 0;border:1px solid var(--color-brand);color:var(--color-brand);border-radius:999px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;}
+/* Figtree sets 11px capitals ~1px high in a centred line: nudge them down; the 12px phone size sits centred as is */
+@media (max-width: 640px), (max-width: 900px) and (pointer: coarse){.p-draft{padding-top:0;}}
 .p-draft[hidden]{display:none;}
 /* One continuous background: the bands are transparent; the Scenes band only gets the page colour while pinned */
 #paneVideo .v7-sticky::before{display:none;}

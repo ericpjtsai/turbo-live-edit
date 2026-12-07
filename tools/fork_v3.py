@@ -119,6 +119,16 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 @keyframes v3crUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
 @keyframes v3up{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 @media (max-width:900px){.project #vCard > .p-tabact{position:sticky;bottom:8px;margin:8px -8px 0 -12px;border-radius:0 0 15px 15px;box-shadow:0 -8px 16px rgba(255,255,255,.9);}}
+/* One inset for both side cards: every piece sits 16px from the card's left and right edges */
+#paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-left:0!important;padding-right:0!important;}
+.project #paneVideo #vCard .v10-script-head{padding-left:16px!important;padding-right:16px!important;}
+.project #paneVideo #vCard .v10-script-list{padding-left:16px;padding-right:16px;scrollbar-gutter:auto;}
+#paneVideo #vCard .v10-row{padding-left:16px;padding-right:16px;}   /* the edit button sits on the time line, so the text needs no extra room on the right */
+.project #vCard > .p-tabact{margin-left:0!important;margin-right:0!important;}
+.project .p-chat .p-stream{padding-left:16px;padding-right:16px;}
+.v3-chatfoot{padding:0;}
+.project #paneVideo #vCard .v10-script-head .v10-dl{margin-right:0;}
+.project .p-chat .p-composer{padding:16px;gap:12px;}
 </style></head>"""
 rep('</style></head>', css)
 
@@ -199,6 +209,26 @@ js = r"""<script>
   document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('.v3-dd')) openMenu(false); }, true);
   new MutationObserver(sync).observe(pTabs, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
   sync();
+})();
+/* The chat card is narrow: when the chat box is empty and its placeholder doesn't fit on one line, show it on two
+   (a textarea placeholder can't be cut short with an ellipsis) */
+(() => {
+  const ta = document.getElementById('pInput'); if (!ta) return;
+  const ctx = document.createElement('canvas').getContext('2d');
+  const fit = () => {
+    if (ta.value) return;
+    const cs = getComputedStyle(ta), lh = parseFloat(cs.lineHeight) || 20;
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const wide = ctx.measureText(ta.placeholder || '').width > ta.clientWidth;
+    ta.style.height = wide ? `${2 * lh}px` : `${lh}px`;
+  };
+  const soon = () => requestAnimationFrame(fit);
+  ta.addEventListener('input', soon);
+  addEventListener('resize', soon);
+  new MutationObserver(soon).observe(ta, { attributes: true, attributeFilter: ['placeholder'] });
+  new ResizeObserver(soon).observe(ta.parentElement);
+  document.fonts?.ready.then(soon);
+  soon();
 })();
 </script>
 </body>"""
