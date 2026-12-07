@@ -1742,7 +1742,7 @@
 @keyframes v3fade{from{opacity:0;}to{opacity:1;}}
 /* Generate video lives at the bottom of the script card and only shows when it can be used */
 .v3-bar .p-tabact{display:none;}
-.project #vCard > .p-tabact{flex:none;align-self:stretch;margin:auto -6px 0 -12px;padding:12px 16px 16px;border-top:1px solid var(--color-border-subtle);background:var(--color-background-surface);border-radius:0 0 15px 15px;animation:v3up .35s var(--v3-ease) both;}
+.project #vCard > .p-tabact{flex:none;align-self:stretch;margin:auto -6px 0 -12px;padding:12px 16px 16px;border-top:0;position:relative;z-index:1;box-shadow:0 -2px 8px rgba(0,0,0,.06);background:var(--color-background-surface);border-radius:0 0 15px 15px;animation:v3up .35s var(--v3-ease) both;}
 .project #vCard > .p-tabact .btn-sm{width:100%;height:40px;padding:0 16px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
 .project #vCard > .p-tabact:has(.btn-sm:disabled){display:none;}
 /* under the chat box: an info icon for the AI disclaimer (tooltip) on the left, the credits pill on the right;
