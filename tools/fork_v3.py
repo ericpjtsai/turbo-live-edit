@@ -145,6 +145,11 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 @media (min-width:901px){.project .v3-bar{height:36px;margin-top:17px;margin-bottom:3px;}}
 /* Colour, not shadow, sets the boxes apart: light grey cards, a plain white chat box */
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{box-shadow:none!important;border-color:transparent!important;}
+/* Wide screens: the script column sits on the page itself, set off from the video by one faint line */
+@media (min-width:901px){
+  .project #paneVideo #vCard{background:transparent!important;border:0!important;border-left:1px solid var(--color-background-surface-subtle)!important;border-radius:0!important;}
+  .project #vCard > .p-tabact{background:transparent;border-radius:0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.08);}
+}
 .project .p-chat .p-composer{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);box-shadow:var(--shadow-4);}
 .project .p-chat .p-composer:focus-within{border-color:var(--color-border-hover);box-shadow:var(--shadow-4);}
 </style></head>"""
