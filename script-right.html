@@ -1662,6 +1662,25 @@
   #paneVideo #vCard .v10-text p{font-size:var(--font-size-para);line-height:var(--line-height-para);}
   #paneVideo #vCard .v10-row{padding:12px 48px 12px 16px;}
 }
+/* Characters and music tab */
+#paneVideo #vCard .v10-music{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+@media (min-width:901px){#paneVideo #vCard .v10-music:not([hidden]){flex:1;min-height:0;}}
+#paneVideo .cm-sec{display:flex;flex-direction:column;gap:8px;}
+#paneVideo .cm-h{margin:0;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-body);}
+#paneVideo .cm-list{display:flex;flex-direction:column;gap:8px;}
+#paneVideo .cm-card{display:flex;align-items:center;gap:16px;padding:4px 16px 4px 4px;border-radius:12px;background:var(--color-background-layer);box-shadow:inset 0 0 0 1px var(--color-border-subtle);}
+#paneVideo .cm-music{min-height:56px;padding:12px 16px;box-sizing:border-box;}
+#paneVideo .cm-pic{flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-subtle) no-repeat 34% 22%/300% auto;}
+#paneVideo .cm-pic svg{display:block;width:100%;height:100%;}
+#paneVideo .cm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+#paneVideo .cm-char .cm-txt{margin-left:-8px;}   /* 8px from the picture */
+#paneVideo .cm-name{font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+#paneVideo .cm-role{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+#paneVideo .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:9999px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);cursor:pointer;}
+#paneVideo .cm-play svg{width:16px;height:16px;}
+#paneVideo .cm-play:hover{background:var(--color-background-surface-hover);}
+#paneVideo .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
+#paneVideo .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -3568,7 +3587,7 @@
   const toggleVoice = (name, role, btn) => {
     const was = btn.classList.contains('is-playing'); stopAudio(); if (was) return;
     if (!('speechSynthesis' in window)) { toast('Voice preview isn’t available in this browser'); return; }
-    const u = new SpeechSynthesisUtterance(`Hi, I'm ${name.split(' ')[0]}. I'll be your ${role.toLowerCase()} for ${S.title}.`);
+    const u = new SpeechSynthesisUtterance(/^(Presenter|Narrator)$/.test(name) ? `Hi, I'll be your ${name.toLowerCase()} for ${S.title}.` : `Hi, I'm ${name.split(' ')[0]}. I'll be your ${role.toLowerCase()} for ${S.title}.`);
     Object.assign(u, PEOPLE[name]?.voice || {});
     u.onend = stopAudio;
     try { speechSynthesis.speak(u); } catch (e) { toast('Voice preview isn’t available here'); return; }
@@ -4791,7 +4810,7 @@ ${known || '(nothing yet)'}`;
     const v=V(), el=$('#vCard'); if(!v||!el)return;
     const old=$('#v10ScriptList'), top=old?.scrollTop||0;
     const tab=v.cardTab==='music'?'music':'script';
-    el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script and music"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Music</button></div><button type="button" ${tab==='script'?'':'hidden'} class="v10-dl" data-boardexport aria-label="Download storyboard" title="Download storyboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Background music" ${tab==='music'?'':'hidden'}></div>`;
+    el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script, characters and music"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and music</button></div><button type="button" ${tab==='script'?'':'hidden'} class="v10-dl" data-boardexport aria-label="Download storyboard" title="Download storyboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Characters and music" ${tab==='music'?'':'hidden'}></div>`;
     renderMusic();
     const list=$('#v10ScriptList');
     const suspend=()=>{v.scriptSync=false;};
@@ -4815,18 +4834,28 @@ ${known || '(nothing yet)'}`;
     if (tabAge < 360) { const pane = tab === 'music' ? $('#vMusic') : list; pane.classList.add('tab-in'); pane.style.animationDelay = `-${Math.round(tabAge)}ms`; }
   };
 
+  // Characters in the video: the sample's on-screen presenter, the chosen avatars, or an off-screen narrator
+  const charsOf = (v) => {
+    if (v.demo) return [{ name: 'Presenter', role: 'Narrator, on screen', img: v.scenes[0]?.art?.img }];
+    const cast = castOf(S.answers.avatar);
+    if (cast.length) return cast.map((n, i) => ({ name: n, role: i ? 'Co-host' : 'Narrator', svg: avatarSVG(n) }));
+    return [{ name: 'Narrator', role: `Off-screen voice · ${(VOICES[S.answers.tone] || VOICES['Neutral and informative'])[0]}`, svg: avatarSVG('Narrator') }];
+  };
   const renderMusic = () => {
     const el = $('#vMusic'), v = V(); if (!el || !v) return;
     const key = S.answers.music, none = key === 'No music';
     const name = v.musicName || MUSIC_INFO[key]?.[0] || key || 'Formally Yours';
     const playing = typeof audio !== 'undefined' && audio?.name === (key || 'Upbeat corporate');
-    el.innerHTML = `<div class="vm-row${none ? ' none' : ''}">
-      ${none ? `<span class="vm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><path d="M3 3l18 18"/></svg></span>`
-        : `<button type="button" class="vm-play${playing ? ' is-playing' : ''}" data-music aria-label="Listen to ${esc(name)}">${playing ? PAUSE_ICON : PLAY_ICON}</button>`}
-      <div class="vm-txt"><span class="vm-name">${none ? 'No music' : esc(name)}</span><span class="vm-sub">${none ? 'Voiceover only' : `Background music${!v.musicName && MUSIC_INFO[key]?.[1] ? ` · ${MUSIC_INFO[key][1]} BPM` : ''} · plays under every scene`}</span></div>
-      <button type="button" class="v10-editic vm-edit" data-musicedit aria-label="Ask to edit the music" title="Ask to edit">${WAND}</button>
-    </div>`;
+    const chars = charsOf(v);
+    el.innerHTML = `<section class="cm-sec"><h3 class="cm-h">Characters</h3><div class="cm-list">${chars.map(c => `<div class="cm-card cm-char">
+        <span class="cm-pic"${c.img ? ` style="background-image:url('${c.img}')"` : ''}>${c.svg || ''}</span>
+        <span class="cm-txt"><span class="cm-name">${esc(c.name)}</span><span class="cm-role">${esc(c.role)}</span></span>
+        <button type="button" class="cm-play" data-charvoice="${esc(c.name)}" data-role="${esc(c.role)}" aria-label="Hear ${esc(c.name)}’s voice">${PLAY_ICON}</button></div>`).join('')}</div></section>
+      <section class="cm-sec"><h3 class="cm-h">Music</h3><div class="cm-list"><div class="cm-card cm-music">
+        <span class="cm-txt"><span class="cm-name">${none ? 'No music' : esc(name)}</span></span>
+        ${none ? '' : `<button type="button" class="cm-play${playing ? ' is-playing' : ''}" data-music aria-label="Listen to ${esc(name)}">${playing ? PAUSE_ICON : PLAY_ICON}</button>`}</div></div></section>`;
   };
+
 
   // ── Playback: one clock across all scenes; the scene under the playhead is shown, narrated and selected ──
   const paint = () => {
@@ -5294,6 +5323,7 @@ ${known || '(nothing yet)'}`;
     if (t.closest('.vp-stage') && !v.finalizing && !$('#vp').classList.contains('prep')) { setPlaying(!v.playing); return; }
     const ct = t.closest('[data-cardtab]'); if (ct) { if (v.cardTab !== ct.dataset.cardtab && !(v.cardTab == null && ct.dataset.cardtab === 'script')) v._tabAt = performance.now(); v.cardTab = ct.dataset.cardtab; if (v.cardTab !== 'music') stopAudio(); renderCard(true); $(`#vCard [data-cardtab="${v.cardTab}"]`)?.focus(); return; }
     if (t.closest('[data-musicedit]')) { stopAudio(); pInput.value = 'Change the background music to '; pRefresh?.(); pInput.focus(); pInput.setSelectionRange(pInput.value.length, pInput.value.length); return; }
+    const cv = t.closest('[data-charvoice]'); if (cv) { setPlaying(false); toggleVoice(cv.dataset.charvoice, cv.dataset.role.split(',')[0], cv); return; }
     if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
     const card = t.closest('.scard'); if (!card) { if (v.menu && !t.closest('.vp-menu')) { v.menu = false; renderPlayer(); } return; }
     const i = +card.dataset.sc, sc = v.scenes[i];

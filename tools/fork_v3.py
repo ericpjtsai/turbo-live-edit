@@ -115,6 +115,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-left:0!important;padding-right:0!important;}
 .project #paneVideo #vCard .v10-script-head{padding-left:16px!important;padding-right:16px!important;}
 .project #paneVideo #vCard .v10-script-list{padding-left:16px;padding-right:16px;scrollbar-gutter:auto;}
+.project #paneVideo #vCard .v10-music{padding-left:16px;padding-right:16px;}   /* lines up with the script rows */
 #paneVideo #vCard .v10-row{padding-left:16px;padding-right:16px;}   /* the edit button sits on the time line, so the text needs no extra room on the right */
 .project .p-chat .p-stream{padding-left:16px;padding-right:16px;}
 .v3-chatfoot{padding:0;}
