@@ -1,0 +1,37 @@
+# A fast check (seconds, no tests) that the "Protect main" ruleset requires on every pull request.
+# Because it is a required check with "require branches to be up to date", GitHub also blocks
+# merging a branch that is behind main.
+name: branch-check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-check:
+    name: branch-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versions 2 and 3 match index.html
+        run: |
+          python3 tools/fork_v2.py
+          python3 tools/fork_v3.py
+          if ! git diff --quiet -- script-right.html version-3.html; then
+            echo "::error::script-right.html or version-3.html does not match index.html. Don't edit them by hand: run 'python3 tools/fork_v2.py && python3 tools/fork_v3.py' and commit the result."
+            exit 1
+          fi
+
+      - name: No secrets or build output committed
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env$|^export/|^dist/|(^|/)node_modules/' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::These files should not be in the repo:"
+            echo "$bad"
+            exit 1
+          fi

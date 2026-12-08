@@ -13,3 +13,6 @@ prompt → close-ended questions → preset → video brief → "Shape my story"
 - `tools/export_github.mjs` — splits `index.html` into a runnable project in `export/` (`src/app.js`, `src/ai-prompts.js`, `src/styles.css`, `server.mjs`, docs, tests). The extra files come from `tools/github-template/`.
 
 See `CLAUDE.md` for how to work on it, and `tools/github-template/docs/` for how every rule and Claude prompt works, the Turbo style rules (`STYLE.md`) and how to connect the credit balance (`CREDITS.md`).
+
+## Contributing
+Everyone, and every coding agent, follows the Git workflow in `AGENTS.md`. Work on your own branch, open a pull request into `main`, and get a teammate's review. `main` is protected on GitHub, so direct pushes are blocked.
