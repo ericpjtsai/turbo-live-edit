@@ -1277,6 +1277,7 @@
 #paneVideo .vt-editbtn{position:absolute;z-index:3;right:6px;bottom:6px;width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:var(--color-background-surface-hover);border:1px solid var(--color-border-subtle);color:var(--color-icon-default);opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
 #paneVideo .vt-editbtn svg{width:16px;height:16px;}
 #paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
+@media (hover:none){#paneVideo .vthumb.sel .vt-editbtn{opacity:1;pointer-events:auto;}#paneVideo .vthumb.sel:has(.vt-editbtn) .vt-dur{opacity:0;}}   /* touch: no hover, so the picked scene shows its edit button */
 #paneVideo .vthumb:has(.vt-editbtn):hover .vt-dur{opacity:0;}   /* the edit button takes the duration's place; without it, keep the duration */
 #paneVideo .vt-editbtn:hover{background:var(--color-background-surface-subtle);}
 #paneVideo .v10-editic{width:32px;height:32px;border-radius:999px;border:1px solid var(--color-border-subtle);background:var(--color-background-surface-hover);color:var(--color-icon-default);display:grid;place-items:center;transition:opacity .15s,background .15s;}
@@ -1384,6 +1385,7 @@
 @container (max-width:70px){#paneVideo .vt-dur{display:none;}#paneVideo .vt-num{min-width:14px;height:14px;line-height:var(--line-height-caption);font-size:var(--font-size-caption);padding:0 4px;}}
 /* small thumbnails: the edit button moves to the top-right corner so the middle of the thumbnail still selects the scene */
 @container (max-width:90px){#paneVideo .vt-editbtn{width:18px;height:18px;right:2px;top:2px;bottom:auto;}#paneVideo .vt-editbtn svg{width:11px;height:11px;}}
+@media (hover:none){@container (max-width:40px){#paneVideo .vt-editbtn{display:none;}}}   /* touch: too small to tap without hitting the scene; edit from the script row instead */
 #paneVideo #vCard .v10-text p{max-width:none;}
 /* Spacing: video → thumbnails 8px; thumbnails → "Script" 24px; "Script" → rows 8px */
 #paneVideo .v7-scenes{margin-top:-16px;padding:6px 0 4px;}
@@ -5233,6 +5235,13 @@ ${known || '(nothing yet)'}`;
   };
 
   // ── Pane events ──
+  // A thumbnail's edit button opens the chat's edit state only when the press lands on it while it is showing. Touch screens
+  // would otherwise start an edit from a tap beside it (they snap taps to a nearby button) or on it while it is hidden.
+  let pressOnEdit = false;
+  paneVideo.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.vthumb')?.querySelector('[data-editthumb]'), r = b?.getBoundingClientRect();
+    pressOnEdit = !!r && +getComputedStyle(b).opacity > .5 && Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width / 2;   // inside the round button
+  }, true);
   paneVideo.addEventListener('click', async (e) => {
     const v = V(); if (!v) return;
     const t = e.target;
@@ -5245,7 +5254,8 @@ ${known || '(nothing yet)'}`;
     const sel=t.closest('[data-v2select]');if(sel){selectScene(+sel.dataset.v2select);return;}
     const ed=t.closest('[data-v2edit]');if(ed){setEditing(+ed.dataset.v2edit,true);return;}
     if(t.closest('[data-boardexport]')){if(v.menu){v.menu=false;renderPlayer();}/* placeholder: plain-text storyboard; swap for the real export */const txt=v.scenes.map((sc,i)=>`${sceneName(i)} — ${sc.title} (${sc.dur}s)\n${verOf(sc).script}\nScene heading: ${verOf(sc).onscreen}\nImage prompt: ${verOf(sc).imagePrompt}`).join('\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='storyboard.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return;}
-    const eb = t.closest('[data-editthumb]'); if (eb) { e.preventDefault(); setPlaying(false); v.solo=null; selectScene(+eb.dataset.editthumb,{still:true}); renderPlayer(); const a=$(`#vThumbs [data-editthumb="${eb.dataset.editthumb}"]`)||eb; openEditPop(+eb.dataset.editthumb, a); return; }
+    // detail 0: pressed by a screen reader or the keyboard, which never sends a stray tap
+    const eb = (pressOnEdit || e.detail === 0) && t.closest('[data-editthumb]'); pressOnEdit = false; if (eb) { e.preventDefault(); setPlaying(false); v.solo=null; selectScene(+eb.dataset.editthumb,{still:true}); renderPlayer(); const a=$(`#vThumbs [data-editthumb="${eb.dataset.editthumb}"]`)||eb; openEditPop(+eb.dataset.editthumb, a); return; }
     const th = t.closest('.vthumb'); if (th) { setPlaying(false);v.solo=null;selectScene(+th.dataset.sc,{still:true});renderPlayer(); return; }
     const seg = t.closest('[data-seek]'); if (seg) { const st = pScroll?.scrollTop; seekTo(startOf(v, +seg.dataset.seek)); selectScene(+seg.dataset.seek, { seek: false, still: true }); if (pScroll && st != null) pScroll.scrollTop = st; return; }
     if (t.closest('[data-play]')) { setPlaying(!v.playing); return; }
