@@ -34,7 +34,10 @@ Several people work on this repo, so changes reach `main` only through a pull re
    - `index.html` is the only file to resolve by hand. For `script-right.html` and `version-3.html`, keep whichever side, then regenerate them with `python3 tools/fork_v2.py && python3 tools/fork_v3.py` after `index.html` is settled. For the media blocks, rerun `python3 tools/inline_media.py`.
 5. **Verify after updating.** Regenerate the variants and run the full checks in "Check a change" on the updated branch, not on the version before the rebase.
 6. **Ask before opening the pull request.** Show the user the title, a short description, the changed files, whether `main` had updates and how conflicts were settled, and the test results. Open the pull request into `main` only after they say yes, and give them its link.
-7. Leave merging to a person. Don't merge your own pull request unless the user asks you to.
+7. **Merging into `main`.** Merge only when the user asks you to. Never merge your own pull request on your own initiative. Before any merge, including one the user asks for on a pull request someone else opened:
+   - Check for updates: `git fetch origin main`, then `git log --oneline <branch>..origin/main`. If `main` has new commits, tell the user what changed and bring them into the branch first with `git rebase origin/main`. After the rebase, push with `git push --force-with-lease`. If the branch belongs to someone else, ask that person or the user before rewriting it, or use `git merge origin/main` on it instead.
+   - Apply the usual rules: stop and ask about any conflict (step 4), then regenerate the variants and run the full checks (step 5) on the updated branch.
+   - Merge only when the branch is up to date with `main`, has no conflicts and passes the checks. Tell the user the result and the merged commit.
 
 ## Publishing
 - Published as a claude.ai artifact with capabilities `{ sample: {}, comments: { composer_only: true } }` (Shift+C opens comment mode).
