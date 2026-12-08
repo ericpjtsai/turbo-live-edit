@@ -1787,14 +1787,14 @@
 .project .p-chat .p-composer .up{grid-area:up;width:32px;height:32px;padding:8px;border-radius:8px;}
 .project .p-chat .p-composer .send-btn,.project .p-chat .p-composer .p-submit{grid-area:send;}
 /* Wide screens: the title bar lines up with the first thing inside each card (card top + 1px border + 16px) */
-@media (min-width:901px){.project .v3-bar{height:48px;margin-bottom:8px;}.project #paneVideo #vCard{top:56px!important;}}   /* the script sits under the tab row */
+@media (min-width:901px){.project .v3-bar{height:48px;margin-bottom:8px;margin-right:var(--v3-sr);transition:margin-right var(--v3-dur) var(--v3-ease);}.project #paneVideo #vCard{top:0!important;}}   /* the script runs the full height; the tab row stops at its left edge */
 /* Colour, not shadow, sets the boxes apart: light grey cards, a plain white chat box */
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{box-shadow:none!important;border-color:transparent!important;}
 /* Wide screens: the script column sits on the page itself, set off from the video by one faint line */
 @media (min-width:901px){
   .project #paneVideo #vCard{background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;}
   /* the line sits halfway: 24px from the video, 24px from the script */
-  .project #paneVideo #vCard::before{content:"";position:absolute;left:-8px;top:16px;bottom:0;border-left:1px solid var(--color-border-subtle);pointer-events:none;}   /* starts level with the Script tab */
+  .project #paneVideo #vCard::before{content:"";position:absolute;left:-8px;top:0;bottom:0;border-left:1px solid var(--color-border-subtle);pointer-events:none;}   /* runs the full height, level with the chat card */
 }
 .project .p-chat .p-composer{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);box-shadow:var(--shadow-4);}
 .project .p-chat .p-composer:focus-within{border-color:var(--color-border-hover);box-shadow:var(--shadow-4);}
