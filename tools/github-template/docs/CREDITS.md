@@ -7,7 +7,7 @@ The credit pill shows the user's Turbo credit balance; clicking it opens the det
 | Version | Place |
 |---|---|
 | Original (`index.html`) and Version 2 (`script-right.html`) | Top right of the project, next to the title. The details open below it. |
-| Version 3 (`version-3.html`) | Under the chat box, on the right (the info icon for the AI disclaimer is on the left). The details open above it, as wide as the chat box. `tools/fork_v3.py` moves the same `#credits` element there. |
+| Version 3 (`version-3.html`) | Top right, on the title row. The details open below it. `tools/fork_v3.py` moves the same `#credits` element there. |
 
 ## The code
 

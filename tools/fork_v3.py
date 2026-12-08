@@ -26,8 +26,9 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .project .v3-bar{display:flex;align-items:center;gap:8px;flex:none;height:56px;padding:0 var(--v3-gap);min-width:0;}
 /* the project title sits above the chat and the work area */
 .v3-head{display:none;}
-.project .v3-head{display:block;flex:none;padding:20px 24px 0;min-width:0;}
-.v3-head #pTitle{max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--font-size-heading);line-height:var(--line-height-heading);font-weight:500;color:var(--color-text-heading);}
+.project .v3-head{display:flex;align-items:center;gap:16px;flex:none;height:56px;padding:4px 16px 0;min-width:0;}
+.v3-head #pTitle{max-width:none;}   /* same type as the original title */
+.v3-head .cr{flex:none;}   /* the credit pill, top right, as in the original layout */
 .v3-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--color-icon-default);flex:none;position:relative;transition:background-color .2s ease,color .2s ease;}
 .v3-ic:hover{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
 .v3-ic svg{width:20px;height:20px;}
@@ -109,9 +110,6 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .v3-info .tip{top:auto;bottom:calc(100% + 6px);left:-4px;max-width:min(240px,calc(var(--v3-chatw) - 48px));transform:translateY(2px);}
 .v3-info:hover .tip,.v3-info:focus .tip{opacity:1;transform:none;}
 .project .p-chat .p-composer{position:relative;}
-.project .p-composer .cr-pop{top:auto;bottom:calc(100% + 8px);left:-1px;right:-1px;width:auto;}   /* as wide as the chat box, just above it */
-.project .p-composer .cr-pop:not([hidden]){animation-name:v3crUp;}
-@keyframes v3crUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
 @keyframes v3up{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 /* One inset for both side cards: every piece sits 16px from the card's left and right edges */
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-left:0!important;padding-right:0!important;}
@@ -137,27 +135,11 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project #paneVideo .vthumb{flex:none;width:96px;min-width:96px;}
   .project #paneVideo .vthumbs{overflow-x:auto;overflow-y:hidden;gap:8px;padding:2px 2px 8px;scroll-padding-inline:2px;}
 }
-/* Credits: a usage ring next to the upload button. Hover shows the % used, click opens the balance */
-.project .p-composer .cr{grid-area:cr;position:static;}
-.project .p-composer .cr-btn{position:relative;width:32px;height:32px;padding:0;gap:0;background:transparent;box-shadow:none;border-radius:8px;color:var(--color-icon-default);}
-.project .p-composer .cr-btn:hover,.project .p-composer .cr-btn[aria-expanded="true"]{background:var(--color-background-surface-subtle);box-shadow:none;}
-.project .p-composer .cr-btn > :not(.v3-ring):not(.v3-crtip){display:none;}
-.v3-ring{width:18px;height:18px;transform:rotate(-90deg);}
-.v3-ring circle{fill:none;stroke-width:2.5;}
-.v3-ring .bg{stroke:var(--color-border-subtle);}
-.v3-ring .fg{stroke:var(--color-icon-default);stroke-linecap:round;transition:stroke-dasharray .4s var(--v3-ease);}
-.project .p-composer .cr[data-level="low"] .v3-ring .fg{stroke:var(--color-brand);}
-.v3-crtip{position:absolute;bottom:calc(100% + 6px);left:50%;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:var(--color-background-layer-inverse-hover);color:#fff;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,2px);transition:opacity .15s ease,transform .15s ease;}
-.project .p-composer .cr-btn:hover .v3-crtip,.project .p-composer .cr-btn:focus-visible .v3-crtip{opacity:1;transform:translate(-50%,0);}
-.project .p-composer .cr-btn[aria-expanded="true"] .v3-crtip{opacity:0;}
-/* credit menu spacing as in the Turbo design: 8px above and below each section */
-.project .p-composer .cr-sec{padding:8px 16px;}
-.project .p-composer .cr-row{align-items:flex-start;}
 /* both cards start their content 16px from the top */
 .project .p-chat .p-stream{padding-top:16px;}
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-top:16px!important;}
 /* chat box laid out like Claude's: the text runs the full width, the upload and send buttons sit in a row below */
-.project .p-chat .p-composer{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ctx ctx ctx ctx" "txt txt txt txt" "up cr . send";grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px 4px;min-height:0;padding:12px;}
+.project .p-chat .p-composer{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ctx ctx ctx" "txt txt txt" "up . send";align-items:center;gap:8px 4px;min-height:0;padding:12px;}
 .project .p-chat .p-composer .p-ctx{grid-area:ctx;}
 .project .p-chat .p-composer textarea{grid-area:txt;padding:0 4px;}
 .project .p-chat .p-composer .up{grid-area:up;width:32px;height:32px;padding:8px;border-radius:8px;}
@@ -200,28 +182,10 @@ js = r"""<script>
   bar.insertBefore(pTabs, bar.querySelector('.v3-scriptbtn'));
   work.insertBefore(bar, card);
 
-  // The credits move into the chat box; the AI disclaimer is removed
+  // The credits sit top right next to the title; the AI disclaimer is removed
   const disc = $('.p-chat .p-disc'), credits = $('#credits');
-  if (disc && credits) {
-    disc.remove();   // no disclaimer under the chat box
-    const comp = $('.p-chat .p-composer');
-    if (comp) comp.appendChild(credits);
-    const crBtn = credits.querySelector('#crBtn');
-    crBtn.removeAttribute('title');
-    crBtn.insertAdjacentHTML('beforeend', '<svg class="v3-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="7.5"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100" stroke-dasharray="0 100"/></svg><span class="v3-crtip" aria-hidden="true"></span>');
-    const ring = crBtn.querySelector('.v3-ring .fg'), tip = crBtn.querySelector('.v3-crtip');
-    const showUse = (b) => {
-      b = b || (window.TurboCredits && TurboCredits.get()); if (!b) return;
-      const used = b.total > 0 ? Math.max(0, Math.min(100, Math.round((1 - b.available / b.total) * 100))) : 0;
-      ring.setAttribute('stroke-dasharray', `${used} 100`);
-      tip.textContent = `${used}% used`;
-      crBtn.setAttribute('aria-label', `Turbo credits: ${used}% used`);
-    };
-    window.addEventListener('turbo:credits', (e) => showUse(e.detail));
-    showUse();
-    // demo only (no credits server): a partly used balance, so the ring and the bar show something
-    if (!window.TURBO_CREDITS_ENDPOINT && window.TurboCredits) TurboCredits.set({ available: 1200000, total: 1500000 });
-  }
+  disc?.remove();
+  if (credits) head.appendChild(credits);
 
   // Chat panel on smaller screens
   const narrow = matchMedia('(max-width:1199px)');
