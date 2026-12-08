@@ -1329,6 +1329,18 @@
 .vt-wire.sm{padding:10% 9%;}
 .vt-wire.sm .vt-wire-copy b{font-size:clamp(6px,6cqw,9px);}
 #vp .vt-load,#paneVideo .vthumb .vt-load{container-type:size;}
+/* Layout stage: the picture shows, softened, with the layout wireframe over it; the composed scene then sharpens in */
+.vt-raw{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(2px) saturate(.8);opacity:.4;animation:vtRaw .6s ease-out both;}
+.vt-raw[data-shown]{animation:none;}
+@keyframes vtRaw{from{opacity:0}to{opacity:.4}}
+.vt-reveal.lay{animation:vtReveal 1s cubic-bezier(.4,0,.2,1) both;}
+/* Script panel: skeleton lines until the storyboard (with its script) is written */
+.v10-skel{display:grid;gap:8px;padding:4px 0;}
+.v10-skel i{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--color-background-surface-subtle) 0%,var(--color-border-subtle) 50%,var(--color-background-surface-subtle) 100%);background-size:200% 100%;animation:v10Skel 2.5s linear infinite;animation-delay:var(--ld,0s);}
+.v10-skel i:last-child{width:60%;}
+@keyframes v10Skel{from{background-position:100% 0}to{background-position:-100% 0}}
+.v10-in{animation:vtReveal .5s ease-out both;}
+@media (prefers-reduced-motion:reduce){.vt-raw,.v10-skel i,.v10-in{animation:none;}}
 @container (max-width:90px){.vt-wire.sm{display:none;}}   /* too small to read: the gradient alone */
 /* Loading → ready: the result fades in over the shimmer; re-renders resume the same fade (negative delay) */
 .vt-reveal{animation:vtReveal 1.4s cubic-bezier(.4,0,.2,1) both;}
@@ -4358,8 +4370,10 @@ ${known || '(nothing yet)'}`;
   // Loading shimmer: every loader shares one clock, so re-renders never restart or jump the loop
   const ldPhase = () => `-${((performance.now() / 1000) % 5).toFixed(3)}s`;
   const REVEAL_MS = 1800;
+  // Layout stage: the scene's picture (image, video or avatar) is ready; the Remotion layout is still being written, so its wireframe sits on top
+  const rawHTML = (sc, kind, small) => { const age = Math.round(performance.now() - (sc._layAt || 0)); return `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt=""${age < 600 ? ` style="animation-delay:-${age}ms"` : ' data-shown'}>${sc.state === 'layout' ? wireHTML(sc, kind, small) : ''}`; };
   const revealOf = (sc) => {
-    const ld = ['first','audio','layout'].includes(sc.state) ? 'load' : sc.state === 'gen' ? 'gen' : '';
+    const ld = ['first','audio'].includes(sc.state) ? 'load' : sc.state === 'layout' ? 'lay' : sc.state === 'gen' ? 'gen' : '';
     if (ld) { sc._ld = ld; return null; }
     if (sc._ld) { sc._rvFrom = sc._ld; sc._ld = ''; sc._rv = performance.now(); }
     const age = sc._rv ? performance.now() - sc._rv : Infinity;
@@ -4418,7 +4432,7 @@ ${known || '(nothing yet)'}`;
   // ── Sample video: the "Video output" design (hand-drawn elf office). Opened with #live-edit or the link on the start page. ──
   const ABC_SOURCE = (window.SCENE_MEDIA || {})['abc-payroll']?.video || 'scenes/abc-payroll.mp4';   // the sample video's source (scenes/abc-payroll.mp4)
   const abcAudio = new Audio(ABC_SOURCE); abcAudio.preload='metadata';
-  const syncAbcAudio = (v, force=false) => { if(!v?.demo || !v.playing || v.muted || v.scenes[sceneAt(v,Math.min(v.t,totalOf(v)-.001))]?.state==='first'){abcAudio.pause();return;} if(force || Math.abs(abcAudio.currentTime-v.t)>.65) abcAudio.currentTime=v.t; abcAudio.volume=v.vol; abcAudio.playbackRate=v.speed; if(abcAudio.paused)abcAudio.play().catch(()=>{}); };
+  const syncAbcAudio = (v, force=false) => { if(!v?.demo || !v.playing || v.muted || ['first','audio'].includes(v.scenes[sceneAt(v,Math.min(v.t,totalOf(v)-.001))]?.state)){abcAudio.pause();return;} if(force || Math.abs(abcAudio.currentTime-v.t)>.65) abcAudio.currentTime=v.t; abcAudio.volume=v.vol; abcAudio.playbackRate=v.speed; if(abcAudio.paused)abcAudio.play().catch(()=>{}); };
   const DEMO = {"prompt": "Create an employee explainer for ABC Company on payroll and total rewards, using a presenter, animated graphics and workplace footage.", "music": "Original video soundtrack (mixed)", "scenes": [{"title": "Total rewards", "dur": 10, "kind": "mixed", "script": "At ABC Company, our total rewards approach is market-competitive, fiscally responsible, and compliant. It covers your pay, how your work is valued, and our health and welfare programs.", "onscreen": "Total rewards", "imagePrompt": "Source video frame: Total rewards; mixed composition.", "art": "abc01"}, {"title": "Your classification sets your pay rules", "dur": 12.916667, "kind": "graphic", "script": "Your employee classification determines your pay rules. Exempt employees receive a fixed salary and are not eligible for overtime. Non-exempt employees are eligible for minimum wage and overtime pay.", "onscreen": "Your classification sets your pay rules", "imagePrompt": "Source video frame: Your classification sets your pay rules; graphic composition.", "art": "abc02"}, {"title": "Worker categories", "dur": 5.416665999999999, "kind": "clip", "script": "Our worker categories include regular full-time and part-time employees, interns, and per diem or on-call workers.", "onscreen": "Worker categories", "imagePrompt": "Source video frame: Worker categories; clip composition.", "art": "abc03"}, {"title": "Salary band", "dur": 8.916667, "kind": "mixed", "script": "Each salary band has three reference points: a minimum, a midpoint, and a maximum.", "onscreen": "Salary band", "imagePrompt": "Source video frame: Salary band; mixed composition.", "art": "abc04"}, {"title": "Bonuses", "dur": 10.25, "kind": "clip", "script": "Eligible roles may receive annual performance bonuses. Spot bonuses of up to five hundred dollars are also available.", "onscreen": "Bonuses", "imagePrompt": "Source video frame: Bonuses; clip composition.", "art": "abc05"}, {"title": "Shift differentials", "dur": 7.25, "kind": "graphic", "script": "Second shift adds one dollar and fifty cents per hour, third shift adds two dollars and fifty cents, and weekend shifts add three dollars.", "onscreen": "Shift differentials", "imagePrompt": "Source video frame: Shift differentials; graphic composition.", "art": "abc06"}, {"title": "How your time counts", "dur": 9.583332999999996, "kind": "mixed", "script": "Here is how your time counts. We use a five-minute grace period and round time to the nearest quarter hour. Break rules also apply.", "onscreen": "How your time counts", "imagePrompt": "Source video frame: How your time counts; mixed composition.", "art": "abc07"}, {"title": "Overtime rate", "dur": 5.0, "kind": "graphic", "script": "Overtime is paid at one and a half times the regular rate for hours over forty in a workweek.", "onscreen": "Overtime rate", "imagePrompt": "Source video frame: Overtime rate; graphic composition.", "art": "abc08"}, {"title": "Payroll corrections and remote work", "dur": 9.25, "kind": "clip", "script": "Payroll corrections cover both underpayments and overpayments. Be sure to review the rules that apply to remote work as well.", "onscreen": "Payroll corrections and remote work", "imagePrompt": "Source video frame: Payroll corrections and remote work; clip composition.", "art": "abc09"}, {"title": "Benefits timeline", "dur": 10.875, "kind": "mixed", "script": "Our benefits timeline includes the day-thirty milestone and open enrollment in November. We also offer healthcare and dependent care flexible spending accounts.", "onscreen": "Benefits timeline", "imagePrompt": "Source video frame: Benefits timeline; mixed composition.", "art": "abc10"}, {"title": "Wellness", "dur": 7.416667000000004, "kind": "clip", "script": "Our wellness program includes a fifty-dollar monthly wellness benefit, along with an employee assistance program.", "onscreen": "Wellness", "imagePrompt": "Source video frame: Wellness; clip composition.", "art": "abc11"}, {"title": "401(k) and tuition reimbursement", "dur": 13.75, "kind": "graphic", "script": "Our 401(k) plan is offered through Fidelity, with traditional and Roth options. Tuition reimbursement is available up to five thousand two hundred and fifty dollars per year.", "onscreen": "401(k) and tuition reimbursement", "imagePrompt": "Source video frame: 401(k) and tuition reimbursement; graphic composition.", "art": "abc12"}, {"title": "Leave of absence", "dur": 5.174999999999997, "kind": "clip", "script": "Leave options include military leave, jury duty, voting, and leave for victims of crime.", "onscreen": "Leave of absence", "imagePrompt": "Source video frame: Leave of absence; clip composition.", "art": "abc13"}, {"title": "How long records are kept", "dur": 6.658332999999999, "kind": "graphic", "script": "Payroll records, tax records, and benefits and ERISA records are subject to record retention rules.", "onscreen": "How long records are kept", "imagePrompt": "Source video frame: How long records are kept; graphic composition.", "art": "abc14"}, {"title": "Final notes", "dur": 12.750000000000014, "kind": "mixed", "script": "As a final note, always check the latest rules that apply to your role.", "onscreen": "Final notes", "imagePrompt": "Source video frame: Final notes; mixed composition.", "art": "abc15"}]};
 
   // ── Scenes from the confirmed brief (Claude writes them when it can; otherwise the beats become scenes) ──
@@ -4477,8 +4491,8 @@ ${known || '(nothing yet)'}`;
   const pendingSceneLabel = (v, sc) => {
     if(v.finalReady) return '';
     if(v.finalizing || sc.state === 'gen') return 'Generating…';
-    if(sc.state === 'first') return 'Audio & visuals pending';
-    if(['audio','layout'].includes(sc.state)) return 'Visuals pending';
+    if(['first','audio'].includes(sc.state)) return 'Audio & visuals pending';
+    if(sc.state === 'layout') return 'Layout pending';
     const lip = ['avatar','mixed'].includes(sc.kind) && !sc.lipReady;
     const motion = !sc.assetReady && ['graphic','mixed'].includes(sc.kind);
     if(lip && motion) return 'Animation & lip-sync not generated';
@@ -4487,8 +4501,8 @@ ${known || '(nothing yet)'}`;
     if(!sc.assetReady && sc.kind==='clip') return 'Video footage not generated';
     return !sc.assetReady ? 'Motion not generated' : '';
   };
-  // Layout preview, Remotion-style: once a scene's layout is known, its wireframe (title, copy lines, visual slot or chart) shows over the loading gradient
-  const wireHTML = (sc, kind, small) => `<span class="vt-wire${small ? ' sm' : ''}" aria-hidden="true"><span class="vt-wire-copy"><b>${esc(sc.title)}</b><i></i><i></i></span>${kind === 'graphic' ? '<span class="vt-wire-bars"><i></i><i></i><i></i></span>' : `<span class="vt-wire-slot">${small ? '' : 'Visual pending'}</span>`}</span>`;
+  // Layout preview, Remotion-style: while a scene's Remotion layout code is being written, its wireframe (title, copy lines, visual slot or chart) shows over the softened picture
+  const wireHTML = (sc, kind, small) => `<span class="vt-wire${small ? ' sm' : ''}" aria-hidden="true"><span class="vt-wire-copy"><b>${esc(sc.title)}</b><i></i><i></i></span>${kind === 'graphic' ? '<span class="vt-wire-bars"><i></i><i></i><i></i></span>' : '<span class="vt-wire-slot"></span>'}</span>`;
   const renderPlayer = () => {
     const v = V(), vp = $('#vp'); if (!v || !vp) return;
     const total = totalOf(v), ready = !v.finalizing;
@@ -4497,11 +4511,11 @@ ${known || '(nothing yet)'}`;
       const ver = verOf(sc), F = FRAMES[ver.look.frame] || FRAMES[0];
       const early=['first','audio','layout'].includes(sc.state);
       const kind=sc.kind||'clip';
-      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene">${sc.state==='layout'?wireHTML(sc,kind):''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
+      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene">${sc.state==='layout'?rawHTML(sc,kind):''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
       const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
-      const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load soft" style="animation-delay:-${rv.age}ms` : '';
-      const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
+      const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load soft" style="animation-delay:-${rv.age}ms` : rv && rv.from === 'lay' ? `vp-media vt-reveal lay" style="animation-delay:-${rv.age}ms` : '';
+      const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
         ${mediaOut}${frozenOut}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
@@ -4544,13 +4558,13 @@ ${known || '(nothing yet)'}`;
     const v = V(), board = false, first = ['first','audio','layout'].includes(sc.state), gen = sc.state === 'gen';
     const ver = verOf(sc), src = sc.art.img || sc.art.poster;
     const img = board ? `<span class="vt-ph">${esc(sc.title)}</span>`
-      : first ? (revealOf(sc), `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${sc.state === 'layout' ? wireHTML(sc, sc.kind || 'clip', true) : ''}</span>`)
-      : (() => { const rv = revealOf(sc); return `${rv && rv.from === 'load' ? `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span>` : ''}<img src="${src}" alt=""${rv ? ` class="vt-reveal ${rv.from}"` : ''} style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}${rv ? `;animation-delay:-${rv.age}ms` : ''}">`; })();
+      : first ? (revealOf(sc), `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${sc.state === 'layout' ? rawHTML(sc, sc.kind || 'clip', true) : ''}</span>`)
+      : (() => { const rv = revealOf(sc); return `${rv && ['load', 'lay'].includes(rv.from) ? `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${src}" alt="" data-shown>` : ''}</span>` : ''}<img src="${src}" alt=""${rv ? ` class="vt-reveal ${rv.from}"` : ''} style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}${rv ? `;animation-delay:-${rv.age}ms` : ''}">`; })();
     const pending = pendingSceneLabel(v, sc);
     // The number badge says which scene it is; what is still pending is in the tooltip and the label
     const editing = isMarked(v,i);
     return `<button type="button" role="listitem" class="vthumb${i === v.sel ? ' sel' : ''}${gen ? ' gen' : ''}${board ? ' board' : ''}${editing ? ' editing' : ''}" data-sc="${i}" aria-current="${i === v.sel}" title="${sceneName(i)}: ${esc(sc.title)}${pending ? ' · '+esc(pending) : ''}" aria-label="${sceneName(i)}: ${esc(sc.title)}${pending ? ', '+esc(pending) : ''}${editing ? ', editing' : ''}">
-      <span class="vt-img">${img}${!v.demo && !first && ver.onscreen ? `<span class="vt-ost">${esc(ver.onscreen)}</span>` : ''}<span class="vt-num" aria-hidden="true">${i + 1}</span>${editing ? '<span class="vt-edit" aria-hidden="true">Editing</span>' : ''}<span class="vt-dur">${fmtT(sc.dur)}</span>${v.scenes.every(x=>x.state==='idle') && !v.finalizing ? `<span class="vt-editbtn" role="button" tabindex="-1" data-editthumb="${i}" aria-label="Edit ${sceneName(i)}" title="Edit ${sceneName(i)}">${WAND}</span>` : ''}</span></button>`;
+      <span class="vt-img">${img}${!v.demo && !first && ver.onscreen ? `<span class="vt-ost">${esc(ver.onscreen)}</span>` : ''}<span class="vt-num" aria-hidden="true">${i + 1}</span>${editing ? '<span class="vt-edit" aria-hidden="true">Editing</span>' : ''}${['first','audio'].includes(sc.state) ? '' : `<span class="vt-dur">${fmtT(sc.dur)}</span>`}${v.scenes.every(x=>x.state==='idle') && !v.finalizing ? `<span class="vt-editbtn" role="button" tabindex="-1" data-editthumb="${i}" aria-label="Edit ${sceneName(i)}" title="Edit ${sceneName(i)}">${WAND}</span>` : ''}</span></button>`;
   };
   const genSig = (v) => v.scenes.map(sc => { const ver = verOf(sc); return `${sc.cur}/${sc.versions.length}/${ver.script}/${ver.onscreen}/${sc.draft ? 1 : 0}`; }).join('|');
   const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!v.finalReady; const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
@@ -4828,9 +4842,10 @@ ${known || '(nothing yet)'}`;
     list.addEventListener('keydown',e=>{if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown'].includes(e.key))suspend();});
     list.addEventListener('pointerdown',e=>{if(e.clientX>=list.getBoundingClientRect().right-15)suspend();});
     const loadingAll=v.scenes.some(x=>x.state!=='idle');
+    const scriptAge=performance.now()-(v._scriptAt||-1e9), scriptIn=scriptAge<500?` class="v10-in" style="animation-delay:-${Math.round(scriptAge)}ms"`:'';
     list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span>Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><p>${esc(spokenOf(shown.script))}</p></div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span>Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
     }).join('');
     list.scrollTop=top;
     const selAge = performance.now() - (v._selAt || -1e9);
@@ -4901,7 +4916,7 @@ ${known || '(nothing yet)'}`;
     const v = V(); stopSpeech();
     const sc = v.scenes[i];
     if(v.demo){syncAbcAudio(v,true);return;}
-    if (!v.playing || v.muted || v.vol === 0 || ['first','gen'].includes(sc.state)) return;
+    if (!v.playing || v.muted || v.vol === 0 || ['first','audio','gen'].includes(sc.state)) return;
     speakScript(verOf(sc).script, voiceOf(verOf(sc)), v.vol, v.speed);
   };
   const tick = (ts) => {
@@ -5258,8 +5273,12 @@ ${known || '(nothing yet)'}`;
     v.status='preview'; v.finalReady=false; S.mode='video'; v.scenes.forEach(sc=>sc.state='first');
     renderVideo(); showTab('video'); seekTo(0);
     const row=workRow('Preparing live preview…');
-    const update=(sc,state)=>{if(!alive(v))return;sc.state=state;if(state==='audio'&&v.at===v.scenes.indexOf(sc))v.restartNarration=true;renderThumbs();renderPlayer();renderCard(true);};
-    await Promise.all(v.scenes.map(async(sc,i)=>{await wait(1900+i*380);if(!alive(v))return;update(sc,'audio');await wait(2200+i*260);if(!alive(v))return;update(sc,'layout');await wait(2500+i*350);if(!alive(v))return;update(sc,'idle');}));
+    // Same order as the backend: 1 storyboard JSON + script (skeleton UI meanwhile) → 2 TTS with word timestamps and the image/video/avatar
+    // per scene (then its time, duration and picture show) → 3 Remotion layout code per scene (then the composed scene shows)
+    const update=(sc,state)=>{if(!alive(v))return;sc.state=state;if(state==='layout'){sc._layAt=performance.now();if(v.at===v.scenes.indexOf(sc))v.restartNarration=true;}renderThumbs();renderPlayer();renderCard(true);};
+    await wait(2200);if(!alive(v))return;
+    v._scriptAt=performance.now();v.scenes.forEach(sc=>{sc.state='audio';});renderThumbs();renderPlayer();renderCard(true);
+    await Promise.all(v.scenes.map(async(sc,i)=>{await wait(1600+i*320);if(!alive(v))return;update(sc,'layout');await wait(1500+i*260);if(!alive(v))return;update(sc,'idle');}));
     if(!alive(v))return;row.done('Live preview ready');pBot('<p>Your preview is ready. Each scene starts as a static preview. Edit any scene, then generate the final video when you’re happy with the storyboard.</p>');
   };
   const startStoryboard = async () => {
