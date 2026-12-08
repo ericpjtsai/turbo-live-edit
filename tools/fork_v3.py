@@ -32,23 +32,13 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .v3-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--color-brand);box-shadow:0 0 0 2px var(--v3-surface);}
 .v3-dot[hidden]{display:none;}
 .v3-sep{width:1px;height:20px;background:var(--color-border-subtle);flex:none;margin:0 4px;}
-.v3-dd{position:relative;flex:none;}
-.v3-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-body);transition:background-color .2s ease,border-color .2s ease;}
-.v3-pill:hover{background:var(--color-background-surface-hover);}
-.v3-pill[aria-expanded="true"]{border-color:var(--color-border-hover);}
-.v3-pill > svg{width:16px;height:16px;color:var(--color-icon-default);transition:transform .25s var(--v3-ease);}
-.v3-pill[aria-expanded="true"] > svg{transform:rotate(180deg);}
-.v3-pill.single{pointer-events:none;padding-right:16px;}
-.v3-pill.single > svg{display:none;}
-.v3-pill .p-tab-l,.v3-mi .p-tab-l{display:inline-flex;align-items:center;gap:8px;}
-.v3-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:200px;padding:8px 0;background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-radius:12px;box-shadow:0 8px 24px rgba(43,54,59,.12),0 2px 4px rgba(0,0,0,.06);transform-origin:top left;}
-.v3-menu:not([hidden]){animation:v3menu .2s var(--v3-ease);}
-@keyframes v3menu{from{opacity:0;transform:translateY(-4px) scale(.98);}to{opacity:1;transform:none;}}
-.v3-mi{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 16px;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);text-align:left;}
-.v3-mi:hover,.v3-mi:focus-visible{background:var(--color-background-surface-subtle);outline:none;}
-.v3-mi .ck{margin-left:auto;width:16px;height:16px;color:var(--color-brand);visibility:hidden;}
-.v3-mi[aria-checked="true"]{color:var(--color-text-heading);font-weight:500;}
-.v3-mi[aria-checked="true"] .ck{visibility:visible;}
+.v3-tabs{display:flex;align-items:center;gap:4px;flex:none;}
+/* same design as the Script / Music tabs in the script card */
+.v3-tab{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-subtle);white-space:nowrap;cursor:pointer;transition:background-color .18s ease,color .18s ease;}
+.v3-tab:hover{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
+.v3-tab[aria-selected="true"]{background:var(--color-background-surface-subtle);color:var(--color-text-heading);font-weight:500;}
+.v3-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+.v3-tab .p-tab-l{display:inline-flex;align-items:center;gap:8px;}
 .v3-bar #pTabs{height:auto;padding:0;background:none;gap:8px;margin-left:auto;align-items:center;flex:none;z-index:auto;}
 .v3-bar #pTabs::after{display:none;}
 .v3-bar #pTabs .p-tab{display:none;}
@@ -201,11 +191,9 @@ js = r"""<script>
   const project = $('#project'), work = $('.p-work'), card = $('.p-card'), pTabs = $('#pTabs'), title = $('#pTitle'), pInput = $('#pInput'), stream = $('#pStream');
   if (!project || !work || !card || !pTabs || !title) return;
   const CHAT = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.25 5.75a2.5 2.5 0 0 1 2.5-2.5h8.5a2.5 2.5 0 0 1 2.5 2.5v5.5a2.5 2.5 0 0 1-2.5 2.5H9.5l-3.75 3v-3a2.5 2.5 0 0 1-2.5-2.5z"/></svg>';
-  const CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
-  const CHECK = '<svg class="ck" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
   const PANEL = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2"/><path d="M12.25 3.75v12.5"/></svg>';
   const bar = document.createElement('div'); bar.className = 'v3-bar';
-  bar.innerHTML = `<button type="button" class="v3-ic v3-chatbtn" aria-label="Show chat" title="Show chat" aria-expanded="false">${CHAT}<i class="v3-dot" hidden></i></button><span class="v3-sep" aria-hidden="true"></span><div class="v3-dd"><button type="button" class="v3-pill" aria-haspopup="menu" aria-expanded="false" aria-label="Switch view"><span class="v3-pill-l p-tab-l"></span>${CHEV}</button><div class="v3-menu" role="menu" aria-label="Views" hidden></div></div><button type="button" class="v3-scriptbtn" aria-label="Show script" title="Show script">${PANEL}<span>Script</span></button>`;
+  bar.innerHTML = `<button type="button" class="v3-ic v3-chatbtn" aria-label="Show chat" title="Show chat" aria-expanded="false">${CHAT}<i class="v3-dot" hidden></i></button><span class="v3-sep" aria-hidden="true"></span><div class="v3-tabs" role="tablist" aria-label="Views"></div><button type="button" class="v3-scriptbtn" aria-label="Show script" title="Show script">${PANEL}<span>Script</span></button>`;
   bar.prepend(title);
   bar.insertBefore(pTabs, bar.querySelector('.v3-scriptbtn'));
   work.insertBefore(bar, card);
@@ -254,35 +242,21 @@ js = r"""<script>
   // anything that puts the cursor in the chat box (Edit scene, edit a queued change, music edit) opens the chat first
   if (pInput) { const focus0 = pInput.focus; pInput.focus = function (o) { if (collapsed()) setChat(true); return focus0.call(this, o); }; }
 
-  // View switcher: a dropdown over the existing tabs
-  const pill = bar.querySelector('.v3-pill'), pillL = bar.querySelector('.v3-pill-l'), menu = bar.querySelector('.v3-menu');
-  const tabs = () => [...pTabs.querySelectorAll('.p-tab')];
+  // View switcher: tabs that mirror the page's own tabs (Project brief, Storyboard); choosing one clicks the real tab
+  const vtabs = bar.querySelector('.v3-tabs');
+  const tabs = () => [...pTabs.querySelectorAll('.p-tab')].filter(t => !t.hidden);
   const labelOf = t => (t.querySelector('.p-tab-l') || t).innerHTML;
-  const build = () => { menu.innerHTML = tabs().map((t, k) => `<button type="button" class="v3-mi" role="menuitemradio" aria-checked="${t.getAttribute('aria-selected') === 'true'}" data-v3tab="${k}"><span class="p-tab-l">${labelOf(t)}</span>${CHECK}</button>`).join(''); };
   const sync = () => {
-    const ts = tabs(), cur = ts.find(t => t.getAttribute('aria-selected') === 'true') || ts[0];
-    const html = cur ? labelOf(cur) : ''; if (pillL.innerHTML !== html) pillL.innerHTML = html;
-    pill.classList.toggle('single', ts.length < 2);
-    if (!menu.hidden) build();
+    const html = tabs().map((t, k) => { const on = t.getAttribute('aria-selected') === 'true'; return `<button type="button" class="v3-tab" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-v3tab="${k}"><span class="p-tab-l">${labelOf(t)}</span></button>`; }).join('');
+    if (vtabs.innerHTML !== html) { const f = vtabs.contains(document.activeElement); vtabs.innerHTML = html; if (f) vtabs.querySelector('[aria-selected="true"]')?.focus(); }
   };
-  const openMenu = (on) => {
-    if (on && tabs().length < 2) return;
-    menu.hidden = !on; pill.setAttribute('aria-expanded', on);
-    if (on) { build(); (menu.querySelector('[aria-checked="true"]') || menu.firstElementChild)?.focus(); }
-  };
-  pill.addEventListener('click', () => openMenu(menu.hidden));
-  pill.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); openMenu(true); } });
-  menu.addEventListener('click', e => {
-    const b = e.target.closest('[data-v3tab]'); if (!b) return;
-    const t = tabs()[+b.dataset.v3tab]; openMenu(false); pill.focus();
-    if (t && t.getAttribute('aria-selected') !== 'true') t.click();
+  const choose = (k) => { const t = tabs()[k]; if (t && t.getAttribute('aria-selected') !== 'true') t.click(); };
+  vtabs.addEventListener('click', e => { const b = e.target.closest('[data-v3tab]'); if (b) choose(+b.dataset.v3tab); });
+  vtabs.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const n = tabs().length, i = +(e.target.closest('[data-v3tab]')?.dataset.v3tab ?? 0); e.preventDefault();
+    choose((i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n); vtabs.querySelector('[aria-selected="true"]')?.focus();
   });
-  menu.addEventListener('keydown', e => {
-    const items = [...menu.querySelectorAll('.v3-mi')], i = items.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus(); }
-    if (e.key === 'Escape' || e.key === 'Tab') { openMenu(false); if (e.key === 'Escape') { e.stopPropagation(); pill.focus(); } }
-  });
-  document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('.v3-dd')) openMenu(false); }, true);
   new MutationObserver(sync).observe(pTabs, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
   sync();
 })();

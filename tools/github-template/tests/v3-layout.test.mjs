@@ -27,7 +27,7 @@ r.check('both cards are the same width', Math.abs(chat.w - card.w) <= 1, `${chat
 const gapL = vp.x - (chat.x + chat.w), gapR = card.x - (vp.x + vp.w);
 r.check('the player sits on the surface with the same room on both sides', gapL >= 31.5 && Math.abs(gapL - gapR) <= 1, `${Math.round(gapL)} / ${Math.round(gapR)}`);
 r.check('…and takes all the width between the cards', vp.w >= card.x - (chat.x + chat.w) - 2 * 32 - 1, `${Math.round(vp.w)}px`);
-r.check('the bar shows the title and the Storyboard switcher', (await p.locator('.v3-bar #pTitle').innerText()).includes('ABC Company') && (await p.locator('.v3-pill').innerText()).startsWith('Storyboard'));
+r.check('the bar shows the title and the Storyboard switcher', (await p.locator('.v3-bar #pTitle').innerText()).includes('ABC Company') && (await p.locator('.v3-tab[aria-selected="true"]').innerText()).startsWith('Storyboard'));
 r.check('the chat button is hidden on a wide screen', !(await box('.v3-chatbtn')).vis);
 r.check('Generate video is hidden while the storyboard loads', await p.locator('[data-genvideo]').isHidden());
 await rowDone('Live preview ready'); await p.waitForTimeout(500);
@@ -50,17 +50,12 @@ r.check('…and its details open above it, inside the card', pop.vis && pop.y + 
 await p.keyboard.press('Escape');
 
 // View switcher
-await p.click('.v3-pill'); await p.waitForTimeout(250);
-r.check('the switcher opens a menu with both views, Storyboard checked', await p.locator('.v3-menu').isVisible() && (await p.locator('.v3-mi').allInnerTexts()).map(s => s.replace(/\s+/g, ' ').trim()).join('|') === 'Project brief|Storyboard Draft' && (await p.locator('.v3-mi[aria-checked="true"]').innerText()).startsWith('Storyboard'));
-await p.keyboard.press('Escape');
-r.check('Esc closes it', await p.locator('.v3-menu').isHidden());
-await p.click('.v3-pill'); await p.click('.v3-mi[data-v3tab="0"]'); await settle();
-r.check('choosing Project brief shows the brief and hides the script card', await p.locator('#paneBrief').isVisible() && await p.locator('#vCard').isHidden() && (await p.locator('.v3-pill').innerText()).startsWith('Project brief'));
+r.check('the switcher shows both views as tabs, Storyboard selected', (await p.locator('.v3-tab').allInnerTexts()).map(s => s.replace(/\s+/g, ' ').trim()).join('|') === 'Project brief|Storyboard Draft' && (await p.locator('.v3-tab[aria-selected="true"]').innerText()).startsWith('Storyboard'));
+await p.click('.v3-tab[data-v3tab="0"]'); await settle();
+r.check('choosing Project brief shows the brief and hides the script card', await p.locator('#paneBrief').isVisible() && await p.locator('#vCard').isHidden() && (await p.locator('.v3-tab[aria-selected="true"]').innerText()).startsWith('Project brief'));
 r.check('…and the brief uses the space of the script card', (await box('#paneBrief')).x + (await box('#paneBrief')).w > 1300);
-await p.locator('.v3-pill').focus(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150);
-r.check('ArrowDown on the switcher opens the menu and focuses an item', await p.locator('.v3-menu').isVisible() && await p.evaluate(() => document.activeElement.classList.contains('v3-mi')));
-await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await settle();
-r.check('…and the keyboard can switch back to Storyboard', await p.locator('#paneVideo').isVisible() && (await p.locator('.v3-pill').innerText()).startsWith('Storyboard'));
+await p.locator('.v3-tab[aria-selected="true"]').focus(); await p.keyboard.press('ArrowRight'); await settle();
+r.check('the arrow keys switch back to Storyboard and keep focus on the tabs', await p.locator('#paneVideo').isVisible() && (await p.locator('.v3-tab[aria-selected="true"]').innerText()).startsWith('Storyboard') && await p.evaluate(() => document.activeElement.classList.contains('v3-tab')));
 
 // Smaller screen: the chat folds away behind a button next to the title
 await p.setViewportSize({ width: 1100, height: 800 }); await settle();
@@ -94,9 +89,9 @@ await rowDone('Video ready', 20000);
 await p.click('.v3-chatbtn'); await settle();
 
 // Project brief on a smaller screen: there is no script card, so the chat shows
-await p.click('.v3-pill'); await p.click('.v3-mi[data-v3tab="0"]'); await settle();
+await p.click('.v3-tab[data-v3tab="0"]'); await settle();
 r.check('Project brief on a smaller screen shows the chat, without the chat button', (await box('.p-chat')).w > 250 && !(await box('.v3-chatbtn')).vis);
-await p.click('.v3-pill'); await p.click('.v3-mi[data-v3tab="1"]'); await settle();
+await p.click('.v3-tab[data-v3tab="1"]'); await settle();
 
 // Phone-sized: the chat opens as a sheet over the page
 await p.setViewportSize({ width: 820, height: 900 }); await settle();

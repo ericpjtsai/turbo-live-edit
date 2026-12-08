@@ -108,7 +108,7 @@ Version 3 layout: 8px between the cards and the page edge or the left menu; `--v
 
 ## Radius
 
-**4** (icon buttons, badges, small chips), **8** (buttons, inputs, menus, popovers, thumbnails), **12** (cards, the view switcher, large inputs), **16** (Version 3 side cards), **full** (pills; 999px or 9999px).
+**4** (icon buttons, badges, small chips), **8** (buttons, inputs, menus, popovers, thumbnails), **12** (cards, large inputs), **16** (Version 3 side cards), **full** (pills; 999px or 9999px).
 
 A radius inside a bordered box is the outer radius minus the border, for example 11px inside a 12px card or 15px inside a 16px card. That is the only reason for an odd value.
 
