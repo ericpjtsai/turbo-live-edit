@@ -1666,12 +1666,14 @@
 #paneVideo #vCard .v10-music{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
 @media (min-width:901px){#paneVideo #vCard .v10-music:not([hidden]){flex:1;min-height:0;}}
 #paneVideo .cm-sec{display:flex;flex-direction:column;gap:8px;}
-#paneVideo .cm-h{margin:0;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-body);}
+#paneVideo .cm-sec + .cm-sec{padding-top:16px;border-top:1px solid var(--color-border-subtle);}   /* a line, not a heading, between characters and music */
 #paneVideo .cm-list{display:flex;flex-direction:column;gap:8px;}
 #paneVideo .cm-card{display:flex;align-items:center;gap:16px;padding:4px 16px 4px 4px;border-radius:12px;background:var(--color-background-layer);box-shadow:inset 0 0 0 1px var(--color-border-subtle);}
 #paneVideo .cm-music{min-height:56px;padding:12px 16px;box-sizing:border-box;}
-#paneVideo .cm-pic{flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-subtle) no-repeat 34% 22%/300% auto;}
+#paneVideo .cm-pic{flex:none;position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-subtle);color:var(--color-border-subtle);}
 #paneVideo .cm-pic svg{display:block;width:100%;height:100%;}
+/* the figure (background removed) fills the width from the top, so the head and shoulders show */
+#paneVideo .cm-pic img{position:absolute;left:50%;top:6%;width:150%;height:auto;transform:translateX(-50%);}
 #paneVideo .cm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
 #paneVideo .cm-char .cm-txt{margin-left:-8px;}   /* 8px from the picture */
 #paneVideo .cm-name{font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
@@ -4985,24 +4987,32 @@ ${known || '(nothing yet)'}`;
     if (tabAge < 360) { const pane = tab === 'music' ? $('#vMusic') : list; pane.classList.add('tab-in'); pane.style.animationDelay = `-${Math.round(tabAge)}ms`; }
   };
 
-  // Characters in the video: the sample's on-screen presenter, the chosen avatars, or an off-screen narrator
+  // CHARACTERS:START — data for the "Characters and music" tab. See tools/github-template/docs/CHARACTERS.md.
+  // Fill it from the storyboard's "## Characters" list: window.TURBO_CHARACTERS = [{ id, name, role, voice, figure }]
+  // (or v.characters for one video). figure = URL of the character's full figure, background removed (transparent PNG/WebP);
+  // the card shows its head and shoulders. Until a figure is supplied the slot shows a placeholder silhouette.
   const charsOf = (v) => {
-    if (v.demo) return [{ name: 'Presenter', role: 'Narrator, on screen', img: v.scenes[0]?.art?.img }];
+    const given = v.characters || window.TURBO_CHARACTERS;
+    if (Array.isArray(given) && given.length) return given.map(c => ({ id: c.id || '', name: c.name || 'Character', role: c.role || '', voice: c.voice || '', figure: c.figure || '' }));
+    if (v.demo) return [{ id: 'character_1', name: 'Presenter', role: 'Narrator, on screen', figure: '' }];
     const cast = castOf(S.answers.avatar);
-    if (cast.length) return cast.map((n, i) => ({ name: n, role: i ? 'Co-host' : 'Narrator', svg: avatarSVG(n) }));
-    return [{ name: 'Narrator', role: `Off-screen voice · ${(VOICES[S.answers.tone] || VOICES['Neutral and informative'])[0]}`, svg: avatarSVG('Narrator') }];
+    if (cast.length) return cast.map((n, i) => ({ id: `character_${i + 1}`, name: n, role: i ? 'Co-host' : 'Narrator', figure: '' }));
+    const voice = (VOICES[S.answers.tone] || VOICES['Neutral and informative'])[0];
+    return [{ id: 'character_1', name: 'Narrator', role: 'Off-screen voice', voice, figure: '' }];
   };
+  const FIGURE_PLACEHOLDER = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="25" r="11" fill="currentColor"/><path d="M10 64c1-14 10-22 22-22s21 8 22 22z" fill="currentColor"/></svg>';
+  // CHARACTERS:END
   const renderMusic = () => {
     const el = $('#vMusic'), v = V(); if (!el || !v) return;
     const key = S.answers.music, none = key === 'No music';
     const name = v.musicName || MUSIC_INFO[key]?.[0] || key || 'Formally Yours';
     const playing = typeof audio !== 'undefined' && audio?.name === (key || 'Upbeat corporate');
     const chars = charsOf(v);
-    el.innerHTML = `<section class="cm-sec"><h3 class="cm-h">Characters</h3><div class="cm-list">${chars.map(c => `<div class="cm-card cm-char">
-        <span class="cm-pic"${c.img ? ` style="background-image:url('${c.img}')"` : ''}>${c.svg || ''}</span>
-        <span class="cm-txt"><span class="cm-name">${esc(c.name)}</span><span class="cm-role">${esc(c.role)}</span></span>
+    el.innerHTML = `<section class="cm-sec" aria-label="Characters"><div class="cm-list">${chars.map(c => `<div class="cm-card cm-char">
+        <span class="cm-pic" data-slot="character-figure" data-character-id="${esc(c.id)}">${c.figure ? `<img src="${esc(c.figure)}" alt="">` : FIGURE_PLACEHOLDER}</span>
+        <span class="cm-txt"><span class="cm-name">${esc(c.name)}</span><span class="cm-role">${esc([c.role, c.voice && `Voice: ${c.voice}`].filter(Boolean).join(' · '))}</span></span>
         <button type="button" class="cm-play" data-charvoice="${esc(c.name)}" data-role="${esc(c.role)}" aria-label="Hear ${esc(c.name)}’s voice">${PLAY_ICON}</button></div>`).join('')}</div></section>
-      <section class="cm-sec"><h3 class="cm-h">Music</h3><div class="cm-list"><div class="cm-card cm-music">
+      <section class="cm-sec" aria-label="Music"><div class="cm-list"><div class="cm-card cm-music">
         <span class="cm-txt"><span class="cm-name">${none ? 'No music' : esc(name)}</span></span>
         ${none ? '' : `<button type="button" class="cm-play${playing ? ' is-playing' : ''}" data-music aria-label="Listen to ${esc(name)}">${playing ? PAUSE_ICON : PLAY_ICON}</button>`}</div></div></section>`;
   };

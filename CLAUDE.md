@@ -7,6 +7,7 @@
 - Two layout variants are generated from `index.html`, never edited by hand: `script-right.html` (Version 2: script panel on the right) and `version-3.html` (Version 3: chat and script as cards on the surface, top bar with a view switcher). After any change to `index.html`, run `python3 tools/fork_v2.py && python3 tools/fork_v3.py`; if a patch no longer matches, the script stops with the text it could not find.
 - Claude prompts and their answer schemas live in one block between `// AI-PROMPTS:START` and `// AI-PROMPTS:END` (exported to `src/ai-prompts.js`).
 - Turbo credits (the balance pill and its details) live in one block between `// CREDITS:START` and `// CREDITS:END`. It is ready to connect: `TurboCredits.set({ available, total, resetsOn })` or a `window.TURBO_CREDITS_ENDPOINT` that answers that JSON. On claude.ai it shows a demo balance. See `tools/github-template/docs/CREDITS.md`.
+- Versions 2 and 3: the side panel's "Characters and music" tab reads `window.TURBO_CHARACTERS` (`{ id, name, role, voice, figure }`, from the storyboard's Characters list); `figure` is the character's cut-out image for the `data-slot="character-figure"` slot. See `tools/github-template/docs/CHARACTERS.md`.
 
 ## Style (Turbo rules)
 - Colours, type, radii and shadows are tokens in the first `:root` block of `index.html`; names and values follow the Turbo Figma library (`--color-text-heading`, `--color-text-body`, `--color-text-subtle`, `--color-border-subtle`, …). Use them; never hard-code a UI colour.
