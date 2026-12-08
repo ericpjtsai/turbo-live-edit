@@ -58,7 +58,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr)!important;column-gap:0!important;}
   .project #paneVideo #vCard{position:absolute!important;top:0;right:0;bottom:0;left:auto;width:var(--v3-scriptw);margin:0!important;padding:12px 6px 0 12px;background:var(--color-background-surface)!important;border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;box-shadow:var(--shadow-4)!important;z-index:3;transition:transform var(--v3-dur) var(--v3-ease),opacity .35s var(--v3-ease),visibility 0s;}
   .project #paneVideo #vCard .v10-script-head{padding:0 8px 10px 4px!important;}
-  .project #paneVideo:not([hidden]){grid-template-rows:auto auto!important;align-content:center;row-gap:0!important;}
+  .project #paneVideo:not([hidden]){grid-template-rows:auto auto!important;align-content:start;row-gap:0!important;}   /* starts at the same height as the Project brief */
   .project #paneVideo .v7-sticky{grid-row:1;}
   .project #paneVideo .v7-scenes{grid-row:2;}
   .project #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc((100dvh - 214px) * 16 / 9), 960px));}

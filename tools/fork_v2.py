@@ -10,7 +10,7 @@ def rep(a,b):
 
 css = """/* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
-  .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:16px;padding-bottom:20px;}
+  .p-scroll:has(> #paneVideo:not([hidden])){overflow:hidden;padding-top:24px;padding-bottom:20px;}   /* same top space as the Project brief */
   #paneVideo:not([hidden]){flex:1 1 0;align-self:stretch;min-height:0;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,32%,420px);grid-template-rows:auto auto minmax(0,1fr);column-gap:24px;row-gap:0;}
   #paneVideo .v7-sticky{grid-column:1;grid-row:1;padding:0;}
   /* 16:9 player: as wide as its column, but never taller than the screen allows */
