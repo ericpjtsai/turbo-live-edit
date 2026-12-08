@@ -29,6 +29,7 @@ css = """/* ── Variant: script panel on the right of the player (wide screen
   /* script column: full height, scrolls on its own */
   #paneVideo #vCard{grid-column:2;grid-row:1 / span 3;min-height:0;margin:0;display:flex;flex-direction:column;overflow:hidden;}
   #paneVideo #vCard .v10-script-head{position:static;flex:none;padding:0 0 8px;}
+  #paneVideo #vCard .v10-script-head .v10-dl{margin-right:0;}   /* inside the panel, so its hover box isn't cut off */
   #paneVideo #vCard .v10-script-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 8px 0;scrollbar-width:thin;}
   #paneVideo #vCard .v10-text p{font-size:var(--font-size-para);line-height:var(--line-height-para);}
   #paneVideo #vCard .v10-row{padding:12px 48px 12px 16px;}
