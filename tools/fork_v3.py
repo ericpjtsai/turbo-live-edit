@@ -24,25 +24,24 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 /* top bar: title, chat button, view switcher, Generate */
 .v3-bar{display:none;}
 .project .v3-bar{display:flex;align-items:center;gap:8px;flex:none;height:56px;padding:0 var(--v3-gap);min-width:0;}
-.v3-bar #pTitle{flex:0 1 auto;min-width:0;max-width:none;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
+/* the project title sits above the chat and the work area */
+.v3-head{display:none;}
+.project .v3-head{display:block;flex:none;padding:20px 24px 0;min-width:0;}
+.v3-head #pTitle{max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--font-size-heading);line-height:var(--line-height-heading);font-weight:500;color:var(--color-text-heading);}
 .v3-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--color-icon-default);flex:none;position:relative;transition:background-color .2s ease,color .2s ease;}
 .v3-ic:hover{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
 .v3-ic svg{width:20px;height:20px;}
 .v3-chatbtn{width:0;margin-left:-8px;opacity:0;visibility:hidden;overflow:hidden;transition:width var(--v3-dur) var(--v3-ease),margin var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),background-color .2s ease,visibility 0s linear var(--v3-dur);}
 .v3-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--color-brand);box-shadow:0 0 0 2px var(--v3-surface);}
 .v3-dot[hidden]{display:none;}
-.v3-sep{width:1px;height:20px;background:var(--color-border-subtle);flex:none;margin:0 4px;}
-.v3-tabs{display:flex;align-items:center;gap:4px;flex:none;}
-/* same design as the Script / Music tabs in the script card */
-.v3-tab{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-subtle);white-space:nowrap;cursor:pointer;transition:background-color .18s ease,color .18s ease;}
-.v3-tab:hover{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
-.v3-tab[aria-selected="true"]{background:var(--color-background-surface-subtle);color:var(--color-text-heading);font-weight:500;}
-.v3-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
-.v3-tab .p-tab-l{display:inline-flex;align-items:center;gap:8px;}
-.v3-bar #pTabs{height:auto;padding:0;background:none;gap:8px;margin-left:auto;align-items:center;flex:none;z-index:auto;}
+.v3-sep{display:none;width:1px;height:20px;background:var(--color-border-subtle);flex:none;margin:0 4px;}
+.v3-bar #pTabs{flex:1;align-self:stretch;height:auto;padding:0;background:none;gap:24px;align-items:stretch;min-width:0;z-index:auto;}
 .v3-bar #pTabs::after{display:none;}
-.v3-bar #pTabs .p-tab{display:none;}
-.v3-bar .p-tabact{margin:0;align-self:center;}
+.v3-bar #pTabs .p-tab{justify-content:center;gap:0;white-space:nowrap;}
+.v3-bar #pTabs .p-tab::after{position:absolute;left:0;right:0;bottom:0;margin:0;border-bottom-width:2px;}
+.v3-bar .p-tabact{margin:0 0 0 auto;align-self:center;}
+.v3-bar .p-tabact .btn-sm{height:40px;padding:0 20px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
+.v3-bar .p-tabact:has(.btn-sm:disabled){display:none;}   /* only shows when it can be used */
 .v3-scriptbtn{display:none;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-body);flex:none;}
 .v3-scriptbtn:hover{background:var(--color-background-surface-hover);}
 .v3-scriptbtn svg{width:16px;height:16px;color:var(--color-icon-default);}
@@ -54,7 +53,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   /* the script card spans the full height on the right, next to the bar */
   .project .p-work{--v3-sr:0px;}
   .project .p-work:has(#paneVideo:not([hidden])){--v3-sr:var(--v3-scriptw);}   /* same room on both sides of the player */
-  .project .p-work > .v3-bar,.project .p-work > .p-card{margin-right:var(--v3-sr);transition:margin-right var(--v3-dur) var(--v3-ease);}
+  .project .p-work > .p-card{margin-right:var(--v3-sr);transition:margin-right var(--v3-dur) var(--v3-ease);}
   .project #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr)!important;column-gap:0!important;}
   .project #paneVideo #vCard{position:absolute!important;top:0;right:0;bottom:0;left:auto;width:var(--v3-scriptw);margin:0!important;padding:12px 6px 0 12px;background:var(--color-background-surface)!important;border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;box-shadow:var(--shadow-4)!important;z-index:3;transition:transform var(--v3-dur) var(--v3-ease),opacity .35s var(--v3-ease),visibility 0s;}
   .project #paneVideo #vCard .v10-script-head{padding:0 8px 10px 4px!important;}
@@ -66,6 +65,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 /* smaller screens: one side card at a time. The chat folds away behind a button next to the title;
    opening it pushes the script card out, and the Script button brings it back */
 @media (min-width:901px) and (max-width:1199px){
+  .project:has(#paneVideo:not([hidden])) .v3-sep{display:block;}
   .project:has(#paneVideo:not([hidden])) .v3-chatbtn{width:32px;margin-left:0;opacity:1;visibility:visible;transition:width var(--v3-dur) var(--v3-ease),margin var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),background-color .2s ease,visibility 0s;}
   .project.v3-chat-open .v3-chatbtn{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
   .project:has(#paneVideo:not([hidden])):not(.v3-chat-open) .p-chat{width:0;margin-right:0;opacity:0;visibility:hidden;transition:width var(--v3-dur) var(--v3-ease),margin var(--v3-dur) var(--v3-ease),opacity .3s var(--v3-ease),visibility 0s linear var(--v3-dur);}
@@ -74,6 +74,15 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project.v3-chat-open:has(#paneVideo:not([hidden])) .v3-scriptbtn{display:inline-flex;animation:v3in .35s var(--v3-ease) both;}
 }
 @media (max-width:900px){
+  .project:has(#paneVideo:not([hidden])) .v3-sep{display:block;}
+  /* the tabs keep their row; Generate video gets a full-width row under them */
+  .project .v3-bar{height:auto;align-items:flex-start;}
+  .project .v3-bar .v3-ic{margin-top:6px;}
+  .project .v3-bar .v3-sep{margin-top:12px;}
+  .project .v3-bar #pTabs{flex-wrap:wrap;row-gap:8px;padding:0;}
+  .project .v3-bar #pTabs > .p-tab{height:44px;}
+  .project .v3-bar #pTabs > .p-tabact{order:1;flex-basis:100%;margin:0 0 4px;}
+  .project .v3-bar #pTabs > .p-tabact .btn-sm{width:100%;}
   .project .p-main{padding:8px;gap:8px;overflow:visible;}
   .project .p-chat{width:auto;}
   .project .v3-bar{padding:0 4px;}
@@ -90,11 +99,6 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 }
 .v3-scrim{display:none;position:fixed;inset:0;z-index:39;background:rgba(43,54,59,.24);animation:v3fade .3s var(--v3-ease);}
 @keyframes v3fade{from{opacity:0;}to{opacity:1;}}
-/* Generate video lives at the bottom of the script card and only shows when it can be used */
-.v3-bar .p-tabact{display:none;}
-.project #vCard > .p-tabact{flex:none;align-self:stretch;margin:auto -6px 0 -12px;padding:12px 16px 16px;border-top:0;position:relative;z-index:1;box-shadow:0 -2px 8px rgba(0,0,0,.06);background:var(--color-background-surface);border-radius:0 0 15px 15px;animation:v3up .35s var(--v3-ease) both;}
-.project #vCard > .p-tabact .btn-sm{width:100%;height:40px;padding:0 16px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
-.project #vCard > .p-tabact:has(.btn-sm:disabled){display:none;}
 /* under the chat box: an info icon for the AI disclaimer (tooltip) on the left, the credits pill on the right;
    the credit details open above the pill, inside the card */
 .v3-chatfoot{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 0 4px;}
@@ -109,13 +113,11 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .project .p-composer .cr-pop:not([hidden]){animation-name:v3crUp;}
 @keyframes v3crUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
 @keyframes v3up{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-@media (max-width:900px){.project #vCard > .p-tabact{position:sticky;bottom:8px;margin:8px -8px 0 -12px;border-radius:0 0 15px 15px;box-shadow:0 -8px 16px rgba(255,255,255,.9);}}
 /* One inset for both side cards: every piece sits 16px from the card's left and right edges */
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{padding-left:0!important;padding-right:0!important;}
 .project #paneVideo #vCard .v10-script-head{padding-left:16px!important;padding-right:16px!important;}
 .project #paneVideo #vCard .v10-script-list{padding-left:16px;padding-right:16px;scrollbar-gutter:auto;}
 #paneVideo #vCard .v10-row{padding-left:16px;padding-right:16px;}   /* the edit button sits on the time line, so the text needs no extra room on the right */
-.project #vCard > .p-tabact{margin-left:0!important;margin-right:0!important;}
 .project .p-chat .p-stream{padding-left:16px;padding-right:16px;}
 .v3-chatfoot{padding:0;}
 .project #paneVideo #vCard .v10-script-head .v10-dl{margin-right:0;}
@@ -161,7 +163,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .project .p-chat .p-composer .up{grid-area:up;width:32px;height:32px;padding:8px;border-radius:8px;}
 .project .p-chat .p-composer .send-btn,.project .p-chat .p-composer .p-submit{grid-area:send;}
 /* Wide screens: the title bar lines up with the first thing inside each card (card top + 1px border + 16px) */
-@media (min-width:901px){.project .v3-bar{height:36px;margin-top:17px;margin-bottom:3px;}}
+@media (min-width:901px){.project .v3-bar{height:48px;margin-bottom:8px;}.project #paneVideo #vCard{top:56px!important;}}   /* the script sits under the tab row */
 /* Colour, not shadow, sets the boxes apart: light grey cards, a plain white chat box */
 #paneVideo #vCard.p-card,.project #paneVideo #vCard{box-shadow:none!important;border-color:transparent!important;}
 /* Wide screens: the script column sits on the page itself, set off from the video by one faint line */
@@ -169,7 +171,6 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project #paneVideo #vCard{background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;}
   /* the line sits halfway: 24px from the video, 24px from the script */
   .project #paneVideo #vCard::before{content:"";position:absolute;left:-8px;top:16px;bottom:0;border-left:1px solid var(--color-border-subtle);pointer-events:none;}   /* starts level with the Script tab */
-  .project #vCard > .p-tabact{background:transparent;border-radius:0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.08);}
 }
 .project .p-chat .p-composer{background:var(--color-background-surface);border:1px solid var(--color-border-subtle);box-shadow:var(--shadow-4);}
 .project .p-chat .p-composer:focus-within{border-color:var(--color-border-hover);box-shadow:var(--shadow-4);}
@@ -193,8 +194,9 @@ js = r"""<script>
   const CHAT = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.25 5.75a2.5 2.5 0 0 1 2.5-2.5h8.5a2.5 2.5 0 0 1 2.5 2.5v5.5a2.5 2.5 0 0 1-2.5 2.5H9.5l-3.75 3v-3a2.5 2.5 0 0 1-2.5-2.5z"/></svg>';
   const PANEL = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2"/><path d="M12.25 3.75v12.5"/></svg>';
   const bar = document.createElement('div'); bar.className = 'v3-bar';
-  bar.innerHTML = `<button type="button" class="v3-ic v3-chatbtn" aria-label="Show chat" title="Show chat" aria-expanded="false">${CHAT}<i class="v3-dot" hidden></i></button><span class="v3-sep" aria-hidden="true"></span><div class="v3-tabs" role="tablist" aria-label="Views"></div><button type="button" class="v3-scriptbtn" aria-label="Show script" title="Show script">${PANEL}<span>Script</span></button>`;
-  bar.prepend(title);
+  bar.innerHTML = `<button type="button" class="v3-ic v3-chatbtn" aria-label="Show chat" title="Show chat" aria-expanded="false">${CHAT}<i class="v3-dot" hidden></i></button><span class="v3-sep" aria-hidden="true"></span><button type="button" class="v3-scriptbtn" aria-label="Show script" title="Show script">${PANEL}<span>Script</span></button>`;
+  const head = document.createElement('div'); head.className = 'v3-head'; head.appendChild(title);
+  project.insertBefore(head, $('.p-main'));
   bar.insertBefore(pTabs, bar.querySelector('.v3-scriptbtn'));
   work.insertBefore(bar, card);
 
@@ -242,23 +244,6 @@ js = r"""<script>
   // anything that puts the cursor in the chat box (Edit scene, edit a queued change, music edit) opens the chat first
   if (pInput) { const focus0 = pInput.focus; pInput.focus = function (o) { if (collapsed()) setChat(true); return focus0.call(this, o); }; }
 
-  // View switcher: tabs that mirror the page's own tabs (Project brief, Storyboard); choosing one clicks the real tab
-  const vtabs = bar.querySelector('.v3-tabs');
-  const tabs = () => [...pTabs.querySelectorAll('.p-tab')].filter(t => !t.hidden);
-  const labelOf = t => (t.querySelector('.p-tab-l') || t).innerHTML;
-  const sync = () => {
-    const html = tabs().map((t, k) => { const on = t.getAttribute('aria-selected') === 'true'; return `<button type="button" class="v3-tab" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-v3tab="${k}"><span class="p-tab-l">${labelOf(t)}</span></button>`; }).join('');
-    if (vtabs.innerHTML !== html) { const f = vtabs.contains(document.activeElement); vtabs.innerHTML = html; if (f) vtabs.querySelector('[aria-selected="true"]')?.focus(); }
-  };
-  const choose = (k) => { const t = tabs()[k]; if (t && t.getAttribute('aria-selected') !== 'true') t.click(); };
-  vtabs.addEventListener('click', e => { const b = e.target.closest('[data-v3tab]'); if (b) choose(+b.dataset.v3tab); });
-  vtabs.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const n = tabs().length, i = +(e.target.closest('[data-v3tab]')?.dataset.v3tab ?? 0); e.preventDefault();
-    choose((i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n); vtabs.querySelector('[aria-selected="true"]')?.focus();
-  });
-  new MutationObserver(sync).observe(pTabs, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
-  sync();
 })();
 /* The chat card is narrow: when the chat box is empty and its placeholder doesn't fit on one line, show it on two
    (a textarea placeholder can't be cut short with an ellipsis) */
@@ -283,7 +268,4 @@ js = r"""<script>
 </script>
 </body>"""
 rep('</body>', js)
-rep("let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.createElement('div'); act.className = 'p-tabact'; }\n    pTabs.appendChild(act);",
-    "let act = window.__v3Act || (window.__v3Act = Object.assign(document.createElement('div'), { className: 'p-tabact' }));\n    ($('#vCard') || pTabs).appendChild(act);   // Version 3: at the bottom of the script card")
-rep("    renderMusic();\n    const list=$('#v10ScriptList');", "    renderMusic(); if (window.__v3Act) el.appendChild(window.__v3Act);\n    const list=$('#v10ScriptList');")
 open(os.path.join(root,'version-3.html'),'w').write(s); print('ok v3')
