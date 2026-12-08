@@ -14,7 +14,9 @@ css = """/* ── Variant: script panel on the right of the player (wide screen
   #paneVideo:not([hidden]){flex:1 1 0;align-self:stretch;min-height:0;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,32%,420px);grid-template-rows:auto auto minmax(0,1fr);column-gap:24px;row-gap:0;}
   #paneVideo .v7-sticky{grid-column:1;grid-row:1;padding:0;}
   /* 16:9 player: as wide as its column, but never taller than the screen allows */
-  #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc((100dvh - 250px) * 16 / 9)));height:auto;aspect-ratio:16/9;margin:0 auto;}
+  /* never wider than 960px either: on large screens the player stays a comfortable size, centred, with the thumbnails matching its width */
+  #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc((100dvh - 250px) * 16 / 9), 960px));height:auto;aspect-ratio:16/9;margin:0 auto;}
+  #paneVideo .v7-scenes{width:max(320px, min(100%, calc((100dvh - 250px) * 16 / 9), 960px));margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;}
   #paneVideo .v7-scenes{grid-column:1;grid-row:2;position:static;margin-top:0;padding:8px 0 0;}
   #paneVideo .v7-sticky::before,#paneVideo .v7-scenes::before{display:none;}
   /* thumbnails at full size in a scrolling row, with an always-visible scrollbar below */

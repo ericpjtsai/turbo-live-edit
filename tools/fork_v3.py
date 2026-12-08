@@ -61,7 +61,8 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project #paneVideo:not([hidden]){grid-template-rows:auto auto!important;align-content:center;row-gap:0!important;}
   .project #paneVideo .v7-sticky{grid-row:1;}
   .project #paneVideo .v7-scenes{grid-row:2;}
-  .project #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc((100dvh - 214px) * 16 / 9)));}
+  .project #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc((100dvh - 214px) * 16 / 9), 960px));}
+  .project #paneVideo .v7-scenes{width:max(320px, min(100%, calc((100dvh - 214px) * 16 / 9), 960px));}
 }
 /* smaller screens: one side card at a time. The chat folds away behind a button next to the title;
    opening it pushes the script card out, and the Script button brings it back */
