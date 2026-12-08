@@ -91,7 +91,9 @@ s=s[:i]+r"""  // CHARACTERS:START — data for the "Characters and music" tab. S
   };
 """+s[j:]
 rep("    if (t.closest('[data-music]')) {", "    const cv = t.closest('[data-charvoice]'); if (cv) { setPlaying(false); toggleVoice(cv.dataset.charvoice, cv.dataset.role.split(',')[0], cv); return; }\n    if (t.closest('[data-music]')) {")
-s=s.replace("</style></head>", """/* Characters and music tab */
+s=s.replace("</style></head>", """/* Project brief: content takes 75% of the space, centred (wide screens) */
+@media (min-width:901px){#paneBrief:not([hidden]){width:75%;max-width:75%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;}}
+/* Characters and music tab */
 #paneVideo #vCard .v10-music{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
 @media (min-width:901px){#paneVideo #vCard .v10-music:not([hidden]){flex:1;min-height:0;}}
 #paneVideo .cm-sec{display:flex;flex-direction:column;gap:8px;}
