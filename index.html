@@ -1316,6 +1316,20 @@
 @keyframes vtLoad{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 #vp .vp-l .vp-media.vt-load{visibility:visible!important;opacity:1;}
 @media (prefers-reduced-motion:reduce){.vt-load::before{animation:none;}}
+/* Layout preview (Remotion-style wireframe) drawn over the loading gradient; scene-art colours, like the frames */
+.vt-wire{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:7%;padding:8%;box-sizing:border-box;}
+.vt-wire-copy{width:46%;display:grid;gap:clamp(6px,1.6cqw,14px);}
+.vt-wire-copy b{font-size:clamp(9px,2.6cqw,24px);line-height:1.25;font-weight:700;color:#5b4a3f;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.vt-wire-copy i{display:block;height:clamp(3px,1.2cqw,12px);border-radius:999px;background:#e8d5c6;}
+.vt-wire-copy i:last-child{width:62%;}
+.vt-wire-slot{width:40%;height:74%;display:grid;place-items:center;border:1px dashed #d4b9a5;border-radius:clamp(3px,1cqw,8px);background:rgba(255,255,255,.45);color:#8a7466;font-size:clamp(9px,1.4cqw,13px);}
+.vt-wire-bars{width:38%;height:68%;display:flex;align-items:flex-end;gap:12%;}
+.vt-wire-bars i{flex:1;height:45%;border-radius:clamp(2px,.6cqw,4px) clamp(2px,.6cqw,4px) 0 0;background:#f0b48f;}
+.vt-wire-bars i:nth-child(2){height:70%;}.vt-wire-bars i:nth-child(3){height:95%;background:#e8875a;}
+.vt-wire.sm{padding:10% 9%;}
+.vt-wire.sm .vt-wire-copy b{font-size:clamp(6px,6cqw,9px);}
+#vp .vt-load,#paneVideo .vthumb .vt-load{container-type:size;}
+@container (max-width:90px){.vt-wire.sm{display:none;}}   /* too small to read: the gradient alone */
 /* Loading → ready: the result fades in over the shimmer; re-renders resume the same fade (negative delay) */
 .vt-reveal{animation:vtReveal 1.4s cubic-bezier(.4,0,.2,1) both;}
 .vt-reveal.soft{animation:vtRevealSoft 1.8s cubic-bezier(.4,0,.2,1) both;}
@@ -4422,6 +4436,8 @@ ${known || '(nothing yet)'}`;
     if(!sc.assetReady && sc.kind==='clip') return 'Video footage not generated';
     return !sc.assetReady ? 'Motion not generated' : '';
   };
+  // Layout preview, Remotion-style: once a scene's layout is known, its wireframe (title, copy lines, visual slot or chart) shows over the loading gradient
+  const wireHTML = (sc, kind, small) => `<span class="vt-wire${small ? ' sm' : ''}" aria-hidden="true"><span class="vt-wire-copy"><b>${esc(sc.title)}</b><i></i><i></i></span>${kind === 'graphic' ? '<span class="vt-wire-bars"><i></i><i></i><i></i></span>' : `<span class="vt-wire-slot">${small ? '' : 'Visual pending'}</span>`}</span>`;
   const renderPlayer = () => {
     const v = V(), vp = $('#vp'); if (!v || !vp) return;
     const total = totalOf(v), ready = !v.finalizing;
@@ -4430,7 +4446,7 @@ ${known || '(nothing yet)'}`;
       const ver = verOf(sc), F = FRAMES[ver.look.frame] || FRAMES[0];
       const early=['first','audio','layout'].includes(sc.state);
       const kind=sc.kind||'clip';
-      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene"></div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
+      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene">${sc.state==='layout'?wireHTML(sc,kind):''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
       const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';
       const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load soft" style="animation-delay:-${rv.age}ms` : '';
@@ -4477,7 +4493,7 @@ ${known || '(nothing yet)'}`;
     const v = V(), board = false, first = ['first','audio','layout'].includes(sc.state), gen = sc.state === 'gen';
     const ver = verOf(sc), src = sc.art.img || sc.art.poster;
     const img = board ? `<span class="vt-ph">${esc(sc.title)}</span>`
-      : first ? (revealOf(sc), `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span>`)
+      : first ? (revealOf(sc), `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${sc.state === 'layout' ? wireHTML(sc, sc.kind || 'clip', true) : ''}</span>`)
       : (() => { const rv = revealOf(sc); return `${rv && rv.from === 'load' ? `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span>` : ''}<img src="${src}" alt=""${rv ? ` class="vt-reveal ${rv.from}"` : ''} style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}${rv ? `;animation-delay:-${rv.age}ms` : ''}">`; })();
     const pending = pendingSceneLabel(v, sc);
     // The number badge says which scene it is; what is still pending is in the tooltip and the label
