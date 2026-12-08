@@ -1690,24 +1690,6 @@
 #paneVideo .cm-play:hover{background:var(--color-background-surface-hover);}
 #paneVideo .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
 #paneVideo .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-/* Version selector */
-.p-tabact{display:flex;align-items:center;gap:8px;}
-.p-tabact .vv{position:relative;flex:none;}
-.p-tabact .vv-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 12px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);white-space:nowrap;cursor:pointer;}
-.p-tabact .vv-btn:hover{background:var(--color-background-surface-hover);}
-.p-tabact .vv-btn:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
-.p-tabact .vv-btn svg{width:16px;height:16px;color:var(--color-icon-default);transition:transform .15s;}
-.p-tabact .vv-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
-.p-tabact .vv-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:240px;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);}
-.p-tabact .vv-menu[hidden]{display:none;}
-.p-tabact .vv-item{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:0;border-radius:4px;background:transparent;font:inherit;text-align:left;cursor:pointer;}
-.p-tabact .vv-item:hover{background:var(--color-background-surface-hover);}
-.p-tabact .vv-item:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
-.p-tabact .vv-item svg{flex:none;width:16px;height:16px;color:var(--color-brand-hover);}
-.p-tabact .vv-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
-.p-tabact .vv-name{font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
-.p-tabact .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
-.p-tabact .vv-empty{margin:0;padding:8px 12px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -1744,8 +1726,7 @@
 .v3-bar #pTabs .p-tab::after{position:absolute;left:0;right:0;bottom:0;margin:0;border-bottom-width:2px;}
 .v3-bar .p-tabact{margin:0;align-self:center;}   /* right after the Storyboard tab */
 .v3-bar .p-tabact .btn-sm{height:40px;padding:0 20px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
-.v3-bar .p-tabact .btn-sm:disabled{display:none;}   /* only shows when it can be used */
-.v3-bar .p-tabact .vv-btn{height:40px;}
+.v3-bar .p-tabact:has(.btn-sm:disabled){display:none;}   /* only shows when it can be used */
 .v3-scriptbtn{display:none;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-body);flex:none;}
 .v3-scriptbtn:hover{background:var(--color-background-surface-hover);}
 .v3-scriptbtn svg{width:16px;height:16px;color:var(--color-icon-default);}
@@ -1787,9 +1768,7 @@
   .project .v3-bar #pTabs{flex-wrap:wrap;row-gap:8px;padding:0;}
   .project .v3-bar #pTabs > .p-tab{height:44px;}
   .project .v3-bar #pTabs > .p-tabact{order:1;flex-basis:100%;margin:0 0 4px;}
-  .project .v3-bar #pTabs > .p-tabact .btn-sm{flex:1;width:auto;}
-  .project .v3-bar #pTabs > .p-tabact{justify-content:flex-start;}
-  .project .v3-bar .p-tabact .vv-menu{left:0;right:auto;}   /* opens rightwards from the left edge on small screens */
+  .project .v3-bar #pTabs > .p-tabact .btn-sm{width:100%;}
   .project .p-main{padding:8px;gap:8px;overflow:visible;}
   .project .p-chat{width:auto;}
   .project .v3-bar{padding:0 4px;}
@@ -4733,35 +4712,9 @@ ${known || '(nothing yet)'}`;
     pTabs.appendChild(act);
     const waiting = count !== v.scenes.length;
     const upToDate = !v.finalizing && v.genSig != null && v.genSig === genSig(v);
-    act.innerHTML = vvHTML(v) + `<button type="button" class="btn-sm" data-genvideo ${waiting || v.finalizing || upToDate ? 'disabled' : ''} title="${v.finalizing ? 'Generating the final video' : waiting ? `${count} of ${v.scenes.length} scenes ready` : upToDate ? 'Video is up to date. Edit a scene to generate again' : 'Adds animation, video footage and lip-sync'}">${v.finalizing ? 'Generating…' : 'Generate video'}</button>`;
+    act.innerHTML = `<button type="button" class="btn-sm" data-genvideo ${waiting || v.finalizing || upToDate ? 'disabled' : ''} title="${v.finalizing ? 'Generating the final video' : waiting ? `${count} of ${v.scenes.length} scenes ready` : upToDate ? 'Video is up to date. Edit a scene to generate again' : 'Adds animation, video footage and lip-sync'}">${v.finalizing ? 'Generating…' : 'Generate video'}</button>`;
   };
 
-  // ── Video versions (dropdown left of Generate video) ──
-  const vvShown = (v) => (v.vids || []).find(x => !v.scenes.some(s => s.draft) && x.cur.every((c, i) => v.scenes[i]?.cur === c)) || null;
-  const VV_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
-  const vvHTML = (v) => {
-    const vids = v.vids || [], shown = vvShown(v), t = (at) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const item = (key, name, sub, on) => `<button type="button" class="vv-item${on ? ' on' : ''}" role="menuitemradio" aria-checked="${on}" data-vvpick="${key}"><span class="vv-txt"><span class="vv-name">${name}</span><span class="vv-sub">${sub}</span></span>${on ? VV_CHECK : ''}</button>`;
-    return `<div class="vv"><button type="button" class="vv-btn" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}">${shown ? `Version ${shown.n}` : 'Draft'}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>`
-      + `<div class="vv-menu" role="menu" aria-label="Video versions" ${v.vvOpen ? '' : 'hidden'}>${item('draft', 'Draft', shown && !v.draftCur ? `No changes since Version ${shown.n}` : 'Storyboard you are editing', !shown)}`
-      + (vids.length ? vids.slice().reverse().map(x => item(x.n, `Version ${x.n}`, `Generated ${t(x.at)}`, shown === x)).join('') : '<p class="vv-empty">Generated videos appear here as versions.</p>') + `</div></div>`;
-  };
-  const vvPick = (v, key) => {
-    const shown = vvShown(v);
-    if (key === 'draft') { if (shown && v.draftCur) { v.scenes.forEach((s, i) => { s.cur = v.draftCur[i] ?? s.cur; }); v.genSig = v.draftSig; v.draftCur = null; } }
-    else { const x = (v.vids || []).find(y => String(y.n) === String(key)); if (!x || x === shown) return;
-      if (!shown) { v.draftCur = v.scenes.map(s => s.cur); v.draftSig = v.genSig; v.scenes.forEach(s => { s.draft = null; }); }
-      v.scenes.forEach((s, i) => { s.cur = x.cur[i] ?? s.cur; }); v.genSig = genSig(v); v.finalReady = true; }
-    renderVideo();
-  };
-  document.addEventListener('click', (e) => {
-    const v = V(); if (!v) return;
-    const btn = e.target.closest('[data-vvbtn]'), pick = e.target.closest('[data-vvpick]');
-    if (btn) { v.vvOpen = !v.vvOpen; renderThumbs(); return; }
-    if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); return; }
-    if (v.vvOpen && !e.target.closest('.vv-menu')) { v.vvOpen = false; renderThumbs(); }
-  });
-  document.addEventListener('keydown', (e) => { const v = V(); if (e.key === 'Escape' && v?.vvOpen) { v.vvOpen = false; renderThumbs(); document.querySelector('[data-vvbtn]')?.focus(); } });
   // ── Script editor (scene card): words you can select, pauses, emphasis, voice, timing, rewrites with a preview ──
   // A script is plain text with two kinds of marks: [pause 0.5s] and *emphasis*. Captions and narration drop the marks.
   // Changes to a generated scene go into its draft (Generate applies them as a new version); in the storyboard they apply right away.
@@ -5471,7 +5424,7 @@ ${known || '(nothing yet)'}`;
   const generateVideo = async () => {
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
     pUser('Generate video');stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
-    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);(v.vids ||= []).push({ n: v.vids.length + 1, at: Date.now(), cur: v.scenes.map(s => s.cur) });v.draftCur=null;v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, Generate video turns on again.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
+    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, Generate video turns on again.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
   };
 
   const EXPORT_MS = 8000, DOWNLOAD_MS = 1500;
