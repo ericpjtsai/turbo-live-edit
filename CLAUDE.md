@@ -25,15 +25,16 @@
 - On claude.ai the page uses the artifact `sample` capability (model `claude-haiku-5-5`, low effort); elsewhere `window.TURBO_AI_ENDPOINT` → `server.mjs` (`/api/ai`, key from `.env`). Without either, built-in templates are used.
 
 ## Branches and pull requests
-Several people work on this repo, so changes reach `main` only through a pull request. Agents may create branches, push them and open pull requests; never push to `main` directly and never force-push a branch someone else has pushed to.
+Several people work on this repo, so changes reach `main` only through a pull request. Agents may create branches, push them and open pull requests. Never commit or push to `main` directly, and never force-push a branch someone else has pushed to.
 
-1. **Start from the latest `main`.** Before making changes: `git fetch origin main` and branch from `origin/main` (a short name for the change, e.g. `script-panel-spacing`).
-2. **Before opening a pull request (and before every later push to it), check for updates.** Run `git fetch origin main`, then `git log --oneline HEAD..origin/main`. If `main` has new commits, tell the user what changed (one line per commit) and bring them into the branch with `git rebase origin/main`.
-3. **Check for conflicts.** If the rebase stops on a conflict, do not resolve it on your own. Run `git rebase --abort`, show the user each conflicting file, and explain in plain words what their change does and what the other change does. Then ask which to keep, or whether to combine them, and wait for the answer.
+1. **Work on your own branch.** At the start of a new task, run `git fetch origin main`, then create a new branch from `origin/main` and switch to it: `git switch -c <your-name>/<short-change-name> origin/main` (e.g. `amy/script-panel-spacing`). Do all the work for that task on this branch. If the user is continuing a task whose branch already exists, switch to that branch instead of making a new one. If you find yourself on `main` with changes, move them to a new branch before committing.
+2. **Push to GitHub after every prompt.** When you finish a prompt that changed any files, regenerate the variants if `index.html` changed, run the syntax check from "Check a change", commit everything with a short message saying what changed, and push the branch with `git push -u origin <branch>`. End your reply with the branch name and the commit. If nothing changed, there is nothing to push.
+3. **Before opening a pull request, and before every push to a branch that already has an open pull request, check for updates.** Run `git fetch origin main`, then `git log --oneline HEAD..origin/main`. If `main` has new commits, tell the user what changed (one line per commit) and bring them into the branch with `git rebase origin/main`. After a rebase, push with `git push --force-with-lease`, and only to your own branch.
+4. **Check for conflicts.** If the rebase stops on a conflict, do not resolve it on your own. Run `git rebase --abort`, show the user each conflicting file, and explain in plain words what their change does and what the other change does. Then ask which to keep, or whether to combine them, and wait for the answer.
    - `index.html` is the only file to resolve by hand. For `script-right.html` and `version-3.html`, keep whichever side, then regenerate them with `python3 tools/fork_v2.py && python3 tools/fork_v3.py` after `index.html` is settled. For the media blocks, rerun `python3 tools/inline_media.py`.
-4. **Verify after updating.** Regenerate the variants and run the checks in "Check a change" on the updated branch, not on the version before the rebase.
-5. **Ask before opening the pull request.** Show the user the title, a short description, the changed files, whether `main` had updates and how conflicts were settled, and the test results. Open the pull request into `main` only after they say yes, and give them its link.
-6. Leave merging to a person. Don't merge your own pull request unless the user asks you to.
+5. **Verify after updating.** Regenerate the variants and run the full checks in "Check a change" on the updated branch, not on the version before the rebase.
+6. **Ask before opening the pull request.** Show the user the title, a short description, the changed files, whether `main` had updates and how conflicts were settled, and the test results. Open the pull request into `main` only after they say yes, and give them its link.
+7. Leave merging to a person. Don't merge your own pull request unless the user asks you to.
 
 ## Publishing
 - Published as a claude.ai artifact with capabilities `{ sample: {}, comments: { composer_only: true } }` (Shift+C opens comment mode).
