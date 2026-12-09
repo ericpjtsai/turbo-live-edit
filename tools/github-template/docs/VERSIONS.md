@@ -19,8 +19,8 @@ The versions menu is the pill next to the **Storyboard** tab. It replaces the Dr
    - By default only the latest render keeps its file (`keepsOldFiles: false`).
    - To download or export an older version, generate it again first. It keeps its number (rule 2).
    - **Download** and **Export to Studio** are icons at the right end of the tab bar (on phones, on the banner) and work on the version on screen. Without a file they're turned off, and their tooltip and the banner say why.
-7. **The status banner** sits under the tabs and replaces the Draft label on the Storyboard tab. It shows the status and what to do next on one line (it wraps on narrow screens), with **Generate** when there's something to render. It only redraws when its text changes, so nothing flickers while the video generates.
-   - Draft (light amber): "Draft · Click Generate to render this video." **Generate** is off until every scene is ready ("…once every scene is ready").
+7. **The status banner** sits under the tabs and replaces the Draft label on the Storyboard tab. It appears once the first storyboard has been built (not while it builds), and stays. It shows the status and what to do next on one line (it wraps on narrow screens), with **Generate** when there's something to render. It only redraws when its text changes, so nothing flickers while the video generates.
+   - Draft (light amber, no icon): "Draft · Click Generate to render this video." **Generate** is off until every scene is ready ("…once every scene is ready").
    - Edited from a version (light amber): "Draft · edited from Version 2 · Click Generate to render this video.", **Discard changes** (goes back to Version 2 and drops the Draft), **Generate**.
    - Generating (grey, spinner): "Generating the video…"
    - Ready (light green): "Version 2 is ready to download or export." No Generate button.

@@ -129,6 +129,9 @@ rep("""    act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""
     """    vvTab(v); act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""")
 rep("const noDownload = v.finalReady ? '' : 'Generate the video to download it';",
     "const vvFile = (v.vids || []).find(x => x.file), noDownload = v.finalReady ? '' : vvFile ? `Generate this storyboard to download it. ${vvName(vvFile)} can be downloaded from the versions menu` : 'Generate the video to download it';")
+# At the project brief there is no storyboard yet: no banner either
+rep("    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); return; }",
+    "    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); const vb = document.querySelector('.vv-banner'); if (vb) vb.hidden = true; return; }")
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -200,7 +203,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const VV_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
   const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';   // from the design's icon set
   const VV_DL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M21.75 21.75C21.75 22.1642 21.4142 22.5 21 22.5L3 22.5C2.58579 22.5 2.25 22.1642 2.25 21.75C2.25 21.3358 2.58579 21 3 21L21 21C21.4142 21 21.75 21.3358 21.75 21.75ZM12.5426 18.2637C12.2645 18.4954 11.8605 18.4954 11.5824 18.2637L6.70736 14.2012C6.38916 13.936 6.34616 13.4631 6.61133 13.1449C6.87651 12.8267 7.34943 12.7837 7.66764 13.0488L11.3125 16.0862L11.3125 2.25C11.3125 1.83579 11.6483 1.5 12.0625 1.5C12.4767 1.5 12.8125 1.83579 12.8125 2.25L12.8125 16.0862L16.4574 13.0488C16.7756 12.7837 17.2485 12.8267 17.5137 13.1449C17.7788 13.4631 17.7358 13.936 17.4176 14.2012L12.5426 18.2637Z"/></svg>';   // from the design's icon set
-  const VV_EXP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.2209 4.17105C14.2209 4.54166 14.5213 4.84211 14.892 4.84211H18.2074L8.38518 14.6643C8.12312 14.9264 8.12312 15.3513 8.38518 15.6133C8.64724 15.8754 9.07213 15.8754 9.33419 15.6133L19.1564 5.79112V9.10655C19.1564 9.47716 19.4569 9.7776 19.8275 9.7776C20.1981 9.7776 20.4985 9.47716 20.4985 9.10655V4.17105C20.4985 3.80044 20.1981 3.5 19.8275 3.5H14.892C14.5213 3.5 14.2209 3.80044 14.2209 4.17105Z"/><path d="M4.84211 5.96053C4.84211 5.58991 5.14255 5.28947 5.51316 5.28947H11.7763C12.1469 5.28947 12.4474 4.98903 12.4474 4.61842C12.4474 4.24781 12.1469 3.94737 11.7763 3.94737H5.51316C4.40132 3.94737 3.5 4.84869 3.5 5.96053V18.4868C3.5 19.5987 4.40132 20.5 5.51316 20.5H18.0395C19.1513 20.5 20.0526 19.5987 20.0526 18.4868V12.2237C20.0526 11.8531 19.7522 11.5526 19.3816 11.5526C19.011 11.5526 18.7105 11.8531 18.7105 12.2237V18.4868C18.7105 18.8575 18.4101 19.1579 18.0395 19.1579H5.51316C5.14255 19.1579 4.84211 18.8575 4.84211 18.4868V5.96053Z"/></svg>';   // Open In New (External Link), from the design
+  const VV_EXP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 1.75C12.199 1.75 12.3899 1.8291 12.5305 1.96988L16.7528 6.1955C17.0456 6.48851 17.0454 6.96338 16.7524 7.25616C16.4593 7.54893 15.9845 7.54874 15.6917 7.25573L12.75 4.31169V17.2897C12.75 17.7039 12.4142 18.0397 12 18.0397C11.5858 18.0397 11.25 17.7039 11.25 17.2897V4.31169L8.30833 7.25573C8.01556 7.54874 7.54068 7.54894 7.24767 7.25616C6.95466 6.96339 6.95447 6.48851 7.24724 6.1955L11.4695 1.96988C11.6101 1.8291 11.801 1.75 12 1.75ZM2.5 15.468C2.91421 15.468 3.25 15.8038 3.25 16.218V19.3872C3.25 20.1404 3.85996 20.75 4.61111 20.75H19.3889C20.14 20.75 20.75 20.1404 20.75 19.3872V16.218C20.75 15.8038 21.0858 15.468 21.5 15.468C21.9142 15.468 22.25 15.8038 22.25 16.218V19.3872C22.25 20.9677 20.9696 22.25 19.3889 22.25H4.61111C3.0304 22.25 1.75 20.9677 1.75 19.3872V16.218C1.75 15.8038 2.08579 15.468 2.5 15.468Z"/></svg>';   // Upload, from the design: Export to Vyond Studio
   const vvHTML = (v) => {
     const vids = v.vids || []; if (!vids.length) return '';
     const shown = vvShown(v), draftLive = !shown, draft = draftLive || v.vvDraft;
@@ -245,10 +248,14 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const vvBanner = (v, ready = v?.scenes.length) => {
     let el = document.querySelector('.vv-banner');
     if (!el) { el = document.createElement('div'); el.className = 'vv-banner'; el.setAttribute('role', 'status'); document.getElementById('pScroll')?.before(el); }
-    const st = vvState(v); el.hidden = !st; if (!st) return;
-    const wait = ready !== v.scenes.length, tip = wait && st.k === 'draft' ? 'Click Generate to render this video once every scene is ready.' : st.tip;
+    const wait = ready !== v.scenes.length;
+    // Shows once the first storyboard has been built (or for a video that already exists), then stays
+    const building = v.scenes.some(sc => ['first', 'audio', 'layout'].includes(sc.state));
+    if (building) v.vvSawBuild = true; else if (v.vvSawBuild) v.vvBuilt = true;
+    const st = v.vvBuilt || v.finalReady || v.vids?.length ? vvState(v) : null; el.hidden = !st; if (!st) return;
+    const tip = wait && st.k === 'draft' ? 'Click Generate to render this video once every scene is ready.' : st.tip;
     // The message sits on the banner (no tooltip). Redraw only when something changed, so nothing flickers while it generates.
-    const html = `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : st.k === 'ready' ? VV_CHECK : INFO_IC}</span>`
+    const html = (st.k === 'busy' || st.k === 'ready' ? `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : VV_CHECK}</span>` : '')   // Draft has no icon
       + `<span class="vv-bt">${st.label}${tip ? ` · <span class="vv-msg">${esc(tip)}</span>` : ''}</span>`
       + (st.base ? `<button type="button" class="vv-blink" data-vvdiscard>Discard changes</button>` : '')
       + `<span class="vv-bacts">${vvActHTML(v)}</span>`   // phones: the tab bar has no room, so the icons sit here
