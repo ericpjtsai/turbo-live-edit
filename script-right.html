@@ -1329,6 +1329,13 @@
 .vt-wire.sm{padding:10% 9%;}
 .vt-wire.sm .vt-wire-copy b{font-size:clamp(6px,6cqw,9px);}
 #vp .vt-load,#paneVideo .vthumb .vt-load{container-type:size;}
+/* Edit on the big video: top right, shows on hover (always on touch screens) */
+#vp .vp-editbtn{position:absolute;top:12px;right:12px;z-index:7;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:0;border-radius:9999px;background:rgba(20,28,33,.72);color:#fff;font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background .15s;}
+#vp .vp-editbtn svg{width:16px;height:16px;}
+#vp:hover .vp-editbtn,#vp .vp-editbtn:focus-visible{opacity:1;pointer-events:auto;}
+#vp .vp-editbtn:hover{background:rgba(20,28,33,.9);}
+#vp .vp-editbtn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+@media (hover:none){#vp .vp-editbtn{opacity:1;pointer-events:auto;}}
 /* Layout stage: the picture shows, softened, with the layout wireframe over it; the composed scene then sharpens in */
 .vt-raw{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(2px) saturate(.8);opacity:.4;animation:vtRaw .6s ease-out both;}
 .vt-raw[data-shown]{animation:none;}
@@ -3941,13 +3948,13 @@
   };
   const unlockChat = () => {
     project.querySelector('.p-chat').classList.remove('locked');
-    pInput.disabled = !!S.storyBusy; pRefresh();
+    pInput.disabled = false; pRefresh();   // typing is allowed even while Turbo writes; sending waits
   };
   // Says what the next message will answer, and blocks typing while Turbo is writing
   const setAnswering = (html, busy = false) => {
     const el = $('#pAnswering'); el.hidden = !html; el.innerHTML = html || '';
-    S.storyBusy = busy; pInput.disabled = busy || !!S.paneEditing; pRefresh();
-    if (busy) pInput.placeholder = 'Turbo is writing…';
+    S.storyBusy = busy; pInput.disabled = !!S.paneEditing; pRefresh();   // typing stays open while Turbo writes; sending waits (pRefresh)
+    if (busy) pInput.placeholder = 'Turbo is writing… you can type your next message';
   };
   const startStoryEdit = (key) => {
     if (S.paneEditing || !canEditStory() || key === S.storyCur) return;
@@ -4319,7 +4326,7 @@ ${known || '(nothing yet)'}`;
   };
 
   // Messages typed in the project chat
-  const pRefresh = () => { pInput.style.height = 'auto'; pInput.style.height = Math.min(pInput.scrollHeight, 160) + 'px'; pSend.disabled = !pInput.value.trim(); const pv = S?.video?.pending; if (pv?.length || S?.video?.pendDraft != null) document.getElementById('pSubmit').disabled = (S.video.pendEdit != null || S.video.pendDraft != null) ? !pInput.value.trim() : false; };
+  const pRefresh = () => { pInput.style.height = 'auto'; pInput.style.height = Math.min(pInput.scrollHeight, 160) + 'px'; pSend.disabled = !pInput.value.trim() || !!S?.storyBusy; pSend.title = S?.storyBusy ? 'Turbo is writing. Send when it finishes.' : ''; const pv = S?.video?.pending; if (pv?.length || S?.video?.pendDraft != null) document.getElementById('pSubmit').disabled = (S.video.pendEdit != null || S.video.pendDraft != null) ? !pInput.value.trim() : false; };
   pInput.addEventListener('input', pRefresh);
   pInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); pSendMsg(); } });
   pSend.addEventListener('click', () => pSendMsg());
@@ -4328,6 +4335,7 @@ ${known || '(nothing yet)'}`;
   const pSendMsg = async (fileList = []) => {
     const text = pInput.value.trim();
     if (!text && !fileList.length) return;
+    if (S.storyBusy) { toast('Turbo is still writing. Your message is kept; send it when it finishes.'); return; }   // typed while Turbo works: kept in the box
     if (S.mode === 'generating' || (S.mode === 'board' && !S.video)) { toast('Turbo is still working. Try again in a moment.'); return; }
     if (S.paneEditing) return;   // the chat is locked while an item is edited on the right
     if (!fileList.length && S.video && (V()?.pendDraft != null || V()?.pendEdit != null)) { pendingSend(); return; }   // only while writing an edit; otherwise the message goes to the agent
@@ -4534,6 +4542,7 @@ ${known || '(nothing yet)'}`;
     vp.innerHTML = `
       <div class="vp-stage">${v.scenes.map(layer).join('')}</div>
       <div class="vp-cap" aria-live="off"></div>
+      ${uiReady ? `<button type="button" class="vp-editbtn" data-vpedit aria-label="Edit the scene on screen" title="Edit scene">${WAND}<span>Edit</span></button>` : ''}
       <div class="vp-ui${uiCls}"${uiSty} ${uiReady ? '' : 'aria-hidden="true" inert'}>${v.solo!=null?`<div class="v5-solo">Previewing ${sceneName(v.solo)} <button data-exitsolo>Back to full video</button></div>`:""}
         <div class="vp-segs">${v.scenes.map((sc, i) => v.solo!=null&&v.solo!==i?'':`<button type="button" class="vp-seg${sc.state === 'gen' ? ' gen' : ''}" data-seek="${i}" aria-label="Play from ${sceneName(i)}" ${ready ? '' : 'disabled'}><i></i></button>`).join('')}</div>
         <div class="vp-bar">
@@ -4969,6 +4978,18 @@ ${known || '(nothing yet)'}`;
     if(th && rail) centerThumb(i);
     if (!still && (seek || v.scriptSync!==false || scroll)) syncScriptRow(); else if (still && sideScript()) syncScriptRow(); if(scroll) flashCard();
   };
+  // Keyboard: once a scene (player, thumbnail or script row) is picked, ↑/↓ move to the previous/next scene
+  let sceneKeys = false;
+  document.addEventListener('pointerdown', (e) => { sceneKeys = !!e.target.closest?.('#paneVideo #vp, #paneVideo .vthumbs, #paneVideo #v10ScriptList'); }, true);
+  document.addEventListener('focusin', (e) => { if (e.target.closest?.('#paneVideo #vp, #paneVideo .vthumbs, #paneVideo #v10ScriptList')) sceneKeys = true; });
+  document.addEventListener('keydown', (e) => {
+    if (!['ArrowUp', 'ArrowDown'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !sceneKeys) return;
+    const v = V(), el = e.target; if (!v || paneVideo.hidden || v.finalizing) return;
+    if (el.closest?.('input, textarea, select, [contenteditable="true"], [role="menu"], .vp-mix-panel')) return;
+    const i = Math.max(0, Math.min(v.scenes.length - 1, v.sel + (e.key === 'ArrowDown' ? 1 : -1)));
+    e.preventDefault(); if (i === v.sel) return;
+    setPlaying(false); v.solo = null; selectScene(i); renderPlayer();
+  });
   const flashCard = () => { const c = $('#vCard .v10-row.is-active'); if (c) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1400); } };
 
   // ── Edit context: "Edit scene" pins one scene to the composer, like the design's "Editing · Scene 01" chip ──
@@ -5336,6 +5357,8 @@ ${known || '(nothing yet)'}`;
     const ed=t.closest('[data-v2edit]');if(ed){setEditing(+ed.dataset.v2edit,true);return;}
     if(t.closest('[data-boardexport]')){if(v.menu){v.menu=false;renderPlayer();}/* placeholder: plain-text storyboard; swap for the real export */const txt=v.scenes.map((sc,i)=>`${sceneName(i)} — ${sc.title} (${sc.dur}s)\n${verOf(sc).script}\nScene heading: ${verOf(sc).onscreen}\nImage prompt: ${verOf(sc).imagePrompt}`).join('\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='storyboard.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return;}
     // detail 0: pressed by a screen reader or the keyboard, which never sends a stray tap
+    // Edit on the big video: edits the scene on screen, like the thumbnail's edit button
+    if (t.closest('[data-vpedit]')) { e.preventDefault(); const i = sceneAt(v, Math.min(v.t, totalOf(v) - .001)); setPlaying(false); v.solo = null; selectScene(i, { still: true }); renderPlayer(); openEditPop(i, $('#vp [data-vpedit]')); return; }
     const eb = (pressOnEdit || e.detail === 0) && t.closest('[data-editthumb]'); pressOnEdit = false; if (eb) { e.preventDefault(); setPlaying(false); v.solo=null; selectScene(+eb.dataset.editthumb,{still:true}); renderPlayer(); const a=$(`#vThumbs [data-editthumb="${eb.dataset.editthumb}"]`)||eb; openEditPop(+eb.dataset.editthumb, a); return; }
     const th = t.closest('.vthumb'); if (th) { setPlaying(false);v.solo=null;selectScene(+th.dataset.sc,{still:true});renderPlayer(); return; }
     const seg = t.closest('[data-seek]'); if (seg) { const st = pScroll?.scrollTop; seekTo(startOf(v, +seg.dataset.seek)); selectScene(+seg.dataset.seek, { seek: false, still: true }); if (pScroll && st != null) pScroll.scrollTop = st; return; }
