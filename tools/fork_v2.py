@@ -121,9 +121,9 @@ rep("v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);",
 rep("pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, Generate video turns on again.</p>",
     "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio from the versions menu next to Generate video. If you edit a scene, it becomes a Draft and Generate video turns on again.</p>")
 rep("const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!v.finalReady;",
-    "vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || vvShown(v));")
+    "vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || v.vids?.length);   // once there are versions, the versions pill replaces Draft")
 rep("""    act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""",
-    """    act.innerHTML = vvHTML(v) + `<button type="button" class="btn-sm" data-genvideo""")
+    """    vvTab(v); act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""")
 rep("const noDownload = v.finalReady ? '' : 'Generate the video to download it';",
     "const vvFile = (v.vids || []).find(x => x.file), noDownload = v.finalReady ? '' : vvFile ? `Generate this storyboard to download it. ${vvName(vvFile)} can be downloaded from the versions menu` : 'Generate the video to download it';")
 # Chat can switch, rename and list versions
@@ -215,10 +215,17 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
         + `<span class="vv-acts"><button type="button" class="vv-ic" data-vvdl="${x.n}" aria-label="Download ${esc(vvName(x))}" title="${noFile || 'Download'}" ${noFile ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
         + `<button type="button" class="vv-ic" data-vvexp="${x.n}" aria-label="Export ${esc(vvName(x))} to Vyond Studio" title="${noFile || (v.exporting ? 'Currently exporting video, try again later' : 'Export to Vyond Studio')}" ${noFile || v.exporting ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></span></div>`;
     };
-    return `<div class="vv"><button type="button" class="vv-btn" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}">${shown ? esc(vvName(shown)) : 'Draft'}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>`
+    return `<div class="vv"><button type="button" class="vv-btn${shown ? '' : ' draft'}" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Storyboard version: ${shown ? esc(vvName(shown)) : 'Draft'}. Show versions"><span class="vv-lbl">${shown ? esc(vvName(shown)) : 'Draft'}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>`
       + `<div class="vv-menu" role="menu" aria-label="Video versions" ${v.vvOpen ? '' : 'hidden'}>`
       + (draft ? `<div class="vv-row${draftLive ? ' on' : ''}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${draftLive}" data-vvpick="draft" aria-label="Draft, ${esc(draftSub)}"></button>${tick(draftLive)}<span class="vv-txt"><span class="vv-name"><span class="vv-nm">Draft</span></span><span class="vv-sub" aria-hidden="true">${draftSub}</span></span></div>` : '')
       + vids.slice().reverse().map(row).join('') + `</div></div>`;
+  };
+  // The versions pill sits right after the Storyboard tab, in the place (and type) of the Draft label
+  const vvTab = (v) => {
+    const tab = pTabs.querySelector('[data-tab="video"]'); if (!tab) return;
+    let el = pTabs.querySelector('.vv-tab'); if (!el) { el = document.createElement('div'); el.className = 'vv-tab'; }
+    if (tab.nextElementSibling !== el) tab.after(el);
+    el.innerHTML = vvHTML(v); el.hidden = !el.innerHTML;
   };
   const vvPick = (v, key) => {
     const shown = vvShown(v);
@@ -278,39 +285,48 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   // ── Script editor (scene card): words you can select""")
 s=s.replace("</style></head>", """/* Versions menu */
 .p-tabact{display:flex;align-items:center;gap:8px;}
-.p-tabact .vv{position:relative;flex:none;}
-.p-tabact .vv-btn{display:inline-flex;align-items:center;gap:6px;height:32px;max-width:200px;padding:0 10px 0 12px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
-.p-tabact .vv-btn:hover{background:var(--color-background-surface-hover);}
-.p-tabact .vv-btn:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
-.p-tabact .vv-btn svg{flex:none;width:16px;height:16px;color:var(--color-icon-default);transition:transform .15s;}
-.p-tabact .vv-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
-.p-tabact .vv-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;width:320px;max-height:min(420px,60vh);overflow:auto;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);}
-.p-tabact .vv-menu[hidden]{display:none;}
-.p-tabact .vv-row{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 4px 8px 8px;border-radius:4px;box-sizing:border-box;}
-.p-tabact .vv-row:hover,.p-tabact .vv-row:focus-within{background:var(--color-background-surface-hover);}
-.p-tabact .vv-item{position:absolute;inset:0;z-index:0;width:100%;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;}
-.p-tabact .vv-row > :not(.vv-item){position:relative;z-index:1;pointer-events:none;}   /* clicks fall through to the row's button */
-.p-tabact .vv-row .vv-ic,.p-tabact .vv-row .vv-ren{pointer-events:auto;}
-.p-tabact .vv-item:focus-visible,.p-tabact .vv-ic:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
-.p-tabact .vv-tick{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--color-brand-hover);}
-.p-tabact .vv-tick svg{width:16px;height:16px;}
-.p-tabact .vv-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
-.p-tabact .vv-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
-.p-tabact .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.p-tabact .vv-row.on .vv-nm{font-weight:500;}
-.p-tabact .vv-name[data-vvpick]{align-self:flex-start;max-width:100%;pointer-events:auto;cursor:pointer;}   /* hovering the name (not the whole row) shows the pencil; a click still picks */
-.p-tabact .vv-pen{width:20px!important;height:20px!important;border-radius:4px!important;opacity:0;transition:opacity .12s;}
-.p-tabact .vv-pen svg{width:14px!important;height:14px!important;}
-.p-tabact .vv-name:hover .vv-pen,.p-tabact .vv-pen:focus-visible{opacity:1;}
-@media (hover:none){.p-tabact .vv-pen{opacity:1;}}
-.p-tabact .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.p-tabact .vv-acts{display:flex;gap:2px;flex:none;}
-.p-tabact .vv-ic{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
-.p-tabact .vv-ic svg{width:16px;height:16px;}
-.p-tabact .vv-ic:hover{background:var(--color-background-surface);color:var(--color-text-heading);}
-.p-tabact .vv-ic[aria-disabled="true"]{opacity:.35;cursor:not-allowed;}
-.p-tabact .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-brand);border-radius:6px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
-.p-tabact .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-brand-border);}
+/* Versions pill: same type as the Draft label (caption, medium), next to the Storyboard tab */
+.p-tabs > .vv-tab{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-left:-24px;padding-left:8px;z-index:5;}   /* built like a tab: 20px line, 16px gap, underline */
+.p-tabs > .vv-tab::after{content:'';align-self:stretch;height:0;border-bottom:1.5px solid transparent;margin:-0.5px 0 0 -8px;}   /* the active tab's underline runs on under the pill */
+.p-tabs > .p-tab[aria-selected="true"] + .vv-tab::after{border-color:var(--color-brand);}
+.p-tabs > .vv-tab[hidden]{display:none;}
+.vv-tab .vv{position:relative;flex:none;display:flex;height:20px;}   /* exactly the tab label's line, so the underlines meet */
+.vv-tab .vv-btn{display:inline-flex;align-items:center;gap:2px;height:20px;max-width:180px;padding:1px 4px 0 8px;border:1px solid var(--color-border-default,#C2CBD0);border-radius:999px;background:transparent;font:inherit;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;color:var(--color-text-body);white-space:nowrap;cursor:pointer;box-sizing:border-box;}
+.vv-tab .vv-btn.draft{border-color:var(--color-brand);color:var(--color-brand);}
+.vv-tab .vv-btn:hover{background:var(--color-background-surface-hover);}
+.vv-tab .vv-btn.draft:hover{background:var(--color-brand-tint,#FCEEE7);}
+.vv-tab .vv-btn:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+.vv-tab .vv-lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.vv-tab .vv-btn svg{flex:none;width:12px;height:12px;transition:transform .15s;}
+.vv-tab .vv-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
+@media (max-width: 640px), (max-width: 900px) and (pointer: coarse){.vv-tab .vv-btn{padding-top:0;}}
+.vv-tab .vv-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:320px;max-height:min(420px,60vh);overflow:auto;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);}
+.vv-tab .vv-menu[hidden]{display:none;}
+.vv-tab .vv-row{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 4px 8px 8px;border-radius:4px;box-sizing:border-box;}
+.vv-tab .vv-row:hover,.vv-tab .vv-row:focus-within{background:var(--color-background-surface-hover);}
+.vv-tab .vv-item{position:absolute;inset:0;z-index:0;width:100%;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;}
+.vv-tab .vv-row > :not(.vv-item){position:relative;z-index:1;pointer-events:none;}   /* clicks fall through to the row's button */
+.vv-tab .vv-row .vv-ic,.vv-tab .vv-row .vv-ren{pointer-events:auto;}
+.vv-tab .vv-item:focus-visible,.vv-tab .vv-ic:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
+.vv-tab .vv-tick{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--color-brand-hover);}
+.vv-tab .vv-tick svg{width:16px;height:16px;}
+.vv-tab .vv-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+.vv-tab .vv-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
+.vv-tab .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vv-tab .vv-row.on .vv-nm{font-weight:500;}
+.vv-tab .vv-name[data-vvpick]{align-self:flex-start;max-width:100%;pointer-events:auto;cursor:pointer;}   /* hovering the name (not the whole row) shows the pencil; a click still picks */
+.vv-tab .vv-pen{width:20px!important;height:20px!important;border-radius:4px!important;opacity:0;transition:opacity .12s;}
+.vv-tab .vv-pen svg{width:14px!important;height:14px!important;}
+.vv-tab .vv-name:hover .vv-pen,.vv-tab .vv-pen:focus-visible{opacity:1;}
+@media (hover:none){.vv-tab .vv-pen{opacity:1;}}
+.vv-tab .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vv-tab .vv-acts{display:flex;gap:2px;flex:none;}
+.vv-tab .vv-ic{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
+.vv-tab .vv-ic svg{width:16px;height:16px;}
+.vv-tab .vv-ic:hover{background:var(--color-background-surface);color:var(--color-text-heading);}
+.vv-tab .vv-ic[aria-disabled="true"]{opacity:.35;cursor:not-allowed;}
+.vv-tab .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-brand);border-radius:6px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
+.vv-tab .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-brand-border);}
 </style></head>""")
 # Download and export live in the versions menu, so the player has no ••• menu
 i=s.index('<div class="vp-more">'); j=s.index('</div></div>', i)+len('</div></div>')

@@ -1,6 +1,6 @@
 # Video versions (Versions 2 and 3)
 
-The versions menu sits left of **Generate video**. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
+The versions menu is the pill next to the **Storyboard** tab. It replaces the Draft label once a version exists and uses the same type. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
 
 ## Rules
 
