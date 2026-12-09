@@ -119,9 +119,9 @@ s=s.replace("</style></head>", """/* Project brief: content takes 75% of the spa
 rep("v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);",
     "v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);")
 rep("pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, Generate video turns on again.</p>",
-    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio from the versions menu next to Generate video. If you edit a scene, it becomes a Draft and Generate video turns on again.</p>")
+    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio from the versions menu next to the Storyboard tab. If you edit a scene, it becomes a Draft and Generate video turns on again.</p>")
 rep("const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!v.finalReady;",
-    "vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || v.vids?.length);   // once there are versions, the versions pill replaces Draft")
+    "vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || v.vids?.length); /* once there are versions, the versions pill replaces Draft */")
 rep("""    act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""",
     """    vvTab(v); act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""")
 rep("const noDownload = v.finalReady ? '' : 'Generate the video to download it';",
