@@ -1751,8 +1751,10 @@
 .p-tabact .vv-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
 .p-tabact .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .p-tabact .vv-row.on .vv-nm{font-weight:500;}
-.p-tabact .vv-pen{width:24px!important;height:24px!important;margin:-2px 0;opacity:0;}
-.p-tabact .vv-row:hover .vv-pen,.p-tabact .vv-pen:focus-visible{opacity:1;}
+.p-tabact .vv-name[data-vvpick]{align-self:flex-start;max-width:100%;pointer-events:auto;cursor:pointer;}   /* hovering the name (not the whole row) shows the pencil; a click still picks */
+.p-tabact .vv-pen{width:20px!important;height:20px!important;border-radius:4px!important;opacity:0;transition:opacity .12s;}
+.p-tabact .vv-pen svg{width:14px!important;height:14px!important;}
+.p-tabact .vv-name:hover .vv-pen,.p-tabact .vv-pen:focus-visible{opacity:1;}
 @media (hover:none){.p-tabact .vv-pen{opacity:1;}}
 .p-tabact .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .p-tabact .vv-acts{display:flex;gap:2px;flex:none;}
@@ -4909,7 +4911,7 @@ ${known || '(nothing yet)'}`;
         + (ren ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${x.n}" aria-label="${esc(vvName(x))}, ${esc(sub)}"></button>`)
         + tick(on)
         + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Name for Version ${x.n}"><span class="vv-sub">Enter to save · Esc to cancel</span>`
-            : `<span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button></span><span class="vv-sub" aria-hidden="true">${esc(sub)}</span>`}</span>`
+            : `<span class="vv-name" data-vvpick="${x.n}"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button></span><span class="vv-sub" aria-hidden="true">${esc(sub)}</span>`}</span>`
         + `<span class="vv-acts"><button type="button" class="vv-ic" data-vvdl="${x.n}" aria-label="Download ${esc(vvName(x))}" title="${noFile || 'Download'}" ${noFile ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
         + `<button type="button" class="vv-ic" data-vvexp="${x.n}" aria-label="Export ${esc(vvName(x))} to Vyond Studio" title="${noFile || (v.exporting ? 'Currently exporting video, try again later' : 'Export to Vyond Studio')}" ${noFile || v.exporting ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></span></div>`;
     };
@@ -4958,7 +4960,7 @@ ${known || '(nothing yet)'}`;
   };
   document.addEventListener('click', (e) => {
     const v = V(); if (!v) return;
-    const t = e.target, btn = t.closest('[data-vvbtn]'), pick = t.closest('[data-vvpick]');
+    const t = e.target, btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');   // the pencil sits inside the name: rename, don't pick
     if (btn) { v.vvOpen = !v.vvOpen; v.vvRenaming = null; renderThumbs(); if (v.vvOpen) document.querySelector('.vv-menu .vv-item')?.focus(); return; }
     if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); return; }
     const rn = t.closest('[data-vvrename]'); if (rn) { v.vvRenaming = +rn.dataset.vvrename; renderThumbs(); const inp = document.querySelector('.vv-ren'); inp?.focus(); inp?.select(); return; }
