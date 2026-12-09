@@ -980,8 +980,14 @@
   .vp-cover.vp-building { background: transparent; }
   .vp-cover.vp-building > .vt-load { z-index: 0; }
   .vp-cover.vp-building > :not(.vt-load) { position: relative; z-index: 1; }
-  .vp-cover .vp-prog { width: min(240px, 60%); height: 4px; border-radius: 2px; background: var(--color-brand-border); overflow: hidden; }
-  .vp-cover .vp-prog i { display: block; height: 100%; background: var(--color-brand); transition: width .4s ease; }
+  /* Turbo type: step in body medium, count in label-sm, a thin bar */
+  .vp-cover.vp-building { gap: 0; }
+  .vp-cover.vp-building .spin { width: 20px; height: 20px; margin-bottom: 12px; }
+  .vp-cover .vp-step { font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; color: var(--color-text-heading); }
+  .vp-cover .vp-count { margin-top: 2px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); }
+  .vp-cover .vp-prog { width: min(160px, 50%); height: 2px; margin-top: 12px; border-radius: 1px; background: var(--color-brand-border); overflow: hidden; }
+  .vp-cover .vp-prog i { display: block; height: 100%; width: var(--to); background: var(--color-brand); animation: vp-prog .6s ease-out both; }
+  @keyframes vp-prog { from { width: var(--from); } to { width: var(--to); } }
   .vp-cover .btn-sm { height: 32px; padding: 0 16px; font-size: var(--font-size-body); line-height: var(--line-height-body); }
 
   .vthumbs { display: flex; gap: 16px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px; scroll-snap-type: x proximity; }
@@ -4487,12 +4493,24 @@ ${known || '(nothing yet)'}`;
         ${mediaOut}${frozenOut}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
-    // While Turbo is still making scenes, the whole player stays under one loader; the thumbnails show each scene's progress
+    // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
+    // The thumbnails still show each scene's progress.
     const building = !v.finalizing && v.scenes.some(sc => ['first','audio','layout'].includes(sc.state));
-    const nDone = v.scenes.filter(sc => !['first','audio','layout'].includes(sc.state)).length;
-    const buildStep = v.scenes.some(sc => sc.state === 'first') ? 'Writing the script…' : v.scenes.some(sc => sc.state === 'audio') ? 'Making voice and visuals…' : 'Laying out the scenes…';
-    const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>`
-      : building ? `<div class="vp-cover vp-building" role="status"><span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span><span class="spin"></span><b>${buildStep}</b><span>${nDone} of ${v.scenes.length} scenes ready</span><span class="vp-prog" aria-hidden="true"><i style="width:${Math.round(nDone / v.scenes.length * 100)}%"></i></span></div>` : ''; 
+    let cover = '';
+    if (building || v.finalizing) {
+      let step, count, pct;
+      if (building) {
+        const nDone = v.scenes.filter(sc => !['first','audio','layout'].includes(sc.state)).length;
+        step = v.scenes.some(sc => sc.state === 'first') ? 'Writing the script…' : v.scenes.some(sc => sc.state === 'audio') ? 'Making voice and visuals…' : 'Laying out the scenes…';
+        count = `${nDone} of ${v.scenes.length} scenes ready`; pct = Math.round(nDone / v.scenes.length * 100);
+      } else {
+        const k = Math.max(0, FINAL_STEPS.indexOf(v.finalPhase));
+        step = v.finalPhase || FINAL_STEPS[0]; count = `Step ${k + 1} of ${FINAL_STEPS.length}`; pct = Math.round((k + 1) / (FINAL_STEPS.length + 1) * 100);
+      }
+      const kind = building ? 'build' : 'final';
+      if (v._ldKind !== kind || v._ldPct !== pct) { v._ldFrom = v._ldKind === kind ? (v._ldPct ?? 0) : 0; v._ldPct = pct; v._ldKind = kind; v._ldAt = document.timeline.currentTime; }
+      cover = `<div class="vp-cover vp-building" role="status"><span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span><span class="spin" aria-hidden="true"></span><span class="vp-step">${esc(step)}</span><span class="vp-count">${count}</span><span class="vp-prog" aria-hidden="true"><i style="--from:${v._ldFrom}%;--to:${pct}%"></i></span></div>`;
+    } else v._ldKind = null;
     // Export: off while another export runs, and for videos made before Export existed (until generated again)
     const noDownload = v.finalReady ? '' : 'Generate the video to download it';
     const noExport = !v.finalReady ? 'Generate the video to export it' : v.exporting ? 'Currently exporting video, try again later' : v.legacy ? 'Generate this video again to enable export' : '';
@@ -4523,6 +4541,11 @@ ${known || '(nothing yet)'}`;
             </div></div>
         </div>
       </div>${cover}`;
+    // Re-renders rebuild the loader; pin its animations to the page clock so the spinner never restarts
+    // and the bar carries on sliding from where it was
+    const ld = vp.querySelector(':scope > .vp-building');
+    const pinLd = () => { if (!ld?.isConnected) return; ld.querySelector('.spin')?.getAnimations().forEach(a => { a.startTime = 0; }); ld.querySelector('.vp-prog i')?.getAnimations().forEach(a => { a.startTime = v._ldAt; }); };
+    if (ld) { pinLd(); requestAnimationFrame(pinLd); }   // again next frame: a loader drawn while its tab was hidden has no animation yet
     v.quiet = v.at; v.at = -1; paint();   // a re-render keeps the narration going
   };
 
@@ -5250,6 +5273,7 @@ ${known || '(nothing yet)'}`;
     pBot('<p>Here is the scene structure. You can preview the narration and visuals as they become available.</p>');
     beginPreview(S.video);
   };
+  const FINAL_STEPS = ['Generating avatar lip-sync…', 'Generating remaining scenes…', 'Rendering final video…'];
   const generateVideo = async () => {
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
     pUser('Generate video');stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
