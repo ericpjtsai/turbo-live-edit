@@ -1,6 +1,6 @@
 # Video versions (Versions 2 and 3)
 
-The versions menu is the pill next to the **Storyboard** tab. It replaces the Draft label once a version exists and uses the same type. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
+The versions menu is the pill next to the **Video** tab. It replaces the Draft label once a version exists and uses the same type. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
 
 ## Rules
 
@@ -19,9 +19,9 @@ The versions menu is the pill next to the **Storyboard** tab. It replaces the Dr
    - By default only the latest render keeps its file (`keepsOldFiles: false`).
    - To download or export an older version, generate it again first. It keeps its number (rule 2).
    - **Download** and **Export to Studio** are icons at the right end of the tab bar (on phones, on the banner) and work on the version on screen. Without a file they're turned off, and their tooltip and the banner say why.
-7. **The status banner** sits under the tabs and replaces the Draft label on the Storyboard tab. It appears once the first storyboard has been built (not while it builds). It shows the status and what to do next on one line (it wraps on narrow screens), with **Generate** when there's something to render. It only redraws when its text changes, and the Download and Export icons show their tooltip as soon as you hover.
+7. **The status banner** sits under the tabs and replaces the Draft label on the Video tab. It appears once the first storyboard has been built (not while it builds). It shows the status and what to do next on one line (it wraps on narrow screens), with **Generate** when there's something to render. It only redraws when its text changes, and the Download and Export icons show their tooltip as soon as you hover.
    - Draft (light amber, no icon): "Draft mode · Click Generate to render this video." **Generate** is off until every scene is ready ("…once every scene is ready").
-   - Edited from a version (light amber): "Draft mode · edited from Version 2 · Click Generate to render this video.", **Generate**. (To go back, pick Version 2 in the versions menu.)
+   - Edited from a version (light amber): "Draft mode · Click Generate to render this video.", **Generate**. (To go back, pick Version 2 in the versions menu.)
    - Generating: no banner (the player shows the progress).
    - Ready (light green): "Version 2 is ready to download or export." Shows for 2 seconds after it's generated, then fades away.
    - An older version without its file (light amber): "Version 1 · Only the latest version keeps its video. Click Generate to render it again.", **Generate**.

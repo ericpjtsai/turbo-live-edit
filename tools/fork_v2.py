@@ -129,6 +129,9 @@ rep("""    act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""
     """    vvTab(v); const vvGenOld = `<button type="button" class="btn-sm" data-genvideo""")
 rep("const noDownload = v.finalReady ? '' : 'Generate the video to download it';",
     "const vvFile = (v.vids || []).find(x => x.file), noDownload = v.finalReady ? '' : vvFile ? `Generate this storyboard to download it. ${vvName(vvFile)} can be downloaded from the versions menu` : 'Generate the video to download it';")
+# The tab is called Video in Versions 2 and 3
+rep('data-tab="video"><span class="p-tab-l">Storyboard<span class="p-draft">Draft</span></span></button>',
+    'data-tab="video"><span class="p-tab-l">Video<span class="p-draft">Draft</span></span></button>')
 # At the project brief there is no storyboard yet: no banner either
 rep("    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); return; }",
     "    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); return; }")
@@ -207,7 +210,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const vvHTML = (v) => {
     const vids = v.vids || []; if (!vids.length) return '';
     const shown = vvShown(v), draftLive = !shown, draft = draftLive || v.vvDraft;
-    const draftSub = !draft ? '' : draftLive ? `Editing${v.vvBase ? ` · from Version ${v.vvBase}` : ''}` : `Edits from Version ${v.vvDraft.base ?? '?'} · editing a version replaces them`;
+    const draftSub = !draft ? '' : draftLive ? `Editing${v.vvBase ? ` · from Version ${v.vvBase}` : ''}` : `Edits from Version ${v.vvDraft.base ?? '?'}`;
     const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
     // The whole row picks the version (a full-size button behind the content); the pencil, download and export sit on top
     const row = (x) => {
@@ -242,7 +245,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (shown && shown.file) return { k: 'ready', x: shown, label: `<strong>${esc(vvName(shown))}</strong> is ready to download or export.` };
     if (shown) return { k: 'stale', x: shown, label: `<strong>${esc(vvName(shown))}</strong>`, tip: 'Only the latest version keeps its video. Click Generate to render it again.', gen: 'Generate' };
     if (v.finalReady && v.legacy) return { k: 'ready', label: 'Your video is ready to download.' };
-    if (base) return { k: 'draft', base, label: `<strong>Draft mode</strong> · edited from ${esc(vvName(base))}`, tip: 'Click Generate to render this video.', gen: 'Generate' };
+    if (base) return { k: 'draft', base, label: '<strong>Draft mode</strong>', tip: 'Click Generate to render this video.', gen: 'Generate' };
     return { k: 'draft', label: '<strong>Draft mode</strong>', tip: 'Click Generate to render this video.', gen: 'Generate' };
   };
   function vvBanner(v, ready = v?.scenes.length) {   // a function, so its timer can hang on it
@@ -392,7 +395,7 @@ s=s.replace("</style></head>", """/* Status banner under the tabs: Draft (light 
 @media (max-width:900px){.p-tabs:has(> .p-tabact){flex-wrap:nowrap;}.p-tabs > .p-tabact{order:0;flex-basis:auto;margin:-6px 0 0 auto;align-self:flex-start;}}
 /* Versions menu */
 .p-tabact{display:flex;align-items:center;gap:8px;}
-/* Versions pill: same type as the Draft label (caption, medium), next to the Storyboard tab */
+/* Versions pill: same type as the Draft label (caption, medium), next to the Video tab */
 .p-tabs > .vv-tab{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-left:-24px;padding-left:8px;z-index:5;}   /* built like a tab: 20px line, 16px gap, underline */
 .p-tabs > .vv-tab::after{content:'';align-self:stretch;height:0;border-bottom:1.5px solid transparent;margin:-0.5px 0 0 -8px;}   /* the active tab's underline runs on under the pill */
 .p-tabs > .p-tab[aria-selected="true"] + .vv-tab::after{border-color:var(--color-brand);}
