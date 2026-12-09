@@ -1,0 +1,44 @@
+# Video versions (Versions 2 and 3)
+
+The versions menu sits left of **Generate video**. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
+
+## Rules
+
+1. **Every Generate video saves a version.** A version stores the whole storyboard: every scene's take, script, on-screen text, voice and look, plus the music. A prompt can change one scene or the whole video, so a version always stores everything.
+2. **A version's number names its storyboard.**
+   - Generate on a storyboard that matches an existing version re-renders that version. It keeps its number and only its render time changes.
+   - Generate on anything else makes the next number, noting where it came from ("Version 3 · from Version 1").
+   - The same storyboard never gets two numbers, and every number is a different video.
+3. **Versions are kept forever.** They are never overwritten or deleted.
+4. **The Draft** is the storyboard being edited when it matches no version.
+   - There is one Draft.
+   - Switching to a version keeps the Draft in the menu, so you can return to it.
+   - Editing that version starts a new Draft, which replaces the old one.
+5. **Switching back** loads that version's storyboard.
+6. **Download and export need the version's rendered file.**
+   - By default only the latest render keeps its file (`keepsOldFiles: false`).
+   - To download or export an older version, generate it again first. It keeps its number (rule 2).
+7. **Rename** with the pencil on a row, or in the chat.
+   - Names are free text. Clearing a name shows "Version N" again.
+   - The number always stays visible under the name.
+8. **Chat** understands:
+   - "go back to version 1"
+   - "switch to Sent to legal"
+   - "back to the draft"
+   - "rename version 2 to Sent to legal"
+   - "show versions"
+
+## Backend contract
+
+Set `window.TURBO_VERSIONS_API` to replace the in-memory adapter:
+
+| Method | Endpoint | When |
+|---|---|---|
+| `list(projectId)` | `GET /projects/:id/versions` → `[{ id, n, name, createdAt, renderedAt, from, storyboard, fileUrl }]` | Opening a project |
+| `create(projectId, version)` | `POST /projects/:id/versions` | Generate on a storyboard that matches no version |
+| `rerender(projectId, versionId)` | `POST /versions/:id/render` | Generate on a storyboard that matches a version |
+| `rename(versionId, name)` | `PATCH /versions/:id` | Rename |
+| `download(versionId)` | `GET /versions/:id/file` → signed URL | Download (only versions with a file) |
+| `exportToStudio(versionId)` | `POST /versions/:id/export` | Export (one at a time) |
+
+`keepsOldFiles`: set it to `true` if the backend keeps every render. Older versions then download without generating again.

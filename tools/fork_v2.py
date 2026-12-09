@@ -115,4 +115,173 @@ s=s.replace("</style></head>", """/* Project brief: content takes 75% of the spa
 #paneVideo .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
 #paneVideo .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 </style></head>""")
+# Video versions (Versions 2 and 3). Rules: tools/github-template/docs/VERSIONS.md
+rep("v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);",
+    "v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);")
+rep("pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, Generate video turns on again.</p>",
+    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio from the versions menu or the ••• menu in the player. If you edit a scene, it becomes a Draft and Generate video turns on again.</p>")
+rep("const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!v.finalReady;",
+    "vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || vvShown(v));")
+rep("""    act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""",
+    """    act.innerHTML = vvHTML(v) + `<button type="button" class="btn-sm" data-genvideo""")
+rep("const noDownload = v.finalReady ? '' : 'Generate the video to download it';",
+    "const vvFile = (v.vids || []).find(x => x.file), noDownload = v.finalReady ? '' : vvFile ? `Generate this storyboard to download it. ${vvName(vvFile)} can be downloaded from the versions menu` : 'Generate the video to download it';")
+# Chat can switch, rename and list versions
+rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
+    "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
+rep("  // ── Script editor (scene card): words you can select",
+r"""  // ── Video versions: a versions menu left of Generate video ──
+  // Rules (tools/github-template/docs/VERSIONS.md):
+  //  · Every Generate video saves a version: the whole storyboard (every scene's take, script, on-screen text, voice, look) plus music.
+  //  · A version's number names its storyboard. Generating a storyboard that matches a version re-renders that version (same number);
+  //    generating anything else makes the next number, noting the version it came from. Versions are never overwritten or deleted.
+  //  · The Draft is the storyboard you are editing when it matches no version. There is one Draft.
+  //  · Switching to a version loads its storyboard. Download and export need its rendered file: if the file is gone, generate it again.
+  // VERSIONS-API:START — the backend connects here. The UI calls only these; the prototype keeps everything in memory.
+  //   list(projectId)                 GET   /projects/:id/versions        → [{ id, n, name, createdAt, renderedAt, from, storyboard, fileUrl }]
+  //   create(projectId, version)      POST  /projects/:id/versions        Generate video on a storyboard that matches no version (starts a render)
+  //   rerender(projectId, versionId)  POST  /versions/:id/render          Generate video on a storyboard that matches a version
+  //   rename(versionId, name)         PATCH /versions/:id { name }
+  //   download(versionId)             GET   /versions/:id/file            → signed URL; only versions with a file
+  //   exportToStudio(versionId)       POST  /versions/:id/export          one export at a time
+  // Set window.TURBO_VERSIONS_API to an object with these methods to replace the in-memory one.
+  const VersionsAPI = window.TURBO_VERSIONS_API || {
+    list: async () => V()?.vids || [],
+    create: async () => {}, rerender: async () => {}, rename: async () => {},
+    download: async () => null, exportToStudio: async () => {},
+    keepsOldFiles: false,   // prototype: only the latest render keeps its file, so older versions are generated again before download
+  };
+  // VERSIONS-API:END
+  const vvSnap = (v) => v.scenes.map(s => { const { note, ...t } = verOf(s); return JSON.parse(JSON.stringify(t)); });
+  const vvKey = (v, snap = vvSnap(v)) => JSON.stringify([snap, v.musicName || S?.answers?.music || ''])
+  const vvName = (x) => x.name || `Version ${x.n}`;
+  const vvShown = (v) => (!v.scenes.some(s => s.draft) && (v.vids || []).find(x => x.key === vvKey(v))) || null;
+  const vvSaid = (x) => esc(x.again ? `${vvName(x)} is generated again. The storyboard matches it, so it keeps its number.` : `Saved as ${vvName(x)}${x.from ? ` (from Version ${x.from})` : ''}.`);
+  const vvTime = (at) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const vvRecord = (v) => {   // after Generate video
+    const vids = (v.vids ||= []), key = vvKey(v), now = Date.now();
+    let x = vids.find(y => y.key === key), again = !!x;
+    if (x) { x.renderedAt = now; VersionsAPI.rerender(S.projectId, x.n); }
+    else { x = { n: vids.length + 1, name: '', at: now, renderedAt: now, from: v.vvBase ?? null, key, snap: vvSnap(v), music: v.musicName }; vids.push(x); VersionsAPI.create(S.projectId, x); }
+    if (!VersionsAPI.keepsOldFiles) vids.forEach(y => { y.file = false; });
+    x.file = true; v.vvBase = x.n; v.vvDraft = null;
+    return Object.assign({}, x, { again });
+  };
+  const vvSync = (v) => {   // download follows the file of the version on screen
+    if (v.finalizing) return;
+    if (!v.vids?.length && v.finalReady && v.legacy) { vvRecord(v); return; }   // an older video that was already generated counts as Version 1
+    const x = vvShown(v); if (!x) return;
+    v.vvBase = x.n;
+    if (x.file) { v.finalReady = true; v.genSig = genSig(v); } else { v.finalReady = false; v.genSig = null; }
+  };
+  const vvLoad = (v, snap) => v.scenes.forEach((s, i) => {   // puts a saved storyboard back, reusing a take that matches
+    const want = JSON.stringify(snap[i]); s.draft = null;
+    const k = s.versions.findIndex(t => { const { note, ...r } = t; return JSON.stringify(r) === want; });
+    if (k >= 0) s.cur = k; else { s.versions.push({ ...JSON.parse(want), note: 'Restored' }); s.cur = s.versions.length - 1; }
+  });
+  const VV_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+  const VV_PEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5l2 2L6 12l-2.5.5L4 10z"/></svg>';
+  const VV_DL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/></svg>';
+  const VV_EXP = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M12 9.5v3.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-8a.5.5 0 0 1 .5-.5H7"/></svg>';
+  const vvHTML = (v) => {
+    const vids = v.vids || []; if (!vids.length) return '';
+    const shown = vvShown(v), draftLive = !shown, draft = draftLive || v.vvDraft;
+    const draftSub = !draft ? '' : draftLive ? `Editing${v.vvBase ? ` · from Version ${v.vvBase}` : ''}` : `Edits from Version ${v.vvDraft.base ?? '?'} · editing a version replaces them`;
+    const row = (x) => {
+      const on = shown === x, ren = v.vvRenaming === x.n, noFile = x.file ? '' : `Generate ${vvName(x)} again to download or export it`;
+      return `<div class="vv-row${on ? ' on' : ''}">`
+        + (ren ? `<span class="vv-txt"><input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Name for Version ${x.n}"><span class="vv-sub">Enter to save · Esc to cancel</span></span>`
+               : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${x.n}"><span class="vv-txt"><span class="vv-name">${esc(vvName(x))}${on ? VV_CHECK : ''}</span><span class="vv-sub">${x.name ? `Version ${x.n} · ` : ''}${vvTime(x.renderedAt || x.at)}${x.from ? ` · from Version ${x.from}` : ''}</span></span></button>`)
+        + `<span class="vv-acts">${ren ? '' : `<button type="button" class="vv-ic" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button>`}`
+        + `<button type="button" class="vv-ic" data-vvdl="${x.n}" aria-label="Download ${esc(vvName(x))}" title="${noFile || 'Download'}" ${noFile ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
+        + `<button type="button" class="vv-ic" data-vvexp="${x.n}" aria-label="Export ${esc(vvName(x))} to Vyond Studio" title="${noFile || (v.exporting ? 'Currently exporting video, try again later' : 'Export to Vyond Studio')}" ${noFile || v.exporting ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></span></div>`;
+    };
+    return `<div class="vv"><button type="button" class="vv-btn" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}">${shown ? esc(vvName(shown)) : 'Draft'}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>`
+      + `<div class="vv-menu" role="menu" aria-label="Video versions" ${v.vvOpen ? '' : 'hidden'}>`
+      + (draft ? `<div class="vv-row${draftLive ? ' on' : ''}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${draftLive}" data-vvpick="draft"><span class="vv-txt"><span class="vv-name">Draft${draftLive ? VV_CHECK : ''}</span><span class="vv-sub">${draftSub}</span></span></button></div>` : '')
+      + vids.slice().reverse().map(row).join('') + `</div></div>`;
+  };
+  const vvPick = (v, key) => {
+    const shown = vvShown(v);
+    if (key === 'draft') { if (!shown || !v.vvDraft) return; vvLoad(v, v.vvDraft.snap); v.vvBase = v.vvDraft.base; v.finalReady = false; v.genSig = null; v.vvDraft = null; }
+    else {
+      const x = (v.vids || []).find(y => String(y.n) === String(key)); if (!x || x === shown) return false;
+      if (!shown) v.vvDraft = { snap: vvSnap(v), base: v.vvBase };   // keep the Draft to come back to
+      vvLoad(v, x.snap); v.vvBase = x.n;
+    }
+    setPlaying(false); setEditing(null); vvSync(v); renderVideo(); return true;
+  };
+  const vvRenameSave = (v, n, name) => {
+    const x = (v.vids || []).find(y => y.n === n); v.vvRenaming = null; if (!x) return;
+    name = name.trim(); if (name === `Version ${x.n}`) name = '';
+    if (name !== x.name) { x.name = name; VersionsAPI.rename(x.n, name); }
+    renderThumbs();
+  };
+  const vvDownload = (v, x) => { if (!x.file) { toast(`Generate ${vvName(x)} again to download it`); return; } v.vvOpen = false; renderThumbs(); VersionsAPI.download(x.n); downloadVideo(); };
+  const vvExport = (v, x) => { if (!x.file) { toast(`Generate ${vvName(x)} again to export it`); return; } if (v.exporting) { toast('Currently exporting video, try again later'); return; } v.vvOpen = false; renderThumbs(); VersionsAPI.exportToStudio(x.n); exportVideo(); };
+  // Chat: "go back to version 1", "switch to the draft", "rename version 2 to Sent to legal", "show versions"
+  const vvChat = (text) => {
+    const v = V(), vids = v?.vids || []; if (!vids.length) return false;
+    const say = (html) => { pUser(text); setTimeout(() => pBot(html), 300); return true; };
+    const find = (q) => { q = q.trim().replace(/^["“']|["”'.!]$/g, '').toLowerCase(); const m = q.match(/^(?:v|version)\s*(\d+)$/); return vids.find(y => m ? y.n === +m[1] : y.name && y.name.toLowerCase() === q); };
+    let m = text.match(/^\s*rename\s+(?:the\s+)?(.+?)\s+(?:to|as)\s+(.+?)\s*$/i);
+    if (m) { const x = find(m[1]); if (x) { const old = vvName(x); vvRenameSave(v, x.n, m[2].replace(/^["“']|["”']$/g, '')); return say(`<p>Renamed ${esc(old)} to <strong>${esc(vvName(x))}</strong>.</p>`); } }
+    if (/\b(?:list|show|see|what are)\b.*\bversions\b/i.test(text)) return say(`<p>${vids.length} version${vids.length > 1 ? 's' : ''}, newest first:</p><ul>${vids.slice().reverse().map(x => `<li>${esc(vvName(x))}${x.name ? ` (Version ${x.n})` : ''} · ${vvTime(x.renderedAt || x.at)}${x.file ? ' · ready to download' : ''}</li>`).join('')}</ul><p>Say “go back to version 1” to switch.</p>`);
+    m = text.match(/^\s*(?:please\s+)?(?:go\s+back\s+to|back\s+to|switch\s+(?:back\s+)?to|revert\s+to|restore|open|use|show(?:\s+me)?)\s+(?:the\s+)?(.+?)\s*$/i);
+    if (!m) return false;
+    if (/^draft$/i.test(m[1].replace(/[.!]$/, ''))) {
+      if (!vvShown(v)) return say('<p>You’re already on the Draft.</p>');
+      if (!v.vvDraft) return say('<p>There’s no Draft right now. Edit a scene to start one.</p>');
+      vvPick(v, 'draft'); return say('<p>Back on your Draft.</p>');
+    }
+    const x = find(m[1]); if (!x) return false;
+    if (vvShown(v) === x) return say(`<p>You’re already on ${esc(vvName(x))}.</p>`);
+    vvPick(v, x.n);
+    return say(`<p>Switched to ${esc(vvName(x))}.${x.file ? '' : ' Generate it again to download or export it: it keeps its number.'}${v.vvDraft ? ' Your Draft is kept in the versions menu.' : ''}</p>`);
+  };
+  document.addEventListener('click', (e) => {
+    const v = V(); if (!v) return;
+    const t = e.target, btn = t.closest('[data-vvbtn]'), pick = t.closest('[data-vvpick]');
+    if (btn) { v.vvOpen = !v.vvOpen; v.vvRenaming = null; renderThumbs(); if (v.vvOpen) document.querySelector('.vv-menu .vv-item')?.focus(); return; }
+    if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); return; }
+    const rn = t.closest('[data-vvrename]'); if (rn) { v.vvRenaming = +rn.dataset.vvrename; renderThumbs(); const inp = document.querySelector('.vv-ren'); inp?.focus(); inp?.select(); return; }
+    const dl = t.closest('[data-vvdl]'); if (dl) { vvDownload(v, v.vids.find(x => x.n === +dl.dataset.vvdl)); return; }
+    const ex = t.closest('[data-vvexp]'); if (ex) { vvExport(v, v.vids.find(x => x.n === +ex.dataset.vvexp)); return; }
+    if (v.vvOpen && !t.closest('.vv-menu')) { const ren = document.querySelector('.vv-ren'); if (ren) vvRenameSave(v, +ren.dataset.vvren, ren.value); v.vvOpen = false; renderThumbs(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const v = V(); if (!v) return;
+    const ren = e.target.closest?.('.vv-ren');
+    if (ren && e.key === 'Enter') { e.preventDefault(); vvRenameSave(v, +ren.dataset.vvren, ren.value); document.querySelector(`[data-vvpick="${ren.dataset.vvren}"]`)?.focus(); return; }
+    if (ren && e.key === 'Escape') { e.preventDefault(); v.vvRenaming = null; renderThumbs(); return; }
+    if (e.key === 'Escape' && v.vvOpen) { v.vvOpen = false; renderThumbs(); document.querySelector('[data-vvbtn]')?.focus(); }
+  }, true);
+  // ── Script editor (scene card): words you can select""")
+s=s.replace("</style></head>", """/* Versions menu */
+.p-tabact{display:flex;align-items:center;gap:8px;}
+.p-tabact .vv{position:relative;flex:none;}
+.p-tabact .vv-btn{display:inline-flex;align-items:center;gap:6px;height:32px;max-width:200px;padding:0 10px 0 12px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+.p-tabact .vv-btn:hover{background:var(--color-background-surface-hover);}
+.p-tabact .vv-btn:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+.p-tabact .vv-btn svg{flex:none;width:16px;height:16px;color:var(--color-icon-default);transition:transform .15s;}
+.p-tabact .vv-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
+.p-tabact .vv-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;width:320px;max-height:min(420px,60vh);overflow:auto;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);}
+.p-tabact .vv-menu[hidden]{display:none;}
+.p-tabact .vv-row{display:flex;align-items:center;gap:4px;border-radius:4px;padding-right:4px;}
+.p-tabact .vv-row:hover,.p-tabact .vv-row:focus-within{background:var(--color-background-surface-hover);}
+.p-tabact .vv-item{flex:1;min-width:0;display:flex;align-items:center;padding:8px 12px;border:0;border-radius:4px;background:transparent;font:inherit;text-align:left;cursor:pointer;}
+.p-tabact .vv-item:focus-visible,.p-tabact .vv-ic:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
+.p-tabact .vv-name svg{flex:none;width:16px;height:16px;color:var(--color-brand-hover);}
+.p-tabact .vv-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+.p-tabact .vv-row > .vv-txt{padding:6px 8px 6px 8px;}
+.p-tabact .vv-name{display:flex;align-items:center;gap:6px;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-tabact .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-tabact .vv-acts{display:flex;gap:2px;flex:none;}
+.p-tabact .vv-ic{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
+.p-tabact .vv-ic svg{width:16px;height:16px;}
+.p-tabact .vv-ic:hover{background:var(--color-background-surface);color:var(--color-text-heading);}
+.p-tabact .vv-ic[aria-disabled="true"]{opacity:.35;cursor:not-allowed;}
+.p-tabact .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-brand);border-radius:6px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
+.p-tabact .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-brand-border);}
+</style></head>""")
 open(dst,'w').write(s); print('ok')

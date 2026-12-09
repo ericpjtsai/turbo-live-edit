@@ -42,7 +42,8 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .v3-bar #pTabs .p-tab::after{position:absolute;left:0;right:0;bottom:0;margin:0;border-bottom-width:2px;}
 .v3-bar .p-tabact{margin:0;align-self:center;}   /* right after the Storyboard tab */
 .v3-bar .p-tabact .btn-sm{height:40px;padding:0 20px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
-.v3-bar .p-tabact:has(.btn-sm:disabled){display:none;}   /* only shows when it can be used */
+.v3-bar .p-tabact .btn-sm:disabled{display:none;}   /* only shows when it can be used; the versions menu stays */
+.v3-bar .p-tabact .vv-btn{height:40px;}
 .v3-scriptbtn{display:none;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-body);flex:none;}
 .v3-scriptbtn:hover{background:var(--color-background-surface-hover);}
 .v3-scriptbtn svg{width:16px;height:16px;color:var(--color-icon-default);}
@@ -84,7 +85,9 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
   .project .v3-bar #pTabs{flex-wrap:wrap;row-gap:8px;padding:0;}
   .project .v3-bar #pTabs > .p-tab{height:44px;}
   .project .v3-bar #pTabs > .p-tabact{order:1;flex-basis:100%;margin:0 0 4px;}
-  .project .v3-bar #pTabs > .p-tabact .btn-sm{width:100%;}
+  .project .v3-bar #pTabs > .p-tabact .btn-sm{flex:1;width:auto;}
+  .project .v3-bar #pTabs > .p-tabact{justify-content:flex-start;}
+  .project .v3-bar .p-tabact .vv-menu{left:0;right:auto;width:min(320px,calc(100vw - 24px));}
   .project .p-main{padding:8px;gap:8px;overflow:visible;}
   .project .p-chat{width:auto;}
   .project .v3-bar{padding:0 4px;}
