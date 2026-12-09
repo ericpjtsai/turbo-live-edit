@@ -239,21 +239,23 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (shown && shown.file) return { k: 'ready', x: shown, label: `<strong>${esc(vvName(shown))}</strong> is ready to download or export.` };
     if (shown) return { k: 'stale', x: shown, label: `<strong>${esc(vvName(shown))}</strong>`, tip: 'Only the latest version keeps its video. Click Generate to render it again.', gen: 'Generate' };
     if (v.finalReady && v.legacy) return { k: 'ready', label: 'Your video is ready to download.' };
-    if (base) return { k: 'draft', base, label: `<strong>Draft</strong> · edited from ${esc(vvName(base))}`, tip: `Click Generate to render this video with your changes. Discard changes goes back to ${vvName(base)}.`, gen: 'Generate' };
+    if (base) return { k: 'draft', base, label: `<strong>Draft</strong> · edited from ${esc(vvName(base))}`, tip: 'Click Generate to render this video.', gen: 'Generate' };
     return { k: 'draft', label: '<strong>Draft</strong>', tip: 'Click Generate to render this video.', gen: 'Generate' };
   };
   const vvBanner = (v, ready = v?.scenes.length) => {
     let el = document.querySelector('.vv-banner');
     if (!el) { el = document.createElement('div'); el.className = 'vv-banner'; el.setAttribute('role', 'status'); document.getElementById('pScroll')?.before(el); }
     const st = vvState(v); el.hidden = !st; if (!st) return;
-    const wait = ready !== v.scenes.length, tip = wait && st.k === 'draft' ? 'Your storyboard is still building. Click Generate to render this video once every scene is ready.' : st.tip;
-    el.className = `vv-banner ${st.k}`;
-    el.innerHTML = (tip ? `<span class="vv-tipw"><button type="button" class="vv-bi vv-info" aria-label="About this status" aria-describedby="vvTip">${INFO_IC}</button><span class="vv-tip" id="vvTip" role="tooltip">${esc(tip)}</span></span>`
-        : `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : VV_CHECK}</span>`)
-      + `<span class="vv-bt">${st.label}</span>`
+    const wait = ready !== v.scenes.length, tip = wait && st.k === 'draft' ? 'Click Generate to render this video once every scene is ready.' : st.tip;
+    // The message sits on the banner (no tooltip). Redraw only when something changed, so nothing flickers while it generates.
+    const html = `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : st.k === 'ready' ? VV_CHECK : INFO_IC}</span>`
+      + `<span class="vv-bt">${st.label}${tip ? ` · <span class="vv-msg">${esc(tip)}</span>` : ''}</span>`
       + (st.base ? `<button type="button" class="vv-blink" data-vvdiscard>Discard changes</button>` : '')
       + `<span class="vv-bacts">${vvActHTML(v)}</span>`   // phones: the tab bar has no room, so the icons sit here
       + (st.gen ? `<button type="button" class="btn-sm vv-gen" data-genvideo ${wait ? `disabled title="${ready} of ${v.scenes.length} scenes ready"` : 'title="Adds animation, video footage and lip-sync"'}>${st.gen}</button>` : '');
+    const cls = `vv-banner ${st.k}`;
+    if (el.className !== cls) el.className = cls;
+    if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   // Download and Export to Studio: icons at the right end of the tab bar. They work on the version on screen once it
   // has a file; until then they're turned off, and the banner and their tooltip say why.
@@ -345,6 +347,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
 s=s.replace("</style></head>", """/* Status banner under the tabs: Draft (light amber), generating, ready (light green); Generate video sits on it */
 .vv-banner{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 20px;box-sizing:border-box;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);background:#FFFBEF;position:relative;z-index:9;}
 .vv-banner[hidden],.p-card:has(#paneVideo[hidden]) .vv-banner{display:none;}
+.vv-banner .vv-msg{color:var(--color-text-body);}
 .vv-banner strong{font-weight:500;color:var(--color-text-heading);}
 .vv-banner.ready{background:#F3FAF5;}
 .vv-banner.busy{background:#F7F8F9;}
@@ -352,13 +355,7 @@ s=s.replace("</style></head>", """/* Status banner under the tabs: Draft (light 
 .vv-banner.ready .vv-bi{color:#1E7B43;}
 .vv-banner.busy .vv-bi,.vv-banner.stale .vv-bi{color:var(--color-icon-default);}
 .vv-bi svg{width:20px;height:20px;}
-.vv-info{cursor:help;border-radius:50%;}
-.vv-info:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-.vv-tipw{position:relative;display:flex;align-items:center;}
-.vv-bt{display:flex;align-items:center;gap:4px;min-height:20px;white-space:nowrap;}
-@media (max-width:640px){.vv-bt{display:block;white-space:normal;}}
-.vv-tip{position:absolute;z-index:40;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:6px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);text-align:left;pointer-events:none;opacity:0;transition:opacity .12s;}
-.vv-tipw:hover .vv-tip,.vv-info:focus-visible + .vv-tip{opacity:1;}
+.vv-bt{display:block;min-width:0;}   /* one line where it fits, wraps where it doesn't */
 .vv-spin{width:14px;height:14px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vvspin .8s linear infinite;}
 @keyframes vvspin{to{transform:rotate(360deg);}}
 .vv-bt{min-width:0;}
@@ -377,7 +374,7 @@ s=s.replace("</style></head>", """/* Status banner under the tabs: Draft (light 
 .vv-bacts .vv-act[aria-disabled="true"],.p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);background:transparent;cursor:not-allowed;}
 .vv-bacts .vv-act:focus-visible,.p-tabact .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 .p-card > .p-tabs{z-index:10;}
-@media (max-width:640px){.p-tabs > .p-tabact{display:none;}.vv-banner{justify-content:flex-start;padding:6px 8px 6px 16px;}.vv-bacts{display:flex;gap:0;margin-left:auto;order:9;}.vv-banner .vv-gen{margin-left:auto;}.vv-banner .vv-gen ~ .vv-bacts,.vv-banner:has(.vv-gen) .vv-bacts{margin-left:0;}}   /* above the banner: its underline and the versions menu stay on top */
+@media (max-width:640px){.p-tabs > .p-tabact{display:none;}.vv-banner{justify-content:flex-start;flex-wrap:wrap;row-gap:4px;padding:8px 8px 8px 16px;}.vv-banner .vv-bt{flex:1 1 180px;}.vv-bacts{display:flex;gap:0;margin-left:auto;order:9;}.vv-banner .vv-gen{margin-left:auto;}.vv-banner .vv-gen ~ .vv-bacts,.vv-banner:has(.vv-gen) .vv-bacts{margin-left:0;}}   /* above the banner: its underline and the versions menu stay on top */
 @media (max-width:900px){.p-tabs:has(> .p-tabact){flex-wrap:nowrap;}.p-tabs > .p-tabact{order:0;flex-basis:auto;margin:-6px 0 0 auto;align-self:flex-start;}}
 /* Versions menu */
 .p-tabact{display:flex;align-items:center;gap:8px;}

@@ -18,13 +18,13 @@ The versions menu is the pill next to the **Storyboard** tab. It replaces the Dr
 6. **Download and export need the version's rendered file.**
    - By default only the latest render keeps its file (`keepsOldFiles: false`).
    - To download or export an older version, generate it again first. It keeps its number (rule 2).
-   - **Download** and **Export to Studio** are icons at the right end of the tab bar (on phones, on the banner) and work on the version on screen. Without a file they're turned off, and their tooltip says why.
-7. **The status banner** sits under the tabs and replaces the Draft label on the Storyboard tab. It shows a short status, an info icon whose tooltip says what to do, and **Generate** when there's something to render:
-   - Draft (light amber): "Draft", tooltip "Click Generate to render this video." **Generate** is off until every scene is ready.
-   - Edited from a version (light amber): "Draft · edited from Version 2", tooltip "Click Generate to render this video with your changes.", **Discard changes** (goes back to Version 2 and drops the Draft), **Generate**.
+   - **Download** and **Export to Studio** are icons at the right end of the tab bar (on phones, on the banner) and work on the version on screen. Without a file they're turned off, and their tooltip and the banner say why.
+7. **The status banner** sits under the tabs and replaces the Draft label on the Storyboard tab. It shows the status and what to do next on one line (it wraps on narrow screens), with **Generate** when there's something to render. It only redraws when its text changes, so nothing flickers while the video generates.
+   - Draft (light amber): "Draft · Click Generate to render this video." **Generate** is off until every scene is ready ("…once every scene is ready").
+   - Edited from a version (light amber): "Draft · edited from Version 2 · Click Generate to render this video.", **Discard changes** (goes back to Version 2 and drops the Draft), **Generate**.
    - Generating (grey, spinner): "Generating the video…"
    - Ready (light green): "Version 2 is ready to download or export." No Generate button.
-   - An older version without its file (light amber): "Version 1", tooltip "Only the latest version keeps its video. Click Generate to render it again.", **Generate**.
+   - An older version without its file (light amber): "Version 1 · Only the latest version keeps its video. Click Generate to render it again.", **Generate**.
 8. **Rename** with the pencil on a row, or in the chat.
    - Names are free text. Clearing a name shows "Version N" again.
    - The number always stays visible under the name.
