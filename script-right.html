@@ -1348,6 +1348,7 @@
 .vt-wire-bars i:nth-child(2){height:70%;}.vt-wire-bars i:nth-child(3){height:95%;background:#e8875a;}
 .vt-wire.sm{padding:10% 9%;}
 .vt-wire.sm .vt-wire-copy b{font-size:clamp(6px,6cqw,9px);}
+.vt-wire-copy i.hd{width:70%;height:clamp(5px,7cqw,9px);background:#dcc3b0;}   /* thumbnails: a heading bar, no scene name until the scene is ready */
 #vp .vt-load,#paneVideo .vthumb .vt-load{container-type:size;}
 /* Edit on the big video: top right, shows on hover (always on touch screens) */
 #vp .vp-editbtn{position:absolute;top:12px;right:12px;z-index:7;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:1px solid rgba(255,255,255,.16);border-radius:9999px;background:rgba(20,28,33,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background .15s;}
@@ -4576,7 +4577,7 @@ ${known || '(nothing yet)'}`;
     return !sc.assetReady ? 'Motion not generated' : '';
   };
   // Layout preview, Remotion-style: while a scene's Remotion layout code is being written, its wireframe (title, copy lines, visual slot or chart) shows over the softened picture
-  const wireHTML = (sc, kind, small) => `<span class="vt-wire${small ? ' sm' : ''}" aria-hidden="true"><span class="vt-wire-copy"><b>${esc(sc.title)}</b><i></i><i></i></span>${kind === 'graphic' ? '<span class="vt-wire-bars"><i></i><i></i><i></i></span>' : '<span class="vt-wire-slot"></span>'}</span>`;
+  const wireHTML = (sc, kind, small) => `<span class="vt-wire${small ? ' sm' : ''}" aria-hidden="true"><span class="vt-wire-copy">${small ? '<i class="hd"></i>' : `<b>${esc(sc.title)}</b>`}<i></i><i></i></span>${kind === 'graphic' ? '<span class="vt-wire-bars"><i></i><i></i><i></i></span>' : '<span class="vt-wire-slot"></span>'}</span>`;
   const renderPlayer = () => {
     const v = V(), vp = $('#vp'); if (!v || !vp) return;
     const total = totalOf(v), ready = !v.finalizing;
