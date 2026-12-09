@@ -1731,27 +1731,29 @@
 #paneVideo .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
 #paneVideo .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 /* Status banner under the tabs: Draft (light amber), generating, ready (light green); Generate video sits on it */
-.vv-banner{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;box-sizing:border-box;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-body);background:#FFFBEF;position:relative;z-index:9;}
+.vv-banner{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 20px;box-sizing:border-box;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);background:#FFFBEF;position:relative;z-index:9;}
 .vv-banner[hidden],.p-card:has(#paneVideo[hidden]) .vv-banner{display:none;}
 .vv-banner strong{font-weight:500;color:var(--color-text-heading);}
 .vv-banner.ready{background:#F3FAF5;}
 .vv-banner.busy{background:#F7F8F9;}
-.vv-bi{flex:none;width:16px;height:16px;padding:0;border:0;background:none;display:grid;place-items:center;color:#B07D00;}
+.vv-bi{flex:none;width:20px;height:20px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--color-icon-default);}
 .vv-banner.ready .vv-bi{color:#1E7B43;}
 .vv-banner.busy .vv-bi,.vv-banner.stale .vv-bi{color:var(--color-icon-default);}
-.vv-bi svg{width:16px;height:16px;}
+.vv-bi svg{width:20px;height:20px;}
 .vv-info{cursor:help;border-radius:50%;}
 .vv-info:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-.vv-tipw{position:relative;display:flex;}
+.vv-tipw{position:relative;display:flex;align-items:center;}
+.vv-bt{display:flex;align-items:center;gap:4px;min-height:20px;white-space:nowrap;}
+@media (max-width:640px){.vv-bt{display:block;white-space:normal;}}
 .vv-tip{position:absolute;z-index:40;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:6px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);text-align:left;pointer-events:none;opacity:0;transition:opacity .12s;}
 .vv-tipw:hover .vv-tip,.vv-info:focus-visible + .vv-tip{opacity:1;}
-.vv-spin{width:12px;height:12px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vvspin .8s linear infinite;}
+.vv-spin{width:14px;height:14px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vvspin .8s linear infinite;}
 @keyframes vvspin{to{transform:rotate(360deg);}}
 .vv-bt{min-width:0;}
 .vv-blink{flex:none;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--color-text-heading);text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
 .vv-blink:hover{color:var(--color-brand-hover);}
 .vv-blink:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;border-radius:2px;}
-.vv-banner .vv-gen{flex:none;height:28px;margin-left:8px;padding:0 12px;}
+.vv-banner .vv-gen{flex:none;display:inline-flex;align-items:center;height:32px;margin-left:8px;padding:0 16px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
 .vv-banner .vv-gen:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 .p-tab .p-draft{display:none!important;}   /* the banner says Draft */
 /* Download and Export to Studio: icon buttons at the right end of the tab bar */
@@ -4819,24 +4821,23 @@ ${known || '(nothing yet)'}`;
   };
   // ── Status banner under the tabs (rules: tools/github-template/docs/VERSIONS.md) ──
   // Says whether the storyboard is a Draft or a generated version, and why Download and Export are off.
-  const VV_INFO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5M8 5.1v.1"/></svg>';
   const vvState = (v) => {   // draft · busy · ready · stale (a version whose file was replaced)
     if (!v || S?.demoBrief) return null;
     if (v.finalizing) return { k: 'busy', label: 'Generating the video…' };
     const shown = vvShown(v), base = v.vvBase && (v.vids || []).find(x => x.n === v.vvBase);
     if (shown && shown.file) return { k: 'ready', x: shown, label: `<strong>${esc(vvName(shown))}</strong> is ready to download or export.` };
-    if (shown) return { k: 'stale', x: shown, label: `<strong>${esc(vvName(shown))}</strong>`, tip: 'Only the latest version keeps its video. Generate it again to download or export it.', gen: 'Generate again' };
+    if (shown) return { k: 'stale', x: shown, label: `<strong>${esc(vvName(shown))}</strong>`, tip: 'Only the latest version keeps its video. Click Generate to render it again.', gen: 'Generate' };
     if (v.finalReady && v.legacy) return { k: 'ready', label: 'Your video is ready to download.' };
-    if (base) return { k: 'draft', base, label: `<strong>Draft</strong> · edited from ${esc(vvName(base))}`, tip: `Generate the video to download or export these changes. Discard changes goes back to ${vvName(base)}.`, gen: 'Generate video' };
-    return { k: 'draft', label: '<strong>Draft</strong>', tip: 'Generate the video to download it or export it to Vyond Studio.', gen: 'Generate video' };
+    if (base) return { k: 'draft', base, label: `<strong>Draft</strong> · edited from ${esc(vvName(base))}`, tip: `Click Generate to render this video with your changes. Discard changes goes back to ${vvName(base)}.`, gen: 'Generate' };
+    return { k: 'draft', label: '<strong>Draft</strong>', tip: 'Click Generate to render this video.', gen: 'Generate' };
   };
   const vvBanner = (v, ready = v?.scenes.length) => {
     let el = document.querySelector('.vv-banner');
     if (!el) { el = document.createElement('div'); el.className = 'vv-banner'; el.setAttribute('role', 'status'); document.getElementById('pScroll')?.before(el); }
     const st = vvState(v); el.hidden = !st; if (!st) return;
-    const wait = ready !== v.scenes.length, tip = wait && st.k === 'draft' ? 'Your storyboard is still building. Generate the video when every scene is ready to download or export it.' : st.tip;
+    const wait = ready !== v.scenes.length, tip = wait && st.k === 'draft' ? 'Your storyboard is still building. Click Generate to render this video once every scene is ready.' : st.tip;
     el.className = `vv-banner ${st.k}`;
-    el.innerHTML = (tip ? `<span class="vv-tipw"><button type="button" class="vv-bi vv-info" aria-label="About this status" aria-describedby="vvTip">${VV_INFO}</button><span class="vv-tip" id="vvTip" role="tooltip">${esc(tip)}</span></span>`
+    el.innerHTML = (tip ? `<span class="vv-tipw"><button type="button" class="vv-bi vv-info" aria-label="About this status" aria-describedby="vvTip">${INFO_IC}</button><span class="vv-tip" id="vvTip" role="tooltip">${esc(tip)}</span></span>`
         : `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : VV_CHECK}</span>`)
       + `<span class="vv-bt">${st.label}</span>`
       + (st.base ? `<button type="button" class="vv-blink" data-vvdiscard>Discard changes</button>` : '')
@@ -4848,7 +4849,7 @@ ${known || '(nothing yet)'}`;
   const vvActs = (v, act) => { act.classList.toggle('vv-ready', vvState(v)?.k === 'ready'); return vvActHTML(v); };
   const vvActHTML = (v) => {
     const st = vvState(v), ready = st?.k === 'ready';
-    const why = v.finalizing ? 'The video is still generating' : st?.k === 'stale' ? `Generate ${vvName(st.x)} again` : 'Generate the video';
+    const why = v.finalizing ? 'The video is still generating' : st?.k === 'stale' ? `Generate ${vvName(st.x)} again` : 'Click Generate first';
     const noExp = !ready ? `${why} to export it` : v.exporting ? 'Currently exporting video, try again later' : '';
     return `<button type="button" class="vv-act" data-vvexpnow aria-label="Export to Vyond Studio" title="${esc(noExp || 'Export to Vyond Studio')}" ${noExp ? 'aria-disabled="true"' : ''}>${VV_EXP}</button>`
       + `<button type="button" class="vv-act" data-vvdlnow aria-label="Download" title="${ready ? 'Download' : esc(why + ' to download it')}" ${ready ? '' : 'aria-disabled="true"'}>${VV_DL}</button>`;
@@ -5657,7 +5658,7 @@ ${known || '(nothing yet)'}`;
   const generateVideo = async () => {
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
     pUser('Generate video');stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
-    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the buttons at the top right. If you edit a scene, it becomes a Draft and Generate video turns on again.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
+    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the buttons at the top right. If you edit a scene, it becomes a Draft and Generate turns on again.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
   };
 
   const EXPORT_MS = 8000, DOWNLOAD_MS = 1500;
