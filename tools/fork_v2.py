@@ -119,7 +119,7 @@ s=s.replace("</style></head>", """/* Project brief: content takes 75% of the spa
 rep("v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);",
     "v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);")
 rep("pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, Generate video turns on again.</p>",
-    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the buttons at the top right. If you edit a scene, it becomes a Draft and Generate turns on again.</p>")
+    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the buttons at the top right. If you edit a scene, it becomes a Draft and Generate video turns on again.</p>")
 # Status banner under the tabs, and Download / Export to Studio next to Generate video
 rep("${v.finalizing ? 'Generating…' : 'Generate video'}</button>`;",
     "${v.finalizing ? 'Generating…' : 'Generate video'}</button>`; { const vvH = vvActs(v, act); if (act._vvH !== vvH) { act.innerHTML = vvH; act._vvH = vvH; } } vvBanner(v, count);   /* Generate video lives on the banner now; the icons redraw only when they change, so a tooltip doesn't flicker */")
@@ -243,10 +243,10 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (v.finalizing) return { k: 'busy', label: 'Generating the video…' };
     const shown = vvShown(v), base = v.vvBase && (v.vids || []).find(x => x.n === v.vvBase);
     if (shown && shown.file) return { k: 'ready', x: shown, label: `<strong>${esc(vvName(shown))}</strong> is ready to download or export.` };
-    if (shown) return { k: 'stale', x: shown, label: `<strong>${esc(vvName(shown))}</strong>`, tip: 'Only the latest version keeps its video. Click Generate to render it again.', gen: 'Generate' };
+    if (shown) return { k: 'stale', x: shown, label: `<strong>${esc(vvName(shown))}</strong>`, tip: 'Only the latest version keeps its video. Click Generate video to render it again.', gen: 'Generate video' };
     if (v.finalReady && v.legacy) return { k: 'ready', label: 'Your video is ready to download.' };
-    if (base) return { k: 'draft', base, label: '<strong>Draft mode</strong>', tip: 'Click Generate to render this video.', gen: 'Generate' };
-    return { k: 'draft', label: '<strong>Draft mode</strong>', tip: 'Click Generate to render this video.', gen: 'Generate' };
+    if (base) return { k: 'draft', base, label: '<strong>Draft mode</strong>', tip: 'Click Generate video to render this video.', gen: 'Generate video' };
+    return { k: 'draft', label: '<strong>Draft mode</strong>', tip: 'Click Generate video to render this video.', gen: 'Generate video' };
   };
   function vvBanner(v, ready = v?.scenes.length) {   // a function, so its timer can hang on it
     let el = document.querySelector('.vv-banner');
@@ -263,7 +263,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
       if (Date.now() >= v.vvReadyUntil) st = null;
     } if (!st) { el.classList.add('vv-off'); el.setAttribute('aria-hidden', 'true'); return; }   // slides and fades away, keeping its last text
     el.removeAttribute('aria-hidden');
-    const tip = wait && st.k === 'draft' ? 'Click Generate to render this video once every scene is ready.' : st.tip;
+    const tip = wait && st.k === 'draft' ? 'Click Generate video to render this video once every scene is ready.' : st.tip;
     // The message sits on the banner (no tooltip). Redraw only when something changed, so nothing flickers while it generates.
     // A small info icon on the left holds what to do next in its tooltip (shows at once on hover or focus)
     const html = (tip ? `<span class="vv-tipw"><button type="button" class="vv-bi vv-info" aria-label="${esc(tip)}">${INFO_IC}</button><span class="vv-tip" role="tooltip" aria-hidden="true">${esc(tip)}</span></span>`
@@ -280,7 +280,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const vvActs = (v, act) => { act.classList.toggle('vv-ready', vvState(v)?.k === 'ready'); return vvActHTML(v); };
   const vvActHTML = (v) => {
     const st = vvState(v), ready = st?.k === 'ready';
-    const off = (verb) => v.finalizing ? `You can ${verb} it when the video is ready` : st?.k === 'stale' ? `Generate ${vvName(st.x)} again to ${verb} it` : `Click Generate first to ${verb} it`;
+    const off = (verb) => v.finalizing ? `You can ${verb} it when the video is ready` : st?.k === 'stale' ? `Generate ${vvName(st.x)} again to ${verb} it` : `Click Generate video first to ${verb} it`;
     const noExp = !ready ? off('export') : v.exporting ? 'Currently exporting video, try again later' : '';
     // data-tip: a tooltip that shows right away on hover (a title waits about a second)
     return `<button type="button" class="vv-act" data-vvexpnow aria-label="Export to Vyond Studio${noExp ? `. ${esc(noExp)}` : ''}" data-tip="${esc(noExp || 'Export to Vyond Studio')}" ${noExp ? 'aria-disabled="true"' : ''}>${VV_EXP}</button>`
