@@ -1707,6 +1707,13 @@
   #paneVideo #vCard .v10-text p{font-size:var(--font-size-para);line-height:var(--line-height-para);}
   #paneVideo #vCard .v10-row{padding:12px 48px 12px 16px;}
 }
+/* Script tab with its download inside: one pill when selected */
+#paneVideo #vCard .v10-tabgrp{display:inline-flex;align-items:center;border-radius:4px;transition:background-color .18s ease;}
+#paneVideo #vCard .v10-tabgrp.on{background:var(--color-background-surface-subtle);}
+#paneVideo #vCard .v10-tabgrp.on .v10-tab{background:transparent;padding-right:4px;}
+#paneVideo #vCard .v10-tabgrp .v10-dl{width:24px;height:24px;margin:0 2px 0 0;color:var(--color-icon-default);}
+#paneVideo #vCard .v10-tabgrp .v10-dl:hover{background:var(--color-background-surface);color:var(--color-text-heading);}
+#paneVideo #vCard .v10-tabgrp .v10-dl[hidden]{display:none;}
 /* Project brief: content takes 75% of the space, centred (wide screens) */
 @media (min-width:901px){#paneBrief:not([hidden]){width:75%;max-width:75%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;}}
 /* Characters and music tab */
@@ -5249,7 +5256,7 @@ ${known || '(nothing yet)'}`;
     const v=V(), el=$('#vCard'); if(!v||!el)return;
     const old=$('#v10ScriptList'), top=old?.scrollTop||0;
     const tab=v.cardTab==='music'?'music':'script';
-    el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script, characters and music"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and music</button></div><button type="button" ${tab==='script'?'':'hidden'} class="v10-dl has-tip" data-boardexport aria-label="Download storyboard"><span class="tip" role="tooltip">Download storyboard</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Characters and music" ${tab==='music'?'':'hidden'}></div>`;
+    el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script, characters and music"><span class="v10-tabgrp${tab==='script'?' on':''}" role="presentation"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" ${tab==='script'?'':'hidden'} class="v10-dl has-tip" tabindex="${tab==='script'?0:-1}" data-boardexport aria-label="Download storyboard"><span class="tip" role="tooltip">Download storyboard</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></span><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and music</button></div></div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Characters and music" ${tab==='music'?'':'hidden'}></div>`;
     renderMusic();
     const list=$('#v10ScriptList');
     const suspend=()=>{v.scriptSync=false;};
