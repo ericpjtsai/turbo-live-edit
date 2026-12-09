@@ -4335,6 +4335,7 @@ ${known || '(nothing yet)'}`;
   const pSendMsg = async (fileList = []) => {
     const text = pInput.value.trim();
     if (!text && !fileList.length) return;
+    if (S.demoBrief) { pInput.value = ''; pRefresh(); pUser(text, fileList); await wait(400); pBot('<p>Noted. I’ll use this when I write the storyboard. Click “Generate storyboard” when you’re ready.</p>'); return; }
     if (S.storyBusy) { toast('Turbo is still writing. Your message is kept; send it when it finishes.'); return; }   // typed while Turbo works: kept in the box
     if (S.mode === 'generating' || (S.mode === 'board' && !S.video)) { toast('Turbo is still working. Try again in a moment.'); return; }
     if (S.paneEditing) return;   // the chat is locked while an item is edited on the right
@@ -4578,6 +4579,7 @@ ${known || '(nothing yet)'}`;
   const genSig = (v) => v.scenes.map(sc => { const ver = verOf(sc); return `${sc.cur}/${sc.versions.length}/${ver.script}/${ver.onscreen}/${sc.draft ? 1 : 0}`; }).join('|');
   const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!v.finalReady; const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
     const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=`${sceneName(v.sel)} of ${v.scenes.length}`;
+    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); return; }   // still at the project brief: no storyboard yet
     // Main action, at the right end of the tab bar (it never scrolls): Generate video → Rendering… → Download
     let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.createElement('div'); act.className = 'p-tabact'; }
     pTabs.appendChild(act);
@@ -5451,8 +5453,31 @@ ${known || '(nothing yet)'}`;
       <div class="p-links">${linkHTML('Check the finished video', 'data-goto="video"')}</div>`);
     S.video.status = 'ready'; S.video.finalReady=true;
     renderVideo(); showTab('video'); seekTo(0);
-    if(!legacy){S.video.demo=true;pStream.innerHTML='';pUser(DEMO.prompt);pBot('<p>Project brief confirmed. Preparing your live storyboard.</p><div class="p-links"><button class="p-link" data-tabgo="brief">Check the project brief</button></div>');beginPreview(S.video);}
+    if(!legacy) startAtBrief();
     pInput.placeholder = 'What would you like to do next?';
+  };
+  // The sample starts at the confirmed project brief; "Generate storyboard" in the chat runs the whole storyboard loading flow
+  const startAtBrief = () => {
+    const v = S.video; v.demo = true; v.status = 'preview'; v.finalReady = false; S.demoBrief = true;
+    pTabs.innerHTML = '<button type="button" class="p-tab" role="tab" aria-selected="true" data-tab="brief">Project brief</button>';
+    showTab('brief');
+    pStream.innerHTML = '';
+    pUser(DEMO.prompt, [{ name: 'ABC Payroll and Total Rewards Explainer.mp4' }]);
+    pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
+    pStream.insertAdjacentHTML('beforeend', `<div class="tasks"><button type="button" class="tasks-head" aria-expanded="true"><span>Tasks complete</span>${CHEV}</button><ul>${['Thinking...', 'Reviewing...', 'Putting a plan together...', 'Mapping out the tasks...', 'Generating content...', 'Completed'].map(t => `<li>${t}</li>`).join('')}</ul></div>`);
+    const tasks = pStream.lastElementChild, head = tasks.querySelector('.tasks-head');
+    head.addEventListener('click', () => { const c = tasks.classList.toggle('closed'); head.setAttribute('aria-expanded', !c); });
+    pBot(`<p>Here’s a project brief based on your request and source material.</p><div class="p-links"><button type="button" class="p-link" data-tabgo="brief">Check the project brief${ARROW}</button></div>`);
+    pBot('<p>There were a few things we would like to clarify with you before proceeding, please review and make the necessary changes before proceeding.</p>');
+    pBot('<p>💡Tip: Turbo does best when you enter all your edits in one go!</p>');
+    const cta = pBot('<div class="p-cta"><span>Continue without edits?</span><button type="button" class="btn-sm" data-genboard>Generate storyboard</button></div>');
+    cta.querySelector('[data-genboard]').addEventListener('click', (e) => {
+      if (!S.demoBrief) return; e.currentTarget.disabled = true; S.demoBrief = false;
+      pUser('Generate storyboard');
+      pBot('<p>Okay, working on the storyboard now.</p>');
+      addVideoTab(); beginPreview(V());
+    });
+    pInput.placeholder = 'Tell Turbo what to change in the brief…';
   };
   pStream.addEventListener('click', (e) => { const b = e.target.closest('[data-tabgo]'); if (b) showTab(b.dataset.tabgo); });
   $('#navRecent').addEventListener('click', (e) => { const b = e.target.closest('[data-recent]'); if (!b) return; const legacy = b.dataset.recent === 'older'; try { history.replaceState(null, '', legacy ? '#older-video' : '#live-edit'); } catch (x) {} openDemo({ legacy }); });
