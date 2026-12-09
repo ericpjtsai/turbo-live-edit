@@ -977,6 +977,11 @@
   .vp-btn.txt[aria-pressed="false"] { opacity: .55; text-decoration: line-through; }
   .vp-cover { position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-body); line-height: var(--line-height-body); text-align: center; padding: 24px; }
   .vp-cover b { font-size: var(--font-size-heading-sm); line-height: var(--line-height-heading-sm); font-weight: 500; color: var(--color-text-heading); }
+  .vp-cover.vp-building { background: transparent; }
+  .vp-cover.vp-building > .vt-load { z-index: 0; }
+  .vp-cover.vp-building > :not(.vt-load) { position: relative; z-index: 1; }
+  .vp-cover .vp-prog { width: min(240px, 60%); height: 4px; border-radius: 2px; background: var(--color-brand-border); overflow: hidden; }
+  .vp-cover .vp-prog i { display: block; height: 100%; background: var(--color-brand); transition: width .4s ease; }
   .vp-cover .btn-sm { height: 32px; padding: 0 16px; font-size: var(--font-size-body); line-height: var(--line-height-body); }
 
   .vthumbs { display: flex; gap: 16px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px; scroll-snap-type: x proximity; }
@@ -1720,14 +1725,21 @@
 .p-tabact .vv-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
 .p-tabact .vv-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;width:320px;max-height:min(420px,60vh);overflow:auto;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);}
 .p-tabact .vv-menu[hidden]{display:none;}
-.p-tabact .vv-row{display:flex;align-items:center;gap:4px;border-radius:4px;padding-right:4px;}
+.p-tabact .vv-row{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 4px 8px 8px;border-radius:4px;box-sizing:border-box;}
 .p-tabact .vv-row:hover,.p-tabact .vv-row:focus-within{background:var(--color-background-surface-hover);}
-.p-tabact .vv-item{flex:1;min-width:0;display:flex;align-items:center;padding:8px 12px;border:0;border-radius:4px;background:transparent;font:inherit;text-align:left;cursor:pointer;}
+.p-tabact .vv-item{position:absolute;inset:0;z-index:0;width:100%;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;}
+.p-tabact .vv-row > :not(.vv-item){position:relative;z-index:1;pointer-events:none;}   /* clicks fall through to the row's button */
+.p-tabact .vv-row .vv-ic,.p-tabact .vv-row .vv-ren{pointer-events:auto;}
 .p-tabact .vv-item:focus-visible,.p-tabact .vv-ic:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
-.p-tabact .vv-name svg{flex:none;width:16px;height:16px;color:var(--color-brand-hover);}
+.p-tabact .vv-tick{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--color-brand-hover);}
+.p-tabact .vv-tick svg{width:16px;height:16px;}
 .p-tabact .vv-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
-.p-tabact .vv-row > .vv-txt{padding:6px 8px 6px 8px;}
-.p-tabact .vv-name{display:flex;align-items:center;gap:6px;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-tabact .vv-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
+.p-tabact .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-tabact .vv-row.on .vv-nm{font-weight:500;}
+.p-tabact .vv-pen{width:24px!important;height:24px!important;margin:-2px 0;opacity:0;}
+.p-tabact .vv-row:hover .vv-pen,.p-tabact .vv-pen:focus-visible{opacity:1;}
+@media (hover:none){.p-tabact .vv-pen{opacity:1;}}
 .p-tabact .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .p-tabact .vv-acts{display:flex;gap:2px;flex:none;}
 .p-tabact .vv-ic{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
@@ -4558,7 +4570,12 @@ ${known || '(nothing yet)'}`;
         ${mediaOut}${frozenOut}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
-    const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>` : ''; 
+    // While Turbo is still making scenes, the whole player stays under one loader; the thumbnails show each scene's progress
+    const building = !v.finalizing && v.scenes.some(sc => ['first','audio','layout'].includes(sc.state));
+    const nDone = v.scenes.filter(sc => !['first','audio','layout'].includes(sc.state)).length;
+    const buildStep = v.scenes.some(sc => sc.state === 'first') ? 'Writing the script…' : v.scenes.some(sc => sc.state === 'audio') ? 'Making voice and visuals…' : 'Laying out the scenes…';
+    const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>`
+      : building ? `<div class="vp-cover vp-building" role="status"><span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span><span class="spin"></span><b>${buildStep}</b><span>${nDone} of ${v.scenes.length} scenes ready</span><span class="vp-prog" aria-hidden="true"><i style="width:${Math.round(nDone / v.scenes.length * 100)}%"></i></span></div>` : ''; 
     // Export: off while another export runs, and for videos made before Export existed (until generated again)
     const vvFile = (v.vids || []).find(x => x.file), noDownload = v.finalReady ? '' : vvFile ? `Generate this storyboard to download it. ${vvName(vvFile)} can be downloaded from the versions menu` : 'Generate the video to download it';
     const noExport = !v.finalReady ? 'Generate the video to export it' : v.exporting ? 'Currently exporting video, try again later' : v.legacy ? 'Generate this video again to enable export' : '';
@@ -4643,7 +4660,22 @@ ${known || '(nothing yet)'}`;
   const vvName = (x) => x.name || `Version ${x.n}`;
   const vvShown = (v) => (!v.scenes.some(s => s.draft) && (v.vids || []).find(x => x.key === vvKey(v))) || null;
   const vvSaid = (x) => esc(x.again ? `${vvName(x)} is generated again. The storyboard matches it, so it keeps its number.` : `Saved as ${vvName(x)}${x.from ? ` (from Version ${x.from})` : ''}.`);
-  const vvTime = (at) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  // When a version was generated: Just now · 12 min ago · Today, 11:09 AM · Yesterday, 4:30 PM · Monday, 9:15 AM (this week)
+  // · Dec 2, 11:09 AM (this year) · Dec 2, 2025 (older). The full date and time is in the row's tooltip.
+  const vvTime = (at) => {
+    const d = new Date(at), now = new Date(), mins = Math.floor((now - d) / 60000);
+    const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const day0 = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const days = Math.round((day0(now) - day0(d)) / 864e5);
+    if (mins < 1) return 'Just now';
+    if (days === 0 && mins < 60) return `${mins} min ago`;
+    if (days === 0) return `Today, ${time}`;
+    if (days === 1) return `Yesterday, ${time}`;
+    if (days < 7) return `${d.toLocaleDateString([], { weekday: 'long' })}, ${time}`;
+    if (d.getFullYear() === now.getFullYear()) return `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`;
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+  const vvFull = (at) => new Date(at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   const vvRecord = (v) => {   // after Generate video
     const vids = (v.vids ||= []), key = vvKey(v), now = Date.now();
     let x = vids.find(y => y.key === key), again = !!x;
@@ -4666,25 +4698,29 @@ ${known || '(nothing yet)'}`;
     if (k >= 0) s.cur = k; else { s.versions.push({ ...JSON.parse(want), note: 'Restored' }); s.cur = s.versions.length - 1; }
   });
   const VV_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
-  const VV_PEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5l2 2L6 12l-2.5.5L4 10z"/></svg>';
-  const VV_DL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/></svg>';
+  const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';   // from the design's icon set
+  const VV_DL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M21.75 21.75C21.75 22.1642 21.4142 22.5 21 22.5L3 22.5C2.58579 22.5 2.25 22.1642 2.25 21.75C2.25 21.3358 2.58579 21 3 21L21 21C21.4142 21 21.75 21.3358 21.75 21.75ZM12.5426 18.2637C12.2645 18.4954 11.8605 18.4954 11.5824 18.2637L6.70736 14.2012C6.38916 13.936 6.34616 13.4631 6.61133 13.1449C6.87651 12.8267 7.34943 12.7837 7.66764 13.0488L11.3125 16.0862L11.3125 2.25C11.3125 1.83579 11.6483 1.5 12.0625 1.5C12.4767 1.5 12.8125 1.83579 12.8125 2.25L12.8125 16.0862L16.4574 13.0488C16.7756 12.7837 17.2485 12.8267 17.5137 13.1449C17.7788 13.4631 17.7358 13.936 17.4176 14.2012L12.5426 18.2637Z"/></svg>';   // from the design's icon set
   const VV_EXP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.2209 4.17105C14.2209 4.54166 14.5213 4.84211 14.892 4.84211H18.2074L8.38518 14.6643C8.12312 14.9264 8.12312 15.3513 8.38518 15.6133C8.64724 15.8754 9.07213 15.8754 9.33419 15.6133L19.1564 5.79112V9.10655C19.1564 9.47716 19.4569 9.7776 19.8275 9.7776C20.1981 9.7776 20.4985 9.47716 20.4985 9.10655V4.17105C20.4985 3.80044 20.1981 3.5 19.8275 3.5H14.892C14.5213 3.5 14.2209 3.80044 14.2209 4.17105Z"/><path d="M4.84211 5.96053C4.84211 5.58991 5.14255 5.28947 5.51316 5.28947H11.7763C12.1469 5.28947 12.4474 4.98903 12.4474 4.61842C12.4474 4.24781 12.1469 3.94737 11.7763 3.94737H5.51316C4.40132 3.94737 3.5 4.84869 3.5 5.96053V18.4868C3.5 19.5987 4.40132 20.5 5.51316 20.5H18.0395C19.1513 20.5 20.0526 19.5987 20.0526 18.4868V12.2237C20.0526 11.8531 19.7522 11.5526 19.3816 11.5526C19.011 11.5526 18.7105 11.8531 18.7105 12.2237V18.4868C18.7105 18.8575 18.4101 19.1579 18.0395 19.1579H5.51316C5.14255 19.1579 4.84211 18.8575 4.84211 18.4868V5.96053Z"/></svg>';   // Open In New (External Link), from the design
   const vvHTML = (v) => {
     const vids = v.vids || []; if (!vids.length) return '';
     const shown = vvShown(v), draftLive = !shown, draft = draftLive || v.vvDraft;
     const draftSub = !draft ? '' : draftLive ? `Editing${v.vvBase ? ` · from Version ${v.vvBase}` : ''}` : `Edits from Version ${v.vvDraft.base ?? '?'} · editing a version replaces them`;
+    const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
+    // The whole row picks the version (a full-size button behind the content); the pencil, download and export sit on top
     const row = (x) => {
       const on = shown === x, ren = v.vvRenaming === x.n, noFile = x.file ? '' : `Generate ${vvName(x)} again to download or export it`;
-      return `<div class="vv-row${on ? ' on' : ''}">`
-        + (ren ? `<span class="vv-txt"><input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Name for Version ${x.n}"><span class="vv-sub">Enter to save · Esc to cancel</span></span>`
-               : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${x.n}"><span class="vv-txt"><span class="vv-name">${esc(vvName(x))}${on ? VV_CHECK : ''}</span><span class="vv-sub">${x.name ? `Version ${x.n} · ` : ''}${vvTime(x.renderedAt || x.at)}${x.from ? ` · from Version ${x.from}` : ''}</span></span></button>`)
-        + `<span class="vv-acts">${ren ? '' : `<button type="button" class="vv-ic" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button>`}`
-        + `<button type="button" class="vv-ic" data-vvdl="${x.n}" aria-label="Download ${esc(vvName(x))}" title="${noFile || 'Download'}" ${noFile ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
+      const sub = `${x.name ? `Version ${x.n} · ` : ''}${vvTime(x.renderedAt || x.at)}${x.from ? ` · from Version ${x.from}` : ''}`;
+      return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}" title="Generated ${esc(vvFull(x.renderedAt || x.at))}">`
+        + (ren ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${x.n}" aria-label="${esc(vvName(x))}, ${esc(sub)}"></button>`)
+        + tick(on)
+        + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Name for Version ${x.n}"><span class="vv-sub">Enter to save · Esc to cancel</span>`
+            : `<span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button></span><span class="vv-sub" aria-hidden="true">${esc(sub)}</span>`}</span>`
+        + `<span class="vv-acts"><button type="button" class="vv-ic" data-vvdl="${x.n}" aria-label="Download ${esc(vvName(x))}" title="${noFile || 'Download'}" ${noFile ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
         + `<button type="button" class="vv-ic" data-vvexp="${x.n}" aria-label="Export ${esc(vvName(x))} to Vyond Studio" title="${noFile || (v.exporting ? 'Currently exporting video, try again later' : 'Export to Vyond Studio')}" ${noFile || v.exporting ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></span></div>`;
     };
     return `<div class="vv"><button type="button" class="vv-btn" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}">${shown ? esc(vvName(shown)) : 'Draft'}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>`
       + `<div class="vv-menu" role="menu" aria-label="Video versions" ${v.vvOpen ? '' : 'hidden'}>`
-      + (draft ? `<div class="vv-row${draftLive ? ' on' : ''}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${draftLive}" data-vvpick="draft"><span class="vv-txt"><span class="vv-name">Draft${draftLive ? VV_CHECK : ''}</span><span class="vv-sub">${draftSub}</span></span></button></div>` : '')
+      + (draft ? `<div class="vv-row${draftLive ? ' on' : ''}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${draftLive}" data-vvpick="draft" aria-label="Draft, ${esc(draftSub)}"></button>${tick(draftLive)}<span class="vv-txt"><span class="vv-name"><span class="vv-nm">Draft</span></span><span class="vv-sub" aria-hidden="true">${draftSub}</span></span></div>` : '')
       + vids.slice().reverse().map(row).join('') + `</div></div>`;
   };
   const vvPick = (v, key) => {

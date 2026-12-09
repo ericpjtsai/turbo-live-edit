@@ -977,6 +977,11 @@
   .vp-btn.txt[aria-pressed="false"] { opacity: .55; text-decoration: line-through; }
   .vp-cover { position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-body); line-height: var(--line-height-body); text-align: center; padding: 24px; }
   .vp-cover b { font-size: var(--font-size-heading-sm); line-height: var(--line-height-heading-sm); font-weight: 500; color: var(--color-text-heading); }
+  .vp-cover.vp-building { background: transparent; }
+  .vp-cover.vp-building > .vt-load { z-index: 0; }
+  .vp-cover.vp-building > :not(.vt-load) { position: relative; z-index: 1; }
+  .vp-cover .vp-prog { width: min(240px, 60%); height: 4px; border-radius: 2px; background: var(--color-brand-border); overflow: hidden; }
+  .vp-cover .vp-prog i { display: block; height: 100%; background: var(--color-brand); transition: width .4s ease; }
   .vp-cover .btn-sm { height: 32px; padding: 0 16px; font-size: var(--font-size-body); line-height: var(--line-height-body); }
 
   .vthumbs { display: flex; gap: 16px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px; scroll-snap-type: x proximity; }
@@ -4482,7 +4487,12 @@ ${known || '(nothing yet)'}`;
         ${mediaOut}${frozenOut}${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
-    const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>` : ''; 
+    // While Turbo is still making scenes, the whole player stays under one loader; the thumbnails show each scene's progress
+    const building = !v.finalizing && v.scenes.some(sc => ['first','audio','layout'].includes(sc.state));
+    const nDone = v.scenes.filter(sc => !['first','audio','layout'].includes(sc.state)).length;
+    const buildStep = v.scenes.some(sc => sc.state === 'first') ? 'Writing the script…' : v.scenes.some(sc => sc.state === 'audio') ? 'Making voice and visuals…' : 'Laying out the scenes…';
+    const cover = v.finalizing ? `<div class="vp-cover"><span class="spin"></span><b>${esc(v.finalPhase||'Generating final video…')}</b></div>`
+      : building ? `<div class="vp-cover vp-building" role="status"><span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span><span class="spin"></span><b>${buildStep}</b><span>${nDone} of ${v.scenes.length} scenes ready</span><span class="vp-prog" aria-hidden="true"><i style="width:${Math.round(nDone / v.scenes.length * 100)}%"></i></span></div>` : ''; 
     // Export: off while another export runs, and for videos made before Export existed (until generated again)
     const noDownload = v.finalReady ? '' : 'Generate the video to download it';
     const noExport = !v.finalReady ? 'Generate the video to export it' : v.exporting ? 'Currently exporting video, try again later' : v.legacy ? 'Generate this video again to enable export' : '';

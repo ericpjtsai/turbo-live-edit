@@ -21,7 +21,15 @@ The versions menu sits left of **Generate video**. Code: `tools/fork_v2.py`, bet
 7. **Rename** with the pencil on a row, or in the chat.
    - Names are free text. Clearing a name shows "Version N" again.
    - The number always stays visible under the name.
-8. **Chat** understands:
+8. **Time labels** in the menu show when each version was generated. The row's tooltip has the full date and time.
+   - Just now
+   - 12 min ago
+   - Today, 11:09 AM
+   - Yesterday, 4:30 PM
+   - Monday, 9:15 AM (within the last week)
+   - Dec 2, 11:09 AM (this year)
+   - Dec 2, 2025 (older)
+9. **Chat** understands:
    - "go back to version 1"
    - "switch to Sent to legal"
    - "back to the draft"
