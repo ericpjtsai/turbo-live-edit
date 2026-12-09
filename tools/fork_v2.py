@@ -119,7 +119,7 @@ s=s.replace("</style></head>", """/* Project brief: content takes 75% of the spa
 rep("v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);",
     "v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);")
 rep("pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, Generate video turns on again.</p>",
-    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio from the versions menu or the ••• menu in the player. If you edit a scene, it becomes a Draft and Generate video turns on again.</p>")
+    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio from the versions menu next to Generate video. If you edit a scene, it becomes a Draft and Generate video turns on again.</p>")
 rep("const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!v.finalReady;",
     "vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || vvShown(v));")
 rep("""    act.innerHTML = `<button type="button" class="btn-sm" data-genvideo""",
@@ -237,7 +237,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     renderThumbs();
   };
   const vvDownload = (v, x) => { if (!x.file) { toast(`Generate ${vvName(x)} again to download it`); return; } v.vvOpen = false; renderThumbs(); VersionsAPI.download(x.n); downloadVideo(); };
-  const vvExport = (v, x) => { if (!x.file) { toast(`Generate ${vvName(x)} again to export it`); return; } if (v.exporting) { toast('Currently exporting video, try again later'); return; } v.vvOpen = false; renderThumbs(); VersionsAPI.exportToStudio(x.n); exportVideo(); };
+  const vvExport = (v, x) => { if (!x.file) { toast(`Generate ${vvName(x)} again to export it`); return; } if (v.exporting) { toast('Currently exporting video, try again later'); return; } v.vvOpen = false; renderThumbs(); if (v.legacy) { offerRegenerate(); return; } VersionsAPI.exportToStudio(x.n); exportVideo(); };
   // Chat: "go back to version 1", "switch to the draft", "rename version 2 to Sent to legal", "show versions"
   const vvChat = (text) => {
     const v = V(), vids = v?.vids || []; if (!vids.length) return false;
@@ -310,4 +310,7 @@ s=s.replace("</style></head>", """/* Versions menu */
 .p-tabact .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-brand);border-radius:6px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
 .p-tabact .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-brand-border);}
 </style></head>""")
+# Download and export live in the versions menu, so the player has no ••• menu
+i=s.index('<div class="vp-more">'); j=s.index('</div></div>', i)+len('</div></div>')
+s=s[:i]+s[j:]
 open(dst,'w').write(s); print('ok')
