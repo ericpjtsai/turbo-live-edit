@@ -3746,7 +3746,7 @@
   const showTab = (name) => {
     pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); });
     paneBrief.hidden = name !== 'brief';
-    if (name !== 'video' && !paneVideo.hidden && S?.video) S.video.noticeOff = true;   // the player notice opens on its own only the first time
+    // the player notice stays open until it is closed with its ×
     paneVideo.hidden = name !== 'video';
     if (name !== 'video' && S?.video?.playing) setPlaying(false);
     pScroll.scrollTop = 0;
