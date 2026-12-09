@@ -988,6 +988,14 @@
   .vp-cover .vp-prog { width: min(160px, 50%); height: 2px; margin-top: 12px; border-radius: 1px; background: var(--color-brand-border); overflow: hidden; }
   .vp-cover .vp-prog i { display: block; height: 100%; width: var(--to); background: var(--color-brand); animation: vp-prog .6s ease-out both; }
   @keyframes vp-prog { from { width: var(--from); } to { width: var(--to); } }
+  /* Loading finished: the bar fills (.3s), then the loader fades out (.6s) while the video eases in from a soft zoom */
+  .vp-cover.vp-building.out { pointer-events: none; animation: vp-ld-out .6s ease .3s both; }
+  .vp-cover.vp-building.out .vp-prog i { animation-duration: .3s; }
+  .vp-cover.vp-building.out .spin { animation-play-state: paused; opacity: 0; transition: opacity .2s; }
+  @keyframes vp-ld-out { to { opacity: 0; } }
+  #vp.ld-out .vp-stage { animation: vp-stage-in .9s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes vp-stage-in { 0%, 33% { transform: scale(1.03); filter: blur(4px); } 100% { transform: none; filter: none; } }
+  @media (prefers-reduced-motion: reduce) { .vp-cover.vp-building.out, #vp.ld-out .vp-stage { animation-duration: .01s; animation-delay: 0s; } }
   .vp-cover .btn-sm { height: 32px; padding: 0 16px; font-size: var(--font-size-body); line-height: var(--line-height-body); }
 
   .vthumbs { display: flex; gap: 16px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px; scroll-snap-type: x proximity; }
@@ -4748,7 +4756,14 @@ ${known || '(nothing yet)'}`;
       const kind = building ? 'build' : 'final';
       if (v._ldKind !== kind || v._ldPct !== pct) { v._ldFrom = v._ldKind === kind ? (v._ldPct ?? 0) : 0; v._ldPct = pct; v._ldKind = kind; v._ldAt = document.timeline.currentTime; }
       cover = `<div class="vp-cover vp-building" role="status"><span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true"></span><span class="spin" aria-hidden="true"></span><span class="vp-step">${esc(step)}</span><span class="vp-count">${count}</span><span class="vp-prog" aria-hidden="true"><i style="--from:${v._ldFrom}%;--to:${pct}%"></i></span></div>`;
-    } else v._ldKind = null;
+    } else if (v._ldKind) {   // loading just finished: the bar fills, the loader says it's ready, then fades into the video
+      v._ldOut = { at: document.timeline.currentTime, from: v._ldPct ?? 0, step: v._ldKind === 'build' ? 'Storyboard ready' : 'Video ready',
+        count: v._ldKind === 'build' ? `${v.scenes.length} of ${v.scenes.length} scenes ready` : `Step ${FINAL_STEPS.length} of ${FINAL_STEPS.length}` };
+      v._ldKind = null;
+    }
+    const LD_OUT_MS = 900;
+    if (v._ldOut && (building || v.finalizing || document.timeline.currentTime - v._ldOut.at > LD_OUT_MS)) v._ldOut = null;
+    if (v._ldOut) cover = `<div class="vp-cover vp-building out" aria-hidden="true"><span class="vt-load" style="--ld:${ldPhase()}"></span><span class="spin"></span><span class="vp-step">${v._ldOut.step}</span><span class="vp-count">${v._ldOut.count}</span><span class="vp-prog"><i style="--from:${v._ldOut.from}%;--to:100%"></i></span></div>`;
     // Export: off while another export runs, and for videos made before Export existed (until generated again)
     const vvFile = (v.vids || []).find(x => x.file), noDownload = v.finalReady ? '' : vvFile ? `Generate this storyboard to download it. ${vvName(vvFile)} can be downloaded from the versions menu` : 'Generate the video to download it';
     const noExport = !v.finalReady ? 'Generate the video to export it' : v.exporting ? 'Currently exporting video, try again later' : v.legacy ? 'Generate this video again to enable export' : '';
@@ -4779,7 +4794,13 @@ ${known || '(nothing yet)'}`;
     // and the bar carries on sliding from where it was
     const ld = vp.querySelector(':scope > .vp-building');
     const pinLd = () => { if (!ld?.isConnected) return; ld.querySelector('.spin')?.getAnimations().forEach(a => { a.startTime = 0; }); ld.querySelector('.vp-prog i')?.getAnimations().forEach(a => { a.startTime = v._ldAt; }); };
-    if (ld) { pinLd(); requestAnimationFrame(pinLd); }   // again next frame: a loader drawn while its tab was hidden has no animation yet
+    if (ld) { pinLd(); requestAnimationFrame(pinLd); }
+    // The fade-out and the video's ease-in follow the moment loading finished, however often the player re-renders
+    const pinOut = () => { if (!v._ldOut) return; const o = vp.querySelector(':scope > .vp-building.out'); if (!o?.isConnected) return;
+      [o, ...o.querySelectorAll('.vp-prog i')].forEach(el => el.getAnimations().forEach(a => { a.startTime = v._ldOut.at; }));
+      vp.querySelector('.vp-stage')?.getAnimations().forEach(a => { a.startTime = v._ldOut.at; }); };
+    if (v._ldOut) { vp.classList.add('ld-out'); pinOut(); requestAnimationFrame(pinOut); setTimeout(() => { if (v._ldOut && document.timeline.currentTime - v._ldOut.at > 900) { v._ldOut = null; vp.querySelector(':scope > .vp-building.out')?.remove(); vp.classList.remove('ld-out'); } }, 950); }
+    else vp.classList.remove('ld-out');   // again next frame: a loader drawn while its tab was hidden has no animation yet
     v.quiet = v.at; v.at = -1; paint();   // a re-render keeps the narration going
   };
 
