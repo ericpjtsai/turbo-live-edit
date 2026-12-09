@@ -4803,7 +4803,7 @@ ${known || '(nothing yet)'}`;
     // The whole row picks the version (a full-size button behind the content); the pencil, download and export sit on top
     const row = (x) => {
       const on = shown === x, ren = v.vvRenaming === x.n, noFile = x.file ? '' : `Generate ${vvName(x)} again to download or export it`;
-      const sub = `${x.name ? `Version ${x.n} · ` : ''}${vvTime(x.renderedAt || x.at)}${x.from ? ` · from Version ${x.from}` : ''}`;
+      const sub = `${x.name ? `Version ${x.n} · ` : ''}${vvTime(x.renderedAt || x.at)}`;
       return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}" title="Generated ${esc(vvFull(x.renderedAt || x.at))}">`
         + (ren ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${x.n}" aria-label="${esc(vvName(x))}, ${esc(sub)}"></button>`)
         + tick(on)

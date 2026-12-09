@@ -7,7 +7,7 @@ The versions menu is the pill next to the **Video** tab. It replaces the Draft l
 1. **Every Generate video saves a version.** A version stores the whole storyboard: every scene's take, script, on-screen text, voice and look, plus the music. A prompt can change one scene or the whole video, so a version always stores everything.
 2. **A version's number names its storyboard.**
    - Generate on a storyboard that matches an existing version re-renders that version. It keeps its number and only its render time changes.
-   - Generate on anything else makes the next number, noting where it came from ("Version 3 · from Version 1").
+   - Generate on anything else makes the next number.
    - The same storyboard never gets two numbers, and every number is a different video.
 3. **Versions are kept forever.** They are never overwritten or deleted.
 4. **The Draft** is the storyboard being edited when it matches no version.
