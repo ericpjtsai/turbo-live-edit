@@ -1274,12 +1274,12 @@
 .p-editbox.has-pending .p-composer .send-btn{display:none;}
 .p-composer.has-ctx .p-submit{grid-area:send;}
 .p-user .p-bubble{white-space:pre-line;}
-#paneVideo .vt-editbtn{position:absolute;z-index:3;right:6px;bottom:6px;width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:var(--color-background-surface-hover);border:1px solid var(--color-border-subtle);color:var(--color-icon-default);opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
+#paneVideo .vt-editbtn{position:absolute;z-index:3;right:6px;bottom:6px;width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
 #paneVideo .vt-editbtn svg{width:16px;height:16px;}
 #paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
 @media (hover:none){#paneVideo .vthumb.sel .vt-editbtn{opacity:1;pointer-events:auto;}#paneVideo .vthumb.sel:has(.vt-editbtn) .vt-dur{opacity:0;}}   /* touch: no hover, so the picked scene shows its edit button */
 #paneVideo .vthumb:has(.vt-editbtn):hover .vt-dur{opacity:0;}   /* the edit button takes the duration's place; without it, keep the duration */
-#paneVideo .vt-editbtn:hover{background:var(--color-background-surface-subtle);}
+#paneVideo .vt-editbtn:hover{background:rgba(20,28,33,.85);}   /* same dark glass as the Edit button on the video */
 #paneVideo .v10-editic{width:32px;height:32px;border-radius:999px;border:1px solid var(--color-border-subtle);background:var(--color-background-surface-hover);color:var(--color-icon-default);display:grid;place-items:center;transition:opacity .15s,background .15s;}
 #paneVideo .v10-editic svg{width:16px;height:16px;}
 #paneVideo .v10-editic:hover{background:var(--color-background-surface-subtle);}
@@ -1330,10 +1330,10 @@
 .vt-wire.sm .vt-wire-copy b{font-size:clamp(6px,6cqw,9px);}
 #vp .vt-load,#paneVideo .vthumb .vt-load{container-type:size;}
 /* Edit on the big video: top right, shows on hover (always on touch screens) */
-#vp .vp-editbtn{position:absolute;top:12px;right:12px;z-index:7;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:0;border-radius:9999px;background:rgba(20,28,33,.72);color:#fff;font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background .15s;}
+#vp .vp-editbtn{position:absolute;top:12px;right:12px;z-index:7;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:1px solid rgba(255,255,255,.16);border-radius:9999px;background:rgba(20,28,33,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background .15s;}
 #vp .vp-editbtn svg{width:16px;height:16px;}
 #vp:hover .vp-editbtn,#vp .vp-editbtn:focus-visible{opacity:1;pointer-events:auto;}
-#vp .vp-editbtn:hover{background:rgba(20,28,33,.9);}
+#vp .vp-editbtn:hover{background:rgba(20,28,33,.85);}
 #vp .vp-editbtn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
 @media (hover:none){#vp .vp-editbtn{opacity:1;pointer-events:auto;}}
 /* Layout stage: the picture shows, softened, with the layout wireframe over it; the composed scene then sharpens in */
