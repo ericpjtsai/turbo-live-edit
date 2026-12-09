@@ -1734,10 +1734,15 @@
 .vv-banner{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 20px;box-sizing:border-box;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);background:#FFFBEF;position:relative;z-index:9;}
 .p-card:has(#paneVideo[hidden]) .vv-banner{display:none;}
 /* appear and disappear: the banner opens and closes smoothly while it fades */
-.vv-banner{max-height:120px;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1),min-height .35s cubic-bezier(.4,0,.2,1),padding .35s cubic-bezier(.4,0,.2,1),margin .35s cubic-bezier(.4,0,.2,1),opacity .25s ease,background-color .25s ease;}
-.vv-banner.vv-off{max-height:0;min-height:0;padding-top:0;padding-bottom:0;margin-top:0!important;opacity:0;pointer-events:none;}
+.vv-banner{max-height:120px;overflow:visible;transition:max-height .35s cubic-bezier(.4,0,.2,1),min-height .35s cubic-bezier(.4,0,.2,1),padding .35s cubic-bezier(.4,0,.2,1),margin .35s cubic-bezier(.4,0,.2,1),opacity .25s ease,background-color .25s ease;}
+.vv-banner.vv-off{overflow:hidden;max-height:0;min-height:0;padding-top:0;padding-bottom:0;margin-top:0!important;opacity:0;pointer-events:none;}
 @media (prefers-reduced-motion:reduce){.vv-banner{transition:none;}}
-.vv-banner .vv-msg{color:var(--color-text-body);}
+.vv-tipw{position:relative;display:flex;align-items:center;}
+.vv-banner .vv-info{width:16px;height:16px;cursor:help;border-radius:50%;}
+.vv-banner .vv-info svg{width:16px;height:16px;}
+.vv-info:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.vv-tip{position:absolute;z-index:40;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;text-align:left;white-space:normal;pointer-events:none;opacity:0;}
+.vv-tipw:hover .vv-tip,.vv-info:focus-visible + .vv-tip{opacity:1;}
 .vv-banner strong{font-weight:500;color:var(--color-text-heading);}
 .vv-banner.ready{background:#F3FAF5;}
 .vv-banner.busy{background:#F7F8F9;}
@@ -4847,8 +4852,10 @@ ${known || '(nothing yet)'}`;
     el.removeAttribute('aria-hidden');
     const tip = wait && st.k === 'draft' ? 'Click Generate to render this video once every scene is ready.' : st.tip;
     // The message sits on the banner (no tooltip). Redraw only when something changed, so nothing flickers while it generates.
-    const html = (st.k === 'busy' || st.k === 'ready' ? `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : VV_CHECK}</span>` : '')   // Draft has no icon
-      + `<span class="vv-bt">${st.label}${tip ? ` · <span class="vv-msg">${esc(tip)}</span>` : ''}</span>`
+    // A small info icon on the left holds what to do next in its tooltip (shows at once on hover or focus)
+    const html = (tip ? `<span class="vv-tipw"><button type="button" class="vv-bi vv-info" aria-label="${esc(tip)}">${INFO_IC}</button><span class="vv-tip" role="tooltip" aria-hidden="true">${esc(tip)}</span></span>`
+        : `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : VV_CHECK}</span>`)
+      + `<span class="vv-bt">${st.label}</span>`
       + `<span class="vv-bacts">${vvActHTML(v)}</span>`   // phones: the tab bar has no room, so the icons sit here
       + (st.gen ? `<button type="button" class="btn-sm vv-gen" data-genvideo ${wait ? `disabled title="${ready} of ${v.scenes.length} scenes ready"` : 'title="Adds animation, video footage and lip-sync"'}>${st.gen}</button>` : '');
     const cls = `vv-banner ${st.k}`;
