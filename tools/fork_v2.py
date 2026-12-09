@@ -131,7 +131,7 @@ rep("const noDownload = v.finalReady ? '' : 'Generate the video to download it';
     "const vvFile = (v.vids || []).find(x => x.file), noDownload = v.finalReady ? '' : vvFile ? `Generate this storyboard to download it. ${vvName(vvFile)} can be downloaded from the versions menu` : 'Generate the video to download it';")
 # At the project brief there is no storyboard yet: no banner either
 rep("    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); return; }",
-    "    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); const vb = document.querySelector('.vv-banner'); if (vb) vb.hidden = true; return; }")
+    "    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); return; }")
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -218,8 +218,8 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
         + tick(on)
         + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Name for Version ${x.n}"><span class="vv-sub">Enter to save · Esc to cancel</span>`
             : `<span class="vv-name" data-vvpick="${x.n}"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button></span><span class="vv-sub" aria-hidden="true">${esc(sub)}</span>`}</span>`
-        + `<span class="vv-acts"><button type="button" class="vv-ic" data-vvdl="${x.n}" aria-label="Download ${esc(vvName(x))}" title="${noFile || 'Download'}" ${noFile ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
-        + `<button type="button" class="vv-ic" data-vvexp="${x.n}" aria-label="Export ${esc(vvName(x))} to Vyond Studio" title="${noFile || (v.exporting ? 'Currently exporting video, try again later' : 'Export to Vyond Studio')}" ${noFile || v.exporting ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></span></div>`;
+        + `<span class="vv-acts"><button type="button" class="vv-ic" data-vvexp="${x.n}" aria-label="Export ${esc(vvName(x))} to Vyond Studio" title="${noFile || (v.exporting ? 'Currently exporting video, try again later' : 'Export to Vyond Studio')}" ${noFile || v.exporting ? 'aria-disabled="true"' : ''}>${VV_EXP}</button>`
+        + `<button type="button" class="vv-ic" data-vvdl="${x.n}" aria-label="Download ${esc(vvName(x))}" title="${noFile || 'Download'}" ${noFile ? 'aria-disabled="true"' : ''}>${VV_DL}</button></span></div>`;
     };
     return `<div class="vv"><button type="button" class="vv-btn${shown ? '' : ' draft'}" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Storyboard version: ${shown ? esc(vvName(shown)) : 'Draft'}. Show versions"><span class="vv-lbl">${shown ? esc(vvName(shown)) : 'Draft'}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>`
       + `<div class="vv-menu" role="menu" aria-label="Video versions" ${v.vvOpen ? '' : 'hidden'}>`
@@ -247,7 +247,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   };
   function vvBanner(v, ready = v?.scenes.length) {   // a function, so its timer can hang on it
     let el = document.querySelector('.vv-banner');
-    if (!el) { el = document.createElement('div'); el.className = 'vv-banner'; el.setAttribute('role', 'status'); document.getElementById('pScroll')?.before(el); }
+    if (!el) { el = document.createElement('div'); el.className = 'vv-banner vv-off'; el.setAttribute('role', 'status'); document.getElementById('pScroll')?.before(el); }
     const wait = ready !== v.scenes.length;
     // Shows once the first storyboard has been built (or for a video that already exists), then stays
     const building = v.scenes.some(sc => ['first', 'audio', 'layout'].includes(sc.state));
@@ -258,7 +258,8 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
       const key = st.x ? `${st.x.n}|${st.x.renderedAt}` : 'legacy';
       if (v.vvReadyKey !== key) { v.vvReadyKey = key; v.vvReadyUntil = Date.now() + 2000; clearTimeout(vvBanner.t); vvBanner.t = setTimeout(() => vvBanner(V()), 2000); }
       if (Date.now() >= v.vvReadyUntil) st = null;
-    } el.hidden = !st; if (!st) return;
+    } if (!st) { el.classList.add('vv-off'); el.setAttribute('aria-hidden', 'true'); return; }   // slides and fades away, keeping its last text
+    el.removeAttribute('aria-hidden');
     const tip = wait && st.k === 'draft' ? 'Click Generate to render this video once every scene is ready.' : st.tip;
     // The message sits on the banner (no tooltip). Redraw only when something changed, so nothing flickers while it generates.
     const html = (st.k === 'busy' || st.k === 'ready' ? `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : VV_CHECK}</span>` : '')   // Draft has no icon
@@ -355,11 +356,14 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   // ── Script editor (scene card): words you can select""")
 s=s.replace("</style></head>", """/* Status banner under the tabs: Draft (light amber), generating, ready (light green); Generate video sits on it */
 .vv-banner{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 20px;box-sizing:border-box;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);background:#FFFBEF;position:relative;z-index:9;}
-.vv-banner[hidden],.p-card:has(#paneVideo[hidden]) .vv-banner{display:none;}
+.p-card:has(#paneVideo[hidden]) .vv-banner{display:none;}
+/* appear and disappear: the banner opens and closes smoothly while it fades */
+.vv-banner{max-height:120px;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1),min-height .35s cubic-bezier(.4,0,.2,1),padding .35s cubic-bezier(.4,0,.2,1),margin .35s cubic-bezier(.4,0,.2,1),opacity .25s ease,background-color .25s ease;}
+.vv-banner.vv-off{max-height:0;min-height:0;padding-top:0;padding-bottom:0;margin-top:0!important;opacity:0;pointer-events:none;}
+@media (prefers-reduced-motion:reduce){.vv-banner{transition:none;}}
 .vv-banner .vv-msg{color:var(--color-text-body);}
 .vv-banner strong{font-weight:500;color:var(--color-text-heading);}
-.vv-banner.ready{background:#F3FAF5;animation:vvout .3s ease 1.7s forwards;}
-@keyframes vvout{to{opacity:0;}}
+.vv-banner.ready{background:#F3FAF5;}
 .vv-banner.busy{background:#F7F8F9;}
 .vv-bi{flex:none;width:20px;height:20px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--color-icon-default);}
 .vv-banner.ready .vv-bi{color:#1E7B43;}
