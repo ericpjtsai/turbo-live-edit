@@ -18,10 +18,18 @@ The versions menu is the pill next to the **Storyboard** tab. It replaces the Dr
 6. **Download and export need the version's rendered file.**
    - By default only the latest render keeps its file (`keepsOldFiles: false`).
    - To download or export an older version, generate it again first. It keeps its number (rule 2).
-7. **Rename** with the pencil on a row, or in the chat.
+   - **Download** and **Export to Studio** sit with **Generate video** at the top right and work on the version on screen. Without a file they stay visible but turned off, and their tooltip and the banner say why.
+   - When the version on screen has its file, Generate video is hidden and Download becomes the main button.
+7. **The status banner** sits under the tabs and says what's on screen and what to do next:
+   - Draft (amber): "Draft · Generate the video to download it or export it to Vyond Studio."
+   - Edited from a version (amber): "Draft · edited from Version 2. Generate the video to download or export these changes." **Discard changes** goes back to Version 2 and drops the Draft.
+   - Generating (grey): "Generating the video. Download and export turn on when it's ready."
+   - Ready (green): "Version 2 is ready to download or export to Vyond Studio."
+   - An older version without its file (amber): "Only the latest version keeps its video. Generate Version 1 again to download or export it."
+8. **Rename** with the pencil on a row, or in the chat.
    - Names are free text. Clearing a name shows "Version N" again.
    - The number always stays visible under the name.
-8. **Time labels** in the menu show when each version was generated. The row's tooltip has the full date and time.
+9. **Time labels** in the menu show when each version was generated. The row's tooltip has the full date and time.
    - Just now
    - 12 min ago
    - Today, 11:09 AM
@@ -29,7 +37,7 @@ The versions menu is the pill next to the **Storyboard** tab. It replaces the Dr
    - Monday, 9:15 AM (within the last week)
    - Dec 2, 11:09 AM (this year)
    - Dec 2, 2025 (older)
-9. **Chat** understands:
+10. **Chat** understands:
    - "go back to version 1"
    - "switch to Sent to legal"
    - "back to the draft"
