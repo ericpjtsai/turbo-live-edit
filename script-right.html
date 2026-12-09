@@ -1730,34 +1730,41 @@
 #paneVideo .cm-play:hover{background:var(--color-background-surface-hover);}
 #paneVideo .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
 #paneVideo .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-/* Status banner under the tabs: Draft (amber), generating, ready (green) */
-.vv-banner{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 20px;box-sizing:border-box;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-body);background:#FFF5D6;position:relative;z-index:1;text-align:left;}
+/* Status banner under the tabs: Draft (light amber), generating, ready (light green); Generate video sits on it */
+.vv-banner{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;box-sizing:border-box;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-body);background:#FFFBEF;position:relative;z-index:9;}
 .vv-banner[hidden],.p-card:has(#paneVideo[hidden]) .vv-banner{display:none;}
-.vv-banner strong{font-weight:600;color:var(--color-text-heading);}
-.vv-banner.ready{background:#E8F5EC;}
-.vv-banner.busy{background:var(--color-background-surface-subtle,#F3F5F6);}
-.vv-bi{flex:none;width:16px;height:16px;display:grid;place-items:center;color:#9A6B00;}
+.vv-banner strong{font-weight:500;color:var(--color-text-heading);}
+.vv-banner.ready{background:#F3FAF5;}
+.vv-banner.busy{background:#F7F8F9;}
+.vv-bi{flex:none;width:16px;height:16px;padding:0;border:0;background:none;display:grid;place-items:center;color:#B07D00;}
 .vv-banner.ready .vv-bi{color:#1E7B43;}
-.vv-banner.busy .vv-bi{color:var(--color-icon-default);}
+.vv-banner.busy .vv-bi,.vv-banner.stale .vv-bi{color:var(--color-icon-default);}
 .vv-bi svg{width:16px;height:16px;}
+.vv-info{cursor:help;border-radius:50%;}
+.vv-info:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.vv-tipw{position:relative;display:flex;}
+.vv-tip{position:absolute;z-index:40;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:6px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);text-align:left;pointer-events:none;opacity:0;transition:opacity .12s;}
+.vv-tipw:hover .vv-tip,.vv-info:focus-visible + .vv-tip{opacity:1;}
 .vv-spin{width:12px;height:12px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vvspin .8s linear infinite;}
 @keyframes vvspin{to{transform:rotate(360deg);}}
 .vv-bt{min-width:0;}
-.vv-blink{flex:none;margin-left:4px;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--color-text-heading);text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
+.vv-blink{flex:none;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--color-text-heading);text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
 .vv-blink:hover{color:var(--color-brand-hover);}
 .vv-blink:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;border-radius:2px;}
-/* Download and Export to Studio, next to Generate video */
-.p-tabact .vv-act{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--color-border-default,#C2CBD0);border-radius:4px;background:var(--color-background-surface,#fff);font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);white-space:nowrap;cursor:pointer;box-sizing:border-box;}
-.p-tabact .vv-act svg{flex:none;width:16px;height:16px;}
-.p-tabact .vv-act:hover{background:var(--color-background-surface-hover);}
-.p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);border-color:var(--color-border-subtle);background:transparent;cursor:not-allowed;}
-.p-tabact .vv-act.main{order:2;border-color:var(--color-brand);background:var(--color-brand);color:#fff;}
-.p-tabact .vv-act.main:hover{background:var(--color-brand-hover);border-color:var(--color-brand-hover);}
-.p-tabact .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-.p-tabact [data-genvideo]{order:3;}
-.p-tabact.vv-ready [data-genvideo]{display:none;}   /* up to date: Download takes its place */
-@media (max-width:1279px){.p-tabact .vv-act{width:32px;padding:0;}.p-tabact .vv-act .vv-al{display:none;}.p-tabact .vv-act.main{width:auto;padding:0 12px;}.p-tabact .vv-act.main .vv-al{display:inline;}}
-@media (max-width:900px){.p-tabs > .p-tabact .vv-act{height:40px;width:40px;}.p-tabs > .p-tabact .vv-act.main{flex:1;width:auto;}}
+.vv-banner .vv-gen{flex:none;height:28px;margin-left:8px;padding:0 12px;}
+.vv-banner .vv-gen:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.p-tab .p-draft{display:none!important;}   /* the banner says Draft */
+/* Download and Export to Studio: icon buttons at the right end of the tab bar */
+.p-tabs > .p-tabact{margin-left:auto;gap:4px;}
+.vv-bacts{display:none;}
+.vv-bacts .vv-act,.p-tabact .vv-act{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
+.vv-bacts .vv-act svg,.p-tabact .vv-act svg{width:20px;height:20px;}
+.vv-bacts .vv-act:hover,.p-tabact .vv-act:hover{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
+.vv-bacts .vv-act[aria-disabled="true"],.p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);background:transparent;cursor:not-allowed;}
+.vv-bacts .vv-act:focus-visible,.p-tabact .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.p-card > .p-tabs{z-index:10;}
+@media (max-width:640px){.p-tabs > .p-tabact{display:none;}.vv-banner{justify-content:flex-start;padding:6px 8px 6px 16px;}.vv-bacts{display:flex;gap:0;margin-left:auto;order:9;}.vv-banner .vv-gen{margin-left:auto;}.vv-banner .vv-gen ~ .vv-bacts,.vv-banner:has(.vv-gen) .vv-bacts{margin-left:0;}}   /* above the banner: its underline and the versions menu stay on top */
+@media (max-width:900px){.p-tabs:has(> .p-tabact){flex-wrap:nowrap;}.p-tabs > .p-tabact{order:0;flex-basis:auto;margin:-6px 0 0 auto;align-self:flex-start;}}
 /* Versions menu */
 .p-tabact{display:flex;align-items:center;gap:8px;}
 /* Versions pill: same type as the Draft label (caption, medium), next to the Storyboard tab */
@@ -4710,7 +4717,7 @@ ${known || '(nothing yet)'}`;
     pTabs.appendChild(act);
     const waiting = count !== v.scenes.length;
     const upToDate = !v.finalizing && v.genSig != null && v.genSig === genSig(v);
-    vvTab(v); act.innerHTML = `<button type="button" class="btn-sm" data-genvideo ${waiting || v.finalizing || upToDate ? 'disabled' : ''} title="${v.finalizing ? 'Generating the final video' : waiting ? `${count} of ${v.scenes.length} scenes ready` : upToDate ? 'Video is up to date. Edit a scene to generate again' : 'Adds animation, video footage and lip-sync'}">${v.finalizing ? 'Generating…' : 'Generate video'}</button>` + vvActs(v, act); vvBanner(v);
+    vvTab(v); act.innerHTML = `<button type="button" class="btn-sm" data-genvideo ${waiting || v.finalizing || upToDate ? 'disabled' : ''} title="${v.finalizing ? 'Generating the final video' : waiting ? `${count} of ${v.scenes.length} scenes ready` : upToDate ? 'Video is up to date. Edit a scene to generate again' : 'Adds animation, video footage and lip-sync'}">${v.finalizing ? 'Generating…' : 'Generate video'}</button>`; act.innerHTML = vvActs(v, act); vvBanner(v, count);   /* Generate video lives on the banner now */
   };
 
   // ── Video versions: a versions menu left of Generate video ──
@@ -4815,32 +4822,36 @@ ${known || '(nothing yet)'}`;
   const VV_INFO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5M8 5.1v.1"/></svg>';
   const vvState = (v) => {   // draft · busy · ready · stale (a version whose file was replaced)
     if (!v || S?.demoBrief) return null;
-    if (v.finalizing) return { k: 'busy', msg: 'Generating the video. Download and export turn on when it’s ready.' };
+    if (v.finalizing) return { k: 'busy', label: 'Generating the video…' };
     const shown = vvShown(v), base = v.vvBase && (v.vids || []).find(x => x.n === v.vvBase);
-    if (shown && shown.file) return { k: 'ready', x: shown, msg: `<strong>${esc(vvName(shown))}</strong> is ready to download or export to Vyond Studio.` };
-    if (shown) return { k: 'stale', x: shown, msg: `Only the latest version keeps its video. Generate <strong>${esc(vvName(shown))}</strong> again to download or export it.` };
-    if (v.finalReady && v.legacy) return { k: 'ready', msg: 'Your video is ready to download.' };
-    const wait = v.scenes.filter(s => s.state === 'idle').length !== v.scenes.length;
-    if (base) return { k: 'draft', base, msg: `<strong>Draft</strong> · edited from ${esc(vvName(base))}. Generate the video to download or export these changes.` };
-    return { k: 'draft', msg: wait ? '<strong>Draft</strong> · building your storyboard. Generate the video when it’s done to download or export it.' : '<strong>Draft</strong> · Generate the video to download it or export it to Vyond Studio.' };
+    if (shown && shown.file) return { k: 'ready', x: shown, label: `<strong>${esc(vvName(shown))}</strong> is ready to download or export.` };
+    if (shown) return { k: 'stale', x: shown, label: `<strong>${esc(vvName(shown))}</strong>`, tip: 'Only the latest version keeps its video. Generate it again to download or export it.', gen: 'Generate again' };
+    if (v.finalReady && v.legacy) return { k: 'ready', label: 'Your video is ready to download.' };
+    if (base) return { k: 'draft', base, label: `<strong>Draft</strong> · edited from ${esc(vvName(base))}`, tip: `Generate the video to download or export these changes. Discard changes goes back to ${vvName(base)}.`, gen: 'Generate video' };
+    return { k: 'draft', label: '<strong>Draft</strong>', tip: 'Generate the video to download it or export it to Vyond Studio.', gen: 'Generate video' };
   };
-  const vvBanner = (v) => {
+  const vvBanner = (v, ready = v?.scenes.length) => {
     let el = document.querySelector('.vv-banner');
     if (!el) { el = document.createElement('div'); el.className = 'vv-banner'; el.setAttribute('role', 'status'); document.getElementById('pScroll')?.before(el); }
     const st = vvState(v); el.hidden = !st; if (!st) return;
+    const wait = ready !== v.scenes.length, tip = wait && st.k === 'draft' ? 'Your storyboard is still building. Generate the video when every scene is ready to download or export it.' : st.tip;
     el.className = `vv-banner ${st.k}`;
-    el.innerHTML = `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : st.k === 'ready' ? VV_CHECK : VV_INFO}</span><span class="vv-bt">${st.msg}</span>`
-      + (st.base ? `<button type="button" class="vv-blink" data-vvdiscard>Discard changes</button>` : '');
+    el.innerHTML = (tip ? `<span class="vv-tipw"><button type="button" class="vv-bi vv-info" aria-label="About this status" aria-describedby="vvTip">${VV_INFO}</button><span class="vv-tip" id="vvTip" role="tooltip">${esc(tip)}</span></span>`
+        : `<span class="vv-bi" aria-hidden="true">${st.k === 'busy' ? '<i class="vv-spin"></i>' : VV_CHECK}</span>`)
+      + `<span class="vv-bt">${st.label}</span>`
+      + (st.base ? `<button type="button" class="vv-blink" data-vvdiscard>Discard changes</button>` : '')
+      + `<span class="vv-bacts">${vvActHTML(v)}</span>`   // phones: the tab bar has no room, so the icons sit here
+      + (st.gen ? `<button type="button" class="btn-sm vv-gen" data-genvideo ${wait ? `disabled title="${ready} of ${v.scenes.length} scenes ready"` : 'title="Adds animation, video footage and lip-sync"'}>${st.gen}</button>` : '');
   };
-  // Download and Export to Studio sit with Generate video. They work on the version on screen once it has a file;
-  // until then they stay visible, turned off, with the reason in the banner and their tooltip.
-  const vvActs = (v, act) => {
+  // Download and Export to Studio: icons at the right end of the tab bar. They work on the version on screen once it
+  // has a file; until then they're turned off, and the banner and their tooltip say why.
+  const vvActs = (v, act) => { act.classList.toggle('vv-ready', vvState(v)?.k === 'ready'); return vvActHTML(v); };
+  const vvActHTML = (v) => {
     const st = vvState(v), ready = st?.k === 'ready';
-    act.classList.toggle('vv-ready', ready);   // nothing to generate: Download becomes the main button
-    const why = v.finalizing ? 'Generating the video' : st?.k === 'stale' ? `Generate ${vvName(st.x)} again first` : 'Generate the video first';
-    const noExp = !ready ? why : v.exporting ? 'Currently exporting video, try again later' : '';
-    return `<button type="button" class="vv-act" data-vvexpnow ${noExp ? `aria-disabled="true" title="${esc(noExp)} to export it"` : 'title="Export to Vyond Studio"'}>${VV_EXP}<span class="vv-al">Export to Studio</span></button>`
-      + `<button type="button" class="vv-act${ready ? ' main' : ''}" data-vvdlnow ${ready ? 'title="Download"' : `aria-disabled="true" title="${esc(why)} to download it"`}>${VV_DL}<span class="vv-al">Download</span></button>`;
+    const why = v.finalizing ? 'The video is still generating' : st?.k === 'stale' ? `Generate ${vvName(st.x)} again` : 'Generate the video';
+    const noExp = !ready ? `${why} to export it` : v.exporting ? 'Currently exporting video, try again later' : '';
+    return `<button type="button" class="vv-act" data-vvexpnow aria-label="Export to Vyond Studio" title="${esc(noExp || 'Export to Vyond Studio')}" ${noExp ? 'aria-disabled="true"' : ''}>${VV_EXP}</button>`
+      + `<button type="button" class="vv-act" data-vvdlnow aria-label="Download" title="${ready ? 'Download' : esc(why + ' to download it')}" ${ready ? '' : 'aria-disabled="true"'}>${VV_DL}</button>`;
   };
   document.addEventListener('click', (e) => {
     const v = V(); if (!v) return;
@@ -4857,6 +4868,7 @@ ${known || '(nothing yet)'}`;
       if (st.x) vvExport(v, st.x); else if (v.legacy) offerRegenerate(); else exportVideo();
       return;
     }
+    if (t.closest('.vv-banner [data-genvideo]')) { generateVideo(); return; }
     if (t.closest('[data-vvdiscard]')) {
       const base = v.vvBase && (v.vids || []).find(x => x.n === v.vvBase); if (!base || vvShown(v)) return;
       vvPick(v, base.n); v.vvDraft = null; renderThumbs(); toast(`Changes discarded. Back to ${vvName(base)}`);

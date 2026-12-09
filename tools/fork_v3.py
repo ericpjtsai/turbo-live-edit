@@ -43,8 +43,9 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .v3-bar .p-tabact{margin:0;align-self:center;}   /* right after the Storyboard tab */
 .v3-bar .p-tabact .btn-sm{height:40px;padding:0 20px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
 .v3-bar .p-tabact .btn-sm:disabled{display:none;}   /* only shows when it can be used; the versions menu stays */
-.v3-bar .p-tabact .vv-act{height:40px;padding:0 16px;border-radius:8px;}
-@media (max-width:1279px){.v3-bar .p-tabact .vv-act{width:40px;padding:0;}.v3-bar .p-tabact .vv-act.main{width:auto;padding:0 16px;}}
+.project .v3-bar{position:relative;z-index:10;}   /* the versions menu opens over the banner */
+.v3-bar #pTabs > .p-tabact{margin-left:auto;}   /* Download and Export at the right end; Generate video is on the banner */
+.v3-bar .p-tabact .vv-act{width:36px;height:36px;border-radius:8px;}
 .project .p-card > .vv-banner{margin:4px var(--v3-gap) 0;border-radius:8px;}   /* under the bar, as wide as the player */
 .v3-bar #pTabs > .vv-tab{justify-content:center;}   /* centred on the tab label, like the Draft pill */
 .v3-bar #pTabs > .vv-tab::after{position:absolute;left:0;right:0;bottom:0;margin:0;border-bottom-width:2px;}
