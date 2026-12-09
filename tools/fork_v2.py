@@ -56,20 +56,6 @@ rep("    if (!still && (seek || v.scriptSync!==false || scroll)) syncScriptRow()
 # "Characters and music" tab (replaces the Music tab): who speaks, each with a voice preview, then the background track
 rep('aria-label="Script and music"', 'aria-label="Script, characters and music"')
 rep('data-cardtab="music" aria-selected="${tab===\'music\'}">Music</button>', 'data-cardtab="music" aria-selected="${tab===\'music\'}">Characters and music</button>')
-# The storyboard download sits inside the Script tab (it downloads the script), not at the far end of the row
-_i=s.index('<button type="button" ${tab===\'script\'?\'\':\'hidden\'} class="v10-dl has-tip" data-boardexport'); _j=s.index('</button>',_i)+len('</button>')
-_dl=s[_i:_j]; s=s[:_i]+s[_j:]
-rep('<button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab===\'script\'}">Script</button>',
-    '<span class="v10-tabgrp${tab===\'script\'?\' on\':\'\'}" role="presentation"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab===\'script\'}">Script</button>'+_dl.replace('class="v10-dl has-tip"','class="v10-dl has-tip" tabindex="${tab===\'script\'?0:-1}"')+'</span>')
-s=s.replace("</style></head>", """/* Script tab with its download inside: one pill when selected */
-#paneVideo #vCard .v10-tabgrp{display:inline-flex;align-items:center;border-radius:4px;transition:background-color .18s ease;}
-#paneVideo #vCard .v10-tabgrp.on{background:var(--color-background-surface-subtle);}
-#paneVideo #vCard .v10-tabgrp.on .v10-tab{background:transparent;padding-right:4px;}
-#paneVideo #vCard .v10-tabgrp .v10-dl{width:24px;height:24px;margin:0 2px 0 0;color:var(--color-icon-default);}
-#paneVideo #vCard .v10-tabgrp .v10-dl:hover{background:var(--color-background-surface);color:var(--color-text-heading);}
-#paneVideo #vCard .v10-tabgrp .v10-dl[hidden]{display:none;}
-</style></head>""")
-
 rep('id="vMusic" role="tabpanel" aria-label="Background music"', 'id="vMusic" role="tabpanel" aria-label="Characters and music"')
 rep("""    const u = new SpeechSynthesisUtterance(`Hi, I'm ${name.split(' ')[0]}. I'll be your ${role.toLowerCase()} for ${S.title}.`);""",
     """    const u = new SpeechSynthesisUtterance(/^(Presenter|Narrator)$/.test(name) ? `Hi, I'll be your ${name.toLowerCase()} for ${S.title}.` : `Hi, I'm ${name.split(' ')[0]}. I'll be your ${role.toLowerCase()} for ${S.title}.`);""")
