@@ -1,5 +1,5 @@
 # Version 2: builds script-right.html (script panel on the right of the player) from index.html.
-#   python3 tools/fork_v2.py && python3 tools/fork_v3.py      (run both after every change to index.html)
+#   python3 tools/fork_v2.py && python3 tools/fork_v3.py && python3 tools/fork_v4.py      (run all three after every change to index.html)
 import os
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src=os.path.join(root,'index.html'); dst=os.path.join(root,'script-right.html')

@@ -22,8 +22,9 @@ jobs:
         run: |
           python3 tools/fork_v2.py
           python3 tools/fork_v3.py
-          if ! git diff --quiet -- script-right.html version-3.html; then
-            echo "::error::script-right.html or version-3.html does not match index.html. Don't edit them by hand: run 'python3 tools/fork_v2.py && python3 tools/fork_v3.py' and commit the result."
+          python3 tools/fork_v4.py
+          if ! git diff --quiet -- script-right.html version-3.html version-4.html; then
+            echo "::error::script-right.html, version-3.html or version-4.html does not match index.html. Don't edit them by hand: run 'python3 tools/fork_v2.py && python3 tools/fork_v3.py && python3 tools/fork_v4.py' and commit the result."
             exit 1
           fi
 
