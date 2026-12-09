@@ -4905,15 +4905,16 @@ ${known || '(nothing yet)'}`;
     if(th && rail) centerThumb(i);
     if (!still && (seek || v.scriptSync!==false || scroll)) syncScriptRow(); if(scroll) flashCard();
   };
-  // Keyboard: once a scene (player, thumbnail or script row) is picked, ↑/↓ move to the previous/next scene
+  // Keyboard: once a scene (player, thumbnail or script row) is picked, ↑/↓ and ←/→ move to the previous/next scene
+  // (←/→ also work in browsers that don't focus a clicked thumbnail, such as Safari)
   let sceneKeys = false;
   document.addEventListener('pointerdown', (e) => { sceneKeys = !!e.target.closest?.('#paneVideo #vp, #paneVideo .vthumbs, #paneVideo #v10ScriptList'); }, true);
   document.addEventListener('focusin', (e) => { if (e.target.closest?.('#paneVideo #vp, #paneVideo .vthumbs, #paneVideo #v10ScriptList')) sceneKeys = true; });
   document.addEventListener('keydown', (e) => {
-    if (!['ArrowUp', 'ArrowDown'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !sceneKeys) return;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !sceneKeys) return;
     const v = V(), el = e.target; if (!v || paneVideo.hidden || v.finalizing) return;
     if (el.closest?.('input, textarea, select, [contenteditable="true"], [role="menu"], .vp-mix-panel')) return;
-    const i = Math.max(0, Math.min(v.scenes.length - 1, v.sel + (e.key === 'ArrowDown' ? 1 : -1)));
+    const i = Math.max(0, Math.min(v.scenes.length - 1, v.sel + (['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1)));
     e.preventDefault(); if (i === v.sel) return;
     setPlaying(false); v.solo = null; selectScene(i); renderPlayer();
   });
