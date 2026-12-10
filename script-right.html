@@ -1755,9 +1755,15 @@
 /* Player tag: Preview until the video is generated; the tooltip says what the final video adds */
 #paneVideo .v5-asset-notice{display:none;}
 #paneVideo .vv-prev{position:absolute;top:16px;right:12px;z-index:8;}
-#vp:has(.vv-prev) .vp-editbtn{right:96px;}   /* Edit scene sits left of the Preview tag */
-#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border:0;border-radius:6px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;cursor:help;box-shadow:var(--shadow-4);}
+#vp:has(.vv-prev) .vp-editbtn{right:calc(var(--vvtag, 0px) + 20px);}   /* Edit scene sits left of the Preview tag */
+#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border:0;border-radius:6px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}
+#paneVideo .vv-prev-sep{width:1px;height:12px;margin:0 2px;background:var(--color-border-subtle);}
+#paneVideo .vv-prev-v{font-weight:400;color:var(--color-text-body);}
+#paneVideo .vv-prev-b{cursor:pointer;}
+#paneVideo .vv-prev-b:hover{background:var(--color-background-surface-hover);}
+#paneVideo .vv-prev-b[aria-expanded="true"] + .vv-prev-tip{opacity:0!important;}
 #paneVideo .vv-prev-b svg{width:14px;height:14px;color:var(--color-icon-default);}
+#paneVideo .vv-prev-b svg.vv-caret{width:12px;height:12px;margin-left:2px;}
 #paneVideo .vv-prev-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 #paneVideo .vv-prev-tip{position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
 #paneVideo .vv-prev:hover .vv-prev-tip,#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}
@@ -1803,8 +1809,9 @@
 .vv-beta{margin-left:auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;}
 /* Version history menu, under the clock */
 .p-tabact .vv{position:relative;display:flex;}
-.p-tabact .vv-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;width:320px;max-height:min(420px,60vh);overflow:auto;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);box-sizing:border-box;}
-.p-tabact .vv-menu[hidden]{display:none;}
+.vv-pm{position:fixed;z-index:60;}
+.vv-pm .vv-menu{position:relative;z-index:30;width:320px;max-height:min(420px,60vh);overflow:auto;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);box-sizing:border-box;}
+.vv-pm .vv-menu[hidden]{display:none;}
 .vv-menu .vv-mhd{padding:8px 8px 4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;color:var(--color-text-subtle);}
 .vv-menu .vv-row{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 4px 8px 8px;border-radius:4px;box-sizing:border-box;}
 .vv-menu .vv-row:hover,.vv-menu .vv-row:focus-within{background:var(--color-background-surface-hover);}
@@ -1844,7 +1851,7 @@
   .p-tabs > .p-tabact .btn-sm{width:100%;height:40px;}
   .p-tabact .vv-dlbtn{justify-content:center;}
   .p-tabact .vv-act{width:40px;height:40px;}
-  .p-tabact .vv-menu{left:0;right:auto;width:min(320px,calc(100vw - 24px));}}
+  .vv-pm .vv-menu{width:min(320px,calc(100vw - 24px));}}
 /* Storyboard tab: the static storyboard, laid out like the project brief */
 #paneBoard{gap:24px;}
 @media (max-width:640px){.vv-act.vv-view[data-tip]::after{right:auto;left:0;}}
@@ -4723,12 +4730,12 @@ ${known || '(nothing yet)'}`;
       const kind=sc.kind||'clip';
       const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene">${sc.state==='layout'?rawHTML(sc,kind):''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
-      const notice = !early && vvState(v)?.k === 'preview' ? vvPreviewTip(pendingSceneLabel(v, sc)) : '';
+      const notice = vvTag(v, early ? '' : pendingSceneLabel(v, sc));
       const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load soft" style="animation-delay:-${rv.age}ms` : rv && rv.from === 'lay' ? `vp-media vt-reveal lay" style="animation-delay:-${rv.age}ms` : '';
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="vv-prev-b" aria-describedby="vvpt${i}">${INFO_IC}<span>Preview</span></button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice)}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Preview, ${esc(notice.name)}. Version history" aria-describedby="vvpt${i}">${INFO_IC}<span>Preview</span><span class="vv-prev-sep" aria-hidden="true"></span><span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
@@ -4888,6 +4895,7 @@ ${known || '(nothing yet)'}`;
   const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';   // from the design's icon set
   const VV_DL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M21.75 21.75C21.75 22.1642 21.4142 22.5 21 22.5L3 22.5C2.58579 22.5 2.25 22.1642 2.25 21.75C2.25 21.3358 2.58579 21 3 21L21 21C21.4142 21 21.75 21.3358 21.75 21.75ZM12.5426 18.2637C12.2645 18.4954 11.8605 18.4954 11.5824 18.2637L6.70736 14.2012C6.38916 13.936 6.34616 13.4631 6.61133 13.1449C6.87651 12.8267 7.34943 12.7837 7.66764 13.0488L11.3125 16.0862L11.3125 2.25C11.3125 1.83579 11.6483 1.5 12.0625 1.5C12.4767 1.5 12.8125 1.83579 12.8125 2.25L12.8125 16.0862L16.4574 13.0488C16.7756 12.7837 17.2485 12.8267 17.5137 13.1449C17.7788 13.4631 17.7358 13.936 17.4176 14.2012L12.5426 18.2637Z"/></svg>';   // from the design's icon set
   const VV_EXP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5498 13.633C7.5498 13.2188 7.88559 12.883 8.2998 12.883H13.8839L12.4595 11.4644C12.166 11.1721 12.1651 10.6972 12.4574 10.4038C12.7497 10.1103 13.2245 10.1093 13.518 10.4016L16.2291 13.1016C16.3704 13.2423 16.4498 13.4336 16.4498 13.633C16.4498 13.8324 16.3704 14.0237 16.2291 14.1644L13.518 16.8644C13.2245 17.1567 12.7497 17.1557 12.4574 16.8623C12.1651 16.5688 12.166 16.0939 12.4595 15.8016L13.8839 14.383H8.2998C7.88559 14.383 7.5498 14.0472 7.5498 13.633Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4 4.25C3.58579 4.25 3.25 4.58579 3.25 5V19C3.25 19.4142 3.58579 19.75 4 19.75H20C20.4142 19.75 20.75 19.4142 20.75 19V7.83333C20.75 7.41912 20.4142 7.08333 20 7.08333H11.8502C11.1 7.08333 10.3992 6.7095 9.98144 6.08648L8.97275 4.58229C8.83348 4.37461 8.59988 4.25 8.34984 4.25H4ZM1.75 5C1.75 3.75736 2.75736 2.75 4 2.75H8.34984C9.09997 2.75 9.80077 3.12384 10.2186 3.74686L11.2273 5.25105C11.3665 5.45872 11.6001 5.58333 11.8502 5.58333H20C21.2426 5.58333 22.25 6.59069 22.25 7.83333V19C22.25 20.2426 21.2426 21.25 20 21.25H4C2.75736 21.25 1.75 20.2426 1.75 19V5Z"/></svg>';   // Transferred File (Transferred Folder), from the design: Export to Vyond Studio
+  const VV_CARET = '<svg class="vv-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   const VV_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 12a8.25 8.25 0 1 0 2.42-5.83"/><path d="M3.75 3.75v3.6h3.6"/><path d="M12 7.5V12l3 2"/></svg>';   // version history
   const VV_RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
   const VV_BOARD = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 2.75C2.75736 2.75 1.75 3.75736 1.75 5V19C1.75 20.2426 2.75736 21.25 4 21.25H20C21.2426 21.25 22.25 20.2426 22.25 19V5C22.25 3.75736 21.2426 2.75 20 2.75H4ZM6.5 4.25H4C3.58579 4.25 3.25 4.58579 3.25 5V7.53125H6.5V4.25ZM3.25 9.03125V13.9062H6.5V9.03125H3.25ZM3.25 15.4062V19C3.25 19.4142 3.58579 19.75 4 19.75H6.5V15.4062H3.25ZM8 19.75H20C20.4142 19.75 20.75 19.4142 20.75 19V15.4062H8V19.75ZM20.75 13.9062V9.03125H8V13.9062H20.75ZM20.75 7.53125V5C20.75 4.58579 20.4142 4.25 20 4.25H8V7.53125H20.75Z"/></svg>';   // storyboard view
@@ -4907,6 +4915,7 @@ ${known || '(nothing yet)'}`;
   };
   // ── Version history: the clock button left of the main button. The Current badge marks the storyboard you work on;
   // the tick marks what is on screen. Picking another version shows it read-only, with Restore.
+  const vvDraftName = (base) => base ? `V.${base} draft` : 'Draft';   // the same words as the player's tag
   const vvMenuHTML = (v) => {
     const vids = v.vids || [], cur = vvCurrent(v), onN = v.vvView || cur?.n || null;
     const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
@@ -4922,15 +4931,15 @@ ${known || '(nothing yet)'}`;
             : `<span class="vv-line"><span class="vv-name" data-vvpick="${x.n}"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span><span class="vv-sub" aria-hidden="true">${esc(sub)}</span>`}</span></div>`;
     };
     // The storyboard you work on, when it has changes that were never generated
-    const top = cur ? '' : `<div class="vv-row${v.vvView ? '' : ' on'}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="Preview, current, not generated yet"></button>${tick(!v.vvView)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Preview</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
+    const top = cur ? '' : `<div class="vv-row${v.vvView ? '' : ' on'}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="${vvDraftName(v.vvBase)}, current, not generated yet"></button>${tick(!v.vvView)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(v.vvBase)}</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
     // Drafts kept from earlier edits, newest first
-    const drafts = (v.vvDrafts || []).slice().reverse().map(d => `<div class="vv-row" title="Edited ${esc(vvFull(d.at))}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="false" data-vvpick="d${d.id}" aria-label="Draft, not generated, edited ${esc(vvTime(d.at))}"></button>${tick(false)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span></span></span><span class="vv-sub" aria-hidden="true">Not generated · edited ${esc(vvTime(d.at).replace(/^\w/, c => c.toLowerCase()))}</span></span></div>`).join('');
+    const drafts = (v.vvDrafts || []).slice().reverse().map(d => `<div class="vv-row" title="Edited ${esc(vvFull(d.at))}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="false" data-vvpick="d${d.id}" aria-label="${vvDraftName(d.base)}, not generated, edited ${esc(vvTime(d.at))}"></button>${tick(false)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(d.base)}</span></span></span><span class="vv-sub" aria-hidden="true">Not generated · edited ${esc(vvTime(d.at).replace(/^\w/, c => c.toLowerCase()))}</span></span></div>`).join('');
     return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${top}${drafts}${vids.slice().reverse().map(row).join('')}</div>`;
   };
   // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)
   const vvActHTML = (v, count) => {
     const st = vvState(v); if (!st) return '';
-    const hist = `<div class="vv"><button type="button" class="vv-act vv-hist" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Version history" data-tip="Version history">${VV_CLOCK}</button>${vvMenuHTML(v)}</div>`;   // shown from the first edit: the history starts with the current preview
+    // Version history opens from the player's tag (Preview | V.1 video ▾), not from this row
     // Download (a menu: the video, the script) and Export to Vyond Studio are two icon buttons, always there.
     // The video and the export work only on a generated video that is on screen; the script always downloads.
     const dl = (hasVideo) => {
@@ -4954,7 +4963,7 @@ ${known || '(nothing yet)'}`;
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
-    return view + hist + '<span class="vv-sep" aria-hidden="true"></span>' + main;   // storyboard view on the far left, a line after the version history
+    return view + main;   // storyboard view on the far left, a line after the version history
   };
   // One element for the buttons, kept even when the script panel redraws around it
   let vvActNode = null;
@@ -4969,9 +4978,30 @@ ${known || '(nothing yet)'}`;
   const vvCardObs = new MutationObserver(vvPlaceActs);
   new MutationObserver(() => { const vc = document.getElementById('vCard'); if (vc && !vc._vvObs) { vc._vvObs = 1; vvCardObs.observe(vc, { childList: true }); } vvPlaceActs(); }).observe(paneVideo, { childList: true });
   addEventListener('resize', vvPlaceActs);
+  // Edit scene sits left of the player's tag, whose width follows the version name
+  const vvTagW = () => { const vp = document.getElementById('vp'); if (!vp) return; const w = Math.max(0, ...[...vp.querySelectorAll('.vv-prev')].map(e => e.offsetWidth)); const val = w + 'px'; if (vp.style.getPropertyValue('--vvtag') !== val) vp.style.setProperty('--vvtag', val); };
+  new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
+  // The version history menu: one node on the page, opened under the player's tag
+  const vvTagBtn = () => [...document.querySelectorAll('#vp .vv-prev-b')].find(b => b.offsetParent);
+  let vvMenuNode = null;
+  const vvPosMenu = () => {
+    const m = vvMenuNode, v = V(); if (!m || !v) return;
+    const b = v.vvOpen && vvTagBtn();
+    if (v.vvOpen && !b) { v.vvOpen = false; renderThumbs(); return; }
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    const mh = m.firstElementChild?.offsetHeight || 0, below = r.bottom + 6 + mh <= innerHeight - 8;   // opens upward when it doesn't fit below
+    m.style.top = (below ? r.bottom + 6 : Math.max(8, r.top - 6 - mh)) + 'px'; m.style.right = Math.max(12, innerWidth - r.right) + 'px';
+  };
+  addEventListener('resize', vvPosMenu); addEventListener('scroll', vvPosMenu, true);
+  const vvMenu = (v) => {
+    if (!vvMenuNode) { vvMenuNode = document.createElement('div'); vvMenuNode.className = 'vv vv-pm'; document.body.appendChild(vvMenuNode); }
+    const h = vvMenuHTML(v); if (vvMenuNode._h !== h) { vvMenuNode.innerHTML = h; vvMenuNode._h = h; }
+    if (v.vvOpen) requestAnimationFrame(vvPosMenu);
+  };
   const vvActs = (v, act, count) => {
     renderBoard();   // the storyboard tab follows edits
-    vvPlaceActs();
+    vvPlaceActs(); vvMenu(v);
     const h = vvActHTML(v, count);
     if (act._vvH !== h) { act.innerHTML = h; act._vvH = h; }   // redraw only on change, so a tooltip or an open menu doesn't flicker
     document.getElementById('paneVideo')?.classList.toggle('vv-viewing', !!v.vvView);
@@ -4984,6 +5014,16 @@ ${known || '(nothing yet)'}`;
     'Video footage not generated': 'Video footage will be added in the final video.',
     'Motion not generated': 'Motion will be added in the final video.',
   })[label] || 'Generate video to make the final video.';
+  // The tag also names what is on screen: Draft (never generated) · V.1 video (a generated version) · V.1 draft (edits made on Version 1).
+  // It stays up while scenes load, without fading in, so it doesn't blink.
+  const vvTag = (v, label) => {
+    const st = vvState(v); if (!st) return null;
+    const x = st.x;
+    if (x?.file || (st.k === 'view' && x)) return { name: `V.${x.n} video`, tip: x.file ? 'The generated video for this version.' : 'Generate this version again to download or export it.' };
+    if (st.k === 'ready') return { name: 'Video', tip: 'The generated video.' };
+    if (x) return { name: `V.${x.n} video`, tip: vvPreviewTip(label) };
+    return { name: vvDraftName(v.vvBase), tip: st.k === 'busy' ? 'Generating the final video.' : vvPreviewTip(label) };
+  };
   // ── Strip under the tabs while an older version is on screen (read-only): Back to current, or Restore it
   function vvBanner(v) {
     let el = document.querySelector('.vv-banner');
@@ -5042,7 +5082,7 @@ ${known || '(nothing yet)'}`;
   // While an older version is on screen, edits wait: the edit buttons hide, and a press on one points to Restore
   document.addEventListener('click', (e) => {
     const v = V(), t = e.target; if (!v) return;
-    if (t.closest?.('.vv-prev')) { e.stopPropagation(); return; }   // the Preview tag explains; it doesn't play or pause
+    if (t.closest?.('.vv-prev')) { e.stopPropagation(); vvDocClick(e); return; }   // the player's tag opens the version history; it doesn't play or pause
     if (v.vvView && t.closest?.('[data-genvideo]')) { const x = (v.vids || []).find(y => y.n === v.vvView); v.vvView = null; v.vvCur = null; if (x) v.vvBase = x.n; document.getElementById('paneVideo')?.classList.remove('vv-viewing'); return; }   // generating an older version restores it, then generates it again
     if (!v.vvView || !t.closest?.('[data-vpedit],[data-editthumb],[data-editscene],[data-v2edit],[data-unpin]')) return;
     e.preventDefault(); e.stopPropagation();
@@ -5075,7 +5115,7 @@ ${known || '(nothing yet)'}`;
     if (v.vvView) { const x = vids.find(y => y.n === v.vvView); return say(`<p>You’re viewing ${esc(vvName(x))}. Restore it to make changes, or go back to the current storyboard.</p>`); }
     return false;
   };
-  document.addEventListener('click', (e) => {
+  const vvDocClick = (e) => {
     const v = V(); if (!v) return;
     const t = e.target;
     if (t.closest('[data-vvdlbtn]')) { v.vvDlOpen = !v.vvDlOpen; v.vvOpen = false; renderThumbs(); if (v.vvDlOpen) document.querySelector('.vv-dlmenu [role="menuitem"]')?.focus(); return; }
@@ -5091,20 +5131,21 @@ ${known || '(nothing yet)'}`;
     if (t.closest('[data-vvback]')) { vvBack(v); return; }
     if (t.closest('[data-vvrestore]')) { vvRestore(v); return; }
     const btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');   // the pencil sits inside the name: rename, don't pick
-    if (btn) { v.vvOpen = !v.vvOpen; v.vvDlOpen = false; v.vvRenaming = null; renderThumbs(); if (v.vvOpen) document.querySelector('.vv-menu .vv-item')?.focus(); return; }
+    if (btn) { v.vvOpen = !v.vvOpen; v.vvDlOpen = false; v.vvRenaming = null; renderThumbs(); if (v.vvOpen) { vvPosMenu(); document.querySelector('.vv-menu .vv-item')?.focus(); } return; }
     if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); return; }
     const rn = t.closest('[data-vvrename]'); if (rn) { v.vvRenaming = +rn.dataset.vvrename; renderThumbs(); const inp = document.querySelector('.vv-ren'); inp?.focus(); inp?.select(); return; }
     let shut = false;
     if (v.vvOpen && !t.closest('.vv-menu')) { const ren = document.querySelector('.vv-ren'); if (ren) vvRenameSave(v, +ren.dataset.vvren, ren.value); v.vvOpen = false; shut = true; }
     if (v.vvDlOpen && !t.closest('.vv-dlmenu')) { v.vvDlOpen = false; shut = true; }
     if (shut) renderThumbs();
-  });
+  };
+  document.addEventListener('click', vvDocClick);
   document.addEventListener('keydown', (e) => {
     const v = V(); if (!v) return;
     const ren = e.target.closest?.('.vv-ren');
     if (ren && e.key === 'Enter') { e.preventDefault(); vvRenameSave(v, +ren.dataset.vvren, ren.value); document.querySelector(`[data-vvpick="${ren.dataset.vvren}"]`)?.focus(); return; }
     if (ren && e.key === 'Escape') { e.preventDefault(); v.vvRenaming = null; renderThumbs(); return; }
-    if (e.key === 'Escape' && v.vvOpen) { v.vvOpen = false; renderThumbs(); document.querySelector('[data-vvbtn]')?.focus(); return; }
+    if (e.key === 'Escape' && v.vvOpen) { v.vvOpen = false; renderThumbs(); vvTagBtn()?.focus(); return; }
     if (e.key === 'Escape' && v.vvDlOpen) { v.vvDlOpen = false; renderThumbs(); document.querySelector('[data-vvdlbtn]')?.focus(); }
   }, true);
   // ── Script editor (scene card): words you can select, pauses, emphasis, voice, timing, rewrites with a preview ──

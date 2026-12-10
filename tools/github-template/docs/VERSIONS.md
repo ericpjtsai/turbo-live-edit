@@ -10,14 +10,14 @@ There is no Draft or "official" state to learn. The main button at the right end
    - Generate on anything else makes the next number.
    - The same storyboard never gets two numbers, and every number is a different video.
 3. **Versions are kept forever.** They are never overwritten or deleted. Only the latest generated version keeps its file (`keepsOldFiles: false`): generating a new one removes the file of the one before.
-4. **Buttons on the Video tab, always there:** storyboard view, version history, **Download** (icon, a menu: **Download video**, **Download script**), **Export to Vyond Studio** (icon, Beta) and orange **Generate video**. On Project brief they are hidden.
+4. **Buttons on the Video tab, always there:** storyboard view (far left), **Download** (icon, a menu: **Download video**, **Download script**), **Export to Vyond Studio** (icon, Beta) and orange **Generate video**. On Project brief they are hidden.
    - Draft (not generated yet): Generate video works. It's off until every scene is ready (its tooltip says "3 of 5 scenes ready").
    - Generating: it says **Generating…** (off). The player shows the progress.
    - Download video and Export work only on a generated video that is on screen (otherwise greyed: "Generate the video first", or "The video is still generating"; Export is also off while another export runs). Download script always works; it replaces the download icon in the script panel.
    - Generated, and nothing changed since: Generate video is greyed out ("This video is already generated. Edit a scene to make a new version"), and Export's video items work.
    - Edit a scene after that, and Generate video works again: you're on the new version's preview. The latest video can still be downloaded or exported: open it from the version history, where Download and Export work. Once you generate the edits, its file is replaced.
-5. **The player's Preview tag.** Until the storyboard on screen is generated, a white **Preview** tag sits at the top right of the player, with Edit scene just to its left. Its info icon's tooltip says what the final video adds to the scene on screen, for example "Animation and lip-sync will be added in the final video." It replaces the Draft label and the "Animation & lip-sync not generated" notice. Generated videos have no tag.
-6. **Version history** is the clock button, with a thin line after it. It is there from the first storyboard: before any video it lists the current Preview ("Not generated yet").
+5. **The player's tag is also the version history.** At the top right of the player, a white tag reads **Preview | <what is on screen>**: **Draft** (nothing generated yet), **V.1 video** (a generated version) or **V.1 draft** (edits made on Version 1). It stays up while scenes load, with no fade-in. Hovering its info icon says what the final video adds to the scene on screen. Clicking it opens the version history under it (upward when there is no room). Edit scene sits just to its left.
+6. **Version history** rows use the same words: the storyboard you work on is **V.1 draft** (or **Draft**) with the Current badge, kept drafts are named after the version they came from, and every generated version follows.
    - Rows are newest first, with the time each was generated.
    - **Current** marks the storyboard you work on. When it has changes that were never generated, a **Preview** row ("Not generated yet") sits at the top.
    - A tick marks what's on screen.
