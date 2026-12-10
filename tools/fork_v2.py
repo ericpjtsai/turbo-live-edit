@@ -1164,6 +1164,40 @@ rep('</style></head>', """
 #pPending .pe-t { margin: 0; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
 </style></head>""")
 
+# ── Chat box hierarchy, Claude style: disclaimer above, a box with only the text (and chips) plus Send, tools in a row below ──
+rep("  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');",
+    "  { const wrap = pEditBox.parentElement, disc = wrap.querySelector('.p-disc'), up = $('#pUpload'), tools = document.createElement('div');\n"
+    "    if (disc) wrap.insertBefore(disc, pEditBox);\n"
+    "    tools.className = 'p-tools'; pEditBox.after(tools);\n"
+    "    if (up) { tools.appendChild(up); up.innerHTML = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M8 2.5v11M2.5 8h11\"/></svg>'; } }\n"
+    "  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');")
+rep('</style></head>', """
+/* Chat box hierarchy (Claude style): note above, text + Send in the box, tools below */
+.p-composer-wrap .p-disc { order: 0; text-align: center; padding: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+#pEditBox .p-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "txt send"; gap: 8px 12px; align-items: end; min-height: 0; padding: 10px 10px 10px 16px; }
+#pEditBox:not(.drafting) .p-composer { border: 1px solid var(--color-border-subtle); border-radius: 16px; background: var(--color-background-surface); box-shadow: var(--shadow-4); }
+#pEditBox:not(.drafting) .p-composer:focus-within { border-color: var(--color-border-hover); }
+#pEditBox .p-composer textarea { grid-area: txt; width: 100%; padding: 4px 0; }
+#pEditBox .p-composer .send-btn, #pEditBox .p-composer .p-submit { grid-area: send; }
+#pEditBox .p-composer .p-ctx { grid-area: ctx; }
+#pEditBox .p-composer .pd-head, #pEditBox .p-composer .ed-chip { grid-area: chip; justify-self: start; }
+#pEditBox .p-composer:has(> .p-ctx:not([hidden])) { grid-template-areas: "ctx ctx" "txt send"; }
+#pEditBox .p-composer:has(> #pEdChip:not([hidden])) { grid-template-areas: "chip chip" "txt send"; padding: 10px 10px 10px 12px; }
+#pEditBox .p-composer:has(> #pEdChip:not([hidden])) textarea { padding-left: 4px; }
+#pEditBox.drafting .p-composer { grid-template-areas: "txt txt" ". send"; padding: 10px 10px 10px 12px; }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip" "txt txt" ". send"; }
+#pEditBox.drafting .p-composer textarea { padding: 0 4px; }
+#pEditBox:not(.drafting) .p-composer .send-btn { display: grid; }
+#pEditBox:not(.drafting) .p-composer .send-btn:disabled { background: none; color: var(--color-text-disabled); cursor: default; }
+#pEditBox.drafting .p-composer .send-btn { display: none; }
+.p-tools { display: flex; align-items: center; gap: 4px; margin-top: -4px; padding: 0 4px; }
+.p-tools .up { width: 28px; height: 28px; border-radius: 4px; display: grid; place-items: center; color: var(--color-icon-default); }
+.p-tools .up:hover { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
+.p-tools .up:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+.p-tools .up svg { width: 16px; height: 16px; }
+.p-chat.locked .p-tools .up { pointer-events: none; opacity: .45; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
