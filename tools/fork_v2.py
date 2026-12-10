@@ -140,7 +140,7 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
     "    const act = vvActEl(); if (!act.isConnected) pTabs.appendChild(act);")
 # The player says Preview until the video is generated; its tooltip holds what used to be the "… not generated" notice
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
-    "const notice = vvTag(v, early ? '' : pendingSceneLabel(v, sc));")
+    "const notice = '';   // no Preview / version tag on the player (that design is kept on the branch eric/v4-versioning-draft-design)")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
     '''${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="${notice.word ? notice.word + ', ' : ''}${esc(notice.name)}. Version history" aria-describedby="vvpt${i}">${notice.word ? `<span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span><span class="vv-prev-sep" aria-hidden="true"></span>` : ''}<span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
 # Chat can switch, rename and list versions
