@@ -1096,6 +1096,74 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover, body.edit-drafting .p-
 body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-disabled); border-color: var(--color-border-subtle); cursor: default; }
 </style></head>""")
 
+# ── Bulk edits, ChatGPT style: queued scene edits become a chip in the chat box; the list opens above it; Send submits them ──
+s=s.replace("b.title = 'Submit your edits first, so they are in the video';","b.title = 'Send your edits first, so they are in the video';")
+s=s.replace("toast('Submit your edits first, so they are in the video');","toast('Send your edits first, so they are in the video');")
+rep("  const pDraft = $('#pDraft');\n",
+    "  const pDraft = $('#pDraft');\n"
+    "  const pEdChip = document.createElement('div'); pEdChip.id = 'pEdChip'; pEdChip.className = 'ed-chip'; pEdChip.hidden = true;\n")
+rep("    pDraft.hidden = v?.pendDraft == null;",
+    "    pDraft.hidden = dr == null;   // the scene being written or changed shows as a chip in the text area\n"
+    "    pEdChip.hidden = !list.length || dr != null; if (v && pEdChip.hidden) v.pendOpen = false;\n"
+    "    if (!pEdChip.hidden) pEdChip.innerHTML = `<button type=\"button\" class=\"ec-open\" data-ecopen aria-expanded=\"${!!v.pendOpen}\" aria-controls=\"pPending\">${EC_IC}<span>${list.length} edit${list.length > 1 ? 's' : ''}</span></button><button type=\"button\" class=\"ec-x\" data-ecclear aria-label=\"Remove all edits\" title=\"Remove all edits\">${XS}</button>`;")
+rep("pPending.hidden = !list.length; pSubmit.hidden = !on;",
+    "pPending.hidden = !list.length || dr != null || !v?.pendOpen; pSubmit.hidden = dr == null;")
+i=s.index("    pPending.innerHTML = `<div class=\"pe-head\">"); j=s.index("\n",i)
+s=s[:i]+"    pPending.innerHTML = list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><div class=\"pe-row\"><span class=\"pe-tag\">${sceneNo(p.i)}</span><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div><p class=\"pe-t\">${esc(p.text)}</p></div>`).join('');"+s[j:]
+rep("  const peThumb = (i) =>",
+    "  const EC_IC = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 3.5A1 1 0 0 1 3.5 2.5h9a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7l-3 2.5v-2.5h-.5a1 1 0 0 1-1-1z\"/></svg>';\n"
+    "  const PE_PEN = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg>';\n"
+    "  const peThumb = (i) =>")
+rep("  pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' && (v?.pendEdit != null || v?.pendDraft != null)) { e.preventDefault(); cancelDraft(); } });",
+    "  pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' && (v?.pendEdit != null || v?.pendDraft != null)) { e.preventDefault(); cancelDraft(); } });\n"
+    "  pDraft.after(pEdChip); pPending.setAttribute('role', 'list'); pPending.setAttribute('aria-label', 'Edits to send');\n"
+    "  const setPendOpen = (open) => { const v = V(); if (!v) return; v.pendOpen = open; renderPending0(); };\n"
+    "  pEdChip.addEventListener('click', e => { const v = V(); if (!v) return;\n"
+    "    if (e.target.closest('[data-ecclear]')) { v.pending = []; v.pendOpen = false; renderPending(); renderThumbs(); renderCard(true); toast('Edits removed'); pInput.focus(); return; }\n"
+    "    if (e.target.closest('[data-ecopen]')) setPendOpen(!v.pendOpen); });\n"
+    "  document.addEventListener('pointerdown', e => { if (V()?.pendOpen && !pPending.contains(e.target) && !pEdChip.contains(e.target)) setPendOpen(false); }, true);\n"
+    "  document.addEventListener('keydown', e => { if (e.key === 'Escape' && V()?.pendOpen) { setPendOpen(false); pEdChip.querySelector('[data-ecopen]')?.focus(); } });")
+rep("pSend.disabled = !pInput.value.trim() || !!S?.storyBusy;",
+    "pSend.disabled = (!pInput.value.trim() && !(S?.video?.pending?.length && S.video.pendDraft == null && S.video.pendEdit == null)) || !!S?.storyBusy;")
+rep("    if (S.paneEditing) return;   // the chat is locked while an item is edited on the right\n",
+    "    if (S.paneEditing) return;   // the chat is locked while an item is edited on the right\n"
+    "    if (!fileList.length && S.video && V()?.pending?.length && V()?.pendDraft == null && V()?.pendEdit == null) {   // Send carries the queued edits; a typed message follows them\n"
+    "      pInput.value = ''; pRefresh(); await pendingSend(); if (!text) return; pInput.value = text; return pSendMsg(); }\n")
+rep("    if (!text && !fileList.length) return;\n    if (S.demoBrief)",
+    "    if (!text && !fileList.length && !(S.video && V()?.pending?.length && V()?.pendDraft == null && V()?.pendEdit == null)) return;   // Send with only edits queued\n    if (S.demoBrief)")
+rep('</style></head>', """
+/* Bulk edits: chip in the chat box + list above it (ChatGPT style) */
+.p-editbox { position: relative; }
+.p-editbox.has-pending:not(.drafting) { border: 0; padding: 0; background: none; box-shadow: none; }
+.p-editbox.has-pending:not(.drafting) .p-composer .send-btn { display: grid; }
+.p-editbox.has-pending:not(.drafting) .p-composer .send-btn:disabled { display: none; }
+.p-composer:has(> #pEdChip:not([hidden])) { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "chip chip chip" "up txt send"; gap: 12px 16px; padding: 12px 20px 20px; align-items: center; }
+.p-composer:has(> #pEdChip:not([hidden])) textarea { grid-area: txt; width: 100%; }
+.p-composer:has(> #pEdChip:not([hidden])) .up { grid-area: up; }
+.p-composer:has(> #pEdChip:not([hidden])) .send-btn { grid-area: send; }
+.ed-chip { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 4px 0 0; border: 1px solid var(--color-border-default); border-radius: var(--radius-full); background: var(--color-background-surface); }
+.ed-chip[hidden] { display: none; }
+.ed-chip .ec-open { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 10px; border-radius: var(--radius-full); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-body); cursor: pointer; }
+.ed-chip .ec-open svg { width: 14px; height: 14px; color: var(--color-icon-default); }
+.ed-chip .ec-open:hover span { color: var(--color-text-heading); }
+.ed-chip .ec-x { width: 20px; height: 20px; border-radius: var(--radius-full); display: grid; place-items: center; color: var(--color-icon-default); }
+.ed-chip .ec-x:hover { background: var(--color-background-surface-subtle); }
+.ed-chip .ec-x svg { width: 8px; height: 8px; }
+.ed-chip button:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+#pPending { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 30; display: block; max-height: 320px; overflow: auto; padding: 0; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+#pPending[hidden] { display: none; }
+#pPending .pe-item { display: block; min-height: 0; padding: 12px 16px; border: 0; border-radius: 0; cursor: pointer; }
+#pPending .pe-item + .pe-item { border-top: 1px solid var(--color-border-subtle); }
+#pPending .pe-item:hover { background: var(--color-background-surface-subtle); }
+#pPending .pe-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#pPending .pe-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-body); }
+#pPending .pe-acts { display: inline-flex; gap: 4px; }
+#pPending .pe-acts button { width: 24px; height: 24px; border: 0; border-radius: 4px; background: none; display: grid; place-items: center; color: var(--color-icon-default); }
+#pPending .pe-acts button:hover { background: var(--color-background-surface); color: var(--color-text-heading); }
+#pPending .pe-acts button svg { width: 14px; height: 14px; }
+#pPending .pe-t { margin: 0; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
