@@ -1433,7 +1433,7 @@ rep('</style></head>', """
 #    disabled = brand at 30% with white text (the label stays "Generate video"); Icon button Medium (24px icon, disabled at 30%) ──
 s=s.replace("${done ? 'Generated' : 'Generate video'}", "Generate video", 1)
 rep('</style></head>', """
-.p-tabact .vv-gen { border-radius: 8px; padding: 0 12px; }
+.p-tabact .vv-gen { border-radius: 8px; padding: 0 12px; margin-left: 8px; }   /* 16px from the icon buttons (8px row gap + 8px) */
 .p-tabact .vv-gen:disabled, body.edits-queued .p-tabact .vv-gen:not(:disabled) { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
 body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix(in srgb, var(--color-brand) 30%, transparent); }
 .p-tabact .vv-act svg { width: 24px; height: 24px; }
