@@ -2261,6 +2261,41 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-dis
 .lbl-tag.lbl-pen{width:16px;height:16px;padding:0;justify-content:center;background:none;color:var(--color-brand-text);}
 .lbl-tag.lbl-pen svg{width:14px;height:14px;}
 @media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard .v10-row .v10-meta:has(.lbl-pen){flex-wrap:wrap;row-gap:6px;} #paneVideo #vCard .v10-meta .lbl-pen{flex-basis:100%;justify-content:flex-start;} } }
+
+#pTabs .p-tab:not([aria-selected="true"]) { font-weight: 400; }
+#paneVideo #vCard .v10-tabs { gap: 8px; }
+#paneVideo #vCard .v10-tab { height: 28px; padding: 0 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-full); background: var(--color-background-surface); font-size: var(--font-size-label-sm); line-height: var(--line-height-para-sm); font-weight: 400; color: var(--color-text-subtle); }
+#paneVideo #vCard .v10-tab:hover { background: var(--color-background-surface-subtle); border-color: var(--color-border-default); color: var(--color-text-body); }
+#paneVideo #vCard .v10-tab[aria-selected="true"] { background: var(--color-icon-default); border-color: transparent; color: var(--color-icon-inverse); font-weight: 400; }
+#paneVideo #vCard .v10-tab[aria-selected="true"]:hover { background: var(--color-text-body); }
+#paneVideo .vt-num, .sb-meta .sb-no, #pPending .pe-n, #paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-dur { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; line-height: 1; }
+#paneVideo .vv-prev-b { height: 24px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
+.p-top .cr-btn { height: 28px; padding: 0 8px; }
+
+#pScroll.p-scroll, .p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
+#paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
+
+.p-tabact .vv-gen { border-radius: 8px; padding: 0 12px; margin-left: 8px; }   /* 16px from the icon buttons (8px row gap + 8px) */
+.p-tabact .vv-gen:disabled, body.edits-queued .p-tabact .vv-gen:not(:disabled) { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
+body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix(in srgb, var(--color-brand) 30%, transparent); }
+.p-tabact .vv-act svg { width: 24px; height: 24px; }
+.p-tabact .vv-act[aria-disabled="true"] { color: var(--color-icon-default); }
+.p-tabact .vv-act[aria-disabled="true"] svg { opacity: .3; }
+
+#paneVideo #vCard .v10-row.is-active, #paneVideo #vCard .v10-row.is-active:hover, #paneVideo #vCard .v10-row.is-active.sel-in, #paneVideo #vCard .v10-row.is-active.sel-in:hover {
+  animation: none !important; background: var(--color-brand-tint) !important; box-shadow: none !important; border-radius: 8px !important; }
+#paneVideo #vCard .v10-row:hover:not(.is-active) { background: var(--color-background-surface-subtle); box-shadow: none; border-radius: 8px; }
+#paneVideo #vCard .v10-row.sel-out, #paneVideo #vCard .v10-row.sel-out:not(:hover) { box-shadow: none !important; border-radius: 8px; }   /* the row being left fades its tint only: no frame flashes */
+
+/* Loading: the player keeps the Mist Aurora glows of its cover; every other skeleton (thumbnails, storyboard) is a plain grey shimmer */
+.vt-load { background: var(--color-background-surface-subtle); }
+.vt-load::before { background: linear-gradient(90deg, transparent 0%, var(--color-background-surface-hover) 25%, transparent 50%, transparent 50%, var(--color-background-surface-hover) 75%, transparent 100%); }
+#paneVideo .vt-img:has(> .vt-load) { background: var(--color-background-surface-subtle); }
+#vp .vt-load { isolation: isolate; background: radial-gradient(60% 55% at 55% 105%, color-mix(in srgb, var(--aurora-glow-3) 65%, transparent), transparent 70%), var(--aurora-base, #FFFFFF); }
+#vp .vt-load::before, #vp .vt-load::after { content: ''; position: absolute; border-radius: 50%; filter: blur(min(48px, 25cqmin)); opacity: var(--aurora-opacity); will-change: transform; pointer-events: none; }
+#vp .vt-load::before { width: 70%; height: 95%; left: -12%; top: -20%; bottom: auto; background: var(--aurora-glow-1); animation: aurora-warm calc(var(--aurora-duration) * 3) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
+#vp .vt-load::after { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
+@media (prefers-reduced-motion: reduce) { #vp .vt-load::before, #vp .vt-load::after { animation: none; } }
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -5540,17 +5575,17 @@ ${known || '(nothing yet)'}`;
       const off = (why) => why ? `aria-disabled="true" title="${why}"` : '';
       const noVid = hasVideo ? '' : st.k === 'busy' ? 'The video is still generating' : 'Generate the video first';
       const noExp = noVid || (v.exporting ? 'Currently exporting video, try again later' : '');
-      return `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Download" data-tip="Download">${VV_DL}</button>`
-        + `<div class="vv-dlmenu" role="menu" aria-label="Download" ${v.vvDlOpen ? '' : 'hidden'}>`
-        + `<button type="button" role="menuitem" data-vvdlnow ${off(noVid)}>${VV_DL}<span>Download video</span></button>`
-        + `<button type="button" role="menuitem" data-vvscript>${VV_DL}<span>Download script</span></button></div></div>`
-        + `<button type="button" class="vv-act" data-vvexpnow ${noExp ? 'aria-disabled="true"' : ''} aria-label="Export to Vyond Studio${noExp ? `. ${noExp}` : ''}" data-tip="${noExp ? `Export to Vyond Studio · ${noExp}` : 'Export to Vyond Studio (Beta)'}">${VV_EXP}</button>`;
+      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="Download video${noVid ? `. ${noVid}` : ''}" data-tip="${noVid ? `Download video · ${noVid}` : 'Download video'}">${VV_DL}</button>`
+        + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
+        + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
+        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;
     };
     let main;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
     // generated yet) or an older version whose file is gone. On a generated video it's off.
     const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.` : '';
-      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'title=""'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
+      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'title=""'}>Generate video</button>`; };   // Generated once the video on screen is rendered
     if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is generated. You can generate again after you edit a scene.', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
     else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled data-tip="Generating the video. You can make another after it finishes." aria-description="Generating the video">Generating…</button>';
     else if (st.k === 'ready') main = dl(true) + gen('This video is generated. You can generate again after you edit a scene.', true);
@@ -5764,14 +5799,14 @@ ${known || '(nothing yet)'}`;
     const t = e.target;
     if (t.closest('[data-vvdlbtn]')) { v.vvDlOpen = !v.vvDlOpen; v.vvOpen = false; renderThumbs(); if (v.vvDlOpen) document.querySelector('.vv-dlmenu [role="menuitem"]')?.focus(); return; }
     const offItem = t.closest('.vv-dlmenu [aria-disabled="true"]'); if (offItem) { toast(offItem.title); return; }
-    const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ')[1] || 'Not available'); return; }
+    const offExp = t.closest('[data-vvdlnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ')[1] || 'Not available'); return; }
     if (t.closest('[data-vvscript]')) {   // plain-text script of the storyboard on screen (stand-in for the real export)
       v.vvDlOpen = false; renderThumbs();
       const txt = v.scenes.map((sc, i) => { const r = sc.versions[sc.cur]; return `Scene ${i + 1} — ${sc.title} (${sc.dur}s)\nScript: ${r.script}\nOn-screen: ${r.onscreen}`; }).join('\n\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'script.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'storyboard.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
     }
     if (t.closest('[data-vvdlnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvDownload(v, x); else { v.vvDlOpen = false; renderThumbs(); downloadVideo(); } return; }
-    if (t.closest('[data-vvexpnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
+    if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
     if (t.closest('[data-vvback]')) { vvBack(v); vvFade(paneVideo); return; }
     if (t.closest('[data-vvrestore]')) { vvRestore(v); vvFade(paneVideo); return; }
     const btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');   // the pencil sits inside the name: rename, don't pick
