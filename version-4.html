@@ -1740,9 +1740,7 @@
 @keyframes vvnudge{20%{transform:translateX(-4px);}40%{transform:translateX(4px);}60%{transform:translateX(-2px);}80%{transform:translateX(2px);}}
 @media (prefers-reduced-motion:reduce){.vv-banner{transition:none;}.vv-banner.nudge{animation:none;}}
 .vv-banner strong{font-weight:500;color:var(--color-text-heading);}
-.vv-banner.prev{justify-content:flex-start;}
-.vv-banner.prev .vv-bt{display:flex;align-items:flex-start;gap:8px;}
-.vv-banner.prev .vv-bt > svg{flex:none;width:20px;height:20px;color:var(--color-text-subtle);}
+
 .vv-bt{display:block;min-width:0;}
 .vv-bbtns{flex:none;display:flex;align-items:center;gap:4px;}
 .vv-back,.vv-restore{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-body);white-space:nowrap;cursor:pointer;}
@@ -4879,13 +4877,6 @@ ${known || '(nothing yet)'}`;
     let el = document.querySelector('.vv-banner');
     if (!el) { el = document.createElement('div'); el.className = 'vv-banner vv-off'; el.setAttribute('role', 'status'); document.getElementById('pScroll')?.before(el); }
     const st = vvState(v);
-    if (st?.k === 'preview' || st?.k === 'busy') {   // not the final video yet: say so, and what generating adds
-      el.removeAttribute('aria-hidden');
-      const html = `<span class="vv-bt">${INFO_IC}<span>${st.k === 'busy' ? '<strong>Generating the final video.</strong> You’re watching the preview until it’s ready.' : '<strong>This is a preview, not the final video.</strong> Generate the video to add animation and lip-sync.'}</span></span>`;
-      if (el.className !== 'vv-banner prev') el.className = 'vv-banner prev';
-      if (el._html !== html) { el.innerHTML = html; el._html = html; }
-      return;
-    }
     if (st?.k !== 'view' || !st.x) { el.classList.add('vv-off'); el.setAttribute('aria-hidden', 'true'); return; }   // slides and fades away, keeping its last text
     el.removeAttribute('aria-hidden');
     const x = st.x, lose = !!v.vvCur && !vvCurrent(v);   // the storyboard you work on has edits that were never generated
