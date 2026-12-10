@@ -1404,6 +1404,11 @@ rep('</style></head>', """/* Preview tag: smaller */
 .lbl-tag.lbl-pen svg{width:14px;height:14px;}
 @media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard .v10-row .v10-meta:has(.lbl-pen){flex-wrap:wrap;row-gap:6px;} #paneVideo #vCard .v10-meta .lbl-pen{flex-basis:100%;justify-content:flex-start;} } }
 </style></head>""")
+# The script card is rebuilt on every loading step; keep its tab row (and the buttons beside it) when nothing in them changed, so they don't blink
+rep("    const old=$('#v10ScriptList'), top=old?.scrollTop||0;",
+    "    const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=oldHead?.outerHTML, oldAct=el.querySelector(':scope > .p-tabact');")
+rep("    renderMusic();\n    const list=$('#v10ScriptList');",
+    "    { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }\n    renderMusic();\n    const list=$('#v10ScriptList');")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')

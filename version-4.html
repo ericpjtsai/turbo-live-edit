@@ -5885,9 +5885,10 @@ ${known || '(nothing yet)'}`;
   readingScroll?.addEventListener('pointerdown',e=>{if(e.clientX>=readingScroll.getBoundingClientRect().right-16)suspendReadingSync();});
   const renderCard = (force = false) => {
     const v=V(), el=$('#vCard'); if(!v||!el)return;
-    const old=$('#v10ScriptList'), top=old?.scrollTop||0;
+    const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=oldHead?.outerHTML, oldAct=el.querySelector(':scope > .p-tabact');
     const tab=v.cardTab==='music'?'music':'script';
     el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script, characters and music"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and music</button></div><button type="button" ${tab==='script'?'':'hidden'} class="v10-dl has-tip" data-boardexport aria-label="Download storyboard"><span class="tip" role="tooltip">Download storyboard</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Characters and music" ${tab==='music'?'':'hidden'}></div>`;
+    { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }
     renderMusic();
     const list=$('#v10ScriptList');
     const suspend=()=>{v.scriptSync=false;};
