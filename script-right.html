@@ -2287,9 +2287,13 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #paneVideo #vCard .v10-row:hover:not(.is-active) { background: var(--color-background-surface-subtle); box-shadow: none; border-radius: 8px; }
 #paneVideo #vCard .v10-row.sel-out, #paneVideo #vCard .v10-row.sel-out:not(:hover) { box-shadow: none !important; border-radius: 8px; }   /* the row being left fades its tint only: no frame flashes */
 
-/* One loading look: the thumbnail and player skeletons use the Mist Aurora colours (white, soft warm, soft cool) */
+/* One loading look: the thumbnail and player skeletons use the same Mist Aurora glows as the cover */
 .vt-load { background: var(--aurora-base, #FFFFFF); }
-.vt-load::before { background: linear-gradient(90deg, #FFFFFF 0%, #F9EBE5 18%, #ECF0F5 34%, #FFFFFF 50%, #F9EBE5 68%, #ECF0F5 84%, #FFFFFF 100%); }
+.vt-load { isolation: isolate; background: radial-gradient(60% 55% at 55% 105%, color-mix(in srgb, var(--aurora-glow-3) 65%, transparent), transparent 70%), var(--aurora-base, #FFFFFF); }
+.vt-load::before, .vt-load::after { content: ''; position: absolute; border-radius: 50%; filter: blur(min(48px, 25cqmin)); opacity: var(--aurora-opacity); will-change: transform; pointer-events: none; }
+.vt-load::before { width: 70%; height: 95%; left: -12%; top: -20%; bottom: auto; background: var(--aurora-glow-1); animation: aurora-warm calc(var(--aurora-duration) * 3) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
+.vt-load::after { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
+@media (prefers-reduced-motion: reduce) { .vt-load::before, .vt-load::after { animation: none; } }
 #paneVideo .vt-img:has(> .vt-load) { background: var(--aurora-base, #FFFFFF); }
 </style></head>
 <body>
