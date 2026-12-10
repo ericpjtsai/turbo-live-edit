@@ -2014,6 +2014,126 @@
 .aurora-loading.aurora-out { pointer-events: none; animation: aurora-fade 500ms ease forwards; }
 @keyframes aurora-fade { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .aurora-glow { animation: none; } }
+
+/* ── Edit-video components, aligned with the Web Design Library ──
+   Button: Medium is 36px. Icon button: 24 (small) or 32 (medium) only. Label: small, 18px. */
+.p-tabact .vv-gen { height: 36px; }
+#paneVideo .vthumb .vt-editbtn { width: 24px; height: 24px; }
+#paneVideo .vthumb .vt-editbtn svg { width: 14px; height: 14px; }
+.pe-item button { width: 24px; height: 24px; }
+.pe-item button[data-pdel] { right: 8px; } .pe-item button[data-pedit] { right: 36px; }
+.pe-tog { width: 24px; height: 24px; margin-right: -4px; }
+.pe-tog svg { width: 16px; height: 16px; }
+/* Edits list: when the item's buttons show, the text ends with an ellipsis before them instead of being cut */
+.pe-item:hover .pe-t, .pe-item:focus-within .pe-t, .pe-item.on .pe-t { padding-right: 60px; }
+.pe-item .pe-acts-bg { display: none; }
+@media (hover:none) { .pe-item .pe-t { padding-right: 60px; } }
+.lbl-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
+
+/* ── Scene edit box, following the library Text area: one container, scene as an Input chip, Primary actions ── */
+:root {
+  --color-border-default: #BCC3C8;   /* library color/border-default (text area, chips) */
+  --color-border-focused: #0000FF;   /* library color/border-focused (keyboard focus) */
+}
+/* No orange frame or tint around the draft: just the text area, or the white Edits card when edits are queued */
+#pEditBox.drafting { border-color: var(--color-border-subtle); box-shadow: 0 2px 10px rgba(0,0,0,.06); background: var(--color-background-surface); }
+#pEditBox.drafting:not(:has(> .p-pending:not([hidden]))) { border: 0; padding: 0; background: none; box-shadow: none; }
+/* Text area: 1px default border; mouse focus turns it orange, keyboard focus shows the 2px blue ring */
+#pEditBox.drafting .p-composer { border: 1px solid var(--color-border-default); border-radius: 12px; background: var(--color-background-surface); box-shadow: none; }
+#pEditBox.drafting .p-composer:focus-within { border-color: var(--color-border-primary); box-shadow: none; background: var(--color-background-surface); }
+html[data-input="kb"] #pEditBox.drafting .p-composer:focus-within { border-color: var(--color-border-focused); box-shadow: inset 0 0 0 1px var(--color-border-focused); }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
+/* Scene: an Input chip (28px, full radius, label text, trailing remove) */
+#pEditBox .p-composer .pd-head { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; gap: 4px; height: 28px; margin: 0; padding: 0 4px 0 10px; border: 1px solid var(--color-border-default); border-top-width: 1px; border-radius: var(--radius-full); background: var(--color-background-surface); }
+#pEditBox .p-composer .pd-head[hidden] { display: none; }
+#pEditBox .p-composer .pd-head .pd-t { flex: none; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 400; color: var(--color-text-body); }
+#pEditBox .p-composer .pd-head .pd-x { width: 20px; height: 20px; margin: 0; border-radius: var(--radius-full); color: var(--color-icon-default); }
+#pEditBox .p-composer .pd-head .pd-x:hover { background: var(--color-background-surface-subtle); }
+#pEditBox .p-composer .pd-head .pd-x svg { width: 8px; height: 8px; }
+/* Add to edits / Done: Primary, Small (24px) */
+#pEditBox.drafting .p-composer .p-submit { height: 24px; padding: 0 8px; border-radius: 4px; background: var(--color-brand); color: var(--color-icon-inverse); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; }
+#pEditBox.drafting .p-composer .p-submit:hover:not(:disabled) { background: var(--color-brand-hover); }
+#pEditBox.drafting .p-composer .p-submit:disabled { background: var(--color-background-surface-subtle); color: var(--color-text-disabled); }
+/* Submit N edits: Primary, Medium (36px) */
+.pe-send { height: 36px; border-radius: 4px; background: var(--color-brand); }
+.pe-send:hover { background: var(--color-brand-hover); }
+.pe-send:disabled { background: var(--color-background-surface-subtle); color: var(--color-text-disabled); }
+/* The AI note is the text area's helper message: left-aligned under it */
+.p-disc { text-align: left; padding: 0 4px; }
+
+/* ── One Primary at a time ── */
+/* Add to edits only adds to the list, so it is always Secondary (outline) */
+#pEditBox.drafting .p-composer .p-submit { border: 1px solid var(--color-icon-default); background: var(--color-background-surface); color: var(--color-text-body); }
+#pEditBox.drafting .p-composer .p-submit:hover:not(:disabled) { background: var(--color-background-surface-subtle); }
+#pEditBox.drafting .p-composer .p-submit:disabled { border-color: var(--color-border-subtle); background: var(--color-background-surface); color: var(--color-text-disabled); }
+/* Submit N edits: Primary, its own width, on the right */
+.pe-cta { display: flex; justify-content: flex-end; }
+.pe-send { width: auto; padding: 0 16px; }
+/* While edits are queued or being written, Generate video steps back to Secondary; with queued edits it waits for them */
+body.edits-queued .p-tabact .vv-gen:not(:disabled), body.edit-drafting .p-tabact .vv-gen:not(:disabled) { border: 1px solid var(--color-icon-default); background: var(--color-background-surface); color: var(--color-text-body); }
+body.edits-queued .p-tabact .vv-gen:not(:disabled):hover, body.edit-drafting .p-tabact .vv-gen:not(:disabled):hover { background: var(--color-background-surface-subtle); }
+body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-disabled); border-color: var(--color-border-subtle); cursor: default; }
+
+/* Bulk edits: chip in the chat box + list above it (ChatGPT style) */
+.p-editbox { position: relative; }
+.p-editbox.has-pending:not(.drafting) { border: 0; padding: 0; background: none; box-shadow: none; }
+.p-editbox.has-pending:not(.drafting) .p-composer .send-btn { display: grid; }
+.p-editbox.has-pending:not(.drafting) .p-composer .send-btn:disabled { display: none; }
+.p-composer:has(> #pEdChip:not([hidden])) { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "chip chip chip" "up txt send"; gap: 12px 16px; padding: 12px 20px 20px; align-items: center; }
+.p-composer:has(> #pEdChip:not([hidden])) textarea { grid-area: txt; width: 100%; }
+.p-composer:has(> #pEdChip:not([hidden])) .up { grid-area: up; }
+.p-composer:has(> #pEdChip:not([hidden])) .send-btn { grid-area: send; }
+.ed-chip { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 4px 0 0; border: 1px solid var(--color-border-default); border-radius: var(--radius-full); background: var(--color-background-surface); }
+.ed-chip[hidden] { display: none; }
+.ed-chip .ec-open { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 10px; border-radius: var(--radius-full); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-body); cursor: pointer; }
+.ed-chip .ec-open svg { width: 14px; height: 14px; color: var(--color-icon-default); }
+.ed-chip .ec-open:hover span { color: var(--color-text-heading); }
+.ed-chip .ec-x { width: 20px; height: 20px; border-radius: var(--radius-full); display: grid; place-items: center; color: var(--color-icon-default); }
+.ed-chip .ec-x:hover { background: var(--color-background-surface-subtle); }
+.ed-chip .ec-x svg { width: 8px; height: 8px; }
+.ed-chip button:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+#pPending { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 30; display: block; max-height: 320px; overflow: auto; padding: 0; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+#pPending[hidden] { display: none; }
+#pPending .pe-item { display: block; min-height: 0; padding: 12px 16px; border: 0; border-radius: 0; cursor: pointer; }
+#pPending .pe-item + .pe-item { border-top: 1px solid var(--color-border-subtle); }
+#pPending .pe-item:hover { background: var(--color-background-surface-subtle); }
+#pPending .pe-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#pPending .pe-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-body); }
+#pPending .pe-acts { display: inline-flex; gap: 4px; }
+#pPending .pe-acts button { position: static; transform: none; opacity: 1; width: 24px; height: 24px; border: 0; border-radius: 4px; background: none; display: grid; place-items: center; color: var(--color-icon-default); }
+#pPending .pe-acts button:hover { background: var(--color-background-surface); color: var(--color-text-heading); }
+#pPending .pe-acts button svg { width: 14px; height: 14px; }
+#pPending .pe-t { margin: 0; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
+
+/* Chat box hierarchy (Claude style): note above, text + Send in the box, tools below */
+.p-composer-wrap .p-disc { order: 0; text-align: center; padding: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+#pEditBox .p-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "txt send"; gap: 8px 12px; align-items: end; min-height: 0; padding: 10px 10px 10px 16px; }
+#pEditBox:not(.drafting) .p-composer { border: 1px solid var(--color-border-subtle); border-radius: 16px; background: var(--color-background-surface); box-shadow: var(--shadow-4); }
+#pEditBox:not(.drafting) .p-composer:focus-within { border-color: var(--color-border-hover); }
+#pEditBox .p-composer textarea { grid-area: txt; width: 100%; padding: 4px 0; }
+#pEditBox .p-composer .send-btn, #pEditBox .p-composer .p-submit { grid-area: send; }
+#pEditBox .p-composer .p-ctx { grid-area: ctx; }
+#pEditBox .p-composer .pd-head, #pEditBox .p-composer .ed-chip { grid-area: chip; justify-self: start; }
+#pEditBox .p-composer:has(> .p-ctx:not([hidden])) { grid-template-areas: "ctx ctx" "txt send"; }
+#pEditBox .p-composer:has(> #pEdChip:not([hidden])) { grid-template-areas: "chip chip" "txt send"; padding: 10px 10px 10px 12px; }
+#pEditBox .p-composer:has(> #pEdChip:not([hidden])) textarea { padding-left: 4px; }
+#pEditBox.drafting .p-composer { grid-template-areas: "txt txt" ". send"; padding: 10px 10px 10px 12px; }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip" "txt txt" ". send"; }
+#pEditBox.drafting .p-composer textarea { padding: 0 4px; }
+.p-tools { display: flex; align-items: center; gap: 4px; margin-top: -4px; padding: 0 4px; }
+.p-tools .up { width: 28px; height: 28px; border-radius: 4px; display: grid; place-items: center; color: var(--color-icon-default); }
+.p-tools .up:hover { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
+.p-tools .up:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+.p-tools .up svg { width: 16px; height: 16px; }
+.p-chat.locked .p-tools .up { pointer-events: none; opacity: .45; }
+
+#pEditBox .p-composer .send-btn { display: grid; }
+#pEditBox .p-composer .send-btn:disabled { background: none; color: var(--color-text-disabled); cursor: default; }
+#pEditBox .p-composer .p-submit { display: none; }
+
+#pEditBox .p-composer, #pEditBox .p-composer:has(> #pEdChip:not([hidden])), #pEditBox.drafting .p-composer { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 10px 10px 16px; }
+#pEditBox .p-composer textarea, #pEditBox .p-composer:has(> #pEdChip:not([hidden])) textarea, #pEditBox.drafting .p-composer textarea { padding-left: 0; padding-right: 0; }
+.p-tools { padding: 0 0 0 11px; }
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -4874,7 +4994,7 @@ ${known || '(nothing yet)'}`;
   };
 
   // Messages typed in the project chat
-  const pRefresh = () => { pInput.style.height = 'auto'; pInput.style.height = Math.min(pInput.scrollHeight, 160) + 'px'; pSend.disabled = !pInput.value.trim() || !!S?.storyBusy; pSend.title = S?.storyBusy ? 'Turbo is writing. Send when it finishes.' : ''; const pv = S?.video?.pending; if (pv?.length || S?.video?.pendDraft != null) document.getElementById('pSubmit').disabled = (S.video.pendEdit != null || S.video.pendDraft != null) ? !pInput.value.trim() : false; };
+  const pRefresh = () => { pInput.style.height = 'auto'; pInput.style.height = Math.min(pInput.scrollHeight, 160) + 'px'; pSend.disabled = (!pInput.value.trim() && !(S?.video?.pending?.length && S.video.pendDraft == null && S.video.pendEdit == null)) || !!S?.storyBusy; pSend.title = S?.storyBusy ? 'Turbo is writing. Send when it finishes.' : ''; const pv = S?.video?.pending; if (pv?.length || S?.video?.pendDraft != null) document.getElementById('pSubmit').disabled = (S.video.pendEdit != null || S.video.pendDraft != null) ? !pInput.value.trim() : false; };
   pInput.addEventListener('input', pRefresh);
   pInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); pSendMsg(); } });
   pSend.addEventListener('click', () => pSendMsg());
@@ -4882,11 +5002,13 @@ ${known || '(nothing yet)'}`;
   $('#pLockCancel').addEventListener('click', () => S.cancelPaneEdit?.());
   const pSendMsg = async (fileList = []) => {
     const text = pInput.value.trim();
-    if (!text && !fileList.length) return;
+    if (!text && !fileList.length && !(S.video && V()?.pending?.length && V()?.pendDraft == null && V()?.pendEdit == null)) return;   // Send with only edits queued
     if (S.demoBrief) { pInput.value = ''; pRefresh(); pUser(text, fileList); await wait(400); pBot('<p>Noted. I’ll use this when I write the storyboard. Click “Proceed” when you’re ready for the storyboard.</p>'); return; }
     if (S.storyBusy) { toast('Turbo is still writing. Your message is kept; send it when it finishes.'); return; }   // typed while Turbo works: kept in the box
     if (S.mode === 'generating' || (S.mode === 'board' && !S.video)) { toast('Turbo is still working. Try again in a moment.'); return; }
     if (S.paneEditing) return;   // the chat is locked while an item is edited on the right
+    if (!fileList.length && S.video && V()?.pending?.length && V()?.pendDraft == null && V()?.pendEdit == null) {   // Send carries the queued edits; a typed message follows them
+      pInput.value = ''; pRefresh(); await pendingSend(); if (!text) return; pInput.value = text; return pSendMsg(); }
     if (!fileList.length && S.video && (V()?.pendDraft != null || V()?.pendEdit != null)) { pendingSend(); return; }   // only while writing an edit; otherwise the message goes to the agent
     if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }
     if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }
@@ -5776,7 +5898,7 @@ ${known || '(nothing yet)'}`;
     const scriptAge=performance.now()-(v._scriptAt||-1e9), scriptIn=scriptAge<500?` class="v10-in" style="animation-delay:-${Math.round(scriptAge)}ms"`:'';
     if(initialLoad(v)) list.innerHTML=skelRows(); else list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span>Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span class="lbl-tag">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
     }).join('');
     list.scrollTop=top;
     const selAge = performance.now() - (v._selAt || -1e9);
@@ -5971,8 +6093,15 @@ ${known || '(nothing yet)'}`;
     renderPending(); renderThumbs(); renderCard(true);
   };
   const pDraft = $('#pDraft');
+  const pEdChip = document.createElement('div'); pEdChip.id = 'pEdChip'; pEdChip.className = 'ed-chip'; pEdChip.hidden = true;
+  pDraft.closest('.p-editbox')?.querySelector('.p-composer')?.prepend(pDraft);   // the scene chip sits inside the text area (library Text area: text or chips)
+  // Focus via keyboard (Tab) vs mouse: the library styles them differently, and text fields always match :focus-visible
+  addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.dataset.input = 'kb'; }, true);
+  addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'mouse'; }, true);
   pDraft.addEventListener('click', e => { if (e.target.closest('[data-pdclose]')) { cancelDraft(); pInput.focus(); } });
   const PE_COLLAPSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22.0298 1.9699C22.3226 2.26278 22.3226 2.73763 22.0298 3.0305L16.2317 8.82858L21.1276 8.82858C21.5417 8.82858 21.8775 9.16435 21.8775 9.57854C21.8775 9.99273 21.5417 10.3285 21.1276 10.3285L14.4226 10.3285C14.2237 10.3285 14.0329 10.2495 13.8923 10.1088C13.7517 9.96819 13.6726 9.77744 13.6726 9.57854L13.6726 2.87358C13.6726 2.45939 14.0084 2.12363 14.4226 2.12363C14.8368 2.12363 15.1726 2.45939 15.1726 2.87358L15.1726 7.76652L20.9692 1.9699C21.262 1.67702 21.7369 1.67702 22.0298 1.9699ZM2.12241 14.4203C2.12241 14.0061 2.45818 13.6704 2.87237 13.6704H9.57732C9.99151 13.6704 10.3273 14.0061 10.3273 14.4203V21.1253C10.3273 21.5395 9.99151 21.8752 9.57732 21.8752C9.16313 21.8752 8.82736 21.5395 8.82736 21.1253V16.2324L3.03075 22.029C2.73787 22.3218 2.26302 22.3218 1.97015 22.029C1.67727 21.7361 1.67727 21.2612 1.97015 20.9684L7.76822 15.1703H2.87237C2.45818 15.1703 2.12241 14.8345 2.12241 14.4203Z"/></svg>', PE_EXPAND = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M2.50041 13.2495C2.9146 13.2495 3.25038 13.5852 3.2504 13.9994L3.25068 19.6882L9.46973 13.4691C9.7626 13.1763 10.2374 13.1763 10.5303 13.4691C10.8232 13.762 10.8232 14.2369 10.5303 14.5297L4.31152 20.7486L9.99901 20.7481C10.4132 20.7481 10.749 21.0838 10.749 21.498C10.7491 21.9122 10.4133 22.248 9.99913 22.248L2.50087 22.2486C2.30197 22.2486 2.1112 22.1696 1.97055 22.029C1.82989 21.8884 1.75086 21.6976 1.75086 21.4987L1.75049 13.9995C1.75047 13.5853 2.08622 13.2495 2.50041 13.2495Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M21.4994 10.7493C21.0852 10.7493 20.7494 10.4135 20.7494 9.99933L20.7491 4.31055L14.5301 10.5296C14.2372 10.8225 13.7624 10.8225 13.4695 10.5296C13.1766 10.2367 13.1766 9.76187 13.4695 9.46899L19.6883 3.25018L14.0008 3.25063C13.5866 3.25066 13.2508 2.91492 13.2508 2.50073C13.2508 2.08654 13.5865 1.75075 14.0007 1.75071L21.499 1.75012C21.6979 1.75011 21.8886 1.82911 22.0293 1.96975C22.1699 2.11038 22.249 2.30114 22.249 2.50004L22.2493 9.99926C22.2494 10.4134 21.9136 10.7492 21.4994 10.7493Z"/></svg>';
+  const EC_IC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5A1 1 0 0 1 3.5 2.5h9a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7l-3 2.5v-2.5h-.5a1 1 0 0 1-1-1z"/></svg>';
+  const PE_PEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>';
   const peThumb = (i) => { const sc = V()?.scenes[i]; const src = sc?.art?.img || sc?.art?.poster, look = sc ? verOf(sc).look : null; return src ? `<span class="pe-th"><span class="pe-no" aria-hidden="true">${i + 1}</span><img class="pe-img" src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}"></span>` : ''; };
   const renderPending = () => { const h0 = pEditBox.offsetHeight, hadDraft = !pDraft.hidden; renderPending0();
     const h1 = pEditBox.offsetHeight;
@@ -5984,14 +6113,19 @@ ${known || '(nothing yet)'}`;
     if (!hadDraft && !pDraft.hidden) pDraft.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.65,0,.35,1)' });
   };
   const renderPending0 = () => {
+    { const v0 = V(), queued = !!v0?.pending?.length, drafting = v0?.pendDraft != null || v0?.pendEdit != null;
+      document.body.classList.toggle('edits-queued', queued); document.body.classList.toggle('edit-drafting', drafting);
+      document.querySelectorAll('.vv-gen[data-genvideo]').forEach(b => { if (queued) { if (b.dataset.t0 == null) b.dataset.t0 = b.title; b.title = 'Send your edits first, so they are in the video'; } else if (b.dataset.t0 != null) { b.title = b.dataset.t0; delete b.dataset.t0; } }); }
     const v = V(), list = v?.pending || [], dr = v?.pendDraft ?? (v?.pendEdit != null ? list[v.pendEdit]?.i : null), on = list.length > 0 || dr != null;
-    pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pPending.classList.toggle('collapsed', !!v?.pendCollapsed && dr == null); pEditBox.classList.toggle('existing', dr != null && v?.pendDraft == null); pPending.hidden = !list.length; pSubmit.hidden = !on;
-    pDraft.hidden = v?.pendDraft == null;   // a new edit gets a small scene label; editing a queued one just highlights that item
+    pPending.hidden = !on; pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pPending.classList.toggle('collapsed', !!v?.pendCollapsed && dr == null); pEditBox.classList.toggle('existing', dr != null && v?.pendDraft == null); pPending.hidden = !list.length || dr != null || !v?.pendOpen; pSubmit.hidden = dr == null;
+    pDraft.hidden = dr == null;   // the scene being written or changed shows as a chip in the text area
+    pEdChip.hidden = !list.length || dr != null; if (v && pEdChip.hidden) v.pendOpen = false;
+    if (!pEdChip.hidden) pEdChip.innerHTML = `<button type="button" class="ec-open" data-ecopen aria-expanded="${!!v.pendOpen}" aria-controls="pPending">${EC_IC}<span>${list.length} edit${list.length > 1 ? 's' : ''}</span></button><button type="button" class="ec-x" data-ecclear aria-label="Remove all edits" title="Remove all edits">${XS}</button>`;   // a new edit gets a small scene label; editing a queued one just highlights that item
     if (dr != null) { const sc = v.scenes[dr], src = sc.art?.img || sc.art?.poster, look = verOf(sc).look;
       pDraft.innerHTML = `<span class="pd-t">${sceneNo(dr)}</span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`; }
     if (!on) { if (v) v.pendEdit = null; pInput.placeholder = (v?.targets||[]).length ? 'Describe what to change…' : 'What’s next?'; pPending.innerHTML = ''; pRefresh(); return; }
     const ed = v.pendEdit;
-    pPending.innerHTML = `<div class="pe-head"><b>Edits</b><span>${list.length}/${PEND_MAX}</span>${dr == null ? `<button type="button" class="pe-tog" data-petoggle aria-expanded="${!v.pendCollapsed}" aria-label="${v.pendCollapsed ? 'Expand edits' : 'Collapse edits'}" title="${v.pendCollapsed ? 'Expand' : 'Collapse'}">${v.pendCollapsed ? PE_EXPAND : PE_COLLAPSE}</button>` : ''}</div><div class="pe-body"><div class="pe-inner"><div class="pe-list"${list.length ? '' : ' hidden'}>${list.map((p, k) => `<div class="pe-item${ed === k ? ' on' : ''}">${peThumb(p.i)}<span class="pe-t" title="${sceneNo(p.i)}: ${esc(p.text)}">${esc(p.text)}</span>${ed === k ? '<i>Editing</i>' : `<span class="pe-acts-bg" aria-hidden="true"></span><button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_EDIT}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button>`}</div>`).join('')}</div>${dr == null ? `<div class="pe-cta"><button type="button" class="pe-send" data-psubmit>Submit ${list.length} edit${list.length > 1 ? 's' : ''}</button></div>` : ''}</div></div>`;
+    pPending.innerHTML = list.map((p, k) => `<div class="pe-item" role="listitem"><div class="pe-row"><span class="pe-tag">${sceneNo(p.i)}</span><span class="pe-acts"><button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_PEN}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button></span></div><p class="pe-t">${esc(p.text)}</p></div>`).join('');
     const lbl = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : 'Submit edits';
     pSubmit.textContent = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Done' : `Submit ${list.length > 1 ? `${list.length} edits` : 'edit'}`; pSubmit.removeAttribute('aria-label'); pSubmit.removeAttribute('title');
     pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'What’s next?';
@@ -6018,6 +6152,20 @@ ${known || '(nothing yet)'}`;
     if (del) { v.pending.splice(+del.dataset.pdel, 1); renderPending(); renderThumbs(); renderCard(true); }
   });
   pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' && (v?.pendEdit != null || v?.pendDraft != null)) { e.preventDefault(); cancelDraft(); } });
+  { const wrap = pEditBox.parentElement, disc = wrap.querySelector('.p-disc'), up = $('#pUpload'), tools = document.createElement('div');
+    if (disc) wrap.insertBefore(disc, pEditBox);
+    tools.className = 'p-tools'; pEditBox.after(tools);
+    if (up) { tools.appendChild(up); up.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg>'; } }
+  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');
+  { const ARROW_IC = pSend.innerHTML, CHECK_IC = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
+    // Writing a scene edit: a check adds it to the edits; the arrow is kept for sending
+    new MutationObserver(() => { const d = pEditBox.classList.contains('drafting'), l = d ? 'Add to edits' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = l; pSend.innerHTML = d ? CHECK_IC : ARROW_IC; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); } pPending.setAttribute('aria-label', 'Edits to send');
+  const setPendOpen = (open) => { const v = V(); if (!v) return; v.pendOpen = open; renderPending0(); };
+  pEdChip.addEventListener('click', e => { const v = V(); if (!v) return;
+    if (e.target.closest('[data-ecclear]')) { v.pending = []; v.pendOpen = false; renderPending(); renderThumbs(); renderCard(true); toast('Edits removed'); pInput.focus(); return; }
+    if (e.target.closest('[data-ecopen]')) setPendOpen(!v.pendOpen); });
+  document.addEventListener('pointerdown', e => { if (V()?.pendOpen && !pPending.contains(e.target) && !pEdChip.contains(e.target)) setPendOpen(false); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && V()?.pendOpen) { setPendOpen(false); pEdChip.querySelector('[data-ecopen]')?.focus(); } });
   pSubmit.addEventListener('click', () => pendingSend());
   const pendingSend = async () => {
     const v = V(); if (!v?.pending?.length && v?.pendDraft == null) return;
@@ -6287,6 +6435,7 @@ ${known || '(nothing yet)'}`;
   };
   const FINAL_STEPS = ['Generating avatar lip-sync…', 'Generating remaining scenes…', 'Rendering final video…'];
   const generateVideo = async () => {
+    if (V()?.pending?.length) { toast('Send your edits first, so they are in the video'); return; }   // queued edits would be left out
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
     pUser('Generate video');stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
     v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
