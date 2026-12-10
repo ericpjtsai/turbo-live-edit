@@ -1450,14 +1450,15 @@ rep('</style></head>', """
 </style></head>""")
 # Loading skeletons use the same Mist Aurora colours as the "Creating your storyboard" cover
 rep('</style></head>', """
-/* One loading look: the thumbnail and player skeletons use the same Mist Aurora glows as the cover */
-.vt-load { background: var(--aurora-base, #FFFFFF); }
-.vt-load { isolation: isolate; background: radial-gradient(60% 55% at 55% 105%, color-mix(in srgb, var(--aurora-glow-3) 65%, transparent), transparent 70%), var(--aurora-base, #FFFFFF); }
-.vt-load::before, .vt-load::after { content: ''; position: absolute; border-radius: 50%; filter: blur(min(48px, 25cqmin)); opacity: var(--aurora-opacity); will-change: transform; pointer-events: none; }
-.vt-load::before { width: 70%; height: 95%; left: -12%; top: -20%; bottom: auto; background: var(--aurora-glow-1); animation: aurora-warm calc(var(--aurora-duration) * 3) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
-.vt-load::after { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
-@media (prefers-reduced-motion: reduce) { .vt-load::before, .vt-load::after { animation: none; } }
-#paneVideo .vt-img:has(> .vt-load) { background: var(--aurora-base, #FFFFFF); }
+/* Loading: the player keeps the Mist Aurora glows of its cover; every other skeleton (thumbnails, storyboard) is a plain grey shimmer */
+.vt-load { background: var(--color-background-surface-subtle); }
+.vt-load::before { background: linear-gradient(90deg, transparent 0%, var(--color-background-surface-hover) 25%, transparent 50%, transparent 50%, var(--color-background-surface-hover) 75%, transparent 100%); }
+#paneVideo .vt-img:has(> .vt-load) { background: var(--color-background-surface-subtle); }
+#vp .vt-load { isolation: isolate; background: radial-gradient(60% 55% at 55% 105%, color-mix(in srgb, var(--aurora-glow-3) 65%, transparent), transparent 70%), var(--aurora-base, #FFFFFF); }
+#vp .vt-load::before, #vp .vt-load::after { content: ''; position: absolute; border-radius: 50%; filter: blur(min(48px, 25cqmin)); opacity: var(--aurora-opacity); will-change: transform; pointer-events: none; }
+#vp .vt-load::before { width: 70%; height: 95%; left: -12%; top: -20%; bottom: auto; background: var(--aurora-glow-1); animation: aurora-warm calc(var(--aurora-duration) * 3) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
+#vp .vt-load::after { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
+@media (prefers-reduced-motion: reduce) { #vp .vt-load::before, #vp .vt-load::after { animation: none; } }
 </style></head>""")
 
 import re
