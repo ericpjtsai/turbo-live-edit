@@ -1124,7 +1124,7 @@ rep("    pDraft.hidden = v?.pendDraft == null;",
 rep("pPending.hidden = !list.length; pSubmit.hidden = !on;",
     "pPending.hidden = !list.length || dr != null || !!v?.pendHide; pSubmit.hidden = dr == null;")
 i=s.index("    pPending.innerHTML = `<div class=\"pe-head\">"); j=s.index("\n",i)
-s=s[:i]+"    pPending.innerHTML = list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\">${peThumb(p.i)}<p class=\"pe-t\"><span class=\"pe-n\">${p.i + 1}.</span> ${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('');"+s[j:]
+s=s[:i]+"    pPending.innerHTML = list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><span class=\"pe-n\">${sceneNo(p.i)}</span><p class=\"pe-t\">${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('');"+s[j:]
 rep("  const peThumb = (i) =>",
     "  const EC_IC = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 3.5A1 1 0 0 1 3.5 2.5h9a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7l-3 2.5v-2.5h-.5a1 1 0 0 1-1-1z\"/></svg>';\n"
     "  const PE_PEN = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg>';\n"
@@ -1163,24 +1163,25 @@ rep('</style></head>', """
 .ed-chip .ec-x:hover { background: var(--color-background-surface-subtle); }
 .ed-chip .ec-x svg { width: 8px; height: 8px; }
 .ed-chip button:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
-#pPending { position: static; display: flex; flex-direction: column; gap: 8px; max-height: 232px; overflow: auto; padding: 0; margin: 0 0 8px; background: none; border: 0; border-radius: 0; box-shadow: none; }   /* queued edits show above the text box by default; the chip folds them away */
+#pPending { position: static; display: flex; flex-direction: column; gap: 0; max-height: 168px; overflow: auto; padding: 4px 0; margin: 0; background: var(--color-background-surface-subtle); border: 1px solid var(--color-border-subtle); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: none; }
+#pEditBox:has(> #pPending:not([hidden])) .p-composer { border-top-left-radius: 0; border-top-right-radius: 0; }   /* queued edits show above the text box by default; the chip folds them away */
 #pPending[hidden] { display: none; }
-#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 12px; min-height: 0; padding: 0 8px 0 0; border: 1px solid var(--color-border-subtle); border-radius: 12px; overflow: hidden; background: var(--color-background-surface); cursor: pointer; }
+#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px 0 16px; border: 0; border-radius: 0; background: none; cursor: pointer; }   /* one short row per edit: scene, then the change */
 #pPending .pe-th { flex: none; align-self: stretch; width: 80px; min-height: 48px; position: relative; background: var(--color-background-surface-subtle); }
 #pPending .pe-th .pe-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
 #pPending .pe-th .pe-no { display: none; }
-#pPending .pe-n { color: var(--color-text-subtle); }
+#pPending .pe-n { flex: none; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
 #pPending .pe-acts { opacity: 0; transition: opacity .15s; }
 #pPending .pe-item:hover .pe-acts, #pPending .pe-item:focus-within .pe-acts { opacity: 1; }
 @media (hover: none) { #pPending .pe-acts { opacity: 1; } }
-#pPending .pe-item:hover { background: var(--color-background-surface-subtle); }
+#pPending .pe-item:hover { background: var(--color-background-surface-hover); }
 #pPending .pe-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 #pPending .pe-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-body); }
 #pPending .pe-acts { display: inline-flex; gap: 4px; }
 #pPending .pe-acts button { position: static; transform: none; opacity: 1; width: 24px; height: 24px; border: 0; border-radius: 4px; background: none; display: grid; place-items: center; color: var(--color-icon-default); }
 #pPending .pe-acts button:hover { background: var(--color-background-surface); color: var(--color-text-heading); }
 #pPending .pe-acts button svg { width: 14px; height: 14px; }
-#pPending .pe-t { flex: 1; min-width: 0; margin: 12px 0; padding: 0; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
+#pPending .pe-t { flex: 1; min-width: 0; margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
 </style></head>""")
 
 # ── Chat box hierarchy, Claude style: disclaimer above, a box with only the text (and chips) plus Send, tools in a row below ──
