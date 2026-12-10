@@ -908,7 +908,7 @@ rep("      : first ? (revealOf(sc), ",
 rep("  const pendingSceneLabel = (v, sc) => {",
     "  // Initial loading: the storyboard hasn't come back yet, so nothing may reveal how many scenes there are\n"
     "  const initialLoad = (v) => !!v && !v.finalizing && v.scenes.some(sc => sc.state === 'first');\n"
-    "  const skelThumbs = () => Array.from({ length: 4 }, () => `<span class=\"vthumb vt-skel-th\" aria-hidden=\"true\"><span class=\"vt-img\"><span class=\"vt-load\" style=\"--ld:${ldPhase()}\"></span></span></span>`).join('');\n"
+    "  const skelThumbs = () => Array.from({ length: 12 }, () => `<span class=\"vthumb vt-skel-th\" aria-hidden=\"true\"><span class=\"vt-img\"><span class=\"vt-load\" style=\"--ld:${ldPhase()}\"></span></span></span>`).join('');\n"
     "  const skelRows = () => Array.from({ length: 3 }, () => `<div class=\"v10-row v10-row-skel\" aria-hidden=\"true\"><div class=\"v10-text\"><span class=\"v10-skel\" style=\"--ld:${ldPhase()}\"><i></i><i></i><i></i></span></div></div>`).join('');\n"
     "  const pendingSceneLabel = (v, sc) => {")
 rep("el.innerHTML = v.scenes.map(thumbHTML).join('');", "el.innerHTML = initialLoad(v) ? skelThumbs() : v.scenes.map(thumbHTML).join(''); el.setAttribute('aria-busy', String(initialLoad(v)));")

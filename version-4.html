@@ -5099,7 +5099,7 @@ ${known || '(nothing yet)'}`;
 
   // Initial loading: the storyboard hasn't come back yet, so nothing may reveal how many scenes there are
   const initialLoad = (v) => !!v && !v.finalizing && v.scenes.some(sc => sc.state === 'first');
-  const skelThumbs = () => Array.from({ length: 4 }, () => `<span class="vthumb vt-skel-th" aria-hidden="true"><span class="vt-img"><span class="vt-load" style="--ld:${ldPhase()}"></span></span></span>`).join('');
+  const skelThumbs = () => Array.from({ length: 12 }, () => `<span class="vthumb vt-skel-th" aria-hidden="true"><span class="vt-img"><span class="vt-load" style="--ld:${ldPhase()}"></span></span></span>`).join('');
   const skelRows = () => Array.from({ length: 3 }, () => `<div class="v10-row v10-row-skel" aria-hidden="true"><div class="v10-text"><span class="v10-skel" style="--ld:${ldPhase()}"><i></i><i></i><i></i></span></div></div>`).join('');
   const pendingSceneLabel = (v, sc) => {
     if(v.finalReady) return '';
