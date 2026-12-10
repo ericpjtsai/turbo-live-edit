@@ -544,9 +544,10 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
 #vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;}
 /* Download and Export: two icon buttons */
-.vv-tabview{display:flex;align-items:flex-start;margin:-6px 0 0 -16px;}   /* the storyboard view button, right after the Video tab */
-.vv-tabview .vv-act{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;}
-.vv-tabview .vv-act svg{width:20px;height:20px;}
+.vv-tabview{display:flex;align-items:flex-start;margin:-2px 0 0 -16px;}   /* the storyboard view button, right after the Video tab */
+.vv-tabview .vv-act{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;}
+.vv-tabview .vv-act svg{width:16px;height:16px;}   /* sized to the tab text */
+#pTabs:has(.vv-tabview .vv-act.on) .p-tabact{display:none!important;}   /* storyboard view: no Download, Export or Generate */
 .vv-tabview .vv-act:hover,.vv-tabview .vv-act.on{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
 .vv-tabview .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .vv-tabview{display:none;}
