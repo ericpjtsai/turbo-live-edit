@@ -1423,6 +1423,12 @@ rep('</style></head>', """
 .p-top .cr-btn { height: 28px; padding: 0 8px; }
 </style></head>""")
 
+# White backgrounds: no warm gradient behind the Video tab or the Project brief
+rep('</style></head>', """
+#pScroll.p-scroll, .p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
+#paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
