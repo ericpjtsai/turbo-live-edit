@@ -1128,7 +1128,7 @@ rep("    pDraft.hidden = v?.pendDraft == null;",
 rep("pPending.hidden = !list.length; pSubmit.hidden = !on;",
     "pPending.hidden = !list.length || dr != null; pSubmit.hidden = dr == null;")
 i=s.index("    pPending.innerHTML = `<div class=\"pe-head\">"); j=s.index("\n",i)
-s=s[:i]+"    pPending.innerHTML = `<div class=\"pe-head\"><b>Edits</b><span>${list.length}/${PEND_MAX}</span><button type=\"button\" class=\"pe-fold\" data-petoggle aria-expanded=\"${!v.pendCollapsed}\" aria-label=\"${v.pendCollapsed ? 'Expand' : 'Collapse'} edits\" title=\"${v.pendCollapsed ? 'Expand' : 'Collapse'}\">${v.pendCollapsed ? PE_EXPAND : PE_COLLAPSE}</button></div><div class=\"pe-list\">` + list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><span class=\"pe-n\">${sceneNo(p.i)}</span><p class=\"pe-t\">${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('') + `</div>`;"+s[j:]
+s=s[:i]+"    pPending.innerHTML = `<div class=\"pe-list\">` + list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><span class=\"pe-n\">${sceneNo(p.i)}</span><p class=\"pe-t\">${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('') + `</div>`;"+s[j:]
 rep("  const peThumb = (i) =>",
     "  const EC_IC = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 3.5A1 1 0 0 1 3.5 2.5h9a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7l-3 2.5v-2.5h-.5a1 1 0 0 1-1-1z\"/></svg>';\n"
     "  const PE_PEN = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg>';\n"
@@ -1167,7 +1167,7 @@ rep('</style></head>', """
 .ed-chip .ec-x:hover { background: var(--color-background-surface-subtle); }
 .ed-chip .ec-x svg { width: 8px; height: 8px; }
 .ed-chip button:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
-#pPending { position: static; display: flex; flex-direction: column; gap: 4px; padding: 8px; margin: 0; background: var(--color-background-surface-subtle); border: 0; border-radius: 12px; box-shadow: none; }   /* the Edits panel sits inside the chat box, at the top (as in Claude) */
+#pPending { position: static; display: block; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }   /* queued edits stack inside the chat box, at the top, each in its own grey box (as in Claude) */
 #pEditBox:has(> #pPending:not([hidden])) { gap: 0 !important; row-gap: 0 !important; padding: 8px 8px 0; border: 1px solid var(--color-border-subtle); border-radius: 16px; background: var(--color-background-surface); box-shadow: var(--shadow-4); }
 #pEditBox:has(> #pPending:not([hidden])):focus-within { border-color: var(--color-border-hover); }
 #pEditBox:has(> #pPending:not([hidden])) .p-composer.p-composer { border: 0 !important; border-radius: 0 0 16px 16px !important; box-shadow: none !important; background: transparent !important; }
@@ -1177,10 +1177,11 @@ rep('</style></head>', """
 #pPending .pe-fold { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 4px; background: none; color: var(--color-icon-default); cursor: pointer; }
 #pPending .pe-fold:hover { background: var(--color-background-surface-hover); color: var(--color-text-heading); }
 #pPending .pe-fold svg { width: 14px; height: 14px; }
-#pPending .pe-list { display: flex; flex-direction: column; gap: 0; max-height: 160px; overflow: auto; }
+#pPending .pe-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow: auto; }
+#pPending.collapsed .pe-list { display: flex; }
 #pPending.collapsed .pe-list { display: none; }
 #pPending[hidden] { display: none; }
-#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 6px 0 4px; border: 0; border-radius: 8px; background: none; cursor: pointer; }   /* one short row per edit: scene, then the change */   /* one short row per edit: scene, then the change */
+#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px 0 16px; border: 0; border-radius: 12px; background: var(--color-background-surface-subtle); cursor: pointer; }   /* one short grey box per edit: scene, then the change */   /* one short row per edit: scene, then the change */
 #pPending .pe-th { flex: none; align-self: stretch; width: 80px; min-height: 48px; position: relative; background: var(--color-background-surface-subtle); }
 #pPending .pe-th .pe-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
 #pPending .pe-th .pe-no { display: none; }
@@ -1267,6 +1268,9 @@ rep('</style></head>', """
 #pEditBox.drafting .p-composer { grid-template-areas: "txt txt txt" "up . send"; }
 #pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
 </style></head>""")
+# ── The chat box's send arrow points up ──
+rep('aria-label="Send" title="Send" disabled>\n                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/>',
+    'aria-label="Send" title="Send" disabled>\n                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/>')
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
