@@ -483,8 +483,92 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
   .p-tabact .vv-dlbtn{justify-content:center;}
   .p-tabact .vv-act{width:40px;height:40px;}
   .p-tabact .vv-menu{left:0;right:auto;width:min(320px,calc(100vw - 24px));}}
+/* Storyboard tab: the static storyboard, laid out like the project brief */
+#paneBoard{gap:24px;}
+@media (min-width:901px){#paneBoard:not([hidden]){width:75%;max-width:75%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;}}
+.sb-sub{display:inline-flex;align-self:center;gap:2px;padding:2px;border-radius:8px;background:var(--color-background-surface-subtle);margin-bottom:-8px;}
+.sb-sub[hidden]{display:none;}
+.sb-sub button{height:28px;padding:0 12px;display:inline-flex;align-items:center;border:0;border-radius:6px;background:none;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-subtle);cursor:pointer;}
+.sb-sub button[aria-selected="true"]{background:var(--color-background-surface);color:var(--color-text-heading);font-weight:500;box-shadow:var(--shadow-4);}
+.sb-sub button:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.sb-dot{display:inline-block;width:5px;height:5px;margin-left:8px;border-radius:9999px;background:var(--color-icon-primary);vertical-align:middle;}
+#paneBoard .sec{padding-bottom:16px;}
+.sb-fold{margin-left:auto;width:24px;height:24px;padding:4px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:var(--color-icon-default);cursor:pointer;}
+.sb-fold svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s;}
+.sb-cast.fold .sb-fold svg{transform:none;}
+.sb-cast.fold{padding-bottom:0!important;}
+.sb-cast.fold .sec-h{border-bottom:0;}
+.sb-cast.fold .sb-rows{display:none;}
+.sb-fold:hover{background:var(--color-background-surface-hover);}
+.sb-fold:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.sb-rows{display:flex;flex-direction:column;padding:0 16px;}
+.sb-r{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--color-border-subtle);}
+.sb-r:first-child{border-top:0;}
+.sb-cast .sb-k{width:140px;}
+.sb-k{flex:none;width:80px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
+.sb-cast .sb-k{color:var(--color-text-body);}
+.sb-v{flex:1;min-width:0;margin:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);}
+.sb-v b{font-weight:700;}
+.sb-chars{display:flex;flex-wrap:wrap;gap:8px;}
+#paneBoard .cm-card{width:260px;max-width:100%;box-sizing:border-box;}
+.sb-sh{height:48px;padding:12px 16px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
+.sb-tag{height:20px;padding:0 4px;display:inline-flex;align-items:center;border-radius:4px;background:var(--color-background-surface-subtle);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;color:var(--color-text-heading);}
+.sb-sb{padding:0 16px;}
+.sb-sb .sb-rows{padding:8px 0 0;}
+.sb-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:8px;background:var(--color-background-surface-subtle);}
+@media (max-width:640px){.sb-r{flex-direction:column;align-items:stretch;gap:4px;}.sb-k,.sb-cast .sb-k{width:auto;}#paneBoard .cm-card{width:100%;}}
 </style></head>""")
+# Storyboard tab: the static storyboard (every scene's frame, script, on-screen text and visuals), between Project brief and Video
+rep("  const showTab = (name) => {\n",
+    """  // Static storyboard: read-only, laid out like the project brief. It shows each scene's current take.
+  const sbPane = () => { let el = document.getElementById('paneBoard'); if (!el) { el = document.createElement('div'); el.className = 'p-pane'; el.id = 'paneBoard'; el.setAttribute('role', 'tabpanel'); el.hidden = true; paneBrief.after(el); } return el; };
+  const SB_KIND = { avatar: 'On-screen presenter', mixed: 'On-screen presenter', graphic: 'Vector graphics', clip: 'Video clip' };
+  const renderBoard = () => {
+    const v = S?.video, el = sbPane(); if (!v || el.hidden) return;
+    const total = v.scenes.reduce((a, sc) => a + (+sc.dur || 0), 0), chars = charsOf(v), who = chars[0]?.name || 'Narrator';
+    const len = total < 60 ? `${Math.round(total)} sec` : `About ${Math.round(total / 60)} min`;
+    const key = S.answers?.music, none = key === 'No music', mname = v.musicName || MUSIC_INFO[key]?.[0] || key || 'Formally Yours';
+    const chips = [`${v.scenes.length} scenes`, '16:9 aspect ratio', len, 'English'].map(x => `<span>${esc(x)}</span>`).join('');
+    const charCards = chars.map(c => `<div class="cm-card cm-char"><span class="cm-pic" data-slot="character-figure" data-character-id="${esc(c.id)}">${c.figure ? `<img src="${esc(c.figure)}" alt="">` : FIGURE_PLACEHOLDER}</span><span class="cm-txt"><span class="cm-name">${esc(c.name)}</span><span class="cm-role">${esc(c.role)}</span></span><button type="button" class="cm-play" data-charvoice="${esc(c.name)}" data-role="${esc(c.role)}" aria-label="Hear ${esc(c.name)}’s voice">${PLAY_ICON}</button></div>`).join('');
+    const music = `<div class="cm-card cm-music"><span class="cm-txt"><span class="cm-name">${none ? 'No music' : esc(mname)}</span></span>${none ? '' : `<button type="button" class="cm-play" data-music aria-label="Listen to ${esc(mname)}">${PLAY_ICON}</button>`}</div>`;
+    const fold = !!v.sbFold;
+    const cast = `<div class="sec sb-cast${fold ? ' fold' : ''}"><div class="sec-h"><span class="t">Characters and audio</span><button type="button" class="sb-fold" data-sbfold aria-expanded="${!fold}" aria-label="${fold ? 'Show' : 'Hide'} characters and audio">${VV_CHEV}</button></div>`
+      + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
+    const scenes = v.scenes.map((sc, i) => {
+      const ver = sc.versions[sc.cur], src = sc.art?.img || sc.art?.poster || '';
+      const on = esc(ver.onscreen || '').replace(/\\s*[\\n|·]\\s*/g, '<br>');
+      return `<div class="sec sb-scene"><div class="sb-sh"><span class="t">Scene ${i + 1}</span><span class="sb-tag">${SB_KIND[sc.kind] || 'Image'}</span></div>`
+        + `<div class="sb-sb">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : ''}`
+        + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Script</span><p class="sb-v"><b>${esc(who)}</b>: “${esc(ver.script || '')}”</p></div>`
+        + (on ? `<div class="sb-r"><span class="sb-k">On-screen</span><p class="sb-v">${on}</p></div>` : '') + `</div></div></div>`;
+    }).join('');
+    const html = `<div class="demo-brief-meta sb-chips">${chips}</div>${cast}${scenes}`;
+    if (el._html !== html) { el.innerHTML = html; el._html = html; }
+  };
+  document.addEventListener('click', (e) => {
+    const sw = e.target.closest?.('[data-sbview]'); if (sw && S?.video) { S.video.briefView = sw.dataset.sbview; showTab('brief'); return; }
+    const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
+    const v = S?.video; if (!v) return;
+    if (el.matches('[data-sbfold]')) { v.sbFold = !v.sbFold; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
+    if (el.matches('[data-charvoice]')) { setPlaying(false); toggleVoice(el.dataset.charvoice, el.dataset.role.split(',')[0], el); return; }
+    setPlaying(false); toggleMusic(S.answers.music, el);
+  });
+  // Inside Project brief: a Brief / Storyboard switch, once there is a storyboard
+  const sbBar = (show) => {
+    let el = document.getElementById('sbSub');
+    if (!el) { el = document.createElement('div'); el.id = 'sbSub'; el.className = 'sb-sub'; el.setAttribute('role', 'tablist'); el.setAttribute('aria-label', 'Project brief view'); paneBrief.before(el); }
+    const v = S?.video; el.hidden = !show || !v; if (el.hidden) return;
+    const on = v.briefView === 'board';
+    const html = `<button type="button" role="tab" aria-selected="${!on}" data-sbview="brief">Brief</button><button type="button" role="tab" aria-selected="${on}" data-sbview="board">Storyboard${v.sbSeen ? '' : '<span class="sb-dot" aria-label="New"></span>'}</button>`;
+    if (el._html !== html) { el.innerHTML = html; el._html = html; }
+  };
+  const showTab = (name) => {
+""")
+rep("    paneBrief.hidden = name !== 'brief';\n", "    const sbOn = name === 'brief' && S?.video?.briefView === 'board'; if (sbOn) S.video.sbSeen = true;\n    paneBrief.hidden = name !== 'brief' || sbOn; sbPane().hidden = !sbOn; sbBar(name === 'brief'); renderBoard();\n")
+rep("  const vvActs = (v, act, count) => {\n", "  const vvActs = (v, act, count) => {\n    renderBoard();   // the storyboard tab follows edits\n")
 # Download and export live in the versions menu, so the player has no ••• menu
 i=s.index('<div class="vp-more">'); j=s.index('</div></div>', i)+len('</div></div>')
 s=s[:i]+s[j:]
+import re
+s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
