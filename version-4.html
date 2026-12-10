@@ -1774,6 +1774,9 @@
 .p-card > .p-tabs{z-index:10;}   /* above the strip: the menus stay on top */
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
+.vv-dl2 .vv-dlbtn{background:var(--color-background-surface);color:var(--color-text-heading);border:1px solid var(--color-border-subtle);}
+.vv-dl2 .vv-dlbtn:hover{background:var(--color-background-surface-hover);}
+.vv-dlhd{padding:6px 12px 4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
 .p-tabact .vv-dlbtn{display:inline-flex;align-items:center;gap:4px;padding:0 10px 0 16px;}
 .vv-dlbtn svg{width:14px;height:14px;transition:transform .15s;}
 .vv-dlbtn[aria-expanded="true"] svg{transform:rotate(180deg);}
@@ -4743,7 +4746,8 @@ ${known || '(nothing yet)'}`;
   //  · A version's number names its storyboard. Generating a storyboard that matches a version re-renders that version (same number);
   //    generating anything else makes the next number, noting the version it came from. Versions are never overwritten or deleted.
   //  · The Draft is the storyboard you are editing when it matches no version. There is one Draft.
-  //  · Switching to a version loads its storyboard. Download and export need its rendered file: if the file is gone, generate it again.
+  //  · Switching to a version loads its storyboard. Download and export need its rendered file. Only the latest generated version has one,
+  //    so an older version is generated again first. Editing doesn't remove the file: while you edit, Export still offers the latest video.
   // VERSIONS-API:START — the backend connects here. The UI calls only these; the prototype keeps everything in memory.
   //   list(projectId)                 GET   /projects/:id/versions        → [{ id, n, name, createdAt, renderedAt, from, storyboard, fileUrl }]
   //   create(projectId, version)      POST  /projects/:id/versions        Generate video on a storyboard that matches no version (starts a render)
@@ -4756,7 +4760,7 @@ ${known || '(nothing yet)'}`;
     list: async () => V()?.vids || [],
     create: async () => {}, rerender: async () => {}, rename: async () => {},
     download: async () => null, exportToStudio: async () => {},
-    keepsOldFiles: true,    // every version keeps its file, so any version can be downloaded. If not, a version without one says to restore it and generate it again
+    keepsOldFiles: false,   // only the latest generated version keeps its file. An older version is generated again to download or export it
   };
   // VERSIONS-API:END
   const vvSnap = (v) => v.scenes.map(s => { const { note, ...t } = verOf(s); return JSON.parse(JSON.stringify(t)); });
@@ -4819,7 +4823,7 @@ ${known || '(nothing yet)'}`;
     const shown = vvShown(v);
     if (shown && shown.file) return { k: 'ready', x: shown };
     if (v.finalReady && v.legacy) return { k: 'ready' };
-    return { k: 'preview', x: shown };   // nothing generated for this storyboard yet (or its file is gone)
+    return { k: 'preview', x: shown, f: (v.vids || []).find(y => y.file) || null };   // not generated yet (or its file is gone); f is the latest video, still exportable
   };
   // ── Version history: the clock button left of the main button. The Current badge marks the storyboard you work on;
   // the tick marks what is on screen. Picking another version shows it read-only, with Restore.
@@ -4845,18 +4849,19 @@ ${known || '(nothing yet)'}`;
   const vvActHTML = (v, count) => {
     const st = vvState(v); if (!st) return '';
     const hist = (v.vids || []).length ? `<div class="vv"><button type="button" class="vv-act vv-hist" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Version history" data-tip="Version history">${VV_CLOCK}</button>${vvMenuHTML(v)}</div>` : '';
-    const dl = () => {
+    const dl = (f, sec) => {
       const noExp = v.exporting ? 'Currently exporting video, try again later' : '';
-      return `<div class="vv-dl"><button type="button" class="btn-sm vv-dlbtn" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}">Export${VV_CHEV}</button>`
-        + `<div class="vv-dlmenu" role="menu" aria-label="Export options" ${v.vvDlOpen ? '' : 'hidden'}>`
+      return `<div class="vv-dl${sec ? ' vv-dl2' : ''}"><button type="button" class="btn-sm vv-dlbtn" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}">Export${VV_CHEV}</button>`
+        + `<div class="vv-dlmenu" role="menu" aria-label="Export options" ${v.vvDlOpen ? '' : 'hidden'}>${f ? `<div class="vv-dlhd" aria-hidden="true">${esc(vvName(f))} · latest video</div>` : ''}`
         + `<button type="button" role="menuitem" data-vvdlnow>${VV_DL}<span>Download video</span></button>`
         + `<button type="button" role="menuitem" data-vvexpnow ${noExp ? `aria-disabled="true" title="${noExp}"` : ''}>${VV_EXP}<span>Export to Vyond Studio</span><span class="vv-beta">Beta</span></button></div></div>`;
     };
     let main;
-    if (st.k === 'view') main = st.x?.file ? dl() : '';
+    const gen = (label = 'Generate video') => { const wait = count !== v.scenes.length; return `<button type="button" class="btn-sm" data-genvideo ${wait ? `disabled title="${count} of ${v.scenes.length} scenes ready"` : 'title="Adds animation, video footage and lip-sync"'}>${label}</button>`; };
+    if (st.k === 'view') main = st.x?.file ? dl() : gen();   // an older version has no file: generate it again to download it
     else if (st.k === 'busy') main = '<button type="button" class="btn-sm" disabled title="Generating the final video">Generating…</button>';
     else if (st.k === 'ready') main = dl();
-    else { const wait = count !== v.scenes.length; main = `<button type="button" class="btn-sm" data-genvideo ${wait ? `disabled title="${count} of ${v.scenes.length} scenes ready"` : 'title="Adds animation, video footage and lip-sync"'}>Generate video</button>`; }
+    else main = (st.f ? dl(st.f, true) : '') + gen();   // while you edit, the latest video can still be exported
     return hist + main;
   };
   const vvActs = (v, act, count) => {
@@ -4880,7 +4885,7 @@ ${known || '(nothing yet)'}`;
     if (st?.k !== 'view' || !st.x) { el.classList.add('vv-off'); el.setAttribute('aria-hidden', 'true'); return; }   // slides and fades away, keeping its last text
     el.removeAttribute('aria-hidden');
     const x = st.x, lose = !!v.vvCur && !vvCurrent(v);   // the storyboard you work on has edits that were never generated
-    const html = `<span class="vv-bt">You’re viewing <strong>${esc(vvName(x))}</strong>. ${x.file ? 'To make changes, restore it.' : 'To make changes or download it, restore it.'}${lose ? ' Restoring replaces the edits you haven’t generated.' : ''}</span>`
+    const html = `<span class="vv-bt">You’re viewing <strong>${esc(vvName(x))}</strong>. ${x.file ? 'To make changes, restore it.' : 'To download it, generate it again. To make changes, restore it.'}${lose ? ' Restoring replaces the edits you haven’t generated.' : ''}</span>`
       + `<span class="vv-bbtns"><button type="button" class="vv-back" data-vvback>Back to current</button><button type="button" class="vv-restore" data-vvrestore>${VV_RESTORE}Restore</button></span>`;
     if (el.className !== 'vv-banner view') el.className = 'vv-banner view';
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
@@ -4917,6 +4922,7 @@ ${known || '(nothing yet)'}`;
   document.addEventListener('click', (e) => {
     const v = V(), t = e.target; if (!v) return;
     if (t.closest?.('.vv-prev')) { e.stopPropagation(); return; }   // the Preview tag explains; it doesn't play or pause
+    if (v.vvView && t.closest?.('[data-genvideo]')) { const x = (v.vids || []).find(y => y.n === v.vvView); v.vvView = null; v.vvCur = null; if (x) v.vvBase = x.n; document.getElementById('paneVideo')?.classList.remove('vv-viewing'); return; }   // generating an older version restores it, then generates it again
     if (!v.vvView || !t.closest?.('[data-vpedit],[data-editthumb],[data-editscene],[data-v2edit],[data-unpin]')) return;
     e.preventDefault(); e.stopPropagation();
     const el = document.querySelector('.vv-banner.view'); if (el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
@@ -4952,8 +4958,8 @@ ${known || '(nothing yet)'}`;
     const v = V(); if (!v) return;
     const t = e.target;
     if (t.closest('[data-vvdlbtn]')) { v.vvDlOpen = !v.vvDlOpen; v.vvOpen = false; renderThumbs(); if (v.vvDlOpen) document.querySelector('.vv-dlmenu [role="menuitem"]')?.focus(); return; }
-    if (t.closest('[data-vvdlnow]')) { const st = vvState(v); if (st?.x) vvDownload(v, st.x); else { v.vvDlOpen = false; renderThumbs(); downloadVideo(); } return; }
-    if (t.closest('[data-vvexpnow]')) { const st = vvState(v); if (st?.x) vvExport(v, st.x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
+    if (t.closest('[data-vvdlnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvDownload(v, x); else { v.vvDlOpen = false; renderThumbs(); downloadVideo(); } return; }
+    if (t.closest('[data-vvexpnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
     if (t.closest('[data-vvback]')) { vvBack(v); return; }
     if (t.closest('[data-vvrestore]')) { vvRestore(v); return; }
     const btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');   // the pencil sits inside the name: rename, don't pick
