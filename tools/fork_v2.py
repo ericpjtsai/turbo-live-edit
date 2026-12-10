@@ -280,11 +280,11 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     let main;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
     // generated yet) or an older version whose file is gone. On a generated video it's off.
-    const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `${count} of ${v.scenes.length} scenes ready` : '';
-      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled title="${why}"` : 'title="Adds animation, video footage and lip-sync"'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
-    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is already generated', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
-    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled title="Generating the final video">Generating…</button>';
-    else if (st.k === 'ready') main = dl(true) + gen('This video is already generated. Edit a scene to make a new version', true);
+    const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `Drafting scenes · ${count} of ${v.scenes.length} ready` : '';
+      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'data-tip="Adds animation, video footage and lip-sync"'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
+    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('Already generated', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
+    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled data-tip="Generating the video. This takes a few minutes" aria-description="Generating the video">Generating…</button>';
+    else if (st.k === 'ready') main = dl(true) + gen('Already generated. Edit a scene to make a new version', true);
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     // Video view / storyboard (grid) view: a segmented control next to the Video tab, video view first and on by default
@@ -572,7 +572,11 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 @keyframes vvFadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 .vv-fade{animation:vvFadeIn .24s ease-out;}
 @media (prefers-reduced-motion:reduce){.vv-fade{animation:none;}}
-.p-tabact .vv-gen{order:-1;margin-right:auto;}   /* Generate video on the left, Download and Export on the right */
+.p-tabact .vv-gen{order:-1;margin-right:auto;}
+.p-tabact .vv-gen[data-tip]{position:relative;overflow:visible;}
+.p-tabact .vv-gen:disabled{opacity:1;background:var(--color-background-surface-subtle);color:var(--color-text-disabled);}   /* the same look as before, without fading the tooltip */
+.p-tabact .vv-gen[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;left:0;top:calc(100% + 6px);width:max-content;max-width:260px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:var(--color-icon-inverse);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;text-align:left;white-space:normal;pointer-events:none;opacity:0;transition:opacity .15s;}
+.p-tabact .vv-gen[data-tip]:hover::after,.p-tabact .vv-gen[data-tip]:focus-visible::after{opacity:1;}   /* says why it's off, or what it does */   /* Generate video on the left, Download and Export on the right */
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
 .vv-dl2 .vv-dlbtn{background:var(--color-background-surface);color:var(--color-text-heading);border:1px solid var(--color-border-subtle);}
@@ -1092,7 +1096,7 @@ rep("  const renderPending0 = () => {\n",
     "  const renderPending0 = () => {\n"
     "    { const v0 = V(), queued = !!v0?.pending?.length, drafting = v0?.pendDraft != null || v0?.pendEdit != null;\n"
     "      document.body.classList.toggle('edits-queued', queued); document.body.classList.toggle('edit-drafting', drafting);\n"
-    "      document.querySelectorAll('.vv-gen[data-genvideo]').forEach(b => { if (queued) { if (b.dataset.t0 == null) b.dataset.t0 = b.title; b.title = 'Submit your edits first, so they are in the video'; } else if (b.dataset.t0 != null) { b.title = b.dataset.t0; delete b.dataset.t0; } }); }\n")
+    "      document.querySelectorAll('.vv-gen[data-genvideo]').forEach(b => { if (queued) { if (b.dataset.t0 == null) b.dataset.t0 = b.dataset.tip || ''; b.dataset.tip = 'Send your edits first'; } else if (b.dataset.t0 != null) { b.dataset.tip = b.dataset.t0; delete b.dataset.t0; } }); }\n")
 rep("  const generateVideo = async () => {\n",
     "  const generateVideo = async () => {\n"
     "    if (V()?.pending?.length) { toast('Submit your edits first, so they are in the video'); return; }   // queued edits would be left out\n")
