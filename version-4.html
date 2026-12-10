@@ -2014,6 +2014,10 @@
 .aurora-loading.aurora-out { pointer-events: none; animation: aurora-fade 500ms ease forwards; }
 @keyframes aurora-fade { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .aurora-glow { animation: none; } }
+
+/* ── Video tab: plain surface behind the player, no warm page wash (the Project brief keeps it) ── */
+.p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
+#paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>

@@ -1017,6 +1017,13 @@ rep('</style></head>', r"""
 @media (prefers-reduced-motion: reduce) { .aurora-glow { animation: none; } }
 </style></head>""")
 
+# Video tab: a plain white surface behind the player, thumbnails and script (no warm page wash)
+rep('</style></head>', """
+/* ── Video tab: plain surface behind the player, no warm page wash (the Project brief keeps it) ── */
+.p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
+#paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
