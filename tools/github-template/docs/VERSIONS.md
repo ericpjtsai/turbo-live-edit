@@ -11,7 +11,7 @@ There is no Draft or "official" state to learn. The main button at the right end
    - The same storyboard never gets two numbers, and every number is a different video.
 3. **Versions are kept forever.** They are never overwritten or deleted. Only the latest generated version keeps its file (`keepsOldFiles: false`): generating a new one removes the file of the one before.
 4. **The main button carries the state.** It sits at the right end of the tab bar.
-   - Not generated yet: **Generate video**. Once there are versions, it names the one it makes: **Generate Version 2** (or **Generate Version 1** on an older version you're viewing). It's off until every scene is ready (its tooltip says "3 of 5 scenes ready").
+   - Not generated yet: **Generate video**. It's off until every scene is ready (its tooltip says "3 of 5 scenes ready").
    - Generating: **Generating…** (off). The player shows the progress.
    - Generated, and nothing changed since: **Export ▾**, a menu with **Download video** and **Export to Vyond Studio** (Beta). Export is off while another export runs.
    - Edit a scene after that, and it goes back to **Generate video**: you're on the new version's preview. The latest video can still be downloaded or exported: open it from the version history, where it shows **Export ▾**. Once you generate the edits, its file is replaced.
