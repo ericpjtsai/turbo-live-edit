@@ -219,6 +219,8 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const VV_CARET = '<svg class="vv-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   const VV_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 12a8.25 8.25 0 1 0 2.42-5.83"/><path d="M3.75 3.75v3.6h3.6"/><path d="M12 7.5V12l3 2"/></svg>';   // version history
   const VV_RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  const VV_GRID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.75 15C12.75 13.7574 13.7574 12.75 15 12.75H20.25C21.4926 12.75 22.5 13.7574 22.5 15V20.25C22.5 21.4926 21.4926 22.5 20.25 22.5H15C13.7574 22.5 12.75 21.4926 12.75 20.25V15ZM15 14.25C14.5858 14.25 14.25 14.5858 14.25 15V20.25C14.25 20.6642 14.5858 21 15 21H20.25C20.6642 21 21 20.6642 21 20.25V15C21 14.5858 20.6642 14.25 20.25 14.25H15Z"/><path fill-rule="evenodd" d="M1.5 3.75C1.5 2.50736 2.50736 1.5 3.75 1.5H9C10.2426 1.5 11.25 2.50736 11.25 3.75V9C11.25 10.2426 10.2426 11.25 9 11.25H3.75C2.50736 11.25 1.5 10.2426 1.5 9V3.75ZM3.75 3C3.33579 3 3 3.33579 3 3.75V9C3 9.41421 3.33579 9.75 3.75 9.75H9C9.41421 9.75 9.75 9.41421 9.75 9V3.75C9.75 3.33579 9.41421 3 9 3H3.75Z"/><path fill-rule="evenodd" d="M1.5 15C1.5 13.7574 2.50736 12.75 3.75 12.75H9C10.2426 12.75 11.25 13.7574 11.25 15V20.25C11.25 21.4926 10.2426 22.5 9 22.5H3.75C2.50736 22.5 1.5 21.4926 1.5 20.25V15ZM3.75 14.25C3.33579 14.25 3 14.5858 3 15V20.25C3 20.6642 3.33579 21 3.75 21H9C9.41421 21 9.75 20.6642 9.75 20.25V15C9.75 14.5858 9.41421 14.25 9 14.25H3.75Z"/><path fill-rule="evenodd" d="M12.75 3.75C12.75 2.50736 13.7574 1.5 15 1.5H20.25C21.4926 1.5 22.5 2.50736 22.5 3.75V9C22.5 10.2426 21.4926 11.25 20.25 11.25H15C13.7574 11.25 12.75 10.2426 12.75 9V3.75ZM15 3C14.5858 3 14.25 3.33579 14.25 3.75V9C14.25 9.41421 14.5858 9.75 15 9.75H20.25C20.6642 9.75 21 9.41421 21 9V3.75C21 3.33579 20.6642 3 20.25 3H15Z"/></svg>';
+  const VV_PLAYSQ = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.5 3.75C1.5 2.50736 2.50736 1.5 3.75 1.5H20.25C21.4926 1.5 22.5 2.50736 22.5 3.75V20.25C22.5 21.4926 21.4926 22.5 20.25 22.5H3.75C2.50736 22.5 1.5 21.4926 1.5 20.25V3.75ZM3.75 3C3.33579 3 3 3.33579 3 3.75V20.25C3 20.6642 3.33579 21 3.75 21H20.25C20.6642 21 21 20.6642 21 20.25V3.75C21 3.33579 20.6642 3 20.25 3H3.75ZM9.12377 7.85128C9.35507 7.7171 9.64031 7.71623 9.87243 7.84898L15.8724 11.2803C16.104 11.4128 16.2478 11.6582 16.2501 11.925C16.2523 12.1918 16.1128 12.4396 15.8835 12.576L9.88349 16.1446C9.6517 16.2825 9.36374 16.2853 9.12932 16.152C8.89489 16.0186 8.7501 15.7697 8.7501 15.5V8.50003C8.7501 8.23263 8.89247 7.98545 9.12377 7.85128ZM10.2501 9.79294V14.1813L14.0116 11.9441L10.2501 9.79294Z"/></svg>';
   const VV_BOARD = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 2.75C2.75736 2.75 1.75 3.75736 1.75 5V19C1.75 20.2426 2.75736 21.25 4 21.25H20C21.2426 21.25 22.25 20.2426 22.25 19V5C22.25 3.75736 21.2426 2.75 20 2.75H4ZM6.5 4.25H4C3.58579 4.25 3.25 4.58579 3.25 5V7.53125H6.5V4.25ZM3.25 9.03125V13.9062H6.5V9.03125H3.25ZM3.25 15.4062V19C3.25 19.4142 3.58579 19.75 4 19.75H6.5V15.4062H3.25ZM8 19.75H20C20.4142 19.75 20.75 19.4142 20.75 19V15.4062H8V19.75ZM20.75 13.9062V9.03125H8V13.9062H20.75ZM20.75 7.53125V5C20.75 4.58579 20.4142 4.25 20 4.25H8V7.53125H20.75Z"/></svg>';   // storyboard view
   const VV_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   // The storyboard you work on. While an older version is on screen (read-only), it waits in v.vvCur.
@@ -285,7 +287,9 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     else if (st.k === 'ready') main = dl(true) + gen('This video is already generated. Edit a scene to make a new version', true);
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
-    const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
+    // Video view / storyboard (grid) view: a segmented control next to the Video tab, video view first and on by default
+    const seg = (k, on, label, ic) => `<button type="button" class="vv-act vv-seg-b${on ? ' on' : ''}" data-sbtoggle data-sbview="${k}" aria-pressed="${on}" aria-label="${label}" data-tip="${label}">${ic}</button>`;
+    const view = `<span class="vv-seg" role="group" aria-label="View">${seg('video', !board, 'Video view', VV_PLAYSQ)}${seg('board', board, 'Storyboard view', VV_GRID)}</span>`;
     v._vvViewH = view;   // the storyboard view button sits next to the Video tab
     return main;
   };
@@ -550,14 +554,16 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
 #vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 16px;margin:12px 0 16px;border-bottom:1px solid var(--color-border-subtle);}   /* Generate video lines up with the player tag; even space around the line */
 /* Download and Export: two icon buttons */
-.vv-tabview{display:flex;align-items:flex-start;margin:-4px 0 0 -16px;}   /* the icon's bottom sits on the tab text's baseline */
-#pTabs:has(> .vv-tabview) .p-tab[data-tab="video"]::after{margin-right:-32px;}
-@media (max-width:640px){.vv-tabview{margin-top:-3px;}}   /* the Video tab's underline runs under the icon too */   /* the storyboard view button, right after the Video tab */
-.vv-tabview .vv-act{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;}
-.vv-tabview .vv-act svg{width:16px;height:16px;}   /* sized to the tab text */
-#pTabs:has(.vv-tabview .vv-act.on) .p-tabact{display:none!important;}   /* storyboard view: no Download, Export or Generate */
-.vv-tabview .vv-act:hover,.vv-tabview .vv-act.on{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
-.vv-tabview .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.vv-tabview{display:flex;align-items:flex-start;margin:-6px 0 0 -12px;}   /* video / storyboard view: a segmented control right after the Video tab, centred on its text */
+#pTabs:has(> .vv-tabview) .p-tab[data-tab="video"]::after{margin-right:-80px;}   /* the Video tab's underline runs under the control too */
+@media (max-width:640px){.vv-tabview{margin-top:-4px;}}
+.vv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:9999px;background:var(--color-background-surface-subtle);}
+.vv-tabview .vv-seg-b{display:grid;place-items:center;width:36px;height:28px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;transition:background .15s,box-shadow .15s,color .15s;}
+.vv-tabview .vv-seg-b svg{width:16px;height:16px;}
+.vv-tabview .vv-seg-b:hover{color:var(--color-text-heading);}
+.vv-tabview .vv-seg-b.on{background:var(--color-background-surface);color:var(--color-text-heading);box-shadow:var(--shadow-4);cursor:default;}
+.vv-tabview .vv-seg-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+#pTabs:has(.vv-tabview [data-sbview="board"].on) .p-tabact{display:none!important;}   /* storyboard view: no Download, Export or Generate */
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .vv-tabview{display:none;}
 .p-tabact .vv-sep{flex:none;align-self:center;width:1px;height:20px;background:var(--color-border-subtle);}
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
@@ -687,7 +693,7 @@ rep("  const showTab = (name) => {\n",
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
-    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video; v.view = v.view === 'board' ? null : 'board'; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('[data-sbtoggle]')?.focus(); return; }
+    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video, want = sw.dataset.sbview ? (sw.dataset.sbview === 'board' ? 'board' : null) : (v.view === 'board' ? null : 'board'); if ((v.view || null) === want) return; v.view = want; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('.vv-seg-b.on')?.focus(); return; }
     const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
     const v = S?.video; if (!v) return;
     if (el.matches('[data-sbfold]')) { v.sbFold = !v.sbFold; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
