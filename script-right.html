@@ -2120,15 +2120,16 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-dis
 #pEditBox.drafting .p-composer { grid-template-areas: "txt txt" ". send"; padding: 10px 10px 10px 12px; }
 #pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip" "txt txt" ". send"; }
 #pEditBox.drafting .p-composer textarea { padding: 0 4px; }
-#pEditBox:not(.drafting) .p-composer .send-btn { display: grid; }
-#pEditBox:not(.drafting) .p-composer .send-btn:disabled { background: none; color: var(--color-text-disabled); cursor: default; }
-#pEditBox.drafting .p-composer .send-btn { display: none; }
 .p-tools { display: flex; align-items: center; gap: 4px; margin-top: -4px; padding: 0 4px; }
 .p-tools .up { width: 28px; height: 28px; border-radius: 4px; display: grid; place-items: center; color: var(--color-icon-default); }
 .p-tools .up:hover { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
 .p-tools .up:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
 .p-tools .up svg { width: 16px; height: 16px; }
 .p-chat.locked .p-tools .up { pointer-events: none; opacity: .45; }
+
+#pEditBox .p-composer .send-btn { display: grid; }
+#pEditBox .p-composer .send-btn:disabled { background: none; color: var(--color-text-disabled); cursor: default; }
+#pEditBox .p-composer .p-submit { display: none; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5990,7 +5991,8 @@ ${known || '(nothing yet)'}`;
     if (disc) wrap.insertBefore(disc, pEditBox);
     tools.className = 'p-tools'; pEditBox.after(tools);
     if (up) { tools.appendChild(up); up.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg>'; } }
-  pDraft.after(pEdChip); pPending.setAttribute('role', 'list'); pPending.setAttribute('aria-label', 'Edits to send');
+  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');
+  new MutationObserver(() => { const l = pEditBox.classList.contains('drafting') ? 'Add to edits' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = l; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); pPending.setAttribute('aria-label', 'Edits to send');
   const setPendOpen = (open) => { const v = V(); if (!v) return; v.pendOpen = open; renderPending0(); };
   pEdChip.addEventListener('click', e => { const v = V(); if (!v) return;
     if (e.target.closest('[data-ecclear]')) { v.pending = []; v.pendOpen = false; renderPending(); renderThumbs(); renderCard(true); toast('Edits removed'); pInput.focus(); return; }
