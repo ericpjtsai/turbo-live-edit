@@ -142,7 +142,7 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
     "const notice = vvTag(v, early ? '' : pendingSceneLabel(v, sc));")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
-    '''${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Preview, ${esc(notice.name)}. Version history" aria-describedby="vvpt${i}">${INFO_IC}<span>Preview</span><span class="vv-prev-sep" aria-hidden="true"></span><span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
+    '''${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Preview, ${esc(notice.name)}. Version history" aria-describedby="vvpt${i}"><span class="vv-prev-i">${INFO_IC}</span><span>Preview</span><span class="vv-prev-sep" aria-hidden="true"></span><span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -300,7 +300,16 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   new MutationObserver(() => { const vc = document.getElementById('vCard'); if (vc && !vc._vvObs) { vc._vvObs = 1; vvCardObs.observe(vc, { childList: true }); } vvPlaceActs(); }).observe(paneVideo, { childList: true });
   addEventListener('resize', vvPlaceActs);
   // Edit scene sits left of the player's tag, whose width follows the version name
-  const vvTagW = () => { const vp = document.getElementById('vp'); if (!vp) return; const w = Math.max(0, ...[...vp.querySelectorAll('.vv-prev')].map(e => e.offsetWidth)); const val = w + 'px'; if (vp.style.getPropertyValue('--vvtag') !== val) vp.style.setProperty('--vvtag', val); };
+  // One tag on the player, above the scene layers and the loading cover, so it never fades or blinks with them.
+  // Each scene still writes its own (hidden) tag; this copies the one of the scene on screen.
+  const vvTagW = () => {
+    const vp = document.getElementById('vp'); if (!vp) return;
+    const src = vp.querySelector('.vp-l.on .vv-prev') || vp.querySelector('.vp-l .vv-prev');
+    let m = vp.querySelector(':scope > .vv-prev');
+    if (!src) { m?.remove(); return; }
+    if (!m) { m = document.createElement('span'); m.className = 'vv-prev'; vp.appendChild(m); }
+    const h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm'); if (m._h !== h) { m.innerHTML = h; m._h = h; }
+  };
   new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
   // The version history menu: one node on the page, opened under the player's tag
   const vvTagBtn = () => [...document.querySelectorAll('#vp .vv-prev-b')].find(b => b.offsetParent);
@@ -494,7 +503,8 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 /* Player tag: Preview until the video is generated; the tooltip says what the final video adds */
 #paneVideo .v5-asset-notice{display:none;}
 #paneVideo .vv-prev{position:absolute;top:16px;right:12px;z-index:8;}
-#vp:has(.vv-prev) .vp-editbtn{right:calc(var(--vvtag, 0px) + 20px);}   /* Edit scene sits left of the Preview tag */
+#vp:has(.vp-cover) > .vv-prev{z-index:9;}
+#vp:has(> .vv-prev) .vp-editbtn{top:48px;right:12px;}   /* Edit scene sits under the player's tag */
 #paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border:0;border-radius:6px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}
 #paneVideo .vv-prev-sep{width:1px;height:12px;margin:0 2px;background:var(--color-border-subtle);}
 #paneVideo .vv-prev-v{font-weight:400;color:var(--color-text-body);}
@@ -505,7 +515,9 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo .vv-prev-b svg.vv-caret{width:12px;height:12px;margin-left:2px;}
 #paneVideo .vv-prev-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 #paneVideo .vv-prev-tip{position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
-#paneVideo .vv-prev:hover .vv-prev-tip,#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}
+#paneVideo .vv-prev:has(.vv-prev-i:hover) .vv-prev-tip,#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}   /* only the info icon shows the tooltip */
+#paneVideo .vv-prev-i{display:grid;place-items:center;}
+#vp .vp-l .vv-prev{display:none;}   /* the player's single tag shows instead */
 /* Right end of the tab bar: version history (clock), then the main button */
 .p-tabact{display:flex;align-items:center;gap:8px;}
 .p-tabs > .p-tabact{margin-left:auto;gap:8px;}
