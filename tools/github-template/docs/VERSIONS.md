@@ -14,7 +14,7 @@ There is no Draft or "official" state to learn. The main button at the right end
    - Not generated yet: **Generate video**. It's off until every scene is ready (its tooltip says "3 of 5 scenes ready").
    - Generating: **Generating…** (off). The player shows the progress.
    - Generated, and nothing changed since: **Export ▾**, a menu with **Download video** and **Export to Vyond Studio** (Beta). Export is off while another export runs.
-   - Edit a scene after that, and **Generate video** comes back. The latest video can still be downloaded or exported: a white **Export ▾** sits left of it, and its menu says which version it is ("Version 1 · latest video"). Once you generate the edits, that file is replaced.
+   - Edit a scene after that, and it goes back to **Generate video**: you're on the new version's preview. The latest video can still be downloaded or exported: open it from the version history, where it shows **Export ▾**. Once you generate the edits, its file is replaced.
 5. **The player's Preview tag.** Until the storyboard on screen is generated, a white **Preview** tag sits at the top left of the player. Its info icon's tooltip says what the final video adds to the scene on screen, for example "Animation and lip-sync will be added in the final video." It replaces the Draft label and the "Animation & lip-sync not generated" notice. Generated videos have no tag.
 6. **Version history** is the clock button left of the main button. It appears once there is a version.
    - Rows are newest first, with the time each was generated.

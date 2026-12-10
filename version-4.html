@@ -4861,7 +4861,7 @@ ${known || '(nothing yet)'}`;
     if (st.k === 'view') main = st.x?.file ? dl() : gen();   // an older version has no file: generate it again to download it
     else if (st.k === 'busy') main = '<button type="button" class="btn-sm" disabled title="Generating the final video">Generating…</button>';
     else if (st.k === 'ready') main = dl();
-    else main = (st.f ? dl(st.f, true) : '') + gen();   // while you edit, the latest video can still be exported
+    else main = gen();   // the latest video is still exportable: open it from the version history
     return hist + main;
   };
   const vvActs = (v, act, count) => {
