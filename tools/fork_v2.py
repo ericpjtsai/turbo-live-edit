@@ -1278,7 +1278,10 @@ rep('</style></head>', """
 #pEditBox.p-editbox.drafting { border-color: var(--color-border-primary) !important; }
 #pEditBox.p-editbox:has(> #pPending:not([hidden])) { padding: 8px 8px 0 !important; }
 #pEditBox .p-composer.p-composer { border: 0 !important; border-radius: 16px !important; box-shadow: none !important; background: transparent !important; padding: 12px 10px 8px 16px !important; }
-#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer.p-composer { padding: 12px 2px 8px 8px !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer.p-composer { padding: 12px 0 8px 0 !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer.p-composer textarea { padding-left: 16px !important; padding-right: 16px !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer > #pUpload { margin-left: 0; }   /* + and the send button line up with the edges of the edits above */
+#pEditBox.p-editbox { overflow: hidden; }   /* nothing spills out while the box changes size */
 #pEditBox .p-composer.p-composer textarea { padding: 4px 0 !important; }
 #pEditBox .p-composer .send-btn { transition: opacity .15s, background .15s; }
 #pEditBox .p-composer .send-btn:disabled { opacity: 0; pointer-events: none; }   /* nothing to send: no button */
