@@ -2014,6 +2014,21 @@
 .aurora-loading.aurora-out { pointer-events: none; animation: aurora-fade 500ms ease forwards; }
 @keyframes aurora-fade { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .aurora-glow { animation: none; } }
+
+/* ── Edit-video components, aligned with the Web Design Library ──
+   Button: Medium is 36px. Icon button: 24 (small) or 32 (medium) only. Label: small, 18px. */
+.p-tabact .vv-gen { height: 36px; }
+#paneVideo .vthumb .vt-editbtn { width: 24px; height: 24px; }
+#paneVideo .vthumb .vt-editbtn svg { width: 14px; height: 14px; }
+.pe-item button { width: 24px; height: 24px; }
+.pe-item button[data-pdel] { right: 8px; } .pe-item button[data-pedit] { right: 36px; }
+.pe-tog { width: 24px; height: 24px; margin-right: -4px; }
+.pe-tog svg { width: 16px; height: 16px; }
+/* Edits list: when the item's buttons show, the text ends with an ellipsis before them instead of being cut */
+.pe-item:hover .pe-t, .pe-item:focus-within .pe-t, .pe-item.on .pe-t { padding-right: 60px; }
+.pe-item .pe-acts-bg { display: none; }
+@media (hover:none) { .pe-item .pe-t { padding-right: 60px; } }
+.lbl-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5615,7 +5630,7 @@ ${known || '(nothing yet)'}`;
     const scriptAge=performance.now()-(v._scriptAt||-1e9), scriptIn=scriptAge<500?` class="v10-in" style="animation-delay:-${Math.round(scriptAge)}ms"`:'';
     if(initialLoad(v)) list.innerHTML=skelRows(); else list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span>Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span class="lbl-tag">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
     }).join('');
     list.scrollTop=top;
     const selAge = performance.now() - (v._selAt || -1e9);

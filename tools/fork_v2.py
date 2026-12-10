@@ -1017,6 +1017,25 @@ rep('</style></head>', r"""
 @media (prefers-reduced-motion: reduce) { .aurora-glow { animation: none; } }
 </style></head>""")
 
+# Edit-video components aligned with the Web Design Library (Button, Icon button, Label)
+rep("${target?'<span>Editing</span>':''}", "${target?'<span class=\"lbl-tag\">Editing</span>':''}")   # status uses the Label component
+rep('</style></head>', """
+/* ── Edit-video components, aligned with the Web Design Library ──
+   Button: Medium is 36px. Icon button: 24 (small) or 32 (medium) only. Label: small, 18px. */
+.p-tabact .vv-gen { height: 36px; }
+#paneVideo .vthumb .vt-editbtn { width: 24px; height: 24px; }
+#paneVideo .vthumb .vt-editbtn svg { width: 14px; height: 14px; }
+.pe-item button { width: 24px; height: 24px; }
+.pe-item button[data-pdel] { right: 8px; } .pe-item button[data-pedit] { right: 36px; }
+.pe-tog { width: 24px; height: 24px; margin-right: -4px; }
+.pe-tog svg { width: 16px; height: 16px; }
+/* Edits list: when the item's buttons show, the text ends with an ellipsis before them instead of being cut */
+.pe-item:hover .pe-t, .pe-item:focus-within .pe-t, .pe-item.on .pe-t { padding-right: 60px; }
+.pe-item .pe-acts-bg { display: none; }
+@media (hover:none) { .pe-item .pe-t { padding-right: 60px; } }
+.lbl-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
