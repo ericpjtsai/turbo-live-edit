@@ -236,7 +236,9 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   };
   // ── Version history: the clock button left of the main button. The Current badge marks the storyboard you work on;
   // the tick marks what is on screen. Picking another version shows it read-only, with Restore.
-  const vvDraftName = (base) => base ? `V.${base} draft` : 'Draft';   // the same words as the player's tag
+  // A draft is named for the version it becomes when generated: Version 2 draft (V.2 draft on the player's tag). Before any version: Draft.
+  const vvDraftN = (v) => (v.vids || []).length + 1;
+  const vvDraftName = (v, short) => (v.vids || []).length ? (short ? `V.${vvDraftN(v)} draft` : `Version ${vvDraftN(v)} draft`) : 'Draft';
   const vvMenuHTML = (v) => {
     const vids = v.vids || [], cur = vvCurrent(v), onN = v.vvView || cur?.n || null;
     const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
@@ -252,9 +254,9 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
             : `<span class="vv-line"><span class="vv-name" data-vvpick="${x.n}"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span><span class="vv-sub" aria-hidden="true">${esc(sub)}</span>`}</span></div>`;
     };
     // The storyboard you work on, when it has changes that were never generated
-    const top = cur ? '' : `<div class="vv-row${v.vvView ? '' : ' on'}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="${vvDraftName(v.vvBase)}, current, not generated yet"></button>${tick(!v.vvView)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(v.vvBase)}</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
+    const top = cur ? '' : `<div class="vv-row${v.vvView ? '' : ' on'}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="${vvDraftName(v)}, current, not generated yet"></button>${tick(!v.vvView)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(v)}</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
     // Drafts kept from earlier edits, newest first
-    const drafts = (v.vvDrafts || []).slice().reverse().map(d => `<div class="vv-row" title="Edited ${esc(vvFull(d.at))}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="false" data-vvpick="d${d.id}" aria-label="${vvDraftName(d.base)}, not generated, edited ${esc(vvTime(d.at))}"></button>${tick(false)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(d.base)}</span></span></span><span class="vv-sub" aria-hidden="true">Not generated · edited ${esc(vvTime(d.at).replace(/^\w/, c => c.toLowerCase()))}</span></span></div>`).join('');
+    const drafts = (v.vvDrafts || []).slice().reverse().map(d => `<div class="vv-row" title="Edited ${esc(vvFull(d.at))}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="false" data-vvpick="d${d.id}" aria-label="${vvDraftName(v)}, not generated, edited ${esc(vvTime(d.at))}"></button>${tick(false)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(v)}</span></span></span><span class="vv-sub" aria-hidden="true">Not generated · edited ${esc(vvTime(d.at).replace(/^\w/, c => c.toLowerCase()))}</span></span></div>`).join('');
     return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${top}${drafts}${vids.slice().reverse().map(row).join('')}</div>`;
   };
   // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)
@@ -357,7 +359,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (x?.file || (st.k === 'view' && x)) return { name: `V.${x.n} video`, tip: x.file ? 'The generated video for this version.' : 'Generate this version again to download or export it.' };
     if (st.k === 'ready') return { name: 'Video', tip: 'The generated video.' };
     if (x) return { name: `V.${x.n} video`, tip: vvPreviewTip(label) };
-    return { name: vvDraftName(v.vvBase), tip: st.k === 'busy' ? 'Generating the final video.' : vvPreviewTip(label) };
+    return { name: vvDraftName(v, true), tip: st.k === 'busy' ? 'Generating the final video.' : vvPreviewTip(label) };
   };
   // ── Strip under the tabs while an older version is on screen (read-only): Back to current, or Restore it
   function vvBanner(v) {
@@ -600,7 +602,7 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 .vv-menu .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .vv-menu .vv-row.on .vv-nm{font-weight:500;}
 .vv-menu .vv-name[data-vvpick]{max-width:100%;pointer-events:auto;cursor:pointer;}   /* hovering the name (not the whole row) shows the pencil; a click still picks */
-.vv-menu .vv-badge{flex:none;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;font-weight:400;}
+.vv-menu .vv-badge{flex:none;margin:0 4px 0 auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;font-weight:400;}
 .vv-menu .vv-pen{width:20px!important;height:20px!important;border-radius:4px!important;opacity:0;transition:opacity .12s;}
 .vv-menu .vv-pen svg{width:14px!important;height:14px!important;}
 .vv-menu .vv-name:hover .vv-pen,.vv-menu .vv-pen:focus-visible{opacity:1;}
