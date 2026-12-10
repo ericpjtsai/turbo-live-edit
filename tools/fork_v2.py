@@ -1299,11 +1299,16 @@ rep('</style></head>', """
 # ── Narrow video area (e.g. chat open on a laptop): the right column goes below the video and thumbnails ──
 rep('</style></head>', """
 @media (min-width:901px){ @container (max-width:960px){
-  .p-scroll:has(> #paneVideo:not([hidden])){overflow-y:auto;}
-  #paneVideo:not([hidden]){flex:none;align-self:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;row-gap:0;}
-  #paneVideo .v7-sticky .vp,#paneVideo .v7-scenes{width:100%;}
-  #paneVideo #vCard{grid-column:1;grid-row:3;overflow:visible;margin-top:8px;}
-  #paneVideo #vCard .v10-script-list{flex:none;max-height:none;overflow:visible;}
+  #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);row-gap:0;}
+  /* a shorter player, so the script always shows below it and scrolls on its own */
+  #paneVideo .v7-sticky .vp,#paneVideo .v7-scenes{width:max(320px, min(100%, calc((100dvh - 440px) * 16 / 9)));}
+  #paneVideo #vCard{grid-column:1;grid-row:3;margin-top:12px;min-height:160px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;}
+  /* the Script tabs and the Generate / Download / Export buttons share one line, so the script gets the room */
+  #paneVideo #vCard > .v10-script-head{grid-column:1;grid-row:1;padding:0;}
+  #paneVideo #vCard > .p-tabact{grid-column:2;grid-row:1;width:auto;margin:0;padding:0;border:0;}
+  #paneVideo #vCard > .p-tabact .vv-gen{order:0;margin-right:8px;}
+  #paneVideo #vCard > .v10-script-list{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:8px;border-top:1px solid var(--color-border-subtle);padding-top:8px;}
+  #paneVideo #vCard > .v10-music{grid-column:1 / -1;grid-row:2;align-self:stretch;}
 } }
 </style></head>""")
 import re
