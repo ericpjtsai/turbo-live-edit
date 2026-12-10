@@ -1296,6 +1296,16 @@ rep('</style></head>', """
 #pEditBox.is-resizing > * { flex: none; }
 #pPending .pe-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 4px; background: var(--color-background-inverse); color: var(--color-icon-inverse); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 500; font-variant-numeric: tabular-nums; }   /* the scene number, as on the thumbnails */
 </style></head>""")
+# ── Narrow video area (e.g. chat open on a laptop): the right column goes below the video and thumbnails ──
+rep('</style></head>', """
+@media (min-width:901px){ @container (max-width:960px){
+  .p-scroll:has(> #paneVideo:not([hidden])){overflow-y:auto;}
+  #paneVideo:not([hidden]){flex:none;align-self:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;row-gap:0;}
+  #paneVideo .v7-sticky .vp,#paneVideo .v7-scenes{width:100%;}
+  #paneVideo #vCard{grid-column:1;grid-row:3;overflow:visible;margin-top:8px;}
+  #paneVideo #vCard .v10-script-list{flex:none;max-height:none;overflow:visible;}
+} }
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
