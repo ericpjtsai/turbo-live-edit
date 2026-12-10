@@ -2201,7 +2201,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-dis
 @media (min-width:901px){ @container (max-width:960px){
   #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);row-gap:0;}
   /* the player's height is set by the handle below the thumbnails (--vv-ph); by default it leaves room for the script */
-  #paneVideo .v7-sticky .vp{width:max(427px, min(100%, calc(var(--vv-ph, 240px) * 16 / 9)));}
+  #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc(var(--vv-ph, 180px) * 16 / 9)));}
   #paneVideo .v7-scenes{width:100%;}   /* the thumbnails use the full width, edge to edge */
   #paneVideo > .vv-split{grid-column:1;grid-row:3;}
   #paneVideo #vCard{grid-column:1;grid-row:4;margin-top:0;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;}
@@ -5385,7 +5385,7 @@ ${known || '(nothing yet)'}`;
   { let q = 0; new MutationObserver(() => { if (q || !vvActNode || vvActNode.isConnected) return; q = requestAnimationFrame(() => { q = 0; vvPlaceActs(); }); }).observe(paneVideo, { childList: true, subtree: true }); }   // the player redraws: put the buttons back
   // the handle between the video and the script: drag (or arrow keys) to give either more room
   const vvSetPH = (h) => { const pw = paneVideo.clientWidth, ph = document.getElementById('pScroll')?.clientHeight || innerHeight;
-    h = Math.max(240, Math.min(pw * 9 / 16, ph - 280, h));   /* 240px minimum: the picture stays readable and its tag and buttons fit side by side */ paneVideo.style.setProperty('--vv-ph', Math.round(h) + 'px'); };
+    h = Math.max(180, Math.min(pw * 9 / 16, ph - 280, h));   /* 180px minimum (320px wide): the picture and its controls stay readable */ paneVideo.style.setProperty('--vv-ph', Math.round(h) + 'px'); };
   document.addEventListener('pointerdown', (e) => { const sp = e.target.closest?.('.vv-split'); if (!sp) return;
     e.preventDefault(); const y0 = e.clientY, h0 = document.getElementById('vp')?.getBoundingClientRect().height || 300; sp.setPointerCapture?.(e.pointerId); sp.classList.add('on');
     const mv = (ev) => vvSetPH(h0 + ev.clientY - y0), up = () => { sp.classList.remove('on'); sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.removeEventListener('pointercancel', up); };
