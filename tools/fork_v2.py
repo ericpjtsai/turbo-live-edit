@@ -1441,6 +1441,13 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 .p-tabact .vv-act[aria-disabled="true"] svg { opacity: .3; }
 </style></head>""")
 
+# ── Script: the selected scene is a 3px brand bar on the left over a light grey row (no orange frame, neutral number badge) ──
+rep('</style></head>', """
+#paneVideo #vCard .v10-row.is-active, #paneVideo #vCard .v10-row.is-active:hover, #paneVideo #vCard .v10-row.is-active.sel-in, #paneVideo #vCard .v10-row.is-active.sel-in:hover {
+  animation: none !important; background: var(--color-background-surface-subtle) !important; box-shadow: inset 3px 0 0 var(--color-brand) !important; border-radius: 0 8px 8px 0 !important; }
+#paneVideo #vCard .v10-row.is-active .v10-time .v10-no { background: rgba(43,54,59,.72); }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
