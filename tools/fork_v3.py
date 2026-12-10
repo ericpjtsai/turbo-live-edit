@@ -42,7 +42,7 @@ css = r"""/* ── Version 3: chat and script as cards on a surface; the player
 .v3-bar #pTabs .p-tab::after{position:absolute;left:0;right:0;bottom:0;margin:0;border-bottom-width:2px;}
 .v3-bar .p-tabact{margin:0;align-self:center;}   /* right after the Storyboard tab */
 .v3-bar .p-tabact .btn-sm{height:40px;padding:0 20px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
-.v3-bar .p-tabact .btn-sm:disabled{display:none;}   /* only shows when it can be used; version history stays */
+/* Export and Generate video are always there; Generate video is greyed out when there is nothing to generate */
 .project .v3-bar{position:relative;z-index:10;}   /* the menus open over the strip */
 .v3-bar #pTabs > .p-tabact{margin-left:auto;}   /* version history and the main button at the right end */
 .v3-bar .p-tabact .vv-dlbtn{padding:0 14px 0 20px;}

@@ -4931,11 +4931,14 @@ ${known || '(nothing yet)'}`;
         + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio</span><span class="vv-beta">Beta</span></button></div></div>`;
     };
     let main;
-    const gen = (label = 'Generate video') => { const wait = count !== v.scenes.length; return `<button type="button" class="btn-sm" data-genvideo ${wait ? `disabled title="${count} of ${v.scenes.length} scenes ready"` : 'title="Adds animation, video footage and lip-sync"'}>${label}</button>`; };
-    if (st.k === 'view') main = st.x?.file ? dl(true) : dl(false, true) + gen();   // an older version has no file: generate it again to download it
-    else if (st.k === 'busy') main = dl(false, true) + '<button type="button" class="btn-sm" disabled title="Generating the final video">Generating…</button>';
-    else if (st.k === 'ready') main = dl(true);
-    else main = dl(false, true) + gen();   // the latest video is exported from the version history
+    // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
+    // generated yet) or an older version whose file is gone. On a generated video it's off.
+    const gen = (why) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `${count} of ${v.scenes.length} scenes ready` : '';
+      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled title="${why}"` : 'title="Adds animation, video footage and lip-sync"'}>Generate video</button>`; };
+    if (st.k === 'view') main = st.x?.file ? dl(true, true) + gen('This version is already generated') : dl(false, true) + gen();   // an older version has no file: generate it again to download it
+    else if (st.k === 'busy') main = dl(false, true) + '<button type="button" class="btn-sm vv-gen" disabled title="Generating the final video">Generating…</button>';
+    else if (st.k === 'ready') main = dl(true, true) + gen('This video is already generated. Edit a scene to make a new version');
+    else main = dl(false, true) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
     return view + hist + main;
