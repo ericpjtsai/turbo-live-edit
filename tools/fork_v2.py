@@ -765,6 +765,258 @@ rep("  // Messages typed while the Video tab is active\n", """  // A change that
   };
   // Messages typed while the Video tab is active
 """)
+# ── Sidebar, prompt box and player loading (from the Turbo Phase 1 Figma: sidebar navigation, Prompt box, Mist Aurora) ──
+LOGO_SVG = '<svg width="58" height="24" viewBox="0 0 58 24" fill="none" aria-hidden="true"><path d="M4.27777 2.88135L7.51888 21.1247H10.3605L13.5894 2.88135H10.8444L8.93944 15.6291L7.06666 2.88135H4.27777ZM45.2006 2.89746V21.133H49.6239C53.2994 21.1113 53.6011 18.1469 53.6761 16.4825V7.49246C53.5956 4.95968 52.6055 3.01135 49.5517 2.89746H45.2006ZM16.6567 5.28635L19.0944 13.1591V18.7508H20.9833V13.2225L23.3955 5.28801H21.3067L20.0472 10.6702L18.7555 5.28801L16.6567 5.28635ZM34.3189 5.28635V18.7508H36.2633V10.6297L38.93 18.7508H40.8672V5.28801H38.9367V13.9052L36.1739 5.28801L34.3189 5.28635ZM47.9772 5.5869H49.0428C49.2899 5.59339 49.5332 5.64955 49.7582 5.75203C49.9832 5.85452 50.1852 6.00125 50.3523 6.18346C50.5194 6.36568 50.6481 6.57966 50.7307 6.81266C50.8134 7.04566 50.8483 7.29291 50.8333 7.53968V16.7836C50.8559 16.9841 50.8381 17.1871 50.7809 17.3807C50.7237 17.5742 50.6284 17.7544 50.5005 17.9105C50.3726 18.0666 50.2147 18.1955 50.0362 18.2897C49.8577 18.3838 49.6622 18.4412 49.4611 18.4586H47.9778L47.9772 5.5869ZM28.5328 6.67413C28.2166 6.67456 27.9037 6.73743 27.6119 6.85914C27.3202 6.98084 27.0553 7.15898 26.8326 7.38332C26.6098 7.60766 26.4336 7.87379 26.314 8.16642C26.1944 8.45906 26.1337 8.77244 26.1356 9.08857V14.9541C26.1356 15.5899 26.3881 16.1997 26.8377 16.6492C27.2872 17.0988 27.897 17.3513 28.5328 17.3513C29.1686 17.3513 29.7783 17.0988 30.2279 16.6492C30.6774 16.1997 30.93 15.5899 30.93 14.9541V9.09024C30.9318 8.77401 30.8712 8.46054 30.7515 8.16783C30.6318 7.87512 30.4555 7.60895 30.2326 7.38459C30.0097 7.16023 29.7448 6.98212 29.4529 6.86048C29.1609 6.73885 28.8479 6.67608 28.5317 6.67579L28.5328 6.67413ZM28.5439 8.28524C28.6447 8.28538 28.7445 8.30543 28.8376 8.34424C28.9307 8.38305 29.0152 8.43985 29.0863 8.51139C29.1573 8.58293 29.2136 8.6678 29.2518 8.76112C29.29 8.85445 29.3094 8.9544 29.3089 9.05524V14.9886C29.3089 15.089 29.2891 15.1885 29.2507 15.2813C29.2122 15.3741 29.1559 15.4585 29.0848 15.5295C29.0138 15.6005 28.9295 15.6569 28.8366 15.6953C28.7438 15.7338 28.6443 15.7536 28.5439 15.7536C28.4434 15.7536 28.3439 15.7338 28.2511 15.6953C28.1583 15.6569 28.074 15.6005 28.0029 15.5295C27.9319 15.4585 27.8756 15.3741 27.8371 15.2813C27.7987 15.1885 27.7789 15.089 27.7789 14.9886V9.05579C27.7784 8.95505 27.7977 8.85519 27.8359 8.76193C27.874 8.66868 27.9302 8.58386 28.0011 8.51234C28.0721 8.44082 28.1564 8.38399 28.2494 8.34512C28.3423 8.30624 28.442 8.28608 28.5428 8.28579L28.5439 8.28524Z" fill="var(--color-brand)"/></svg>'
+
+# Sidebar markup: logo + toggle header, search field, "Previous chats", profile row and menu
+rep('        <button class="icon-btn" id="toggleSidebar" data-tip="Open sidebar" title="Open sidebar" aria-label="Open sidebar" aria-expanded="false">',
+    '        <div class="nav-head">\n        <span class="nav-logo" role="img" aria-label="Vyond">' + LOGO_SVG + '</span>\n'
+    '        <button class="icon-btn" id="toggleSidebar" data-tip="Open sidebar" title="Open sidebar" aria-label="Open sidebar" aria-expanded="false">')
+rep('          <span class="lbl">Collapse</span>\n        </button>', '        </button>\n        </div>')
+rep('          <span class="lbl">Search</span>\n        </button>',
+    '          <span class="lbl">Search</span>\n        </button>\n'
+    '        <label class="nav-search">\n'
+    '          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.25"/><path d="M16 16l5 5"/></svg>\n'
+    '          <input type="search" id="navSearch" placeholder="Search chat…" aria-label="Search chats">\n'
+    '        </label>')
+rep('        <div class="nav-recent" id="navRecent" aria-label="Recent videos">\n          <span class="nr-h">Recent</span>',
+    '        <div class="nav-recent" id="navRecent" aria-label="Previous chats">\n          <span class="nr-h">Previous chats</span>')
+rep('        <button class="icon-btn" data-tip="Account" aria-label="Account">\n          <span class="avatar">EP</span>\n          <span class="lbl">Account</span>\n        </button>\n      </div>\n    </div>\n  </nav>',
+    '        <button class="icon-btn nav-profile" id="profileBtn" data-tip="Account" aria-label="Account" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu">\n'
+    '          <span class="avatar">JR</span>\n          <span class="lbl">jhnny_reynolds@vyond.com</span>\n        </button>\n      </div>\n    </div>\n'
+    '    <!-- Profile menu: opens above the avatar, collapsed or expanded -->\n'
+    '    <div class="profile-menu" id="profileMenu" role="menu" aria-label="Account">\n'
+    '      <div class="pm-id"><b>Johnny Reynolds</b><span>Vyond</span></div>\n'
+    '      <div class="pm-div" role="separator"></div>\n'
+    '      <div class="pm-credit"><i class="pm-coin" aria-hidden="true"></i><span id="pmCredits">1,500,000</span><span class="pm-sr"> credits</span></div>\n'
+    '    </div>\n  </nav>')
+
+# Prompt box markup: text first, attachment tiles under it, use-case chip, Autopilot switch, character counter; no sample-video link
+rep('            <div class="prompt-area">\n              <div class="attachments" id="attachments"></div>\n              <textarea id="prompt" rows="2" placeholder="Share your video topic, audience, goals - or drop in a doc. Let’s go!" aria-label="Video prompt"></textarea>\n            </div>',
+    '            <div class="prompt-area">\n              <textarea id="prompt" rows="2" maxlength="10000" placeholder="Share your video topic, audience, goals - or drop in a doc. Let’s go!" aria-label="Video prompt"></textarea>\n              <div class="attachments" id="attachments"></div>\n            </div>')
+rep('                </button>\n              </div>\n              <div class="right-controls">\n                <button type="button" class="send-btn" id="sendBtn" aria-label="Send" title="Send" disabled>',
+    '                </button>\n'
+    '                <button type="button" class="usecase-chip" id="useCaseBtn">\n'
+    '                  <svg viewBox="0 0 16 16" aria-hidden="true"><defs><linearGradient id="ucSpark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFBC48"/><stop offset="1" stop-color="#DF5F27"/></linearGradient></defs><path fill="url(#ucSpark)" d="M6.5 2.5l1.2 3.8 3.8 1.2-3.8 1.2-1.2 3.8-1.2-3.8L1.5 7.5l3.8-1.2zM12.5 1l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5zM12.5 10.5l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z"/></svg>\n'
+    '                  <span>Start with a use case</span>\n'
+    '                </button>\n'
+    '              </div>\n              <div class="right-controls">\n'
+    '                <label class="autopilot"><span>Autopilot</span><input type="checkbox" id="autopilot" role="switch"><span class="ap-sw" aria-hidden="true"><i></i></span></label>\n'
+    '                <span class="char-count" id="charCount" hidden></span>\n'
+    '                <button type="button" class="send-btn" id="sendBtn" aria-label="Send" title="Send" disabled>')
+rep('        <button type="button" class="demo-link" id="demoLink">Or open a sample video and try editing it</button>\n', '')
+
+# Sidebar and prompt box behaviour
+rep("""  $('#newChat').addEventListener('click', () => { if (location.hash === '#start') { reset(); prompt.focus(); } else openDemo(); });   // outside #start, "new" reopens a fresh sample video\n""",
+    """  // "New video" always goes back to the landing page (#start), from any screen
+  $('#newChat').addEventListener('click', () => {
+    try { history.replaceState(null, '', '#start'); } catch (e) {}
+    reset(); window.scrollTo(0, 0); prompt.focus();
+  });\n""")
+rep("""  $('#searchBtn').addEventListener('click', () => toast('Search your videos (not wired in prototype)'));\n""",
+    """  // Collapsed search icon opens the sidebar and focuses "Search chat…"; typing filters Previous chats
+  const navSearch = $('#navSearch');
+  $('#searchBtn').addEventListener('click', () => { if (!navbar.classList.contains('expanded')) toggle.click(); setTimeout(() => navSearch.focus(), 0); });
+  navSearch.addEventListener('input', () => {
+    const q = navSearch.value.trim().toLowerCase();
+    document.querySelectorAll('#navRecent .nr-i').forEach(b => { b.hidden = !!q && !b.textContent.toLowerCase().includes(q); });
+  });
+  // Profile menu: click the avatar (collapsed) or the email row (expanded); closes on outside click or Escape
+  const profBtn = $('#profileBtn'), profMenu = $('#profileMenu');
+  const setProf = (open) => { profMenu.classList.toggle('open', open); profBtn.setAttribute('aria-expanded', String(open)); };
+  profBtn.addEventListener('click', (e) => { e.stopPropagation(); setProf(!profMenu.classList.contains('open')); });
+  document.addEventListener('click', (e) => { if (profMenu.classList.contains('open') && !profMenu.contains(e.target)) setProf(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && profMenu.classList.contains('open')) { setProf(false); profBtn.focus(); } });
+  addEventListener('turbo:credits', (e) => { const n = e.detail && e.detail.available; if (n != null) $('#pmCredits').textContent = Math.max(0, Math.floor(n)).toLocaleString('en-US'); });
+  // Prompt box: Autopilot turns the box orange (Figma "Autopilot on"); the use-case chip has no destination yet
+  const apSwitch = $('#autopilot');
+  apSwitch.addEventListener('change', () => form.classList.toggle('autopilot-on', apSwitch.checked));
+  $('#useCaseBtn').addEventListener('click', () => toast('Use cases aren\\u2019t wired in this prototype yet'));\n""")
+rep("  // Textarea auto-grow + send state\n  const files = [];",
+    "  // Textarea auto-grow + send state. The prompt grows to 240px of text (box reaches 400px), then scrolls.\n"
+    "  // Counter (Figma \"Text counter behavior\"): shown from 9,000 characters; at 10,000 it turns red and Send is disabled.\n"
+    "  const CHAR_MAX = 10000, CHAR_WARN = 9000;\n  const files = [];")
+rep("    prompt.style.height = Math.min(prompt.scrollHeight, 280) + 'px';\n    send.disabled = !prompt.value.trim() && files.length === 0;\n  };",
+    "    prompt.style.height = Math.min(prompt.scrollHeight, 240) + 'px';\n    send.disabled = !prompt.value.trim() && files.length === 0;\n"
+    "    const n = prompt.value.length, cc = document.getElementById('charCount'), full = n >= CHAR_MAX;\n"
+    "    if (cc) { cc.hidden = n < CHAR_WARN; cc.textContent = `${n.toLocaleString('en-US')}/${CHAR_MAX.toLocaleString('en-US')}`; cc.classList.toggle('over', full); }\n"
+    "    send.classList.toggle('at-limit', full); send.setAttribute('aria-disabled', String(full));\n  };")
+rep("    const text = prompt.value.trim(), fileList = files.slice();\n    if (!text && !fileList.length) return;\n",
+    "    const text = prompt.value.trim(), fileList = files.slice();\n    if (!text && !fileList.length) return;\n"
+    "    if (prompt.value.length >= CHAR_MAX) { toast(`Prompts can be up to ${(CHAR_MAX - 1).toLocaleString('en-US')} characters. Shorten it to continue.`); return; }\n")
+# Attachment tiles (Figma: Nemo attachment tile, 200×48, one row under the prompt that scrolls sideways)
+i = s.index("    attachments.innerHTML = kitChip();\n"); j = s.index("      attachments.appendChild(c);\n    });\n", i) + len("      attachments.appendChild(c);\n    });\n")
+s = s[:i] + r"""    const FILE_IC = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M9 1.5H4.5A1 1 0 0 0 3.5 2.5v11a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5z"/><path d="M9 1.5V5h3.5"/></svg>';
+    const LINK_IC = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L10 5"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/></svg>';
+    const RM_IC = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+    attachments.innerHTML = '';
+    const tile = (thumb, name, kind, tip, onRemove) => {
+      const t = document.createElement('div'); t.className = 'att-tile'; if (tip) t.title = tip;
+      t.innerHTML = `<span class="att-thumb">${thumb}</span><span class="att-txt"><b></b><small></small></span><button type="button" class="att-rm">${RM_IC}</button>`;
+      t.querySelector('b').textContent = name; t.querySelector('small').textContent = kind;
+      const rm = t.querySelector('.att-rm'); rm.setAttribute('aria-label', `Remove ${name}`); rm.title = 'Remove'; rm.addEventListener('click', onRemove);
+      attachments.appendChild(t);
+    };
+    if (brandKit) tile(`<span class="kit-logo" style="background:${brandKit.colors[0]}">${esc(brandKit.logo)}</span>`, brandKit.name, 'Brand kit', `Logo, colours and fonts from ${brandKit.name}`, () => setBrandKit(null));
+    files.forEach((f, i) => tile(f.url ? LINK_IC : FILE_IC, f.name, f.url ? 'Web page' : 'Reference file',
+      f.read === 'ok' ? `Turbo read ${f.facts?.length || 0} fact${f.facts?.length === 1 ? '' : 's'} from this file` : (f.read === 'unsupported' || f.read === 'failed') ? 'Turbo can read text files here (.txt, .md, .csv, .html).' : '',
+      () => { files.splice(i, 1); renderFiles(); }));
+""" + s[j:]
+
+# Player loading order. Initial loading reveals no scene count; thumbnails show a titled placeholder once the storyboard
+# is ready and the raw image once assets arrive; the script fills in on its own. The player keeps one Mist Aurora layer
+# until the Remotion preview is ready, then fades it out over 500ms. Final generation and edits keep the preview.
+rep("${sc.state === 'layout' ? wireHTML(sc, kind, small) : ''}`; };", "`; };   // Assets ready: the raw picture only, no layout wireframe")
+rep("      : first ? (revealOf(sc), ",
+    "      : sc.state === 'audio' ? (revealOf(sc), `<span class=\"vt-ph\">${esc(sc.title)}</span>`)   // Storyboard ready: a placeholder named after the scene\n"
+    "      : first ? (revealOf(sc), ")
+rep("  const pendingSceneLabel = (v, sc) => {",
+    "  // Initial loading: the storyboard hasn't come back yet, so nothing may reveal how many scenes there are\n"
+    "  const initialLoad = (v) => !!v && !v.finalizing && v.scenes.some(sc => sc.state === 'first');\n"
+    "  const skelThumbs = () => Array.from({ length: 4 }, () => `<span class=\"vthumb vt-skel-th\" aria-hidden=\"true\"><span class=\"vt-img\"><span class=\"vt-load\" style=\"--ld:${ldPhase()}\"></span></span></span>`).join('');\n"
+    "  const skelRows = () => Array.from({ length: 3 }, () => `<div class=\"v10-row v10-row-skel\" aria-hidden=\"true\"><div class=\"v10-text\"><span class=\"v10-skel\" style=\"--ld:${ldPhase()}\"><i></i><i></i><i></i></span></div></div>`).join('');\n"
+    "  const pendingSceneLabel = (v, sc) => {")
+rep("el.innerHTML = v.scenes.map(thumbHTML).join('');", "el.innerHTML = initialLoad(v) ? skelThumbs() : v.scenes.map(thumbHTML).join(''); el.setAttribute('aria-busy', String(initialLoad(v)));")
+rep("if(counter) counter.textContent=`${sceneName(v.sel)} of ${v.scenes.length}`;", "if(counter) counter.textContent=initialLoad(v)?'':`${sceneName(v.sel)} of ${v.scenes.length}`;")
+rep("    list.innerHTML=v.scenes.map((sc,i)=>{", "    if(initialLoad(v)) list.innerHTML=skelRows(); else list.innerHTML=v.scenes.map((sc,i)=>{")
+i = s.index("    let cover = '';\n", s.index("const building = !v.finalizing")); j = s.index("\n", s.index("    if (v._ldOut) cover = ", i)) + 1
+s = s[:i] + r"""    let cover = '';
+    const AURORA_MSG = { first: 'Creating your storyboard', audio: 'Generating voice and visuals', layout: 'Preparing your preview' };
+    const auroraHTML = (msg, outAge) => `<div class="vp-cover aurora-loading${outAge != null ? ' aurora-out' : ''}" role="status" aria-live="polite"${outAge != null ? ` style="animation-delay:-${outAge}ms"` : ''}><div class="aurora-glow aurora-warm" aria-hidden="true"></div><div class="aurora-glow aurora-cool" aria-hidden="true"></div><div class="aurora-glow aurora-soft" aria-hidden="true"></div><div class="aurora-content"><svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg><span class="aurora-message">${esc(msg)}</span></div></div>`;
+    if (building) {
+      v._auroraMsg = AURORA_MSG[['first', 'audio', 'layout'].find(st => v.scenes.some(sc => sc.state === st))]; v._auroraOut = null;
+      cover = auroraHTML(v._auroraMsg);
+    } else if (v._auroraMsg) {   // Remotion preview ready: the layer fades out over 500ms, revealing the playable preview
+      const now = document.timeline.currentTime; if (v._auroraOut == null) v._auroraOut = now;
+      const age = Math.round(now - v._auroraOut);
+      if (age < 500) { cover = auroraHTML(v._auroraMsg, age); setTimeout(() => { if (alive(v) && v._auroraMsg) renderPlayer(); }, 520 - age); }
+      else { v._auroraMsg = null; v._auroraOut = null; }
+    }
+""" + s[j:]
+rep("    if (ld) { pinLd(); requestAnimationFrame(pinLd); }",
+    "    if (ld) { pinLd(); requestAnimationFrame(pinLd); }\n"
+    "    // The aurora keeps drifting across re-renders: its glows follow the page clock instead of restarting\n"
+    "    const au = vp.querySelector(':scope > .aurora-loading:not(.aurora-out)');\n"
+    "    const pinAu = () => { if (!au?.isConnected) return; au.querySelectorAll('.aurora-glow').forEach(g => g.getAnimations().forEach(a => { a.startTime = 0; })); };\n"
+    "    if (au) { pinAu(); requestAnimationFrame(pinAu); }")
+
+rep('</style></head>', r"""
+/* ── Sidebar, matching Figma "Turbo Phase 1 scope › sidebar navigation" (collapsed 48px / expanded 280px, profile menu on click) ── */
+.navbar.expanded .nav-main { width: 280px; padding: 12px 16px 16px; }
+.nav-main > .nav-items:first-child { flex: 1 1 auto; min-height: 0; }
+.navbar.expanded .nav-items { gap: 12px; }
+.nav-head { display: flex; align-items: center; justify-content: center; width: 100%; }
+.navbar.expanded .nav-head { justify-content: space-between; }
+.nav-logo { display: none; flex: none; padding: 4px 0; line-height: 0; }
+.nav-logo svg { display: block; width: 58px; height: 24px; }
+.navbar.expanded .nav-logo { display: block; }
+.navbar.expanded .icon-btn { height: 40px; padding: 8px; gap: 8px; }
+.navbar.expanded #toggleSidebar { height: 32px; padding: 4px; flex: none; }
+.navbar.expanded #searchBtn { display: none; }
+.nav-search { display: none; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--color-border-subtle); border-radius: 4px; color: var(--color-icon-default); background: var(--color-background-surface); cursor: text; }
+.navbar.expanded .nav-search { display: flex; }
+.nav-search:hover { border-color: var(--color-border-hover); }
+.nav-search:focus-within { border-color: var(--color-icon-default); }
+.nav-search svg { width: 16px; height: 16px; flex: none; }
+.nav-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0; background: transparent; font: 400 var(--font-size-body)/var(--line-height-body) var(--font); color: var(--color-text-heading); }
+.nav-search input::placeholder { color: var(--color-text-subtle); }
+.navbar.expanded .nav-recent { flex: 1 1 auto; min-height: 0; overflow-y: auto; gap: 0; margin: 0 -4px; padding: 0 4px; }
+.navbar.expanded .nr-h { padding: 8px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
+.navbar.expanded .nr-i { display: block; flex: none; width: 100%; height: 40px; padding: 10px 8px; border-radius: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navbar.expanded .nr-i small { display: none; }
+.nr-i[hidden] { display: none !important; }
+.nav-profile .avatar { overflow: hidden; }
+.navbar.expanded .nav-profile { width: 100%; border-radius: 8px; }
+.navbar.expanded .nav-profile .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav-profile[aria-expanded="true"] { background: var(--color-background-surface-subtle); }
+.navbar .nav-profile[aria-expanded="true"]:hover::after { display: none; }
+.profile-menu { position: absolute; left: 8px; bottom: 60px; z-index: 30; width: 160px; padding: 8px 0; background: var(--color-background-surface); border-radius: 8px; box-shadow: var(--shadow-popover); display: none; }
+.navbar.expanded .profile-menu { left: 16px; bottom: 64px; }
+.profile-menu.open { display: block; animation: pop .12s ease-out; }
+.pm-id { display: flex; flex-direction: column; gap: 4px; padding: 4px 16px; }
+.pm-id b { font-weight: 400; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-id span { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); }
+.pm-div { height: 1px; margin: 8px 0; background: var(--color-border-subtle); }
+.pm-credit { display: flex; align-items: center; gap: 6px; padding: 8px 16px 0; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-body); font-variant-numeric: tabular-nums; }
+.pm-coin { width: 14px; height: 14px; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--crown-a), var(--crown-b)); }
+.pm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Landing prompt box, matching Figma "Turbo Phase 1 scope › Prompt box" (Autopilot off/on, empty/filled, 400px limit, text counter) ── */
+:root {
+  --color-border-prompt: #93A3BA;                         /* prompt box outline, Autopilot off (prototype extension) */
+  --shadow-prompt-on: 0 0 24px rgba(242, 140, 82, .28);   /* orange glow, Autopilot on */
+}
+.prompt-container { gap: 24px; padding: 20px; border-radius: 16px; border-color: var(--color-border-prompt); transition: border-color .15s ease, box-shadow .2s ease; }
+.prompt-container:focus-within { border-color: var(--color-border-prompt); }
+.prompt-container.autopilot-on, .prompt-container.autopilot-on:focus-within { border-color: var(--color-brand); box-shadow: var(--shadow-prompt-on); }
+.main:not(.chat) .prompt-area { min-height: 80px; }
+.prompt-area { min-width: 0; }
+#prompt { max-height: 240px; }
+#attachments { flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+#attachments::-webkit-scrollbar { display: none; }
+.att-tile { position: relative; flex: none; display: flex; align-items: center; gap: 8px; width: 200px; height: 48px; padding: 3px 28px 3px 3px; border: 1px solid var(--color-border-subtle); border-radius: 8px; background: var(--color-background-surface); }
+.att-thumb { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--color-background-surface-subtle); color: var(--color-icon-default); overflow: hidden; }
+.att-thumb .kit-logo { width: 40px; height: 40px; border-radius: 6px; font-size: var(--font-size-heading-sm); line-height: var(--line-height-heading-sm); }
+.att-txt { display: flex; flex-direction: column; min-width: 0; }
+.att-txt b, .att-txt small { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.att-txt b { font-weight: 400; color: var(--color-text-heading); }
+.att-txt small { color: var(--color-text-subtle); }
+.att-rm { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; color: var(--color-icon-default); opacity: 0; transition: opacity .12s ease, background .12s ease; }
+.att-tile:hover .att-rm, .att-rm:focus-visible { opacity: 1; }
+.att-rm:hover { background: var(--color-background-surface-subtle); }
+.att-rm:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 0; }
+@media (hover: none) { .att-rm { opacity: 1; } }
+.more-options { height: 32px; }
+.left-controls { gap: 16px; }
+.usecase-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 1px solid var(--color-border-subtle); border-radius: 4px; background: var(--color-background-surface); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-body); white-space: nowrap; transition: background .12s ease, border-color .12s ease; }
+.usecase-chip:hover { background: var(--color-background-surface-hover); border-color: var(--color-border-hover); }
+.usecase-chip:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
+.usecase-chip svg { width: 14px; height: 14px; flex: none; }
+.right-controls { gap: 16px; }
+.autopilot { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-body); }
+.autopilot input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.ap-sw { position: relative; width: 38px; height: 20px; flex: none; border-radius: var(--radius-full); background: var(--color-border-subtle); transition: background .15s ease; }
+.ap-sw i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-icon-default); display: grid; place-items: center; transition: transform .18s ease, background .15s ease; }
+.autopilot input:checked + .ap-sw { background: linear-gradient(90deg, var(--crown-a), var(--color-brand)); }
+.autopilot input:checked + .ap-sw i { transform: translateX(18px); background: var(--color-background-surface); }
+.autopilot input:checked + .ap-sw i::after { content: ''; width: 7px; height: 4px; margin-top: -2px; border-left: 1.5px solid var(--color-brand); border-bottom: 1.5px solid var(--color-brand); transform: rotate(-45deg); }
+.autopilot input:focus-visible + .ap-sw { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.char-count { margin-right: -8px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.char-count.over { color: var(--color-danger); }
+.prompt-container.autopilot-on .send-btn { background: var(--color-brand); }
+.prompt-container.autopilot-on .send-btn:hover { background: var(--color-brand-hover); }
+.send-btn.at-limit, .send-btn.at-limit:hover { opacity: .35; cursor: not-allowed; }
+.main.chat .usecase-chip, .main.chat .autopilot, .main.chat .char-count,
+.main.in-project .usecase-chip, .main.in-project .autopilot, .main.in-project .char-count { display: none; }
+
+/* ── Player loading: thumbnail placeholders, Initial loading skeletons, and the Mist Aurora layer ── */
+:root {
+  --aurora-base: #FFFFFF;
+  --aurora-glow-1: #F5DBD0;   /* Flame 90 */
+  --aurora-glow-2: #D8E0ED;   /* Galaxy Blue 90 */
+  --aurora-glow-3: #EEF0F1;   /* Slate 95 */
+  --aurora-opacity: 0.65;
+  --aurora-duration: 4s;
+}
+.vthumb .vt-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px 8px; background: var(--color-background-surface-subtle); color: var(--color-text-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); text-align: center; overflow: hidden; overflow-wrap: anywhere; }
+.vt-skel-th { pointer-events: none; }
+.vt-skel-th .vt-img .vt-load { position: absolute; inset: 0; }
+.v10-row-skel { margin: 0; box-shadow: none; pointer-events: none; }
+.aurora-loading { position: absolute; inset: 0; z-index: 6; overflow: hidden; isolation: isolate; display: grid; place-items: center; background: var(--aurora-base); border-radius: inherit; }
+.aurora-glow { position: absolute; border-radius: 50%; filter: blur(48px); opacity: var(--aurora-opacity); will-change: transform; pointer-events: none; }
+.aurora-warm { width: 70%; height: 95%; left: -12%; top: -20%; background: var(--aurora-glow-1); animation: aurora-warm calc(var(--aurora-duration) * 3) ease-in-out infinite alternate; }
+.aurora-cool { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; }
+.aurora-soft { width: 80%; height: 80%; left: 15%; bottom: -35%; background: var(--aurora-glow-3); animation: aurora-soft calc(var(--aurora-duration) * 2.5) ease-in-out infinite alternate; }
+@keyframes aurora-warm { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(18%, 12%) scale(1.12); } 100% { transform: translate(32%, -4%) scale(.94); } }
+@keyframes aurora-cool { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-22%, 10%) scale(.9); } 100% { transform: translate(-10%, -14%) scale(1.1); } }
+@keyframes aurora-soft { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-14%, -18%) scale(1.08); } 100% { transform: translate(12%, -8%) scale(.96); } }
+.aurora-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px; text-align: center; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
+.aurora-icon { width: 32px; height: 32px; flex: none; color: var(--color-brand); }
+.aurora-loading.aurora-out { pointer-events: none; animation: aurora-fade 500ms ease forwards; }
+@keyframes aurora-fade { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .aurora-glow { animation: none; } }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
