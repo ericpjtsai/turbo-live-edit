@@ -325,14 +325,27 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   // Edit scene sits left of the player's tag, whose width follows the version name
   // One tag on the player, above the scene layers and the loading cover, so it never fades or blinks with them.
   // Each scene still writes its own (hidden) tag; this copies the one of the scene on screen.
+  // The tag sits beside the player (in its parent), not inside it: the player redraws itself while scenes load,
+  // and a tag inside would be rebuilt each time, so it and its tooltip would blink.
+  const vvTagPos = () => {
+    const m = vvTagW.node, vp = document.getElementById('vp'); if (!m || !vp || m.parentNode !== vp.parentNode) return;
+    const t = vp.offsetTop + 12 + 'px', r = vp.parentNode.clientWidth - vp.offsetLeft - vp.offsetWidth + 12 + 'px';
+    if (m.style.top !== t) m.style.top = t; if (m.style.right !== r) m.style.right = r;
+  };
   const vvTagW = () => {
-    const vp = document.getElementById('vp'); if (!vp) return;
+    const vp = document.getElementById('vp'); if (!vp?.parentNode) return;
     const src = vp.querySelector('.vp-l.on .vv-prev') || vp.querySelector('.vp-l .vv-prev');
-    let m = vp.querySelector(':scope > .vv-prev');
-    if (!src) { m?.remove(); return; }
-    if (!m) { m = document.createElement('span'); m.className = 'vv-prev'; vp.appendChild(m); }
-    if (m.className !== src.className) m.className = src.className;
-    const h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm'); if (m._h !== h) { m.innerHTML = h; m._h = h; }
+    let m = vvTagW.node;
+    if (!src) { if (m?.isConnected && !m._rm) m._rm = setTimeout(() => { m._rm = 0; if (!document.querySelector('#vp .vp-l .vv-prev')) m.remove(); }, 400); return; }   /* the scenes redraw for a moment without a tag: keep it */
+    if (m?._rm) { clearTimeout(m._rm); m._rm = 0; }
+    if (!m) { m = vvTagW.node = document.createElement('span'); }
+    if (m.parentNode !== vp.parentNode) vp.parentNode.appendChild(m);
+    const c = src.className + ' vv-prev-out'; if (m.className !== c) m.className = c;
+    const tip = src.querySelector('.vv-prev-tip')?.textContent || '', h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm').replace(/(<span class="vv-prev-tip"[^>]*>)[^<]*/, '$1');
+    if (m._h !== h) { m.innerHTML = h; m._h = h; }   // rebuilt only when the tag itself changes; a new tooltip text is swapped in place, so it doesn't blink
+    const mt = m.querySelector('.vv-prev-tip'); if (mt && mt.textContent !== tip) mt.textContent = tip;
+    vvTagPos();
+    if (vvTagW.ro?.el !== vp) { vvTagW.ro?.disconnect(); vvTagW.ro = new ResizeObserver(vvTagPos); vvTagW.ro.el = vp; vvTagW.ro.observe(vp); vvTagW.ro.observe(vp.parentNode); }
   };
   new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
   // The version history menu: one node on the page, opened under the player's tag
@@ -1054,7 +1067,7 @@ rep('</style></head>', r"""
 </style></head>""")
 
 # Edit-video components aligned with the Web Design Library (Button, Icon button, Label)
-rep("${target?'<span>Editing</span>':''}", "${target?'<span class=\"lbl-tag\">Editing</span>':''}")   # status uses the Label component
+rep("${target?'<span>Editing</span>':''}", "${target?'<span class=\"lbl-tag lbl-pen\" role=\"img\" aria-label=\"Editing\" title=\"Editing\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg></span>':''}")   # status uses the Label component
 rep('</style></head>', """
 /* ── Edit-video components, aligned with the Web Design Library ──
    Button: Medium is 36px. Icon button: 24 (small) or 32 (medium) only. Label: small, 18px. */
@@ -1376,6 +1389,20 @@ rep('</style></head>', """#paneVideo .vv-prev-only .vv-prev-b{cursor:default;}
 # The chat box follows its new height quickly: short, and fast at the start
 rep("{ height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });", "{ height: h1 + 'px' }], { duration: 180, easing: 'cubic-bezier(.2,0,0,1)' });")
 rep('</style></head>', """@media (min-width:641px){ .p-composer-wrap .p-disc { font-size: 10px; line-height: var(--line-height-caption); white-space: nowrap; padding: 0; } }   /* smaller than the type scale on purpose, so the note fits on one line beside the chat box */
+</style></head>""")
+rep('</style></head>', """#paneVideo .vv-prev.vv-prev-out{position:absolute;z-index:9;}
+.v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the tag */
+#vp:fullscreen ~ .vv-prev-out{display:none;}
+</style></head>""")
+rep('</style></head>', """/* Preview tag: smaller */
+#paneVideo .vv-prev-only .vv-prev-b{height:24px;padding:0 8px;gap:4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
+#paneVideo .vv-prev-only .vv-prev-b svg{width:12px;height:12px;}
+#paneVideo .vv-prev-only .vv-prev-i{margin-right:0;}
+.v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:44px;}
+/* Editing: a pencil; beside the script it goes on the line under the scene number */
+.lbl-tag.lbl-pen{width:16px;height:16px;padding:0;justify-content:center;background:none;color:var(--color-brand-text);}
+.lbl-tag.lbl-pen svg{width:14px;height:14px;}
+@media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard .v10-row .v10-meta:has(.lbl-pen){flex-wrap:wrap;row-gap:6px;} #paneVideo #vCard .v10-meta .lbl-pen{flex-basis:100%;justify-content:flex-start;} } }
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
