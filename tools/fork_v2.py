@@ -1319,6 +1319,7 @@ rep('</style></head>', """
   /* the player's height is set by the handle below the thumbnails (--vv-ph); by default it leaves room for the script */
   #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc(var(--vv-ph, 180px) * 16 / 9)));}
   #paneVideo .v7-scenes{width:100%;}   /* the thumbnails use the full width, edge to edge */
+  #paneVideo .vthumb{width:max(64px, calc(var(--vv-ph, 180px) * 16 / 9 * .18));}   /* same size against the video as in the wide view (136px beside a ~760px player) */
   #paneVideo > .vv-split{grid-column:1;grid-row:3;}
   #paneVideo #vCard{grid-column:1;grid-row:4;margin-top:0;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;}
   /* the Script tabs and the Generate / Download / Export buttons share one line, so the script gets the room */
@@ -1328,8 +1329,8 @@ rep('</style></head>', """
   #paneVideo #vCard > .v10-script-list{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
   #paneVideo #vCard > .v10-music{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
   /* scene number and time sit left of the script, so each scene saves a line */
-  #paneVideo #vCard .v10-row > div{display:flex;align-items:baseline;gap:12px;}
-  #paneVideo #vCard .v10-row .v10-meta{flex:none;width:64px;min-height:0;margin:0;}
+  #paneVideo #vCard .v10-row > div{display:flex;align-items:baseline;gap:8px;}
+  #paneVideo #vCard .v10-row .v10-meta{flex:none;width:56px;min-height:0;margin:0;}
   #paneVideo #vCard .v10-row .v10-text{flex:1;min-width:0;}
 } }
 .vv-split{display:none;}
@@ -1350,6 +1351,13 @@ rep('</style></head>', """#paneVideo #vCard .v10-time{display:inline-flex;align-
 #paneVideo #vCard .v10-time .v10-sep{display:none;}
 #paneVideo #vCard .v10-time .v10-no{display:inline-block;min-width:16px;box-sizing:border-box;padding:4px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:var(--font-size-caption);line-height:1;text-box:trim-both cap alphabetic;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}   /* the scene number badge, as on the thumbnails and queued edits */
 #paneVideo #vCard .v10-row.is-active .v10-time .v10-no{background:var(--color-brand);}
+</style></head>""")
+rep('</style></head>', """@property --vt-sb{syntax:'<number>';inherits:true;initial-value:1;}
+#paneVideo .vthumbs{--vt-sb:1;transition:--vt-sb .4s ease;}
+#paneVideo .vthumbs[aria-busy="true"]{--vt-sb:0;transition:none;}   /* no scrollbar until the scenes are known; then it fades in */
+#paneVideo .vthumbs::-webkit-scrollbar-track{background:rgba(0,0,0,calc(.06 * var(--vt-sb)));}
+#paneVideo .vthumbs::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--color-border-hover) calc(var(--vt-sb) * 100%), transparent);}
+@supports not selector(::-webkit-scrollbar){#paneVideo .vthumbs{scrollbar-color:color-mix(in srgb, var(--color-border-hover) calc(var(--vt-sb) * 100%), transparent) rgba(0,0,0,calc(.06 * var(--vt-sb)));}}
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
