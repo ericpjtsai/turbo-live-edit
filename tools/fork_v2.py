@@ -1197,7 +1197,7 @@ rep('</style></head>', """
 #pPending.collapsed .pe-list { display: flex; }
 #pPending.collapsed .pe-list { display: none; }
 #pPending[hidden] { display: none; }
-#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px 0 16px; border: 0; border-radius: 12px; background: var(--color-background-surface-subtle); cursor: pointer; }   /* one short grey box per edit: scene, then the change */   /* one short row per edit: scene, then the change */
+#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: var(--color-background-surface-subtle); cursor: pointer; }   /* one short grey box per edit: scene, then the change */   /* one short row per edit: scene, then the change */
 #pPending .pe-th { flex: none; align-self: stretch; width: 80px; min-height: 48px; position: relative; background: var(--color-background-surface-subtle); }
 #pPending .pe-th .pe-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
 #pPending .pe-th .pe-no { display: none; }
