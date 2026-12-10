@@ -1220,7 +1220,7 @@ rep("    if (disc) wrap.insertBefore(disc, pEditBox);\n", "")
 rep("    if (up) { tools.appendChild(up); up.innerHTML", "    if (up) { up.innerHTML")
 rep('</style></head>', """
 /* Chat box: text on line 1, + (left) and Send (right) on line 2; the note sits below the box */
-.p-composer-wrap .p-disc { order: 10; }
+.p-composer-wrap .p-disc { order: 10; text-align: left; padding: 0 16px; }   /* left-aligned with the text in the box */
 .p-tools:empty { display: none; }
 #pEditBox .p-composer { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "txt txt txt" "up . send"; align-items: center; gap: 4px 8px; padding: 12px 10px 8px 16px; }
 #pEditBox .p-composer > #pUpload { grid-area: up; display: grid; place-items: center; width: 28px; height: 28px; margin-left: -6px; border-radius: 4px; color: var(--color-icon-default); }
