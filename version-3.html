@@ -1831,13 +1831,9 @@
   .p-tabact .vv-menu{left:0;right:auto;width:min(320px,calc(100vw - 24px));}}
 /* Storyboard tab: the static storyboard, laid out like the project brief */
 #paneBoard{gap:24px;}
+@media (max-width:640px){.vv-act.vv-view[data-tip]::after{right:auto;left:0;}}
+.vv-act.vv-view.on{background:var(--color-background-surface-subtle);color:var(--color-text-heading);}
 @media (min-width:901px){#paneBoard:not([hidden]){width:75%;max-width:75%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;}}
-.sb-sub{display:inline-flex;align-self:center;gap:2px;padding:2px;border-radius:8px;background:var(--color-background-surface-subtle);margin-bottom:-8px;}
-.sb-sub[hidden]{display:none;}
-.sb-sub button{height:28px;padding:0 12px;display:inline-flex;align-items:center;border:0;border-radius:6px;background:none;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-subtle);cursor:pointer;}
-.sb-sub button[aria-selected="true"]{background:var(--color-background-surface);color:var(--color-text-heading);font-weight:500;box-shadow:var(--shadow-4);}
-.sb-sub button:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-.sb-dot{display:inline-block;width:5px;height:5px;margin-left:8px;border-radius:9999px;background:var(--color-icon-primary);vertical-align:middle;}
 #paneBoard .sec{padding-bottom:16px;}
 .sb-fold{margin-left:auto;width:24px;height:24px;padding:4px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:var(--color-icon-default);cursor:pointer;}
 .sb-fold svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s;}
@@ -4132,35 +4128,26 @@
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
-    const sw = e.target.closest?.('[data-sbview]'); if (sw && S?.video) { S.video.briefView = sw.dataset.sbview; showTab('brief'); return; }
+    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video; v.view = v.view === 'board' ? null : 'board'; showTab('video'); renderThumbs(); document.querySelector('[data-sbtoggle]')?.focus(); return; }
     const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
     const v = S?.video; if (!v) return;
     if (el.matches('[data-sbfold]')) { v.sbFold = !v.sbFold; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
     if (el.matches('[data-charvoice]')) { setPlaying(false); toggleVoice(el.dataset.charvoice, el.dataset.role.split(',')[0], el); return; }
     setPlaying(false); toggleMusic(S.answers.music, el);
   });
-  // Inside Project brief: a Brief / Storyboard switch, once there is a storyboard
-  const sbBar = (show) => {
-    let el = document.getElementById('sbSub');
-    if (!el) { el = document.createElement('div'); el.id = 'sbSub'; el.className = 'sb-sub'; el.setAttribute('role', 'tablist'); el.setAttribute('aria-label', 'Project brief view'); paneBrief.before(el); }
-    const v = S?.video; el.hidden = !show || !v; if (el.hidden) return;
-    const on = v.briefView === 'board';
-    const html = `<button type="button" role="tab" aria-selected="${!on}" data-sbview="brief">Brief</button><button type="button" role="tab" aria-selected="${on}" data-sbview="board">Storyboard${v.sbSeen ? '' : '<span class="sb-dot" aria-label="New"></span>'}</button>`;
-    if (el._html !== html) { el.innerHTML = html; el._html = html; }
-  };
   const showTab = (name) => {
     pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); });
-    const sbOn = name === 'brief' && S?.video?.briefView === 'board'; if (sbOn) S.video.sbSeen = true;
-    paneBrief.hidden = name !== 'brief' || sbOn; sbPane().hidden = !sbOn; sbBar(name === 'brief'); renderBoard();
+    paneBrief.hidden = name !== 'brief';
     // the player notice stays open until it is closed with its ×
-    paneVideo.hidden = name !== 'video';
+    const sbOn = name === 'video' && S?.video?.view === 'board'; if (sbOn && S.video.playing) setPlaying(false);
+    paneVideo.hidden = name !== 'video' || sbOn; sbPane().hidden = !sbOn; renderBoard();
     if (name !== 'video' && S?.video?.playing) setPlaying(false);
     pScroll.scrollTop = 0;
   };
   pTabs.addEventListener('click', (e) => {
     const t = e.target.closest('.p-tab'); if (t) { showTab(t.dataset.tab); return; }
     const v = V(); if (!v) return;
-    if (e.target.closest('[data-genvideo]')) { showTab('video'); generateVideo(); }
+    if (e.target.closest('[data-genvideo]')) { v.view = null; showTab('video'); generateVideo(); }   // the player shows the progress
     else if (e.target.closest('[data-download]') && v.finalReady) downloadVideo();
   });
 
@@ -5049,6 +5036,7 @@ ${known || '(nothing yet)'}`;
   const VV_EXP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5498 13.633C7.5498 13.2188 7.88559 12.883 8.2998 12.883H13.8839L12.4595 11.4644C12.166 11.1721 12.1651 10.6972 12.4574 10.4038C12.7497 10.1103 13.2245 10.1093 13.518 10.4016L16.2291 13.1016C16.3704 13.2423 16.4498 13.4336 16.4498 13.633C16.4498 13.8324 16.3704 14.0237 16.2291 14.1644L13.518 16.8644C13.2245 17.1567 12.7497 17.1557 12.4574 16.8623C12.1651 16.5688 12.166 16.0939 12.4595 15.8016L13.8839 14.383H8.2998C7.88559 14.383 7.5498 14.0472 7.5498 13.633Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4 4.25C3.58579 4.25 3.25 4.58579 3.25 5V19C3.25 19.4142 3.58579 19.75 4 19.75H20C20.4142 19.75 20.75 19.4142 20.75 19V7.83333C20.75 7.41912 20.4142 7.08333 20 7.08333H11.8502C11.1 7.08333 10.3992 6.7095 9.98144 6.08648L8.97275 4.58229C8.83348 4.37461 8.59988 4.25 8.34984 4.25H4ZM1.75 5C1.75 3.75736 2.75736 2.75 4 2.75H8.34984C9.09997 2.75 9.80077 3.12384 10.2186 3.74686L11.2273 5.25105C11.3665 5.45872 11.6001 5.58333 11.8502 5.58333H20C21.2426 5.58333 22.25 6.59069 22.25 7.83333V19C22.25 20.2426 21.2426 21.25 20 21.25H4C2.75736 21.25 1.75 20.2426 1.75 19V5Z"/></svg>';   // Transferred File (Transferred Folder), from the design: Export to Vyond Studio
   const VV_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 12a8.25 8.25 0 1 0 2.42-5.83"/><path d="M3.75 3.75v3.6h3.6"/><path d="M12 7.5V12l3 2"/></svg>';   // version history
   const VV_RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  const VV_BOARD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><path d="M13.5 5.5h7.5M13.5 8.5h5M13.5 15.5h7.5M13.5 18.5h5"/></svg>';   // storyboard view
   const VV_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   // The storyboard you work on. While an older version is on screen (read-only), it waits in v.vvCur.
   const vvCurKey = (v) => v.vvView ? (v.vvCur ? vvKey(v, v.vvCur.snap) : null) : (v.scenes.some(s => s.draft) ? null : vvKey(v));
@@ -5100,7 +5088,9 @@ ${known || '(nothing yet)'}`;
     else if (st.k === 'busy') main = '<button type="button" class="btn-sm" disabled title="Generating the final video">Generating…</button>';
     else if (st.k === 'ready') main = dl();
     else main = gen();   // the latest video is still exportable: open it from the version history
-    return hist + main;
+    const board = v.view === 'board';
+    const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
+    return view + hist + main;
   };
   const vvActs = (v, act, count) => {
     renderBoard();   // the storyboard tab follows edits
