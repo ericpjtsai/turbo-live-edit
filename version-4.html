@@ -1777,8 +1777,10 @@
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
 /* On wide screens the video's buttons sit at the top of the script panel (Versions 2 and 4) */
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
-#vCard > .p-tabact{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;}
+#vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;}
 /* Download and Export: two icon buttons */
+.p-tabact .vv-view{margin-right:auto;}
+.p-tabact .vv-sep{flex:none;align-self:center;width:1px;height:20px;background:var(--color-border-subtle);}
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}
 .p-tabact .vv-dl{flex:none!important;}
@@ -4951,7 +4953,7 @@ ${known || '(nothing yet)'}`;
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
-    return view + hist + main;
+    return view + hist + (hist ? '<span class="vv-sep" aria-hidden="true"></span>' : '') + main;   // storyboard view on the far left, a line after the version history
   };
   // One element for the buttons, kept even when the script panel redraws around it
   let vvActNode = null;
