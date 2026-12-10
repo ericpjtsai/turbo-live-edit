@@ -284,7 +284,8 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
-    return view + main;   // storyboard view on the far left, a line after the version history
+    v._vvViewH = view;   // the storyboard view button sits next to the Video tab
+    return main;
   };
   // One element for the buttons, kept even when the script panel redraws around it
   let vvActNode = null;
@@ -331,7 +332,12 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   };
   const vvActs = (v, act, count) => {
     vvPlaceActs(); vvMenu(v);
-    const h = vvActHTML(v, count);
+    const h = vvActHTML(v, count), vt = pTabs.querySelector('.p-tab[data-tab="video"]');
+    if (vt && v._vvViewH) {
+      let n = pTabs.querySelector(':scope > .vv-tabview'); if (!n) { n = document.createElement('span'); n.className = 'vv-tabview'; }
+      if (n.previousElementSibling !== vt) vt.after(n);
+      if (n._h !== v._vvViewH) { n.innerHTML = v._vvViewH; n._h = v._vvViewH; }
+    }
     if (act._vvH !== h) { act.innerHTML = h; act._vvH = h; }   // redraw only on change, so a tooltip or an open menu doesn't flicker
     document.getElementById('paneVideo')?.classList.toggle('vv-viewing', !!v.vvView);
   };
@@ -502,17 +508,18 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 .p-tab .p-draft{display:none!important;}   /* the player's Preview tag says it */
 /* Player tag: Preview until the video is generated; the tooltip says what the final video adds */
 #paneVideo .v5-asset-notice{display:none;}
-#paneVideo .vv-prev{position:absolute;top:16px;right:12px;z-index:8;}
+#paneVideo .vv-prev{position:absolute;top:12px;right:12px;z-index:8;}
 #vp:has(.vp-cover) > .vv-prev{z-index:9;}
-#vp:has(> .vv-prev) .vp-editbtn{top:48px;right:12px;}   /* Edit scene sits under the player's tag */
-#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border:0;border-radius:6px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}
-#paneVideo .vv-prev-sep{width:1px;height:12px;margin:0 2px;background:var(--color-border-subtle);}
+#vp:has(> .vv-prev) .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the player's tag */
+#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:0;border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}   /* same size and spacing as Edit scene */
+#paneVideo .vv-prev-b > *{display:flex;align-items:center;}
+#paneVideo .vv-prev-sep{width:1px;height:14px;margin:0;background:var(--color-border-subtle);}
 #paneVideo .vv-prev-v{font-weight:400;color:var(--color-text-body);}
 #paneVideo .vv-prev-b{cursor:pointer;}
 #paneVideo .vv-prev-b:hover{background:var(--color-background-surface-hover);}
 #paneVideo .vv-prev-b[aria-expanded="true"] + .vv-prev-tip{opacity:0!important;}
-#paneVideo .vv-prev-b svg{width:14px;height:14px;color:var(--color-icon-default);}
-#paneVideo .vv-prev-b svg.vv-caret{width:12px;height:12px;margin-left:2px;}
+#paneVideo .vv-prev-b svg{display:block;width:16px;height:16px;color:var(--color-icon-default);}
+#paneVideo .vv-prev-b svg.vv-caret{width:14px;height:14px;margin-left:-2px;}
 #paneVideo .vv-prev-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 #paneVideo .vv-prev-tip{position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
 #paneVideo .vv-prev:has(.vv-prev-i:hover) .vv-prev-tip,#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}   /* only the info icon shows the tooltip */
@@ -537,7 +544,12 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
 #vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;}
 /* Download and Export: two icon buttons */
-.p-tabact .vv-view{margin-right:auto;}
+.vv-tabview{display:flex;align-items:flex-start;margin:-6px 0 0 -16px;}   /* the storyboard view button, right after the Video tab */
+.vv-tabview .vv-act{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;}
+.vv-tabview .vv-act svg{width:20px;height:20px;}
+.vv-tabview .vv-act:hover,.vv-tabview .vv-act.on{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
+.vv-tabview .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .vv-tabview{display:none;}
 .p-tabact .vv-sep{flex:none;align-self:center;width:1px;height:20px;background:var(--color-border-subtle);}
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}

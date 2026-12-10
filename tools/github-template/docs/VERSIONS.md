@@ -10,7 +10,7 @@ There is no Draft or "official" state to learn. The main button at the right end
    - Generate on anything else makes the next number.
    - The same storyboard never gets two numbers, and every number is a different video.
 3. **Versions are kept forever.** They are never overwritten or deleted. Only the latest generated version keeps its file (`keepsOldFiles: false`): generating a new one removes the file of the one before.
-4. **Buttons on the Video tab, always there:** storyboard view (far left), **Download** (icon, a menu: **Download video**, **Download script**), **Export to Vyond Studio** (icon, Beta) and orange **Generate video**. On Project brief they are hidden.
+4. **Buttons on the Video tab, always there:** **Download** (icon, a menu: **Download video**, **Download script**), **Export to Vyond Studio** (icon, Beta) and orange **Generate video**. The storyboard view button sits right after the Video tab. On Project brief they are hidden.
    - Draft (not generated yet): Generate video works. It's off until every scene is ready (its tooltip says "3 of 5 scenes ready").
    - Generating: it says **Generating…** (off). The player shows the progress.
    - Download video and Export work only on a generated video that is on screen (otherwise greyed: "Generate the video first", or "The video is still generating"; Export is also off while another export runs). Download script always works; it replaces the download icon in the script panel.
