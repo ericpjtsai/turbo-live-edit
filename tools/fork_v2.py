@@ -262,10 +262,11 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     };
     let main;
     const gen = (label = 'Generate video') => { const wait = count !== v.scenes.length; return `<button type="button" class="btn-sm" data-genvideo ${wait ? `disabled title="${count} of ${v.scenes.length} scenes ready"` : 'title="Adds animation, video footage and lip-sync"'}>${label}</button>`; };
-    if (st.k === 'view') main = st.x?.file ? dl() : gen();   // an older version has no file: generate it again to download it
+    const vids = v.vids || [], genN = (n) => vids.length ? `Generate Version ${n}` : 'Generate video';   // once there are versions, the button names the one it makes
+    if (st.k === 'view') main = st.x?.file ? dl() : gen(genN(st.x?.n));   // an older version has no file: generate it again to download it
     else if (st.k === 'busy') main = '<button type="button" class="btn-sm" disabled title="Generating the final video">Generating…</button>';
     else if (st.k === 'ready') main = dl();
-    else main = gen();   // the latest video is still exportable: open it from the version history
+    else main = gen(genN(st.x ? st.x.n : vids.length + 1));   // the latest video is still exportable: open it from the version history
     return hist + main;
   };
   const vvActs = (v, act, count) => {
