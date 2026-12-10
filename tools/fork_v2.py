@@ -1347,7 +1347,7 @@ rep('</style></head>', """
 .p-scroll{container-type:inline-size;}
 @container (max-width:960px){ #paneBrief:not([hidden]),#paneBoard:not([hidden]){width:100%!important;max-width:100%!important;} }
 </style></head>""")
-rep('</style></head>', """#paneVideo #vCard .v10-time{display:inline-flex;align-items:center;gap:6px;}
+rep('</style></head>', """#paneVideo #vCard .v10-time{display:inline-flex;align-items:baseline;gap:6px;}   /* digits share a baseline, so the badge (4px around its digit) centres on the time */
 #paneVideo #vCard .v10-time .v10-sep{display:none;}
 #paneVideo #vCard .v10-time .v10-no{display:inline-block;min-width:16px;box-sizing:border-box;padding:4px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:var(--font-size-caption);line-height:1;text-box:trim-both cap alphabetic;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}   /* the scene number badge, as on the thumbnails and queued edits */
 #paneVideo #vCard .v10-row.is-active .v10-time .v10-no{background:var(--color-brand);}
