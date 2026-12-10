@@ -5706,6 +5706,14 @@ ${known || '(nothing yet)'}`;
     if (items.some(p => v.scenes[p.i].state !== 'idle')) { toast('Some of these scenes are still generating. Try again when they are ready.'); return; }
     v.pending = []; renderPending();   // the chat input is separate: whatever is typed there stays
     pUser(items.map(p => `${sceneNo(p.i)}: ${p.text}`).join('\n'));
+    const gl = items.filter(p => globalKind(p.text));   // an edit that changes the whole video: ask before applying it to one scene only
+    if (gl.length && v.scenes.length > 1) {
+      await wait(350); const ans = await askGlobal([...new Set(gl.map(p => globalKind(p.text)))], gl.map(p => p.text).join(' · '), [...new Set(items.map(p => p.i))]);
+      if (!alive(v)) return;
+      if (ans === 'cancel') { v.pending = items; renderPending(); renderThumbs(); renderCard(true); return; }   // the edits go back in the list
+      if (ans === 'all') gl.forEach(g => v.scenes.forEach((sc, i) => { if (!items.some(p => p.i === i)) items.push({ i, text: g.text }); }));
+      if (items.some(p => v.scenes[p.i].state !== 'idle')) { pBot('<p>One or more scenes are still generating. Please try again when they are ready.</p>'); return; }
+    }
     await Promise.all(items.map(p => regen(p.i, { text: p.text, grouped: items.length > 1 })));
     if (alive(v) && items.length > 1) pBot(`<p>${items.map(p => sceneName(p.i)).join(', ')} updated. Other scenes remain unchanged.</p>`);
   };
@@ -5849,7 +5857,7 @@ ${known || '(nothing yet)'}`;
       applyTo(list, text);
     });
   };
-  const applyTo = (list, text) => {
+  const applyTo = (list, text, sure) => {
     const v=V(); if(!v||v.finalizing)return;
     const selected=[...new Set(list)], explicit=scenesIn(text,v.scenes.length);
     // Local prototype heuristic: character consistency in sample story, not AI analysis.
@@ -5864,10 +5872,40 @@ ${known || '(nothing yet)'}`;
       const m=pBot(`<p>${indices.map(sceneName).join(', ')} updated. Other scenes remain unchanged. Visual asset changes use sample media in this prototype.</p><button class="btn-line" data-v2undo>Undo changes</button>`);
       m.querySelector('[data-v2undo]').onclick=e=>{if(!alive(v)||previous.some(([i])=>v.scenes[i].state!=='idle'))return;e.currentTarget.disabled=true;previous.forEach(([i,k,ready])=>{v.scenes[i].cur=k;v.scenes[i].assetReady=ready;});renderThumbs();renderPlayer();renderCard(true);pBot('<p>Previous versions restored.</p>');};
     };
-    if(proposed.length===1&&selected.length===1){execute(proposed);return;}
+    if(sure||(proposed.length===1&&selected.length===1)){execute(sure?selected:proposed);return;}
     const added=proposed.some(i=>!selected.includes(i));
     const m=pBot(`<p>${added?'This request may affect more scenes than you selected.':'Please confirm the scope before I make changes.'}</p><div class="v2-plan">${proposed.map(i=>`<div class="v2-plan-row"><b>${sceneName(i)}</b><span>${esc(text)}</span></div>`).join('')}<div class="v2-plan-actions"><button class="btn-sm" data-scope="all">Confirm changes</button>${added?'<button class="btn-line" data-scope="selected">Selected scenes only</button>':''}<button class="btn-line" data-scope="cancel">Cancel</button></div></div>`);
     m.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(!b||!alive(v)||b.disabled)return;m.querySelectorAll('[data-scope]').forEach(x=>x.disabled=true);if(b.dataset.scope==='cancel'){pBot('<p>No changes made.</p>');return;}execute(b.dataset.scope==='all'?proposed:selected);});
+  };
+  // A change that reaches every scene (colours, brand kit, fonts, narrative flow, tone, voice…) is confirmed first:
+  // all scenes, only the scenes you selected, or cancel. Local prototype heuristic, not AI analysis.
+  const GLOBAL_KINDS = [
+    [/\bbrand(?:\s*kit|ing)?\b|\blogo\b/i, 'the brand kit'],
+    [/\b(colou?rs?|palette|colou?r\s*scheme|theme)\b/i, 'the colours'],
+    [/\b(fonts?|typefaces?|typography)\b/i, 'the fonts'],
+    [/\bnarrative\b|\bstory\s*(?:line|flow|arc)?\b|\b(?:re-?order|order of (?:the )?scenes|flow|pacing|structure)\b/i, 'the narrative flow'],
+    [/\b(tone|mood|overall (?:style|look))\b/i, 'the tone'],
+    [/\b(narrator|voice\s*-?over|voice)\b/i, 'the narrator voice'],
+    [/\b(language|translate|translation)\b/i, 'the language'],
+    [/\baspect ratio\b|\b(16:9|9:16|1:1|vertical|square|landscape)\b/i, 'the aspect ratio'],
+  ];
+  const globalKind = (text) => GLOBAL_KINDS.find(([re]) => re.test(text))?.[1] || null;
+  // Asks in chat; resolves 'all', 'sel' or 'cancel'
+  const askGlobal = (kinds, quote, sel) => new Promise((done) => {
+    const v = V(), n = v.scenes.length;
+    const only = sel.length && sel.length < n ? `<button class="btn-line" data-gscope="sel">Only ${sel.map(sceneName).join(', ')}</button>` : '';
+    const m = pBot(`<p>This changes ${esc(kinds.join(' and '))} for the whole video. Apply it to all ${n} scenes?</p><div class="v2-plan"><div class="v2-plan-row"><b>All scenes</b><span>${esc(quote)}</span></div><div class="v2-plan-actions"><button class="btn-sm" data-gscope="all">Apply to all scenes</button>${only}<button class="btn-line" data-gscope="cancel">Cancel</button></div></div>`);
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-gscope]'); if (!b || !alive(v) || b.disabled) return;
+      m.querySelectorAll('[data-gscope]').forEach(x => { x.disabled = true; });
+      if (b.dataset.gscope === 'cancel') pBot('<p>No changes made.</p>');
+      done(b.dataset.gscope);
+    });
+  });
+  const confirmGlobal = async (text, kind, list) => {
+    const v = V(), all = [...v.scenes.keys()], sel = [...new Set(list)].filter(i => i < v.scenes.length);
+    const ans = await askGlobal([kind], text, sel); if (ans === 'cancel' || !alive(v)) return;
+    applyTo(ans === 'all' ? all : sel, text, true);
   };
   // Messages typed while the Video tab is active
   const videoMessage = async (text, fileList) => {
@@ -5879,6 +5917,7 @@ ${known || '(nothing yet)'}`;
     const pinned = v.editing;
     let list = (v.targets||[]).length ? [...v.targets] : scenesIn(text, v.scenes.length);
     if (!list.length && /\b(music|track|song|soundtrack)\b/i.test(text)) { await changeMusic(text); return; }
+    const gk = globalKind(text); if (gk && !scenesIn(text, v.scenes.length).length) { await wait(350); confirmGlobal(text, gk, list); return; }
     if (!list.length && /^(thanks|thank you|great|perfect|looks good|love it|nice|ok(ay)?)\b/i.test(text)) { await wait(350); pBot(v.status === 'board' ? '<p>Great. Hit Generate video when you’re ready.</p>' : '<p>Glad it works. Your video is ready.</p>'); return; }
     if (pinned !== null && pinned !== undefined) setEditing(null);
     if (!list.length && v.status === 'ready' && /\b(re-?generate|generate)\b.*\b(again|video|whole)\b|\bre-?generate\b/i.test(text)) { generateVideo(); return; }

@@ -702,6 +702,55 @@ rep("  const vvActs = (v, act, count) => {\n", "  const vvActs = (v, act, count)
 # Download and export live in the versions menu, so the player has no ••• menu
 i=s.index('<div class="vp-more">'); j=s.index('</div></div>', i)+len('</div></div>')
 s=s[:i]+s[j:]
+# Changes to the whole video (colours, brand kit, fonts, narrative flow…) are confirmed before they apply
+rep("    if(proposed.length===1&&selected.length===1){execute(proposed);return;}",
+    "    if(sure||(proposed.length===1&&selected.length===1)){execute(sure?selected:proposed);return;}")
+rep("  const applyTo = (list, text) => {", "  const applyTo = (list, text, sure) => {")
+rep("    if (!list.length && /\\b(music|track|song|soundtrack)\\b/i.test(text)) { await changeMusic(text); return; }\n",
+    "    if (!list.length && /\\b(music|track|song|soundtrack)\\b/i.test(text)) { await changeMusic(text); return; }\n"
+    "    const gk = globalKind(text); if (gk && !scenesIn(text, v.scenes.length).length) { await wait(350); confirmGlobal(text, gk, list); return; }\n")
+rep("    v.pending = []; renderPending();   // the chat input is separate: whatever is typed there stays\n    pUser(items.map(p => `${sceneNo(p.i)}: ${p.text}`).join('\\n'));\n",
+    "    v.pending = []; renderPending();   // the chat input is separate: whatever is typed there stays\n    pUser(items.map(p => `${sceneNo(p.i)}: ${p.text}`).join('\\n'));\n"
+    "    const gl = items.filter(p => globalKind(p.text));   // an edit that changes the whole video: ask before applying it to one scene only\n"
+    "    if (gl.length && v.scenes.length > 1) {\n"
+    "      await wait(350); const ans = await askGlobal([...new Set(gl.map(p => globalKind(p.text)))], gl.map(p => p.text).join(' · '), [...new Set(items.map(p => p.i))]);\n"
+    "      if (!alive(v)) return;\n"
+    "      if (ans === 'cancel') { v.pending = items; renderPending(); renderThumbs(); renderCard(true); return; }   // the edits go back in the list\n"
+    "      if (ans === 'all') gl.forEach(g => v.scenes.forEach((sc, i) => { if (!items.some(p => p.i === i)) items.push({ i, text: g.text }); }));\n"
+    "      if (items.some(p => v.scenes[p.i].state !== 'idle')) { pBot('<p>One or more scenes are still generating. Please try again when they are ready.</p>'); return; }\n"
+    "    }\n")
+rep("  // Messages typed while the Video tab is active\n", """  // A change that reaches every scene (colours, brand kit, fonts, narrative flow, tone, voice…) is confirmed first:
+  // all scenes, only the scenes you selected, or cancel. Local prototype heuristic, not AI analysis.
+  const GLOBAL_KINDS = [
+    [/\\bbrand(?:\\s*kit|ing)?\\b|\\blogo\\b/i, 'the brand kit'],
+    [/\\b(colou?rs?|palette|colou?r\\s*scheme|theme)\\b/i, 'the colours'],
+    [/\\b(fonts?|typefaces?|typography)\\b/i, 'the fonts'],
+    [/\\bnarrative\\b|\\bstory\\s*(?:line|flow|arc)?\\b|\\b(?:re-?order|order of (?:the )?scenes|flow|pacing|structure)\\b/i, 'the narrative flow'],
+    [/\\b(tone|mood|overall (?:style|look))\\b/i, 'the tone'],
+    [/\\b(narrator|voice\\s*-?over|voice)\\b/i, 'the narrator voice'],
+    [/\\b(language|translate|translation)\\b/i, 'the language'],
+    [/\\baspect ratio\\b|\\b(16:9|9:16|1:1|vertical|square|landscape)\\b/i, 'the aspect ratio'],
+  ];
+  const globalKind = (text) => GLOBAL_KINDS.find(([re]) => re.test(text))?.[1] || null;
+  // Asks in chat; resolves 'all', 'sel' or 'cancel'
+  const askGlobal = (kinds, quote, sel) => new Promise((done) => {
+    const v = V(), n = v.scenes.length;
+    const only = sel.length && sel.length < n ? `<button class="btn-line" data-gscope="sel">Only ${sel.map(sceneName).join(', ')}</button>` : '';
+    const m = pBot(`<p>This changes ${esc(kinds.join(' and '))} for the whole video. Apply it to all ${n} scenes?</p><div class="v2-plan"><div class="v2-plan-row"><b>All scenes</b><span>${esc(quote)}</span></div><div class="v2-plan-actions"><button class="btn-sm" data-gscope="all">Apply to all scenes</button>${only}<button class="btn-line" data-gscope="cancel">Cancel</button></div></div>`);
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-gscope]'); if (!b || !alive(v) || b.disabled) return;
+      m.querySelectorAll('[data-gscope]').forEach(x => { x.disabled = true; });
+      if (b.dataset.gscope === 'cancel') pBot('<p>No changes made.</p>');
+      done(b.dataset.gscope);
+    });
+  });
+  const confirmGlobal = async (text, kind, list) => {
+    const v = V(), all = [...v.scenes.keys()], sel = [...new Set(list)].filter(i => i < v.scenes.length);
+    const ans = await askGlobal([kind], text, sel); if (ans === 'cancel' || !alive(v)) return;
+    applyTo(ans === 'all' ? all : sel, text, true);
+  };
+  // Messages typed while the Video tab is active
+""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
