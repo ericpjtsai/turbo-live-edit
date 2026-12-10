@@ -542,9 +542,11 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
 /* On wide screens the video's buttons sit at the top of the script panel (Versions 2 and 4) */
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
-#vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;}
+#vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--color-border-subtle);}
 /* Download and Export: two icon buttons */
-.vv-tabview{display:flex;align-items:flex-start;margin:-2px 0 0 -16px;}   /* the storyboard view button, right after the Video tab */
+.vv-tabview{display:flex;align-items:flex-start;margin:-4px 0 0 -16px;}   /* the icon's bottom sits on the tab text's baseline */
+#pTabs:has(> .vv-tabview) .p-tab[data-tab="video"]::after{margin-right:-32px;}
+@media (max-width:640px){.vv-tabview{margin-top:-3px;}}   /* the Video tab's underline runs under the icon too */   /* the storyboard view button, right after the Video tab */
 .vv-tabview .vv-act{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;}
 .vv-tabview .vv-act svg{width:16px;height:16px;}   /* sized to the tab text */
 #pTabs:has(.vv-tabview .vv-act.on) .p-tabact{display:none!important;}   /* storyboard view: no Download, Export or Generate */
@@ -555,6 +557,7 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}
 .p-tabact .vv-dl{flex:none!important;}
+.p-tabact .vv-gen{order:-1;margin-right:auto;}   /* Generate video on the left, Download and Export on the right */
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
 .vv-dl2 .vv-dlbtn{background:var(--color-background-surface);color:var(--color-text-heading);border:1px solid var(--color-border-subtle);}
