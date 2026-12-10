@@ -1446,6 +1446,7 @@ rep('</style></head>', """
 #paneVideo #vCard .v10-row.is-active, #paneVideo #vCard .v10-row.is-active:hover, #paneVideo #vCard .v10-row.is-active.sel-in, #paneVideo #vCard .v10-row.is-active.sel-in:hover {
   animation: none !important; background: var(--color-brand-tint) !important; box-shadow: none !important; border-radius: 8px !important; }
 #paneVideo #vCard .v10-row:hover:not(.is-active) { background: var(--color-background-surface-subtle); box-shadow: none; border-radius: 8px; }
+#paneVideo #vCard .v10-row.sel-out, #paneVideo #vCard .v10-row.sel-out:not(:hover) { box-shadow: none !important; border-radius: 8px; }   /* the row being left fades its tint only: no frame flashes */
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
