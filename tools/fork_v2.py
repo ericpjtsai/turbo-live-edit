@@ -461,6 +461,7 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 .p-card > .p-tabs{z-index:10;}   /* above the strip: the menus stay on top */
 #paneVideo #vCard [data-boardexport]{display:none!important;}   /* Download script lives in Export */
 .vv-dlsep{height:1px;margin:4px 0;background:var(--color-border-subtle);}
+#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
 .vv-dl2 .vv-dlbtn{background:var(--color-background-surface);color:var(--color-text-heading);border:1px solid var(--color-border-subtle);}
