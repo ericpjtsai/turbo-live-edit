@@ -2261,6 +2261,16 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-dis
 .lbl-tag.lbl-pen{width:16px;height:16px;padding:0;justify-content:center;background:none;color:var(--color-brand-text);}
 .lbl-tag.lbl-pen svg{width:14px;height:14px;}
 @media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard .v10-row .v10-meta:has(.lbl-pen){flex-wrap:wrap;row-gap:6px;} #paneVideo #vCard .v10-meta .lbl-pen{flex-basis:100%;justify-content:flex-start;} } }
+
+#pTabs .p-tab:not([aria-selected="true"]) { font-weight: 400; }
+#paneVideo #vCard .v10-tabs { gap: 8px; }
+#paneVideo #vCard .v10-tab { height: 28px; padding: 0 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-full); background: var(--color-background-surface); font-size: var(--font-size-label-sm); line-height: var(--line-height-para-sm); font-weight: 400; color: var(--color-text-subtle); }
+#paneVideo #vCard .v10-tab:hover { background: var(--color-background-surface-subtle); border-color: var(--color-border-default); color: var(--color-text-body); }
+#paneVideo #vCard .v10-tab[aria-selected="true"] { background: var(--color-icon-default); border-color: transparent; color: var(--color-icon-inverse); font-weight: 400; }
+#paneVideo #vCard .v10-tab[aria-selected="true"]:hover { background: var(--color-text-body); }
+#paneVideo .vt-num, .sb-meta .sb-no, #pPending .pe-n, #paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-dur { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; line-height: 1; }
+#paneVideo .vv-prev-b { height: 24px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
+.p-top .cr-btn { height: 28px; padding: 0 8px; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>

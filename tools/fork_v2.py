@@ -1409,6 +1409,20 @@ rep("    const old=$('#v10ScriptList'), top=old?.scrollTop||0;",
     "    const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=oldHead?.outerHTML, oldAct=el.querySelector(':scope > .p-tabact');")
 rep("    renderMusic();\n    const list=$('#v10ScriptList');",
     "    { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }\n    renderMusic();\n    const list=$('#v10ScriptList');")
+# ── Web Design Library alignment on the Video tab: Filter chips for Script / Characters and music, Regular for the unselected
+#    main tab, 18px labels for scene numbers and lengths, a 24px Preview tag with 4px corners, a 28px credits chip ──
+rep('</style></head>', """
+#pTabs .p-tab:not([aria-selected="true"]) { font-weight: 400; }
+#paneVideo #vCard .v10-tabs { gap: 8px; }
+#paneVideo #vCard .v10-tab { height: 28px; padding: 0 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-full); background: var(--color-background-surface); font-size: var(--font-size-label-sm); line-height: var(--line-height-para-sm); font-weight: 400; color: var(--color-text-subtle); }
+#paneVideo #vCard .v10-tab:hover { background: var(--color-background-surface-subtle); border-color: var(--color-border-default); color: var(--color-text-body); }
+#paneVideo #vCard .v10-tab[aria-selected="true"] { background: var(--color-icon-default); border-color: transparent; color: var(--color-icon-inverse); font-weight: 400; }
+#paneVideo #vCard .v10-tab[aria-selected="true"]:hover { background: var(--color-text-body); }
+#paneVideo .vt-num, .sb-meta .sb-no, #pPending .pe-n, #paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-dur { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; line-height: 1; }
+#paneVideo .vv-prev-b { height: 24px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
+.p-top .cr-btn { height: 28px; padding: 0 8px; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
