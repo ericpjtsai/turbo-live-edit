@@ -1359,6 +1359,13 @@ rep('</style></head>', """@property --vt-sb{syntax:'<number>';inherits:true;init
 #paneVideo .vthumbs::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--color-border-hover) calc(var(--vt-sb) * 100%), transparent);}
 @supports not selector(::-webkit-scrollbar){#paneVideo .vthumbs{scrollbar-color:color-mix(in srgb, var(--color-border-hover) calc(var(--vt-sb) * 100%), transparent) rgba(0,0,0,calc(.06 * var(--vt-sb)));}}
 </style></head>""")
+rep('</style></head>', """/* one scene number badge everywhere: 4px around the digit, line height 1, trimmed to the digit */
+#paneVideo .vt-num,.sb-meta .sb-no{display:inline-block;min-width:16px;height:auto;box-sizing:border-box;padding:4px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:var(--font-size-caption);line-height:1;text-box:trim-both cap alphabetic;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}
+#paneVideo .vt-num{display:block;}
+#paneVideo .vthumb.board .vt-num{background:var(--color-background-surface-subtle);color:var(--color-text-subtle);}
+.sb-meta:has(> .sb-no){align-items:baseline;}
+.sb-meta .sb-sep{display:none;}
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
