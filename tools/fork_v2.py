@@ -660,9 +660,16 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneBoard .cm-card{width:260px;max-width:100%;box-sizing:border-box;}
 .sb-sh{height:48px;padding:12px 16px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
 .sb-tag{height:20px;padding:0 4px;display:inline-flex;align-items:center;border-radius:4px;background:var(--color-background-surface-subtle);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;color:var(--color-text-heading);}
-.sb-sb{padding:0 16px;}
-.sb-sb .sb-rows{padding:8px 0 0;}
-.sb-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:8px;background:var(--color-background-surface-subtle);}
+/* compact scene rows: a small picture on the left, the words on the right, so the whole video can be read at a glance */
+#paneBoard{gap:12px!important;}
+#paneBoard .sec.sb-scene{display:flex;gap:16px;align-items:flex-start;padding:12px!important;}
+.sb-img{flex:none;width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:var(--color-background-surface-subtle);}
+.sb-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+.sb-scene .sb-sh{height:auto;padding:0;justify-content:flex-start;}
+.sb-scene .sb-v{font-size:var(--font-size-body);line-height:var(--line-height-body);}
+.sb-on{margin:0;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+.sb-on span{font-weight:500;color:var(--color-text-body);}
+@media (max-width:640px){#paneBoard .sec.sb-scene{display:grid;grid-template-columns:112px 1fr;gap:8px 12px;}.sb-img{width:112px;}.sb-body{display:contents;}.sb-scene .sb-sh{flex-direction:column;align-items:flex-start;gap:4px;}.sb-scene .sb-v,.sb-on{grid-column:1 / -1;}}   /* phone: picture and title side by side, the words full width below */
 @media (max-width:640px){.sb-r{flex-direction:column;align-items:stretch;gap:4px;}.sb-k,.sb-cast .sb-k{width:auto;}#paneBoard .cm-card{width:100%;}}
 </style></head>""")
 # Storyboard tab: the static storyboard (every scene's frame, script, on-screen text and visuals), between Project brief and Video
@@ -684,10 +691,10 @@ rep("  const showTab = (name) => {\n",
     const scenes = v.scenes.map((sc, i) => {
       const ver = sc.versions[sc.cur], src = sc.art?.img || sc.art?.poster || '';
       const on = esc(ver.onscreen || '').replace(/\\s*[\\n|·]\\s*/g, '<br>');
-      return `<div class="sec sb-scene"><div class="sb-sh"><span class="t">Scene ${i + 1}</span><span class="sb-tag">${SB_KIND[sc.kind] || 'Image'}</span></div>`
-        + `<div class="sb-sb">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : ''}`
-        + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Script</span><p class="sb-v"><b>${esc(who)}</b>: “${esc((ver.script || '').trim().replace(/^[“”"]+|[“”"]+$/g, ''))}”</p></div>`
-        + (on ? `<div class="sb-r"><span class="sb-k">On-screen</span><p class="sb-v">${on}</p></div>` : '') + `</div></div></div>`;
+      return `<div class="sec sb-scene">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" loading="lazy" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="sb-img" aria-hidden="true"></span>'}`
+        + `<div class="sb-body"><div class="sb-sh"><span class="t">Scene ${i + 1}</span><span class="sb-tag">${SB_KIND[sc.kind] || 'Image'}</span></div>`
+        + `<p class="sb-v"><b>${esc(who)}</b>: “${esc((ver.script || '').trim().replace(/^[“”"]+|[“”"]+$/g, ''))}”</p>`
+        + (on ? `<p class="sb-on"><span>On-screen</span> ${on}</p>` : '') + `</div></div>`;
     }).join('');
     const html = scenes;   // scenes only: the chips and the Characters and audio card are left out for now
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
@@ -1205,9 +1212,9 @@ rep('</style></head>', """
 # ── Writing a scene edit: the arrow adds it to the edits (no separate "Add to edits" button), as in ChatGPT ──
 rep("  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');",
     "  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');\n"
-    "  { const ARROW_IC = pSend.innerHTML;\n"
-    "    // Writing a scene edit: the send arrow adds it to the edits\n"
-    "    new MutationObserver(() => { const d = pEditBox.classList.contains('drafting'), l = d ? 'Add to edits' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = l; pSend.innerHTML = ARROW_IC; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); }")
+    "  { const ARROW_IC = pSend.innerHTML, ENTER_IC = '<svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15.5 4.5v5a2 2 0 0 1-2 2h-9\"/><path d=\"M8 8l-3.5 3.5L8 15\"/></svg>';\n"
+    "    // Writing a scene edit: an enter arrow adds it to the edits; the send arrow is kept for sending\n"
+    "    new MutationObserver(() => { const d = pEditBox.classList.contains('drafting'), l = d ? 'Add to edits' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = l; pSend.innerHTML = d ? ENTER_IC : ARROW_IC; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); }")
 rep('</style></head>', """
 #pEditBox .p-composer .send-btn { display: grid; }
 #pEditBox .p-composer .send-btn:disabled { background: none; color: var(--color-text-disabled); cursor: default; }
