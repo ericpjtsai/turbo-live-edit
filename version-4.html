@@ -5106,8 +5106,8 @@ ${known || '(nothing yet)'}`;
   const thumbHTML = (sc, i) => {
     const v = V(), board = false, first = ['first','audio','layout'].includes(sc.state), gen = sc.state === 'gen';
     const ver = verOf(sc), src = sc.art.img || sc.art.poster;
-    const img = board ? `<span class="vt-ph">${esc(sc.title)}</span>`
-      : sc.state === 'audio' ? (revealOf(sc), `<span class="vt-ph">${esc(sc.title)}</span>`)   // Storyboard ready: a placeholder named after the scene
+    const img = board ? `<span class="vt-ph" aria-hidden="true"></span>`
+      : sc.state === 'audio' ? (revealOf(sc), `<span class="vt-ph" aria-hidden="true"></span>`)   // Storyboard ready: a plain placeholder, no scene name while loading
       : first ? (revealOf(sc), `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${sc.state === 'layout' ? rawHTML(sc, sc.kind || 'clip', true) : ''}</span>`)
       : (() => { const rv = revealOf(sc); return `${rv && ['load', 'lay'].includes(rv.from) ? `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${src}" alt="" data-shown>` : ''}</span>` : ''}<img src="${src}" alt=""${rv ? ` class="vt-reveal ${rv.from}"` : ''} style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}${rv ? `;animation-delay:-${rv.age}ms` : ''}">`; })();
     const pending = pendingSceneLabel(v, sc);

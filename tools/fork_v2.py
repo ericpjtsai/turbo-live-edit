@@ -863,12 +863,13 @@ s = s[:i] + r"""    const FILE_IC = '<svg viewBox="0 0 16 16" width="16" height=
       () => { files.splice(i, 1); renderFiles(); }));
 """ + s[j:]
 
-# Player loading order. Initial loading reveals no scene count; thumbnails show a titled placeholder once the storyboard
+# Player loading order. Initial loading reveals no scene count; thumbnails show a plain placeholder (no scene name) once the storyboard
 # is ready and the raw image once assets arrive; the script fills in on its own. The player keeps one Mist Aurora layer
 # until the Remotion preview is ready, then fades it out over 500ms. Final generation and edits keep the preview.
 rep("${sc.state === 'layout' ? wireHTML(sc, kind, small) : ''}`; };", "`; };   // Assets ready: the raw picture only, no layout wireframe")
+rep("    const img = board ? `<span class=\"vt-ph\">${esc(sc.title)}</span>`", "    const img = board ? `<span class=\"vt-ph\" aria-hidden=\"true\"></span>`")   # no scene name on loading thumbnails
 rep("      : first ? (revealOf(sc), ",
-    "      : sc.state === 'audio' ? (revealOf(sc), `<span class=\"vt-ph\">${esc(sc.title)}</span>`)   // Storyboard ready: a placeholder named after the scene\n"
+    "      : sc.state === 'audio' ? (revealOf(sc), `<span class=\"vt-ph\" aria-hidden=\"true\"></span>`)   // Storyboard ready: a plain placeholder, no scene name while loading\n"
     "      : first ? (revealOf(sc), ")
 rep("  const pendingSceneLabel = (v, sc) => {",
     "  // Initial loading: the storyboard hasn't come back yet, so nothing may reveal how many scenes there are\n"
