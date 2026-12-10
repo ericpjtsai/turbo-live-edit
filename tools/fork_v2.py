@@ -542,7 +542,7 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
 /* On wide screens the video's buttons sit at the top of the script panel (Versions 2 and 4) */
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
-#vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--color-border-subtle);}
+#vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 16px;margin:12px 0 16px;border-bottom:1px solid var(--color-border-subtle);}   /* Generate video lines up with the player tag; even space around the line */
 /* Download and Export: two icon buttons */
 .vv-tabview{display:flex;align-items:flex-start;margin:-4px 0 0 -16px;}   /* the icon's bottom sits on the tab text's baseline */
 #pTabs:has(> .vv-tabview) .p-tab[data-tab="video"]::after{margin-right:-32px;}
