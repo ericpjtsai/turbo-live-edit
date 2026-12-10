@@ -554,9 +554,9 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
 #vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 16px;margin:12px 0 16px;border-bottom:1px solid var(--color-border-subtle);}   /* Generate video lines up with the player tag; even space around the line */
 /* Download and Export: two icon buttons */
-.vv-tabview{display:flex;align-items:flex-start;margin:-6px 0 0 -12px;}   /* video / storyboard view: a segmented control right after the Video tab, centred on its text */
-#pTabs:has(> .vv-tabview) .p-tab[data-tab="video"]::after{margin-right:-80px;}   /* the Video tab's underline runs under the control too */
+.vv-tabview{display:flex;align-items:flex-start;margin:-6px 0 0 auto;}   /* video / storyboard view: a segmented control at the right end of the tab row, centred on the tab text */
 @media (max-width:640px){.vv-tabview{margin-top:-4px;}}
+@media (min-width:641px){#pTabs:has(> .p-tabact):not(:has(.vv-tabview [data-sbview="board"].on)) > .vv-tabview{order:5;margin-left:16px;}}   /* with the buttons in the tab row, the control goes after them, at the far right */
 .vv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:9999px;background:var(--color-background-surface-subtle);}
 .vv-tabview .vv-seg-b{display:grid;place-items:center;width:36px;height:28px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;transition:background .15s,box-shadow .15s,color .15s;}
 .vv-tabview .vv-seg-b svg{width:16px;height:16px;}
