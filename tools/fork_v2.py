@@ -134,7 +134,10 @@ rep('data-tab="video"><span class="p-tab-l">Storyboard<span class="p-draft">Draf
     'data-tab="video"><span class="p-tab-l">Video<span class="p-draft">Draft</span></span></button>')
 # At the project brief there is no storyboard yet: no banner either
 rep("    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); return; }",
-    "    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); return; }")
+    "    if (S?.demoBrief) { vvActEl().remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); return; }")
+# The video's buttons sit at the top of the script panel on wide screens (Versions 2 and 4); elsewhere in the tab bar
+rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.createElement('div'); act.className = 'p-tabact'; }\n    pTabs.appendChild(act);",
+    "    const act = vvActEl(); if (!act.isConnected) pTabs.appendChild(act);")
 # The player says Preview until the video is generated; its tooltip holds what used to be the "… not generated" notice
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
     "const notice = !early && vvState(v)?.k === 'preview' ? vvPreviewTip(pendingSceneLabel(v, sc)) : '';")
@@ -281,7 +284,21 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
     return view + hist + main;
   };
+  // One element for the buttons, kept even when the script panel redraws around it
+  let vvActNode = null;
+  const vvActEl = () => { if (!vvActNode) { vvActNode = document.createElement('div'); vvActNode.className = 'p-tabact'; } return vvActNode; };
+  const vvPlaceActs = () => {
+    const act = vvActNode; if (!act || !act._vvH || !S?.video || S.demoBrief) return;
+    const vc = document.getElementById('vCard');
+    const inPanel = vc && !document.querySelector('.v3-bar') && !paneVideo.hidden && matchMedia('(min-width:901px)').matches;
+    if (inPanel) { if (vc.firstElementChild !== act) vc.prepend(act); }
+    else if (act.parentNode !== pTabs) pTabs.appendChild(act);
+  };
+  const vvCardObs = new MutationObserver(vvPlaceActs);
+  new MutationObserver(() => { const vc = document.getElementById('vCard'); if (vc && !vc._vvObs) { vc._vvObs = 1; vvCardObs.observe(vc, { childList: true }); } vvPlaceActs(); }).observe(paneVideo, { childList: true });
+  addEventListener('resize', vvPlaceActs);
   const vvActs = (v, act, count) => {
+    vvPlaceActs();
     const h = vvActHTML(v, count);
     if (act._vvH !== h) { act.innerHTML = h; act._vvH = h; }   // redraw only on change, so a tooltip or an open menu doesn't flicker
     document.getElementById('paneVideo')?.classList.toggle('vv-viewing', !!v.vvView);
@@ -463,6 +480,9 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo #vCard [data-boardexport]{display:none!important;}   /* Download script lives in Export */
 .vv-dlsep{height:1px;margin:4px 0;background:var(--color-border-subtle);}
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
+/* On wide screens the video's buttons sit at the top of the script panel (Versions 2 and 4) */
+#paneVideo #vCard:has(> .p-tabact){overflow:visible;}
+#vCard > .p-tabact{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;}
 /* Download and Export: two icon buttons */
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}
@@ -595,7 +615,7 @@ rep("  const showTab = (name) => {\n",
   });
   const showTab = (name) => {
 """)
-rep("    paneVideo.hidden = name !== 'video';\n", "    const sbOn = name === 'video' && S?.video?.view === 'board'; if (sbOn && S.video.playing) setPlaying(false);\n    paneVideo.hidden = name !== 'video' || sbOn; sbPane().hidden = !sbOn; renderBoard();\n")
+rep("    paneVideo.hidden = name !== 'video';\n", "    const sbOn = name === 'video' && S?.video?.view === 'board'; if (sbOn && S.video.playing) setPlaying(false);\n    paneVideo.hidden = name !== 'video' || sbOn; sbPane().hidden = !sbOn; renderBoard(); vvPlaceActs();\n")
 rep("    if (e.target.closest('[data-genvideo]')) { showTab('video'); generateVideo(); }", "    if (e.target.closest('[data-genvideo]')) { v.view = null; showTab('video'); generateVideo(); }   // the player shows the progress")
 rep("  const vvActs = (v, act, count) => {\n", "  const vvActs = (v, act, count) => {\n    renderBoard();   // the storyboard tab follows edits\n")
 # Download and export live in the versions menu, so the player has no ••• menu

@@ -1775,6 +1775,9 @@
 #paneVideo #vCard [data-boardexport]{display:none!important;}   /* Download script lives in Export */
 .vv-dlsep{height:1px;margin:4px 0;background:var(--color-border-subtle);}
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
+/* On wide screens the video's buttons sit at the top of the script panel (Versions 2 and 4) */
+#paneVideo #vCard:has(> .p-tabact){overflow:visible;}
+#vCard > .p-tabact{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;}
 /* Download and Export: two icon buttons */
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}
@@ -4150,7 +4153,7 @@
     paneBrief.hidden = name !== 'brief';
     // the player notice stays open until it is closed with its ×
     const sbOn = name === 'video' && S?.video?.view === 'board'; if (sbOn && S.video.playing) setPlaying(false);
-    paneVideo.hidden = name !== 'video' || sbOn; sbPane().hidden = !sbOn; renderBoard();
+    paneVideo.hidden = name !== 'video' || sbOn; sbPane().hidden = !sbOn; renderBoard(); vvPlaceActs();
     if (name !== 'video' && S?.video?.playing) setPlaying(false);
     pScroll.scrollTop = 0;
   };
@@ -4966,10 +4969,9 @@ ${known || '(nothing yet)'}`;
   const genSig = (v) => v.scenes.map(sc => { const ver = verOf(sc); return `${sc.cur}/${sc.versions.length}/${ver.script}/${ver.onscreen}/${sc.draft ? 1 : 0}`; }).join('|');
   const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || v.vids?.length); /* once there are versions, the versions pill replaces Draft */ const left=el.scrollLeft; el.innerHTML = v.scenes.map(thumbHTML).join(''); el.scrollLeft=left;
     const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=`${sceneName(v.sel)} of ${v.scenes.length}`;
-    if (S?.demoBrief) { pTabs.querySelector('.p-tabact')?.remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); return; }   // still at the project brief: no storyboard yet
+    if (S?.demoBrief) { vvActEl().remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); return; }   // still at the project brief: no storyboard yet
     // Main action, at the right end of the tab bar (it never scrolls): Generate video → Rendering… → Download
-    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.createElement('div'); act.className = 'p-tabact'; }
-    pTabs.appendChild(act);
+    const act = vvActEl(); if (!act.isConnected) pTabs.appendChild(act);
     const waiting = count !== v.scenes.length;
     const upToDate = !v.finalizing && v.genSig != null && v.genSig === genSig(v);
     const vvGenOld = `<button type="button" class="btn-sm" data-genvideo ${waiting || v.finalizing || upToDate ? 'disabled' : ''} title="${v.finalizing ? 'Generating the final video' : waiting ? `${count} of ${v.scenes.length} scenes ready` : upToDate ? 'Video is up to date. Edit a scene to generate again' : 'Adds animation, video footage and lip-sync'}">${v.finalizing ? 'Generating…' : 'Generate video'}</button>`; vvActs(v, act, count); vvBanner(v);
@@ -5112,8 +5114,22 @@ ${known || '(nothing yet)'}`;
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
     return view + hist + main;
   };
+  // One element for the buttons, kept even when the script panel redraws around it
+  let vvActNode = null;
+  const vvActEl = () => { if (!vvActNode) { vvActNode = document.createElement('div'); vvActNode.className = 'p-tabact'; } return vvActNode; };
+  const vvPlaceActs = () => {
+    const act = vvActNode; if (!act || !act._vvH || !S?.video || S.demoBrief) return;
+    const vc = document.getElementById('vCard');
+    const inPanel = vc && !document.querySelector('.v3-bar') && !paneVideo.hidden && matchMedia('(min-width:901px)').matches;
+    if (inPanel) { if (vc.firstElementChild !== act) vc.prepend(act); }
+    else if (act.parentNode !== pTabs) pTabs.appendChild(act);
+  };
+  const vvCardObs = new MutationObserver(vvPlaceActs);
+  new MutationObserver(() => { const vc = document.getElementById('vCard'); if (vc && !vc._vvObs) { vc._vvObs = 1; vvCardObs.observe(vc, { childList: true }); } vvPlaceActs(); }).observe(paneVideo, { childList: true });
+  addEventListener('resize', vvPlaceActs);
   const vvActs = (v, act, count) => {
     renderBoard();   // the storyboard tab follows edits
+    vvPlaceActs();
     const h = vvActHTML(v, count);
     if (act._vvH !== h) { act.innerHTML = h; act._vvH = h; }   // redraw only on change, so a tooltip or an open menu doesn't flicker
     document.getElementById('paneVideo')?.classList.toggle('vv-viewing', !!v.vvView);
