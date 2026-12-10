@@ -1215,6 +1215,22 @@ rep('</style></head>', """
 .p-tools { padding: 0 0 0 11px; }
 </style></head>""")
 
+# Chat box: the text on the first line, + and Send on the second; the note goes back below the box
+rep("    if (disc) wrap.insertBefore(disc, pEditBox);\n", "")
+rep("    if (up) { tools.appendChild(up); up.innerHTML", "    if (up) { up.innerHTML")
+rep('</style></head>', """
+/* Chat box: text on line 1, + (left) and Send (right) on line 2; the note sits below the box */
+.p-composer-wrap .p-disc { order: 10; }
+.p-tools:empty { display: none; }
+#pEditBox .p-composer { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "txt txt txt" "up . send"; align-items: center; gap: 4px 8px; padding: 12px 10px 8px 16px; }
+#pEditBox .p-composer > #pUpload { grid-area: up; display: grid; place-items: center; width: 28px; height: 28px; margin-left: -6px; border-radius: 4px; color: var(--color-icon-default); }
+#pEditBox .p-composer > #pUpload:hover { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
+#pEditBox .p-composer > #pUpload svg { width: 16px; height: 16px; }
+#pEditBox .p-composer:has(> .p-ctx:not([hidden])) { grid-template-areas: "ctx ctx ctx" "txt txt txt" "up . send"; }
+#pEditBox .p-composer:has(> #pEdChip:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; padding: 10px 10px 8px 12px; }
+#pEditBox.drafting .p-composer { grid-template-areas: "txt txt txt" "up . send"; }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
