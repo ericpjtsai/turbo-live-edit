@@ -687,7 +687,7 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 .sb-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
 .sb-meta{display:flex;align-items:center;gap:6px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;font-variant-numeric:tabular-nums;color:var(--color-text-subtle);}   /* as on the script cards: "1 | 0:00", then the words */
 .sb-sep{color:var(--color-text-disabled);font-weight:400;}
-.sb-body .sb-v + .sb-meta{margin-top:8px;}
+.sb-body .sb-v + .sb-meta{margin-top:12px;padding-top:12px;border-top:1px solid var(--color-border-subtle);}   /* a line between the script and the on-screen text */
 .sb-scene .sb-v{font-size:var(--font-size-para);line-height:var(--line-height-para);font-weight:400;color:var(--color-text-heading);}
 @media (max-width:640px){#paneBoard .sec.sb-scene{display:grid;grid-template-columns:112px 1fr;gap:8px 12px;}.sb-img{width:112px;}.sb-body{display:contents;}.sb-body > *:not(.sb-meta:first-child){grid-column:1 / -1;}}   /* phone: picture and title side by side, the words full width below */
 @media (max-width:640px){.sb-r{flex-direction:column;align-items:stretch;gap:4px;}.sb-k,.sb-cast .sb-k{width:auto;}#paneBoard .cm-card{width:100%;}}
@@ -715,7 +715,7 @@ rep("  const showTab = (name) => {\n",
       return `<div class="sec sb-scene">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" loading="lazy" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="sb-img" aria-hidden="true"></span>'}`
         + `<div class="sb-body"><div class="sb-meta"><span class="sb-no">${i + 1}</span>${busyS ? '' : `<span class="sb-sep" aria-hidden="true">|</span>${fmtT(startOf(v, i))}`}</div>`
         + `<p class="sb-v">${esc(spokenOf(ver.script || ''))}</p>`
-        + (on ? `<div class="sb-meta">On-screen</div><p class="sb-v">${on}</p>` : '') + `</div></div>`;
+        + (on ? `<div class="sb-meta sb-ost">On-screen text</div><p class="sb-v">${on}</p>` : '') + `</div></div>`;
     }).join('');
     const html = scenes;   // scenes only: the chips and the Characters and audio card are left out for now
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
@@ -1336,6 +1336,11 @@ rep('</style></head>', """
   #paneVideo > .vv-split:hover .vv-grip,#paneVideo > .vv-split.on .vv-grip{background:var(--color-icon-default);width:44px;}
   #paneVideo > .vv-split:focus-visible .vv-grip{outline:2px solid var(--color-brand);outline-offset:2px;}
 } }
+</style></head>""")
+# ── Smaller screens: the Project brief and the storyboard use the full width ──
+rep('</style></head>', """
+.p-scroll{container-type:inline-size;}
+@container (max-width:960px){ #paneBrief:not([hidden]),#paneBoard:not([hidden]){width:100%!important;max-width:100%!important;} }
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
