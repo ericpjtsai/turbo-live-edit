@@ -2180,6 +2180,20 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-dis
 #pEditBox .p-composer:has(> #pEdChip:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; padding: 10px 10px 8px 12px; }
 #pEditBox.drafting .p-composer { grid-template-areas: "txt txt txt" "up . send"; }
 #pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
+
+#pEditBox.p-editbox { border: 1px solid var(--color-border-subtle) !important; border-radius: 16px !important; background: var(--color-background-surface) !important; box-shadow: var(--shadow-4) !important; padding: 0 !important; gap: 0 !important; transition: border-color .2s; }
+#pEditBox.p-editbox:focus-within { border-color: var(--color-border-hover) !important; }
+#pEditBox.p-editbox.drafting { border-color: var(--color-border-primary) !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) { padding: 8px 8px 0 !important; }
+#pEditBox .p-composer.p-composer { border: 0 !important; border-radius: 16px !important; box-shadow: none !important; background: transparent !important; padding: 12px 10px 8px 16px !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer.p-composer { padding: 12px 2px 8px 8px !important; }
+#pEditBox .p-composer.p-composer textarea { padding: 4px 0 !important; }
+#pEditBox .p-composer .send-btn { transition: opacity .15s, background .15s; }
+#pEditBox .p-composer .send-btn:disabled { opacity: 0; pointer-events: none; }   /* nothing to send: no button */
+
+#pEditBox.p-editbox.is-resizing { overflow: hidden !important; display: flex !important; flex-direction: column; justify-content: flex-end; }   /* the bottom row stays put; the top opens or closes */
+#pEditBox.is-resizing > * { flex: none; }
+#pPending .pe-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 4px; background: var(--color-background-inverse); color: var(--color-icon-inverse); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 500; font-variant-numeric: tabular-nums; }   /* the scene number, as on the thumbnails */
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5996,9 +6010,9 @@ ${known || '(nothing yet)'}`;
   const renderPending = () => { const h0 = pEditBox.offsetHeight, hadDraft = !pDraft.hidden; renderPending0();
     const h1 = pEditBox.offsetHeight;
     if (h0 && h1 && Math.abs(h1 - h0) > 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      pEditBox._an?.cancel(); pEditBox.style.overflow = 'hidden';
+      pEditBox._an?.cancel(); pEditBox.classList.add('is-resizing');
       const an = pEditBox.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });
-      pEditBox._an = an; an.onfinish = an.oncancel = () => { pEditBox.style.overflow = ''; };
+      pEditBox._an = an; an.onfinish = an.oncancel = () => { if (pEditBox._an === an) pEditBox.classList.remove('is-resizing'); };
     }
     if (!hadDraft && !pDraft.hidden) pDraft.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.65,0,.35,1)' });
   };
@@ -6015,7 +6029,7 @@ ${known || '(nothing yet)'}`;
       pDraft.innerHTML = `<span class="pd-t">${sceneNo(dr)}</span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`; }
     if (!on) { if (v) v.pendEdit = null; pInput.placeholder = (v?.targets||[]).length ? 'Describe what to change…' : 'What’s next?'; pPending.innerHTML = ''; pRefresh(); return; }
     const ed = v.pendEdit;
-    pPending.innerHTML = `<div class="pe-list">` + list.map((p, k) => `<div class="pe-item" role="listitem"><span class="pe-n">${sceneNo(p.i)}</span><p class="pe-t">${esc(p.text)}</p><span class="pe-acts"><button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_PEN}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button></span></div>`).join('') + `</div>`;
+    pPending.innerHTML = `<div class="pe-list">` + list.map((p, k) => `<div class="pe-item" role="listitem"><span class="pe-n" aria-label="${sceneNo(p.i)}">${p.i + 1}</span><p class="pe-t">${esc(p.text)}</p><span class="pe-acts"><button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_PEN}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button></span></div>`).join('') + `</div>`;
     const lbl = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Update edit' : 'Submit edits';
     pSubmit.textContent = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Done' : `Submit ${list.length > 1 ? `${list.length} edits` : 'edit'}`; pSubmit.removeAttribute('aria-label'); pSubmit.removeAttribute('title');
     pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'What’s next?';

@@ -1128,7 +1128,7 @@ rep("    pDraft.hidden = v?.pendDraft == null;",
 rep("pPending.hidden = !list.length; pSubmit.hidden = !on;",
     "pPending.hidden = !list.length || dr != null; pSubmit.hidden = dr == null;")
 i=s.index("    pPending.innerHTML = `<div class=\"pe-head\">"); j=s.index("\n",i)
-s=s[:i]+"    pPending.innerHTML = `<div class=\"pe-list\">` + list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><span class=\"pe-n\">${sceneNo(p.i)}</span><p class=\"pe-t\">${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('') + `</div>`;"+s[j:]
+s=s[:i]+"    pPending.innerHTML = `<div class=\"pe-list\">` + list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><span class=\"pe-n\" aria-label=\"${sceneNo(p.i)}\">${p.i + 1}</span><p class=\"pe-t\">${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('') + `</div>`;"+s[j:]
 rep("  const peThumb = (i) =>",
     "  const EC_IC = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 3.5A1 1 0 0 1 3.5 2.5h9a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7l-3 2.5v-2.5h-.5a1 1 0 0 1-1-1z\"/></svg>';\n"
     "  const PE_PEN = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg>';\n"
@@ -1271,6 +1271,28 @@ rep('</style></head>', """
 # ── The chat box's send arrow points up ──
 rep('aria-label="Send" title="Send" disabled>\n                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/>',
     'aria-label="Send" title="Send" disabled>\n                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/>')
+# ── One chat box in every state: the outer box draws the border, so the height change is one smooth box, and the text never shifts ──
+rep('</style></head>', """
+#pEditBox.p-editbox { border: 1px solid var(--color-border-subtle) !important; border-radius: 16px !important; background: var(--color-background-surface) !important; box-shadow: var(--shadow-4) !important; padding: 0 !important; gap: 0 !important; transition: border-color .2s; }
+#pEditBox.p-editbox:focus-within { border-color: var(--color-border-hover) !important; }
+#pEditBox.p-editbox.drafting { border-color: var(--color-border-primary) !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) { padding: 8px 8px 0 !important; }
+#pEditBox .p-composer.p-composer { border: 0 !important; border-radius: 16px !important; box-shadow: none !important; background: transparent !important; padding: 12px 10px 8px 16px !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer.p-composer { padding: 12px 2px 8px 8px !important; }
+#pEditBox .p-composer.p-composer textarea { padding: 4px 0 !important; }
+#pEditBox .p-composer .send-btn { transition: opacity .15s, background .15s; }
+#pEditBox .p-composer .send-btn:disabled { opacity: 0; pointer-events: none; }   /* nothing to send: no button */
+</style></head>""")
+# ── While the chat box changes height, keep its bottom row (+ and the button) inside the border ──
+rep("      pEditBox._an?.cancel(); pEditBox.style.overflow = 'hidden';",
+    "      pEditBox._an?.cancel(); pEditBox.classList.add('is-resizing');")
+rep("      pEditBox._an = an; an.onfinish = an.oncancel = () => { pEditBox.style.overflow = ''; };",
+    "      pEditBox._an = an; an.onfinish = an.oncancel = () => { if (pEditBox._an === an) pEditBox.classList.remove('is-resizing'); };")
+rep('</style></head>', """
+#pEditBox.p-editbox.is-resizing { overflow: hidden !important; display: flex !important; flex-direction: column; justify-content: flex-end; }   /* the bottom row stays put; the top opens or closes */
+#pEditBox.is-resizing > * { flex: none; }
+#pPending .pe-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 4px; background: var(--color-background-inverse); color: var(--color-icon-inverse); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 500; font-variant-numeric: tabular-nums; }   /* the scene number, as on the thumbnails */
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
