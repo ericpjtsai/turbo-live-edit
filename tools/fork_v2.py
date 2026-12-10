@@ -680,7 +680,7 @@ rep("  const showTab = (name) => {\n",
       const on = esc(ver.onscreen || '').replace(/\\s*[\\n|·]\\s*/g, '<br>');
       return `<div class="sec sb-scene"><div class="sb-sh"><span class="t">Scene ${i + 1}</span><span class="sb-tag">${SB_KIND[sc.kind] || 'Image'}</span></div>`
         + `<div class="sb-sb">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : ''}`
-        + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Script</span><p class="sb-v"><b>${esc(who)}</b>: “${esc(ver.script || '')}”</p></div>`
+        + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Script</span><p class="sb-v"><b>${esc(who)}</b>: “${esc((ver.script || '').trim().replace(/^[“”"]+|[“”"]+$/g, ''))}”</p></div>`
         + (on ? `<div class="sb-r"><span class="sb-k">On-screen</span><p class="sb-v">${on}</p></div>` : '') + `</div></div></div>`;
     }).join('');
     const html = scenes;   // scenes only: the chips and the Characters and audio card are left out for now
