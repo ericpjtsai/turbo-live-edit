@@ -2274,6 +2274,13 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-dis
 
 #pScroll.p-scroll, .p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
 #paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
+
+.p-tabact .vv-gen { border-radius: 8px; padding: 0 12px; }
+.p-tabact .vv-gen:disabled, body.edits-queued .p-tabact .vv-gen:not(:disabled) { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
+body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix(in srgb, var(--color-brand) 30%, transparent); }
+.p-tabact .vv-act svg { width: 24px; height: 24px; }
+.p-tabact .vv-act[aria-disabled="true"] { color: var(--color-icon-default); }
+.p-tabact .vv-act[aria-disabled="true"] svg { opacity: .3; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5402,7 +5409,7 @@ ${known || '(nothing yet)'}`;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
     // generated yet) or an older version whose file is gone. On a generated video it's off.
     const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.` : '';
-      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'title=""'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
+      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'title=""'}>Generate video</button>`; };   // Generated once the video on screen is rendered
     if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is generated. You can generate again after you edit a scene.', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
     else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled data-tip="Generating the video. You can make another after it finishes." aria-description="Generating the video">Generating…</button>';
     else if (st.k === 'ready') main = dl(true) + gen('This video is generated. You can generate again after you edit a scene.', true);

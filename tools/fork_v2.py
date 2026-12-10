@@ -1429,6 +1429,18 @@ rep('</style></head>', """
 #paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
 </style></head>""")
 
+# ── Generate video and the icon buttons beside it, as in the Web Design Library: Primary Medium (8px corners, 12px padding),
+#    disabled = brand at 30% with white text (the label stays "Generate video"); Icon button Medium (24px icon, disabled at 30%) ──
+s=s.replace("${done ? 'Generated' : 'Generate video'}", "Generate video", 1)
+rep('</style></head>', """
+.p-tabact .vv-gen { border-radius: 8px; padding: 0 12px; }
+.p-tabact .vv-gen:disabled, body.edits-queued .p-tabact .vv-gen:not(:disabled) { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
+body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix(in srgb, var(--color-brand) 30%, transparent); }
+.p-tabact .vv-act svg { width: 24px; height: 24px; }
+.p-tabact .vv-act[aria-disabled="true"] { color: var(--color-icon-default); }
+.p-tabact .vv-act[aria-disabled="true"] svg { opacity: .3; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
