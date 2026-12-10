@@ -1448,6 +1448,14 @@ rep('</style></head>', """
 #paneVideo #vCard .v10-row:hover:not(.is-active) { background: var(--color-background-surface-subtle); box-shadow: none; border-radius: 8px; }
 #paneVideo #vCard .v10-row.sel-out, #paneVideo #vCard .v10-row.sel-out:not(:hover) { box-shadow: none !important; border-radius: 8px; }   /* the row being left fades its tint only: no frame flashes */
 </style></head>""")
+# Loading skeletons use the same Mist Aurora colours as the "Creating your storyboard" cover
+rep('</style></head>', """
+/* One loading look: the thumbnail and player skeletons use the Mist Aurora colours (white, soft warm, soft cool) */
+.vt-load { background: var(--aurora-base, #FFFFFF); }
+.vt-load::before { background: linear-gradient(90deg, #FFFFFF 0%, #F9EBE5 18%, #ECF0F5 34%, #FFFFFF 50%, #F9EBE5 68%, #ECF0F5 84%, #FFFFFF 100%); }
+#paneVideo .vt-img:has(> .vt-load) { background: var(--aurora-base, #FFFFFF); }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
