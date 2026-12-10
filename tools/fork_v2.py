@@ -1332,8 +1332,8 @@ rep('</style></head>', """
 @media (min-width:901px){ @container (max-width:960px){
   #paneVideo > .vv-split{display:flex;align-items:center;justify-content:center;height:20px;margin:12px 0 16px;position:relative;cursor:row-resize;touch-action:none;outline:none;}
   #paneVideo > .vv-split::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--color-border-subtle);}
-  #paneVideo > .vv-split .vv-grip{position:relative;width:40px;height:6px;border-radius:9999px;background:var(--color-border-default);box-shadow:0 0 0 4px var(--color-background-surface);transition:background .15s,width .15s;}
-  #paneVideo > .vv-split:hover .vv-grip,#paneVideo > .vv-split.on .vv-grip{background:var(--color-icon-default);width:56px;}
+  #paneVideo > .vv-split .vv-grip{position:relative;width:32px;height:4px;border-radius:9999px;background:var(--color-border-default);transition:background .15s,width .15s;}   /* a quiet grip on the line; it shows more on hover */
+  #paneVideo > .vv-split:hover .vv-grip,#paneVideo > .vv-split.on .vv-grip{background:var(--color-icon-default);width:44px;}
   #paneVideo > .vv-split:focus-visible .vv-grip{outline:2px solid var(--color-brand);outline-offset:2px;}
 } }
 </style></head>""")
