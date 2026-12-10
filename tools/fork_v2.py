@@ -1198,7 +1198,9 @@ rep('</style></head>', """
 # ── Writing a scene edit: the arrow adds it to the edits (no separate "Add to edits" button), as in ChatGPT ──
 rep("  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');",
     "  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');\n"
-    "  new MutationObserver(() => { const l = pEditBox.classList.contains('drafting') ? 'Add to edits' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = l; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] });")
+    "  { const ARROW_IC = pSend.innerHTML, CHECK_IC = '<svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 10.5l3.5 3.5 7.5-8\"/></svg>';\n"
+    "    // Writing a scene edit: a check adds it to the edits; the arrow is kept for sending\n"
+    "    new MutationObserver(() => { const d = pEditBox.classList.contains('drafting'), l = d ? 'Add to edits' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = l; pSend.innerHTML = d ? CHECK_IC : ARROW_IC; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); }")
 rep('</style></head>', """
 #pEditBox .p-composer .send-btn { display: grid; }
 #pEditBox .p-composer .send-btn:disabled { background: none; color: var(--color-text-disabled); cursor: default; }
