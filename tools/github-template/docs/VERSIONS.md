@@ -1,30 +1,31 @@
-# Video versions (Versions 2 and 3)
+# Video versions (Versions 2, 3 and 4)
 
-The versions menu is the pill next to the **Video** tab. It replaces the Draft label once a version exists and uses the same type. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
+There is no Draft or "official" state to learn. The main button at the right end of the tab bar says where you are, the player says **Preview** until the video is generated, and every generated video is saved in the version history. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
 
 ## Rules
 
 1. **Every Generate video saves a version.** A version stores the whole storyboard: every scene's take, script, on-screen text, voice and look, plus the music. A prompt can change one scene or the whole video, so a version always stores everything.
 2. **A version's number names its storyboard.**
-   - Generate on a storyboard that matches an existing version re-renders that version. It keeps its number and only its render time changes.
+   - Generate on a storyboard that matches an existing version re-renders that version. It keeps its number and only its render time changes. (This only happens when that version's file is gone: otherwise the button already says Export.)
    - Generate on anything else makes the next number.
    - The same storyboard never gets two numbers, and every number is a different video.
-3. **Versions are kept forever.** They are never overwritten or deleted.
-4. **The Draft** is the storyboard being edited when it matches no version.
-   - There is one Draft.
-   - Switching to a version keeps the Draft in the menu, so you can return to it.
-   - Editing that version starts a new Draft, which replaces the old one.
-5. **Switching back** loads that version's storyboard.
-6. **Download and export need the version's rendered file.**
-   - By default only the latest render keeps its file (`keepsOldFiles: false`).
-   - To download or export an older version, generate it again first. It keeps its number (rule 2).
-   - **Download** and **Export to Studio** are icons at the right end of the tab bar (on phones, on the banner) and work on the version on screen. Without a file they're turned off, and their tooltip and the banner say why.
-7. **The status banner** sits under the tabs and replaces the Draft label on the Video tab. It appears once the first storyboard has been built (not while it builds). It shows the status on one line, with a small info icon on the left whose tooltip says what to do next (it shows at once on hover), with **Generate video** when there's something to render. It only redraws when its text changes, and the Download and Export icons show their tooltip as soon as you hover.
-   - Draft (light amber): "Draft mode", tooltip "Click Generate video to render this video." **Generate video** is off until every scene is ready ("…once every scene is ready").
-   - Edited from a version (light amber): the same as Draft, **Generate video**. (To go back, pick Version 2 in the versions menu.)
-   - Generating: no banner (the player shows the progress).
-   - Ready (light green): "Version 2 is ready to download or export." Shows for 2 seconds after it's generated, then fades away.
-   - An older version without its file (light amber): "Version 1", tooltip "Only the latest version keeps its video. Click Generate video to render it again.", **Generate video**.
+3. **Versions are kept forever.** They are never overwritten or deleted, and each keeps its file (`keepsOldFiles: true`).
+4. **The main button carries the state.** It sits at the right end of the tab bar.
+   - Not generated yet: **Generate video**. It's off until every scene is ready (its tooltip says "3 of 5 scenes ready").
+   - Generating: **Generating…** (off). The player shows the progress.
+   - Generated, and nothing changed since: **Export ▾**, a menu with **Download video** and **Export to Vyond Studio** (Beta). Export is off while another export runs.
+   - Edit a scene after that, and it goes back to **Generate video**. The version you generated stays in the history.
+5. **Preview strip and tag.** Until the storyboard on screen is generated, a grey strip above the player says "This is a preview, not the final video. Generate the video to add animation and lip-sync." (while generating: "Generating the final video. You're watching the preview until it's ready."). A white **Preview** tag sits at the top left of the player. Its info icon's tooltip says what the final video adds to the scene on screen, for example "Animation and lip-sync will be added in the final video." It replaces the Draft label and the "Animation & lip-sync not generated" notice. Generated videos have no tag.
+6. **Version history** is the clock button left of the main button. It appears once there is a version.
+   - Rows are newest first, with the time each was generated.
+   - **Current** marks the storyboard you work on. When it has changes that were never generated, a **Preview** row ("Not generated yet") sits at the top.
+   - A tick marks what's on screen.
+7. **Viewing an older version is read-only.** Picking a row shows that version in the player and the script, with a strip under the tabs: "You're viewing Version 1. To make changes, restore it." with **Back to current** and **Restore**.
+   - The edit buttons hide while you view. A press on one nudges the strip, and the chat answers that the version has to be restored first.
+   - **Export ▾** works on the version you're viewing.
+   - **Restore** makes it the storyboard you work on (a toast says "Restored Version 1"). If the current storyboard had changes that were never generated, the strip says first that restoring replaces them.
+   - **Back to current** returns to the storyboard you were working on, unchanged.
+   - Without a file (only if the backend can't keep every render), the strip says "To make changes or download it, restore it.", and Generate video after Restore renders it again under its own number.
 8. **Rename** with the pencil on a row, or in the chat.
    - Names are free text. Clearing a name shows "Version N" again.
    - The number always stays visible under the name.
@@ -37,9 +38,9 @@ The versions menu is the pill next to the **Video** tab. It replaces the Draft l
    - Dec 2, 11:09 AM (this year)
    - Dec 2, 2025 (older)
 10. **Chat** understands:
-   - "go back to version 1"
-   - "switch to Sent to legal"
-   - "back to the draft"
+   - "show version 1" (view it, read-only)
+   - "restore version 1", "go back to version 1", "switch to Sent to legal" (restore it)
+   - "back to current"
    - "rename version 2 to Sent to legal"
    - "show versions"
 
@@ -56,4 +57,4 @@ Set `window.TURBO_VERSIONS_API` to replace the in-memory adapter:
 | `download(versionId)` | `GET /versions/:id/file` → signed URL | Download (only versions with a file) |
 | `exportToStudio(versionId)` | `POST /versions/:id/export` | Export (one at a time) |
 
-`keepsOldFiles`: set it to `true` if the backend keeps every render. Older versions then download without generating again.
+`keepsOldFiles`: `true` by default. Set it to `false` if the backend keeps only the latest render: an older version then has to be restored and generated again before it can be downloaded.
