@@ -1375,7 +1375,7 @@ rep('</style></head>', """#paneVideo .vv-prev-only .vv-prev-b{cursor:default;}
 </style></head>""")
 # The chat box follows its new height quickly: short, and fast at the start
 rep("{ height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });", "{ height: h1 + 'px' }], { duration: 180, easing: 'cubic-bezier(.2,0,0,1)' });")
-rep('</style></head>', """@media (min-width:641px){ .p-composer-wrap .p-disc { font-size: 10px; line-height: var(--line-height-caption); white-space: nowrap; padding-right: 0; } }   /* smaller than the type scale on purpose, so the note fits on one line beside the chat box */
+rep('</style></head>', """@media (min-width:641px){ .p-composer-wrap .p-disc { font-size: 10px; line-height: var(--line-height-caption); white-space: nowrap; padding: 0; } }   /* smaller than the type scale on purpose, so the note fits on one line beside the chat box */
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
