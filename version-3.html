@@ -1743,7 +1743,7 @@
 
 .vv-bt{display:block;min-width:0;}
 .vv-bbtns{flex:none;display:flex;align-items:center;gap:4px;}
-.vv-back,.vv-restore{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-body);white-space:nowrap;cursor:pointer;}
+.vv-back,.vv-restore{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-body);white-space:nowrap;cursor:pointer;}   /* the same type as the banner text */
 .vv-back:hover{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
 .vv-restore{background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-text-heading);}
 .vv-restore:hover{background:var(--color-background-surface-hover);}
@@ -1754,19 +1754,24 @@
 .p-tab .p-draft{display:none!important;}   /* the player's Preview tag says it */
 /* Player tag: Preview until the video is generated; the tooltip says what the final video adds */
 #paneVideo .v5-asset-notice{display:none;}
-#paneVideo .vv-prev{position:absolute;top:16px;right:12px;z-index:8;}
-#vp:has(.vv-prev) .vp-editbtn{right:calc(var(--vvtag, 0px) + 20px);}   /* Edit scene sits left of the Preview tag */
-#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border:0;border-radius:6px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}
-#paneVideo .vv-prev-sep{width:1px;height:12px;margin:0 2px;background:var(--color-border-subtle);}
+#paneVideo .vv-prev{position:absolute;top:12px;right:12px;z-index:8;}
+#vp:has(.vp-cover) > .vv-prev{z-index:9;}
+#vp:has(> .vv-prev) .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the player's tag */
+#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}   /* same size and spacing as Edit scene */
+#paneVideo .vv-prev-b > *{display:flex;align-items:center;}
+#paneVideo .vv-prev-sep{width:1px;height:12px;margin:0 4px;background:var(--color-border-subtle);}
 #paneVideo .vv-prev-v{font-weight:400;color:var(--color-text-body);}
 #paneVideo .vv-prev-b{cursor:pointer;}
 #paneVideo .vv-prev-b:hover{background:var(--color-background-surface-hover);}
 #paneVideo .vv-prev-b[aria-expanded="true"] + .vv-prev-tip{opacity:0!important;}
-#paneVideo .vv-prev-b svg{width:14px;height:14px;color:var(--color-icon-default);}
+#paneVideo .vv-prev-b svg{display:block;width:14px;height:14px;color:var(--color-icon-default);}
+#paneVideo .vv-prev-i{margin-right:2px;}
 #paneVideo .vv-prev-b svg.vv-caret{width:12px;height:12px;margin-left:2px;}
 #paneVideo .vv-prev-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 #paneVideo .vv-prev-tip{position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
-#paneVideo .vv-prev:hover .vv-prev-tip,#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}
+#paneVideo .vv-prev:has(.vv-prev-i:hover) .vv-prev-tip,#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}   /* only the info icon shows the tooltip */
+#paneVideo .vv-prev-i{display:grid;place-items:center;}
+#vp .vp-l .vv-prev{display:none;}   /* the player's single tag shows instead */
 /* Right end of the tab bar: version history (clock), then the main button */
 .p-tabact{display:flex;align-items:center;gap:8px;}
 .p-tabs > .p-tabact{margin-left:auto;gap:8px;}
@@ -1784,13 +1789,25 @@
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
 /* On wide screens the video's buttons sit at the top of the script panel (Versions 2 and 4) */
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
-#vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;}
+#vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 16px;margin:12px 0 16px;border-bottom:1px solid var(--color-border-subtle);}   /* Generate video lines up with the player tag; even space around the line */
 /* Download and Export: two icon buttons */
-.p-tabact .vv-view{margin-right:auto;}
+.vv-tabview{display:flex;align-items:flex-start;margin:-4px 0 0 -16px;}   /* the icon's bottom sits on the tab text's baseline */
+#pTabs:has(> .vv-tabview) .p-tab[data-tab="video"]::after{margin-right:-32px;}
+@media (max-width:640px){.vv-tabview{margin-top:-3px;}}   /* the Video tab's underline runs under the icon too */   /* the storyboard view button, right after the Video tab */
+.vv-tabview .vv-act{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;}
+.vv-tabview .vv-act svg{width:16px;height:16px;}   /* sized to the tab text */
+#pTabs:has(.vv-tabview .vv-act.on) .p-tabact{display:none!important;}   /* storyboard view: no Download, Export or Generate */
+.vv-tabview .vv-act:hover,.vv-tabview .vv-act.on{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
+.vv-tabview .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .vv-tabview{display:none;}
 .p-tabact .vv-sep{flex:none;align-self:center;width:1px;height:20px;background:var(--color-border-subtle);}
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}
 .p-tabact .vv-dl{flex:none!important;}
+@keyframes vvFadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.vv-fade{animation:vvFadeIn .24s ease-out;}
+@media (prefers-reduced-motion:reduce){.vv-fade{animation:none;}}
+.p-tabact .vv-gen{order:-1;margin-right:auto;}   /* Generate video on the left, Download and Export on the right */
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
 .vv-dl2 .vv-dlbtn{background:var(--color-background-surface);color:var(--color-text-heading);border:1px solid var(--color-border-subtle);}
@@ -1800,11 +1817,11 @@
 .vv-dlbtn svg{width:14px;height:14px;transition:transform .15s;}
 .vv-dlbtn[aria-expanded="true"] svg{transform:rotate(180deg);}
 .vv-dlbtn:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-.vv-dlmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;min-width:248px;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);box-sizing:border-box;}
+.vv-dlmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;width:max-content;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);box-sizing:border-box;}
 .vv-dlmenu[hidden]{display:none;}
-.vv-dlmenu [role="menuitem"]{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);text-align:left;white-space:nowrap;cursor:pointer;}
+.vv-dlmenu [role="menuitem"]{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 8px;white-space:nowrap;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);text-align:left;white-space:nowrap;cursor:pointer;}
 .vv-dlmenu [role="menuitem"]:hover,.vv-dlmenu [role="menuitem"]:focus-visible{background:var(--color-background-surface-hover);outline:none;}
-.vv-dlmenu [role="menuitem"] svg{flex:none;width:20px;height:20px;color:var(--color-icon-default);}
+.vv-dlmenu [role="menuitem"] svg{flex:none;width:16px;height:16px;color:var(--color-icon-default);}
 .vv-dlmenu [aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .vv-beta{margin-left:auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;}
 /* Version history menu, under the clock */
@@ -1827,7 +1844,7 @@
 .vv-menu .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .vv-menu .vv-row.on .vv-nm{font-weight:500;}
 .vv-menu .vv-name[data-vvpick]{max-width:100%;pointer-events:auto;cursor:pointer;}   /* hovering the name (not the whole row) shows the pencil; a click still picks */
-.vv-menu .vv-badge{flex:none;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;font-weight:400;}
+.vv-menu .vv-badge{flex:none;margin:0 4px 0 auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;font-weight:400;}
 .vv-menu .vv-pen{width:20px!important;height:20px!important;border-radius:4px!important;opacity:0;transition:opacity .12s;}
 .vv-menu .vv-pen svg{width:14px!important;height:14px!important;}
 .vv-menu .vv-name:hover .vv-pen,.vv-menu .vv-pen:focus-visible{opacity:1;}
@@ -4151,7 +4168,7 @@
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
-    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video; v.view = v.view === 'board' ? null : 'board'; showTab('video'); renderThumbs(); document.querySelector('[data-sbtoggle]')?.focus(); return; }
+    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video; v.view = v.view === 'board' ? null : 'board'; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('[data-sbtoggle]')?.focus(); return; }
     const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
     const v = S?.video; if (!v) return;
     if (el.matches('[data-sbfold]')) { v.sbFold = !v.sbFold; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
@@ -4896,7 +4913,7 @@ ${known || '(nothing yet)'}`;
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Preview, ${esc(notice.name)}. Version history" aria-describedby="vvpt${i}">${INFO_IC}<span>Preview</span><span class="vv-prev-sep" aria-hidden="true"></span><span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="${notice.word ? notice.word + ', ' : ''}${esc(notice.name)}. Version history" aria-describedby="vvpt${i}">${notice.word ? `<span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span><span class="vv-prev-sep" aria-hidden="true"></span>` : ''}<span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
@@ -5076,7 +5093,9 @@ ${known || '(nothing yet)'}`;
   };
   // ── Version history: the clock button left of the main button. The Current badge marks the storyboard you work on;
   // the tick marks what is on screen. Picking another version shows it read-only, with Restore.
-  const vvDraftName = (base) => base ? `V.${base} draft` : 'Draft';   // the same words as the player's tag
+  // A draft is named for the version it becomes when generated: Version 2 draft (V.2 draft on the player's tag). Before any version: Draft.
+  const vvDraftN = (v) => (v.vids || []).length + 1;
+  const vvDraftName = (v, short) => (v.vids || []).length ? (short ? `V.${vvDraftN(v)} draft` : `Version ${vvDraftN(v)} draft`) : 'Draft';
   const vvMenuHTML = (v) => {
     const vids = v.vids || [], cur = vvCurrent(v), onN = v.vvView || cur?.n || null;
     const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
@@ -5092,9 +5111,9 @@ ${known || '(nothing yet)'}`;
             : `<span class="vv-line"><span class="vv-name" data-vvpick="${x.n}"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" title="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span><span class="vv-sub" aria-hidden="true">${esc(sub)}</span>`}</span></div>`;
     };
     // The storyboard you work on, when it has changes that were never generated
-    const top = cur ? '' : `<div class="vv-row${v.vvView ? '' : ' on'}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="${vvDraftName(v.vvBase)}, current, not generated yet"></button>${tick(!v.vvView)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(v.vvBase)}</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
+    const top = cur ? '' : `<div class="vv-row${v.vvView ? '' : ' on'}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="${vvDraftName(v)}, current, not generated yet"></button>${tick(!v.vvView)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(v)}</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
     // Drafts kept from earlier edits, newest first
-    const drafts = (v.vvDrafts || []).slice().reverse().map(d => `<div class="vv-row" title="Edited ${esc(vvFull(d.at))}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="false" data-vvpick="d${d.id}" aria-label="${vvDraftName(d.base)}, not generated, edited ${esc(vvTime(d.at))}"></button>${tick(false)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(d.base)}</span></span></span><span class="vv-sub" aria-hidden="true">Not generated · edited ${esc(vvTime(d.at).replace(/^\w/, c => c.toLowerCase()))}</span></span></div>`).join('');
+    const drafts = (v.vvDrafts || []).slice().reverse().map(d => `<div class="vv-row" title="Edited ${esc(vvFull(d.at))}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="false" data-vvpick="d${d.id}" aria-label="${vvDraftName(v)}, not generated, edited ${esc(vvTime(d.at))}"></button>${tick(false)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${vvDraftName(v)}</span></span></span><span class="vv-sub" aria-hidden="true">Not generated · edited ${esc(vvTime(d.at).replace(/^\w/, c => c.toLowerCase()))}</span></span></div>`).join('');
     return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${top}${drafts}${vids.slice().reverse().map(row).join('')}</div>`;
   };
   // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)
@@ -5116,15 +5135,16 @@ ${known || '(nothing yet)'}`;
     let main;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
     // generated yet) or an older version whose file is gone. On a generated video it's off.
-    const gen = (why) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `${count} of ${v.scenes.length} scenes ready` : '';
-      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled title="${why}"` : 'title="Adds animation, video footage and lip-sync"'}>Generate video</button>`; };
-    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is already generated') : dl(false) + gen();   // an older version has no file: generate it again to download it
+    const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `${count} of ${v.scenes.length} scenes ready` : '';
+      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled title="${why}"` : 'title="Adds animation, video footage and lip-sync"'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
+    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is already generated', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
     else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled title="Generating the final video">Generating…</button>';
-    else if (st.k === 'ready') main = dl(true) + gen('This video is already generated. Edit a scene to make a new version');
+    else if (st.k === 'ready') main = dl(true) + gen('This video is already generated. Edit a scene to make a new version', true);
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
-    return view + main;   // storyboard view on the far left, a line after the version history
+    v._vvViewH = view;   // the storyboard view button sits next to the Video tab
+    return main;
   };
   // One element for the buttons, kept even when the script panel redraws around it
   let vvActNode = null;
@@ -5140,7 +5160,16 @@ ${known || '(nothing yet)'}`;
   new MutationObserver(() => { const vc = document.getElementById('vCard'); if (vc && !vc._vvObs) { vc._vvObs = 1; vvCardObs.observe(vc, { childList: true }); } vvPlaceActs(); }).observe(paneVideo, { childList: true });
   addEventListener('resize', vvPlaceActs);
   // Edit scene sits left of the player's tag, whose width follows the version name
-  const vvTagW = () => { const vp = document.getElementById('vp'); if (!vp) return; const w = Math.max(0, ...[...vp.querySelectorAll('.vv-prev')].map(e => e.offsetWidth)); const val = w + 'px'; if (vp.style.getPropertyValue('--vvtag') !== val) vp.style.setProperty('--vvtag', val); };
+  // One tag on the player, above the scene layers and the loading cover, so it never fades or blinks with them.
+  // Each scene still writes its own (hidden) tag; this copies the one of the scene on screen.
+  const vvTagW = () => {
+    const vp = document.getElementById('vp'); if (!vp) return;
+    const src = vp.querySelector('.vp-l.on .vv-prev') || vp.querySelector('.vp-l .vv-prev');
+    let m = vp.querySelector(':scope > .vv-prev');
+    if (!src) { m?.remove(); return; }
+    if (!m) { m = document.createElement('span'); m.className = 'vv-prev'; vp.appendChild(m); }
+    const h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm'); if (m._h !== h) { m.innerHTML = h; m._h = h; }
+  };
   new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
   // The version history menu: one node on the page, opened under the player's tag
   const vvTagBtn = () => [...document.querySelectorAll('#vp .vv-prev-b')].find(b => b.offsetParent);
@@ -5163,7 +5192,12 @@ ${known || '(nothing yet)'}`;
   const vvActs = (v, act, count) => {
     renderBoard();   // the storyboard tab follows edits
     vvPlaceActs(); vvMenu(v);
-    const h = vvActHTML(v, count);
+    const h = vvActHTML(v, count), vt = pTabs.querySelector('.p-tab[data-tab="video"]');
+    if (vt && v._vvViewH) {
+      let n = pTabs.querySelector(':scope > .vv-tabview'); if (!n) { n = document.createElement('span'); n.className = 'vv-tabview'; }
+      if (n.previousElementSibling !== vt) vt.after(n);
+      if (n._h !== v._vvViewH) { n.innerHTML = v._vvViewH; n._h = v._vvViewH; }
+    }
     if (act._vvH !== h) { act.innerHTML = h; act._vvH = h; }   // redraw only on change, so a tooltip or an open menu doesn't flicker
     document.getElementById('paneVideo')?.classList.toggle('vv-viewing', !!v.vvView);
   };
@@ -5179,12 +5213,13 @@ ${known || '(nothing yet)'}`;
   // It stays up while scenes load, without fading in, so it doesn't blink.
   const vvTag = (v, label) => {
     const st = vvState(v); if (!st) return null;
-    const x = st.x;
-    if (x?.file || (st.k === 'view' && x)) return { name: `V.${x.n} video`, tip: x.file ? 'The generated video for this version.' : 'Generate this version again to download or export it.' };
-    if (st.k === 'ready') return { name: 'Video', tip: 'The generated video.' };
-    if (x) return { name: `V.${x.n} video`, tip: vvPreviewTip(label) };
-    return { name: vvDraftName(v.vvBase), tip: st.k === 'busy' ? 'Generating the final video.' : vvPreviewTip(label) };
-  };
+    const x = st.x, P = 'Preview', G = '';   // a generated video needs no word (the button says Generated); anything else is a Preview
+    if (x?.file) return { word: G, name: `V.${x.n} video`, tip: 'The generated video for this version.' };
+    if (st.k === 'view' && x) return { word: P, name: `V.${x.n} video`, tip: 'Generate this version again to download or export it.' };
+    if (st.k === 'ready') return { word: G, name: 'Video', tip: 'The generated video.' };
+    if (x) return { word: P, name: `V.${x.n} video`, tip: vvPreviewTip(label) };
+    return { word: P, name: vvDraftName(v, true), tip: st.k === 'busy' ? 'Generating the final video.' : vvPreviewTip(label) };
+  };;
   // ── Strip under the tabs while an older version is on screen (read-only): Back to current, or Restore it
   function vvBanner(v) {
     let el = document.querySelector('.vv-banner');
@@ -5276,6 +5311,8 @@ ${known || '(nothing yet)'}`;
     if (v.vvView) { const x = vids.find(y => y.n === v.vvView); return say(`<p>You’re viewing ${esc(vvName(x))}. Restore it to make changes, or go back to the current storyboard.</p>`); }
     return false;
   };
+  // A short fade and lift as new content comes in: switching versions, or between video and storyboard view
+  const vvFade = (el) => { if (!el || el.hidden) return; el.classList.remove('vv-fade'); void el.offsetWidth; el.classList.add('vv-fade'); };
   const vvDocClick = (e) => {
     const v = V(); if (!v) return;
     const t = e.target;
@@ -5289,11 +5326,11 @@ ${known || '(nothing yet)'}`;
     }
     if (t.closest('[data-vvdlnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvDownload(v, x); else { v.vvDlOpen = false; renderThumbs(); downloadVideo(); } return; }
     if (t.closest('[data-vvexpnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
-    if (t.closest('[data-vvback]')) { vvBack(v); return; }
-    if (t.closest('[data-vvrestore]')) { vvRestore(v); return; }
+    if (t.closest('[data-vvback]')) { vvBack(v); vvFade(paneVideo); return; }
+    if (t.closest('[data-vvrestore]')) { vvRestore(v); vvFade(paneVideo); return; }
     const btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');   // the pencil sits inside the name: rename, don't pick
     if (btn) { v.vvOpen = !v.vvOpen; v.vvDlOpen = false; v.vvRenaming = null; renderThumbs(); if (v.vvOpen) { vvPosMenu(); document.querySelector('.vv-menu .vv-item')?.focus(); } return; }
-    if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); return; }
+    if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); vvFade(paneVideo); return; }
     const rn = t.closest('[data-vvrename]'); if (rn) { v.vvRenaming = +rn.dataset.vvrename; renderThumbs(); const inp = document.querySelector('.vv-ren'); inp?.focus(); inp?.select(); return; }
     let shut = false;
     if (v.vvOpen && !t.closest('.vv-menu')) { const ren = document.querySelector('.vv-ren'); if (ren) vvRenameSave(v, +ren.dataset.vvren, ren.value); v.vvOpen = false; shut = true; }
@@ -5830,6 +5867,15 @@ ${known || '(nothing yet)'}`;
     if (items.some(p => v.scenes[p.i].state !== 'idle')) { toast('Some of these scenes are still generating. Try again when they are ready.'); return; }
     v.pending = []; renderPending();   // the chat input is separate: whatever is typed there stays
     pUser(items.map(p => `${sceneNo(p.i)}: ${p.text}`).join('\n'));
+    const gl = items.filter(p => globalKind(p.text));   // an edit that changes the whole video: ask before applying it to one scene only
+    if (gl.length && v.scenes.length > 1) {
+      const gk = [...new Set(gl.map(p => globalKind(p.text)))], scope = globalScope(gk);
+      await wait(350); const ans = scope.length < 2 ? 'sel' : await askGlobal(gk, gl.map(p => p.text).join(' · '), [...new Set(items.map(p => p.i))], scope);
+      if (!alive(v)) return;
+      if (ans === 'cancel') { v.pending = items; renderPending(); renderThumbs(); renderCard(true); return; }   // the edits go back in the list
+      if (ans === 'all') gl.forEach(g => scope.forEach(i => { if (!items.some(p => p.i === i)) items.push({ i, text: g.text }); }));
+      if (items.some(p => v.scenes[p.i].state !== 'idle')) { pBot('<p>One or more scenes are still generating. Please try again when they are ready.</p>'); return; }
+    }
     await Promise.all(items.map(p => regen(p.i, { text: p.text, grouped: items.length > 1 })));
     if (alive(v) && items.length > 1) pBot(`<p>${items.map(p => sceneName(p.i)).join(', ')} updated. Other scenes remain unchanged.</p>`);
   };
@@ -5973,7 +6019,7 @@ ${known || '(nothing yet)'}`;
       applyTo(list, text);
     });
   };
-  const applyTo = (list, text) => {
+  const applyTo = (list, text, sure) => {
     const v=V(); if(!v||v.finalizing)return;
     const selected=[...new Set(list)], explicit=scenesIn(text,v.scenes.length);
     // Local prototype heuristic: character consistency in sample story, not AI analysis.
@@ -5988,10 +6034,53 @@ ${known || '(nothing yet)'}`;
       const m=pBot(`<p>${indices.map(sceneName).join(', ')} updated. Other scenes remain unchanged. Visual asset changes use sample media in this prototype.</p><button class="btn-line" data-v2undo>Undo changes</button>`);
       m.querySelector('[data-v2undo]').onclick=e=>{if(!alive(v)||previous.some(([i])=>v.scenes[i].state!=='idle'))return;e.currentTarget.disabled=true;previous.forEach(([i,k,ready])=>{v.scenes[i].cur=k;v.scenes[i].assetReady=ready;});renderThumbs();renderPlayer();renderCard(true);pBot('<p>Previous versions restored.</p>');};
     };
-    if(proposed.length===1&&selected.length===1){execute(proposed);return;}
+    if(sure||(proposed.length===1&&selected.length===1)){execute(sure?selected:proposed);return;}
     const added=proposed.some(i=>!selected.includes(i));
     const m=pBot(`<p>${added?'This request may affect more scenes than you selected.':'Please confirm the scope before I make changes.'}</p><div class="v2-plan">${proposed.map(i=>`<div class="v2-plan-row"><b>${sceneName(i)}</b><span>${esc(text)}</span></div>`).join('')}<div class="v2-plan-actions"><button class="btn-sm" data-scope="all">Confirm changes</button>${added?'<button class="btn-line" data-scope="selected">Selected scenes only</button>':''}<button class="btn-line" data-scope="cancel">Cancel</button></div></div>`);
     m.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(!b||!alive(v)||b.disabled)return;m.querySelectorAll('[data-scope]').forEach(x=>x.disabled=true);if(b.dataset.scope==='cancel'){pBot('<p>No changes made.</p>');return;}execute(b.dataset.scope==='all'?proposed:selected);});
+  };
+  // A change that reaches every scene (anything the Project brief sets, colours, fonts, the character…) is confirmed first:
+  // all scenes, only the scenes you selected, or cancel. Local prototype heuristic, not AI analysis.
+  const GLOBAL_KINDS = [
+    [/\b(characters?|presenters?|avatars?|spokesperson|host|actor)\b/i, 'the character'],
+    [/\bbrand(?:\s*kit|ing)?\b|\blogo\b/i, 'the brand kit'],
+    [/\b(colou?rs?|palette|colou?r\s*scheme|theme)\b/i, 'the colours'],
+    [/\b(fonts?|typefaces?|typography)\b/i, 'the fonts'],
+    [/\bnarrative\b|\bstory\s*(?:line|flow|arc)?\b|\b(?:re-?order|order of (?:the )?scenes|flow|pacing|structure)\b/i, 'the narrative flow'],
+    [/\b(tone|mood|overall (?:style|look))\b/i, 'the tone'],
+    [/\b(narrator|voice\s*-?over|voice)\b/i, 'the narrator voice'],
+    [/\b(language|translate|translation)\b/i, 'the language'],
+    // Anything else the Project brief sets is a whole-video change too
+    [/\b(audience|viewers?)\b|\bfor (?:new |our |the )?(?:managers|employees|staff|customers|clients|executives|students|beginners|hires|leaders|team)\b/i, 'the audience'],
+    [/\b(video length|length of the video|duration|running time)\b|\b\d+\s*(?:min(?:ute)?s?|sec(?:ond)?s?)\s+(?:long|video)\b/i, 'the length'],
+    [/\b(format|video type|template|preset)\b/i, 'the format'],
+    [/\b(goal|objective|purpose|call to action|cta|success measure|key message)\b/i, 'the goal'],
+    [/\b(visual style|art style|illustrat\w*|cartoon|realistic|photo-?real\w*|3d|flat style)\b/i, 'the visual style'],
+    [/\b(subtitles?|captions?)\b/i, 'the subtitles'],
+    [/\bmust include\b|\b(project )?brief\b/i, 'the project brief'],
+    [/\baspect ratio\b|\b(16:9|9:16|1:1|vertical|square|landscape)\b/i, 'the aspect ratio'],
+  ];
+  const globalKind = (text) => GLOBAL_KINDS.find(([re]) => re.test(text))?.[1] || null;
+  // The scenes a whole-video change reaches: the character only where the presenter is on screen; anything else every scene
+  const globalScope = (kinds) => { const v = V(), all = [...v.scenes.keys()]; if (kinds.every(k => k === 'the character')) { const on = all.filter(i => ['avatar', 'mixed'].includes(v.scenes[i].kind)); if (on.length) return on; } return all; };
+  // Asks in chat; resolves 'all', 'sel' or 'cancel'
+  const askGlobal = (kinds, quote, sel, scope) => new Promise((done) => {
+    const v = V(), n = scope.length, every = n === v.scenes.length, names = scope.map(sceneName).join(', ');
+    const only = sel.length && sel.some(i => scope.includes(i)) && scope.some(i => !sel.includes(i)) ? `<button class="btn-line" data-gscope="sel">Only ${sel.map(sceneName).join(', ')}</button>` : '';
+    const q = kinds.length === 1 && kinds[0] === 'the character' ? `This changes the character, who appears in ${n} scene${n > 1 ? 's' : ''}. Change it everywhere it appears?` : `This changes ${esc(kinds.join(' and '))} for the whole video. Apply it to all ${n} scenes?`;
+    const m = pBot(`<p>${q}</p><div class="v2-plan"><div class="v2-plan-row"><b>${every ? 'All scenes' : esc(names)}</b><span>${esc(quote)}</span></div><div class="v2-plan-actions"><button class="btn-sm" data-gscope="all">Apply to ${every ? 'all scenes' : `all ${n} scenes`}</button>${only}<button class="btn-line" data-gscope="cancel">Cancel</button></div></div>`);
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-gscope]'); if (!b || !alive(v) || b.disabled) return;
+      m.querySelectorAll('[data-gscope]').forEach(x => { x.disabled = true; });
+      if (b.dataset.gscope === 'cancel') pBot('<p>No changes made.</p>');
+      done(b.dataset.gscope);
+    });
+  });
+  const confirmGlobal = async (text, kind, list) => {
+    const v = V(), scope = globalScope([kind]), sel = [...new Set(list)].filter(i => i < v.scenes.length);
+    if (scope.length < 2) { if (sel.length) applyTo(sel, text, true); else askWhich(text); return; }   // only one scene has it: nothing to ask
+    const ans = await askGlobal([kind], text, sel, scope); if (ans === 'cancel' || !alive(v)) return;
+    applyTo(ans === 'all' ? [...new Set([...scope, ...sel])] : sel, text, true);
   };
   // Messages typed while the Video tab is active
   const videoMessage = async (text, fileList) => {
@@ -6003,6 +6092,7 @@ ${known || '(nothing yet)'}`;
     const pinned = v.editing;
     let list = (v.targets||[]).length ? [...v.targets] : scenesIn(text, v.scenes.length);
     if (!list.length && /\b(music|track|song|soundtrack)\b/i.test(text)) { await changeMusic(text); return; }
+    const gk = globalKind(text); if (gk && !scenesIn(text, v.scenes.length).length) { await wait(350); confirmGlobal(text, gk, list); return; }
     if (!list.length && /^(thanks|thank you|great|perfect|looks good|love it|nice|ok(ay)?)\b/i.test(text)) { await wait(350); pBot(v.status === 'board' ? '<p>Great. Hit Generate video when you’re ready.</p>' : '<p>Glad it works. Your video is ready.</p>'); return; }
     if (pinned !== null && pinned !== undefined) setEditing(null);
     if (!list.length && v.status === 'ready' && /\b(re-?generate|generate)\b.*\b(again|video|whole)\b|\bre-?generate\b/i.test(text)) { generateVideo(); return; }
