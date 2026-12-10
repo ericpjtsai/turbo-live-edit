@@ -1036,6 +1036,41 @@ rep('</style></head>', """
 .lbl-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
 </style></head>""")
 
+# Scene edit box as one library Text area: the scene is an Input chip inside it, Add to edits and Submit are Primary buttons
+rep("  const pDraft = $('#pDraft');\n", "  const pDraft = $('#pDraft');\n  pDraft.closest('.p-editbox')?.querySelector('.p-composer')?.prepend(pDraft);   // the scene chip sits inside the text area (library Text area: text or chips)\n  // Focus via keyboard (Tab) vs mouse: the library styles them differently, and text fields always match :focus-visible\n  addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.dataset.input = 'kb'; }, true);\n  addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'mouse'; }, true);\n")
+rep('</style></head>', """
+/* ── Scene edit box, following the library Text area: one container, scene as an Input chip, Primary actions ── */
+:root {
+  --color-border-default: #BCC3C8;   /* library color/border-default (text area, chips) */
+  --color-border-focused: #0000FF;   /* library color/border-focused (keyboard focus) */
+}
+/* No orange frame or tint around the draft: just the text area, or the white Edits card when edits are queued */
+#pEditBox.drafting { border-color: var(--color-border-subtle); box-shadow: 0 2px 10px rgba(0,0,0,.06); background: var(--color-background-surface); }
+#pEditBox.drafting:not(:has(> .p-pending:not([hidden]))) { border: 0; padding: 0; background: none; box-shadow: none; }
+/* Text area: 1px default border; mouse focus turns it orange, keyboard focus shows the 2px blue ring */
+#pEditBox.drafting .p-composer { border: 1px solid var(--color-border-default); border-radius: 12px; background: var(--color-background-surface); box-shadow: none; }
+#pEditBox.drafting .p-composer:focus-within { border-color: var(--color-border-primary); box-shadow: none; background: var(--color-background-surface); }
+html[data-input="kb"] #pEditBox.drafting .p-composer:focus-within { border-color: var(--color-border-focused); box-shadow: inset 0 0 0 1px var(--color-border-focused); }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
+/* Scene: an Input chip (28px, full radius, label text, trailing remove) */
+#pEditBox .p-composer .pd-head { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; gap: 4px; height: 28px; margin: 0; padding: 0 4px 0 10px; border: 1px solid var(--color-border-default); border-top-width: 1px; border-radius: var(--radius-full); background: var(--color-background-surface); }
+#pEditBox .p-composer .pd-head[hidden] { display: none; }
+#pEditBox .p-composer .pd-head .pd-t { flex: none; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 400; color: var(--color-text-body); }
+#pEditBox .p-composer .pd-head .pd-x { width: 20px; height: 20px; margin: 0; border-radius: var(--radius-full); color: var(--color-icon-default); }
+#pEditBox .p-composer .pd-head .pd-x:hover { background: var(--color-background-surface-subtle); }
+#pEditBox .p-composer .pd-head .pd-x svg { width: 8px; height: 8px; }
+/* Add to edits / Done: Primary, Small (24px) */
+#pEditBox.drafting .p-composer .p-submit { height: 24px; padding: 0 8px; border-radius: 4px; background: var(--color-brand); color: var(--color-icon-inverse); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; }
+#pEditBox.drafting .p-composer .p-submit:hover:not(:disabled) { background: var(--color-brand-hover); }
+#pEditBox.drafting .p-composer .p-submit:disabled { background: var(--color-background-surface-subtle); color: var(--color-text-disabled); }
+/* Submit N edits: Primary, Medium (36px) */
+.pe-send { height: 36px; border-radius: 4px; background: var(--color-brand); }
+.pe-send:hover { background: var(--color-brand-hover); }
+.pe-send:disabled { background: var(--color-background-surface-subtle); color: var(--color-text-disabled); }
+/* The AI note is the text area's helper message: left-aligned under it */
+.p-disc { text-align: left; padding: 0 4px; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')

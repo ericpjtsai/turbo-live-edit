@@ -2029,6 +2029,37 @@
 .pe-item .pe-acts-bg { display: none; }
 @media (hover:none) { .pe-item .pe-t { padding-right: 60px; } }
 .lbl-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
+
+/* ── Scene edit box, following the library Text area: one container, scene as an Input chip, Primary actions ── */
+:root {
+  --color-border-default: #BCC3C8;   /* library color/border-default (text area, chips) */
+  --color-border-focused: #0000FF;   /* library color/border-focused (keyboard focus) */
+}
+/* No orange frame or tint around the draft: just the text area, or the white Edits card when edits are queued */
+#pEditBox.drafting { border-color: var(--color-border-subtle); box-shadow: 0 2px 10px rgba(0,0,0,.06); background: var(--color-background-surface); }
+#pEditBox.drafting:not(:has(> .p-pending:not([hidden]))) { border: 0; padding: 0; background: none; box-shadow: none; }
+/* Text area: 1px default border; mouse focus turns it orange, keyboard focus shows the 2px blue ring */
+#pEditBox.drafting .p-composer { border: 1px solid var(--color-border-default); border-radius: 12px; background: var(--color-background-surface); box-shadow: none; }
+#pEditBox.drafting .p-composer:focus-within { border-color: var(--color-border-primary); box-shadow: none; background: var(--color-background-surface); }
+html[data-input="kb"] #pEditBox.drafting .p-composer:focus-within { border-color: var(--color-border-focused); box-shadow: inset 0 0 0 1px var(--color-border-focused); }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
+/* Scene: an Input chip (28px, full radius, label text, trailing remove) */
+#pEditBox .p-composer .pd-head { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; gap: 4px; height: 28px; margin: 0; padding: 0 4px 0 10px; border: 1px solid var(--color-border-default); border-top-width: 1px; border-radius: var(--radius-full); background: var(--color-background-surface); }
+#pEditBox .p-composer .pd-head[hidden] { display: none; }
+#pEditBox .p-composer .pd-head .pd-t { flex: none; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 400; color: var(--color-text-body); }
+#pEditBox .p-composer .pd-head .pd-x { width: 20px; height: 20px; margin: 0; border-radius: var(--radius-full); color: var(--color-icon-default); }
+#pEditBox .p-composer .pd-head .pd-x:hover { background: var(--color-background-surface-subtle); }
+#pEditBox .p-composer .pd-head .pd-x svg { width: 8px; height: 8px; }
+/* Add to edits / Done: Primary, Small (24px) */
+#pEditBox.drafting .p-composer .p-submit { height: 24px; padding: 0 8px; border-radius: 4px; background: var(--color-brand); color: var(--color-icon-inverse); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; }
+#pEditBox.drafting .p-composer .p-submit:hover:not(:disabled) { background: var(--color-brand-hover); }
+#pEditBox.drafting .p-composer .p-submit:disabled { background: var(--color-background-surface-subtle); color: var(--color-text-disabled); }
+/* Submit N edits: Primary, Medium (36px) */
+.pe-send { height: 36px; border-radius: 4px; background: var(--color-brand); }
+.pe-send:hover { background: var(--color-brand-hover); }
+.pe-send:disabled { background: var(--color-background-surface-subtle); color: var(--color-text-disabled); }
+/* The AI note is the text area's helper message: left-aligned under it */
+.p-disc { text-align: left; padding: 0 4px; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5825,6 +5856,10 @@ ${known || '(nothing yet)'}`;
     renderPending(); renderThumbs(); renderCard(true);
   };
   const pDraft = $('#pDraft');
+  pDraft.closest('.p-editbox')?.querySelector('.p-composer')?.prepend(pDraft);   // the scene chip sits inside the text area (library Text area: text or chips)
+  // Focus via keyboard (Tab) vs mouse: the library styles them differently, and text fields always match :focus-visible
+  addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.dataset.input = 'kb'; }, true);
+  addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'mouse'; }, true);
   pDraft.addEventListener('click', e => { if (e.target.closest('[data-pdclose]')) { cancelDraft(); pInput.focus(); } });
   const PE_COLLAPSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22.0298 1.9699C22.3226 2.26278 22.3226 2.73763 22.0298 3.0305L16.2317 8.82858L21.1276 8.82858C21.5417 8.82858 21.8775 9.16435 21.8775 9.57854C21.8775 9.99273 21.5417 10.3285 21.1276 10.3285L14.4226 10.3285C14.2237 10.3285 14.0329 10.2495 13.8923 10.1088C13.7517 9.96819 13.6726 9.77744 13.6726 9.57854L13.6726 2.87358C13.6726 2.45939 14.0084 2.12363 14.4226 2.12363C14.8368 2.12363 15.1726 2.45939 15.1726 2.87358L15.1726 7.76652L20.9692 1.9699C21.262 1.67702 21.7369 1.67702 22.0298 1.9699ZM2.12241 14.4203C2.12241 14.0061 2.45818 13.6704 2.87237 13.6704H9.57732C9.99151 13.6704 10.3273 14.0061 10.3273 14.4203V21.1253C10.3273 21.5395 9.99151 21.8752 9.57732 21.8752C9.16313 21.8752 8.82736 21.5395 8.82736 21.1253V16.2324L3.03075 22.029C2.73787 22.3218 2.26302 22.3218 1.97015 22.029C1.67727 21.7361 1.67727 21.2612 1.97015 20.9684L7.76822 15.1703H2.87237C2.45818 15.1703 2.12241 14.8345 2.12241 14.4203Z"/></svg>', PE_EXPAND = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M2.50041 13.2495C2.9146 13.2495 3.25038 13.5852 3.2504 13.9994L3.25068 19.6882L9.46973 13.4691C9.7626 13.1763 10.2374 13.1763 10.5303 13.4691C10.8232 13.762 10.8232 14.2369 10.5303 14.5297L4.31152 20.7486L9.99901 20.7481C10.4132 20.7481 10.749 21.0838 10.749 21.498C10.7491 21.9122 10.4133 22.248 9.99913 22.248L2.50087 22.2486C2.30197 22.2486 2.1112 22.1696 1.97055 22.029C1.82989 21.8884 1.75086 21.6976 1.75086 21.4987L1.75049 13.9995C1.75047 13.5853 2.08622 13.2495 2.50041 13.2495Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M21.4994 10.7493C21.0852 10.7493 20.7494 10.4135 20.7494 9.99933L20.7491 4.31055L14.5301 10.5296C14.2372 10.8225 13.7624 10.8225 13.4695 10.5296C13.1766 10.2367 13.1766 9.76187 13.4695 9.46899L19.6883 3.25018L14.0008 3.25063C13.5866 3.25066 13.2508 2.91492 13.2508 2.50073C13.2508 2.08654 13.5865 1.75075 14.0007 1.75071L21.499 1.75012C21.6979 1.75011 21.8886 1.82911 22.0293 1.96975C22.1699 2.11038 22.249 2.30114 22.249 2.50004L22.2493 9.99926C22.2494 10.4134 21.9136 10.7492 21.4994 10.7493Z"/></svg>';
   const peThumb = (i) => { const sc = V()?.scenes[i]; const src = sc?.art?.img || sc?.art?.poster, look = sc ? verOf(sc).look : null; return src ? `<span class="pe-th"><span class="pe-no" aria-hidden="true">${i + 1}</span><img class="pe-img" src="${src}" alt="" style="filter:${filterOf(look)};transform:${look?.flip ? 'scaleX(-1)' : 'none'}"></span>` : ''; };
