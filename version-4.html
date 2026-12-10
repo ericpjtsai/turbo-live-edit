@@ -2130,6 +2130,10 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-dis
 #pEditBox .p-composer .send-btn { display: grid; }
 #pEditBox .p-composer .send-btn:disabled { background: none; color: var(--color-text-disabled); cursor: default; }
 #pEditBox .p-composer .p-submit { display: none; }
+
+#pEditBox .p-composer, #pEditBox .p-composer:has(> #pEdChip:not([hidden])), #pEditBox.drafting .p-composer { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 10px 10px 16px; }
+#pEditBox .p-composer textarea, #pEditBox .p-composer:has(> #pEdChip:not([hidden])) textarea, #pEditBox.drafting .p-composer textarea { padding-left: 0; padding-right: 0; }
+.p-tools { padding: 0 0 0 11px; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>

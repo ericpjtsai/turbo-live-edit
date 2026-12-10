@@ -1207,6 +1207,13 @@ rep('</style></head>', """
 #pEditBox .p-composer .p-submit { display: none; }
 </style></head>""")
 
+# ── Chat box alignment: chips, text and the + tool share one left edge; Send keeps the same right inset in every state ──
+rep('</style></head>', """
+#pEditBox .p-composer, #pEditBox .p-composer:has(> #pEdChip:not([hidden])), #pEditBox.drafting .p-composer { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 10px 10px 16px; }
+#pEditBox .p-composer textarea, #pEditBox .p-composer:has(> #pEdChip:not([hidden])) textarea, #pEditBox.drafting .p-composer textarea { padding-left: 0; padding-right: 0; }
+.p-tools { padding: 0 0 0 11px; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
