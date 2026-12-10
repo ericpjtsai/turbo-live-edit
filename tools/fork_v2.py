@@ -511,15 +511,16 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo .vv-prev{position:absolute;top:12px;right:12px;z-index:8;}
 #vp:has(.vp-cover) > .vv-prev{z-index:9;}
 #vp:has(> .vv-prev) .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the player's tag */
-#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:0;border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}   /* same size and spacing as Edit scene */
+#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}   /* same size and spacing as Edit scene */
 #paneVideo .vv-prev-b > *{display:flex;align-items:center;}
-#paneVideo .vv-prev-sep{width:1px;height:14px;margin:0;background:var(--color-border-subtle);}
+#paneVideo .vv-prev-sep{width:1px;height:12px;margin:0 4px;background:var(--color-border-subtle);}
 #paneVideo .vv-prev-v{font-weight:400;color:var(--color-text-body);}
 #paneVideo .vv-prev-b{cursor:pointer;}
 #paneVideo .vv-prev-b:hover{background:var(--color-background-surface-hover);}
 #paneVideo .vv-prev-b[aria-expanded="true"] + .vv-prev-tip{opacity:0!important;}
-#paneVideo .vv-prev-b svg{display:block;width:16px;height:16px;color:var(--color-icon-default);}
-#paneVideo .vv-prev-b svg.vv-caret{width:14px;height:14px;margin-left:-2px;}
+#paneVideo .vv-prev-b svg{display:block;width:14px;height:14px;color:var(--color-icon-default);}
+#paneVideo .vv-prev-i{margin-right:2px;}
+#paneVideo .vv-prev-b svg.vv-caret{width:12px;height:12px;margin-left:2px;}
 #paneVideo .vv-prev-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 #paneVideo .vv-prev-tip{position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
 #paneVideo .vv-prev:has(.vv-prev-i:hover) .vv-prev-tip,#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}   /* only the info icon shows the tooltip */
