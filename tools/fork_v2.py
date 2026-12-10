@@ -280,11 +280,11 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     let main;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
     // generated yet) or an older version whose file is gone. On a generated video it's off.
-    const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `Drafting scenes · ${count} of ${v.scenes.length} ready` : '';
-      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'data-tip="Adds animation, video footage and lip-sync"'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
-    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('Already generated', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
-    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled data-tip="Generating the video. This takes a few minutes" aria-description="Generating the video">Generating…</button>';
-    else if (st.k === 'ready') main = dl(true) + gen('Already generated. Edit a scene to make a new version', true);
+    const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.` : '';
+      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'title=""'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
+    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is generated. You can generate again after you edit a scene.', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
+    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled data-tip="Generating the video. You can make another after it finishes." aria-description="Generating the video">Generating…</button>';
+    else if (st.k === 'ready') main = dl(true) + gen('This video is generated. You can generate again after you edit a scene.', true);
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     // Video view / storyboard (grid) view: a segmented control next to the Video tab, video view first and on by default
@@ -1096,7 +1096,7 @@ rep("  const renderPending0 = () => {\n",
     "  const renderPending0 = () => {\n"
     "    { const v0 = V(), queued = !!v0?.pending?.length, drafting = v0?.pendDraft != null || v0?.pendEdit != null;\n"
     "      document.body.classList.toggle('edits-queued', queued); document.body.classList.toggle('edit-drafting', drafting);\n"
-    "      document.querySelectorAll('.vv-gen[data-genvideo]').forEach(b => { if (queued) { if (b.dataset.t0 == null) b.dataset.t0 = b.dataset.tip || ''; b.dataset.tip = 'Send your edits first'; } else if (b.dataset.t0 != null) { b.dataset.tip = b.dataset.t0; delete b.dataset.t0; } }); }\n")
+    "      document.querySelectorAll('.vv-gen[data-genvideo]').forEach(b => { if (queued) { if (b.dataset.t0 == null) b.dataset.t0 = b.dataset.tip ?? ''; b.dataset.tip = 'Edits waiting to send. You can generate the video after you send them.'; } else if (b.dataset.t0 != null) { if (b.dataset.t0) b.dataset.tip = b.dataset.t0; else delete b.dataset.tip; delete b.dataset.t0; } }); }\n")
 rep("  const generateVideo = async () => {\n",
     "  const generateVideo = async () => {\n"
     "    if (V()?.pending?.length) { toast('Submit your edits first, so they are in the video'); return; }   // queued edits would be left out\n")
@@ -1109,9 +1109,9 @@ rep('</style></head>', """
 /* Submit N edits: Primary, its own width, on the right */
 .pe-cta { display: flex; justify-content: flex-end; }
 .pe-send { width: auto; padding: 0 16px; }
-/* While edits are queued or being written, Generate video steps back to Secondary; with queued edits it waits for them */
-body.edits-queued .p-tabact .vv-gen:not(:disabled), body.edit-drafting .p-tabact .vv-gen:not(:disabled) { border: 1px solid var(--color-icon-default); background: var(--color-background-surface); color: var(--color-text-body); }
-body.edits-queued .p-tabact .vv-gen:not(:disabled):hover, body.edit-drafting .p-tabact .vv-gen:not(:disabled):hover { background: var(--color-background-surface-subtle); }
+/* With queued edits, Generate video waits for them; writing an edit leaves it as it is */
+body.edits-queued .p-tabact .vv-gen:not(:disabled) { border: 1px solid var(--color-icon-default); background: var(--color-background-surface); color: var(--color-text-body); }
+body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: var(--color-background-surface-subtle); }
 body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-disabled); border-color: var(--color-border-subtle); cursor: default; }
 </style></head>""")
 
@@ -1123,12 +1123,12 @@ rep("  const pDraft = $('#pDraft');\n",
     "  const pEdChip = document.createElement('div'); pEdChip.id = 'pEdChip'; pEdChip.className = 'ed-chip'; pEdChip.hidden = true;\n")
 rep("    pDraft.hidden = v?.pendDraft == null;",
     "    pDraft.hidden = dr == null;   // the scene being written or changed shows as a chip in the text area\n"
-    "    pEdChip.hidden = !list.length || dr != null; if (v && !list.length) v.pendHide = false;\n"
+    "    pEdChip.hidden = true;   // the Edits box above the chat box shows the edits and folds them away\n"
     "    if (!pEdChip.hidden) pEdChip.innerHTML = `<button type=\"button\" class=\"ec-open\" data-ecopen aria-expanded=\"${!v.pendHide}\" aria-controls=\"pPending\" title=\"${v.pendHide ? 'Show edits' : 'Hide edits'}\">${EC_IC}<span>${list.length} edit${list.length > 1 ? 's' : ''}</span></button><button type=\"button\" class=\"ec-x\" data-ecclear aria-label=\"Remove all edits\" title=\"Remove all edits\">${XS}</button>`;")
 rep("pPending.hidden = !list.length; pSubmit.hidden = !on;",
-    "pPending.hidden = !list.length || dr != null || !!v?.pendHide; pSubmit.hidden = dr == null;")
+    "pPending.hidden = !list.length || dr != null; pSubmit.hidden = dr == null;")
 i=s.index("    pPending.innerHTML = `<div class=\"pe-head\">"); j=s.index("\n",i)
-s=s[:i]+"    pPending.innerHTML = list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><span class=\"pe-n\">${sceneNo(p.i)}</span><p class=\"pe-t\">${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('');"+s[j:]
+s=s[:i]+"    pPending.innerHTML = `<div class=\"pe-head\"><b>Edits</b><span>${list.length}/${PEND_MAX}</span><button type=\"button\" class=\"pe-fold\" data-petoggle aria-expanded=\"${!v.pendCollapsed}\" aria-label=\"${v.pendCollapsed ? 'Expand' : 'Collapse'} edits\" title=\"${v.pendCollapsed ? 'Expand' : 'Collapse'}\">${v.pendCollapsed ? PE_EXPAND : PE_COLLAPSE}</button></div><div class=\"pe-list\">` + list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><span class=\"pe-n\">${sceneNo(p.i)}</span><p class=\"pe-t\">${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('') + `</div>`;"+s[j:]
 rep("  const peThumb = (i) =>",
     "  const EC_IC = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 3.5A1 1 0 0 1 3.5 2.5h9a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7l-3 2.5v-2.5h-.5a1 1 0 0 1-1-1z\"/></svg>';\n"
     "  const PE_PEN = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg>';\n"
@@ -1167,15 +1167,24 @@ rep('</style></head>', """
 .ed-chip .ec-x:hover { background: var(--color-background-surface-subtle); }
 .ed-chip .ec-x svg { width: 8px; height: 8px; }
 .ed-chip button:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
-#pPending { position: static; display: flex; flex-direction: column; gap: 0; max-height: 168px; overflow: auto; padding: 4px 0; margin: 0; background: var(--color-background-surface-subtle); border: 1px solid var(--color-border-subtle); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: none; }
+#pPending { position: static; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px; margin: 0; background: var(--color-background-surface-subtle); border: 1px solid var(--color-border-subtle); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: none; }   /* the Edits box, joined to the top of the chat box */
+#pEditBox:has(> #pPending:not([hidden])) { gap: 0 !important; row-gap: 0 !important; }
+#pPending .pe-head { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+#pPending .pe-head b { font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; color: var(--color-text-heading); margin-right: auto; }
+#pPending .pe-head span { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-variant-numeric: tabular-nums; color: var(--color-text-subtle); }
+#pPending .pe-fold { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 4px; background: none; color: var(--color-icon-default); cursor: pointer; }
+#pPending .pe-fold:hover { background: var(--color-background-surface-hover); color: var(--color-text-heading); }
+#pPending .pe-fold svg { width: 14px; height: 14px; }
+#pPending .pe-list { display: flex; flex-direction: column; gap: 6px; max-height: 172px; overflow: auto; }
+#pPending.collapsed .pe-list { display: none; }
 #pEditBox:has(> #pPending:not([hidden])) .p-composer { border-top-left-radius: 0; border-top-right-radius: 0; }   /* queued edits show above the text box by default; the chip folds them away */
 #pPending[hidden] { display: none; }
-#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px 0 16px; border: 0; border-radius: 0; background: none; cursor: pointer; }   /* one short row per edit: scene, then the change */
+#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 6px 0 12px; border: 1px solid var(--color-border-subtle); border-radius: 8px; background: var(--color-background-surface); cursor: pointer; }   /* each edit in its own short box: scene, then the change */   /* one short row per edit: scene, then the change */
 #pPending .pe-th { flex: none; align-self: stretch; width: 80px; min-height: 48px; position: relative; background: var(--color-background-surface-subtle); }
 #pPending .pe-th .pe-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
 #pPending .pe-th .pe-no { display: none; }
 #pPending .pe-n { flex: none; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
-#pPending .pe-acts { opacity: 0; transition: opacity .15s; }
+#pPending .pe-acts { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding-left: 16px; background: linear-gradient(to right, transparent, var(--color-background-surface-hover) 16px); opacity: 0; transition: opacity .15s; }   /* over the text on hover, so the text uses the full width */
 #pPending .pe-item:hover .pe-acts, #pPending .pe-item:focus-within .pe-acts { opacity: 1; }
 @media (hover: none) { #pPending .pe-acts { opacity: 1; } }
 #pPending .pe-item:hover { background: var(--color-background-surface-hover); }
