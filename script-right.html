@@ -5414,11 +5414,11 @@ ${known || '(nothing yet)'}`;
       const off = (why) => why ? `aria-disabled="true" title="${why}"` : '';
       const noVid = hasVideo ? '' : st.k === 'busy' ? 'The video is still generating' : 'Generate the video first';
       const noExp = noVid || (v.exporting ? 'Currently exporting video, try again later' : '');
-      return `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Download" data-tip="Download">${VV_DL}</button>`
-        + `<div class="vv-dlmenu" role="menu" aria-label="Download" ${v.vvDlOpen ? '' : 'hidden'}>`
-        + `<button type="button" role="menuitem" data-vvdlnow ${off(noVid)}>${VV_DL}<span>Download video</span></button>`
-        + `<button type="button" role="menuitem" data-vvscript>${VV_DL}<span>Download script</span></button></div></div>`
-        + `<button type="button" class="vv-act" data-vvexpnow ${noExp ? 'aria-disabled="true"' : ''} aria-label="Export to Vyond Studio${noExp ? `. ${noExp}` : ''}" data-tip="${noExp ? `Export to Vyond Studio · ${noExp}` : 'Export to Vyond Studio (Beta)'}">${VV_EXP}</button>`;
+      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="Download video${noVid ? `. ${noVid}` : ''}" data-tip="${noVid ? `Download video · ${noVid}` : 'Download video'}">${VV_DL}</button>`
+        + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
+        + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
+        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;
     };
     let main;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
@@ -5638,14 +5638,14 @@ ${known || '(nothing yet)'}`;
     const t = e.target;
     if (t.closest('[data-vvdlbtn]')) { v.vvDlOpen = !v.vvDlOpen; v.vvOpen = false; renderThumbs(); if (v.vvDlOpen) document.querySelector('.vv-dlmenu [role="menuitem"]')?.focus(); return; }
     const offItem = t.closest('.vv-dlmenu [aria-disabled="true"]'); if (offItem) { toast(offItem.title); return; }
-    const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ')[1] || 'Not available'); return; }
+    const offExp = t.closest('[data-vvdlnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ')[1] || 'Not available'); return; }
     if (t.closest('[data-vvscript]')) {   // plain-text script of the storyboard on screen (stand-in for the real export)
       v.vvDlOpen = false; renderThumbs();
       const txt = v.scenes.map((sc, i) => { const r = sc.versions[sc.cur]; return `Scene ${i + 1} — ${sc.title} (${sc.dur}s)\nScript: ${r.script}\nOn-screen: ${r.onscreen}`; }).join('\n\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'script.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'storyboard.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
     }
     if (t.closest('[data-vvdlnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvDownload(v, x); else { v.vvDlOpen = false; renderThumbs(); downloadVideo(); } return; }
-    if (t.closest('[data-vvexpnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
+    if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
     if (t.closest('[data-vvback]')) { vvBack(v); vvFade(paneVideo); return; }
     if (t.closest('[data-vvrestore]')) { vvRestore(v); vvFade(paneVideo); return; }
     const btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');   // the pencil sits inside the name: rename, don't pick

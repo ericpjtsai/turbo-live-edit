@@ -1461,6 +1461,18 @@ rep('</style></head>', """
 @media (prefers-reduced-motion: reduce) { #vp .vt-load::before, #vp .vt-load::after { animation: none; } }
 </style></head>""")
 
+# Download is one icon button (the video); Export is a menu: Export to Vyond Studio, Export storyboard
+a = s[s.index("      return `<div class=\"vv-dl\"><button type=\"button\" class=\"vv-act\" data-vvdlbtn"):]
+a = a[:a.index("${VV_EXP}</button>`;")+len("${VV_EXP}</button>`;")]
+s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="Download video${noVid ? `. ${noVid}` : ''}" data-tip="${noVid ? `Download video · ${noVid}` : 'Download video'}">${VV_DL}</button>`
+        + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
+        + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
+        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;""", 1)
+rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "const offExp = t.closest('[data-vvdlnow][aria-disabled=\"true\"]');")
+rep("a.download = 'script.txt';", "a.download = 'storyboard.txt';")
+rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
