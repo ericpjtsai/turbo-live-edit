@@ -450,6 +450,8 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (v.vvView) { const x = vids.find(y => y.n === v.vvView); return say(`<p>You’re viewing ${esc(vvName(x))}. Restore it to make changes, or go back to the current storyboard.</p>`); }
     return false;
   };
+  // A short fade and lift as new content comes in: switching versions, or between video and storyboard view
+  const vvFade = (el) => { if (!el || el.hidden) return; el.classList.remove('vv-fade'); void el.offsetWidth; el.classList.add('vv-fade'); };
   const vvDocClick = (e) => {
     const v = V(); if (!v) return;
     const t = e.target;
@@ -463,11 +465,11 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     }
     if (t.closest('[data-vvdlnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvDownload(v, x); else { v.vvDlOpen = false; renderThumbs(); downloadVideo(); } return; }
     if (t.closest('[data-vvexpnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
-    if (t.closest('[data-vvback]')) { vvBack(v); return; }
-    if (t.closest('[data-vvrestore]')) { vvRestore(v); return; }
+    if (t.closest('[data-vvback]')) { vvBack(v); vvFade(paneVideo); return; }
+    if (t.closest('[data-vvrestore]')) { vvRestore(v); vvFade(paneVideo); return; }
     const btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');   // the pencil sits inside the name: rename, don't pick
     if (btn) { v.vvOpen = !v.vvOpen; v.vvDlOpen = false; v.vvRenaming = null; renderThumbs(); if (v.vvOpen) { vvPosMenu(); document.querySelector('.vv-menu .vv-item')?.focus(); } return; }
-    if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); return; }
+    if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); vvFade(paneVideo); return; }
     const rn = t.closest('[data-vvrename]'); if (rn) { v.vvRenaming = +rn.dataset.vvrename; renderThumbs(); const inp = document.querySelector('.vv-ren'); inp?.focus(); inp?.select(); return; }
     let shut = false;
     if (v.vvOpen && !t.closest('.vv-menu')) { const ren = document.querySelector('.vv-ren'); if (ren) vvRenameSave(v, +ren.dataset.vvren, ren.value); v.vvOpen = false; shut = true; }
@@ -558,6 +560,9 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}
 .p-tabact .vv-dl{flex:none!important;}
+@keyframes vvFadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.vv-fade{animation:vvFadeIn .24s ease-out;}
+@media (prefers-reduced-motion:reduce){.vv-fade{animation:none;}}
 .p-tabact .vv-gen{order:-1;margin-right:auto;}   /* Generate video on the left, Download and Export on the right */
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
@@ -568,11 +573,11 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 .vv-dlbtn svg{width:14px;height:14px;transition:transform .15s;}
 .vv-dlbtn[aria-expanded="true"] svg{transform:rotate(180deg);}
 .vv-dlbtn:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-.vv-dlmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;min-width:248px;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);box-sizing:border-box;}
+.vv-dlmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;width:max-content;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);box-sizing:border-box;}
 .vv-dlmenu[hidden]{display:none;}
-.vv-dlmenu [role="menuitem"]{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);text-align:left;white-space:nowrap;cursor:pointer;}
+.vv-dlmenu [role="menuitem"]{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 8px;white-space:nowrap;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);text-align:left;white-space:nowrap;cursor:pointer;}
 .vv-dlmenu [role="menuitem"]:hover,.vv-dlmenu [role="menuitem"]:focus-visible{background:var(--color-background-surface-hover);outline:none;}
-.vv-dlmenu [role="menuitem"] svg{flex:none;width:20px;height:20px;color:var(--color-icon-default);}
+.vv-dlmenu [role="menuitem"] svg{flex:none;width:16px;height:16px;color:var(--color-icon-default);}
 .vv-dlmenu [aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 .vv-beta{margin-left:auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;}
 /* Version history menu, under the clock */
@@ -679,7 +684,7 @@ rep("  const showTab = (name) => {\n",
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
-    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video; v.view = v.view === 'board' ? null : 'board'; showTab('video'); renderThumbs(); document.querySelector('[data-sbtoggle]')?.focus(); return; }
+    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video; v.view = v.view === 'board' ? null : 'board'; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('[data-sbtoggle]')?.focus(); return; }
     const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
     const v = S?.video; if (!v) return;
     if (el.matches('[data-sbfold]')) { v.sbFold = !v.sbFold; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
