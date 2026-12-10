@@ -1366,6 +1366,8 @@ rep('</style></head>', """/* one scene number badge everywhere: 4px around the d
 .sb-meta:has(> .sb-no){align-items:baseline;}
 .sb-meta .sb-sep{display:none;}
 </style></head>""")
+rep('</style></head>', """#paneVideo #vCard .v10-meta{margin-bottom:8px;}   /* space between the scene number and the script */
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
