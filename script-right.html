@@ -2245,6 +2245,10 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-dis
 .sb-meta:has(> .sb-no){align-items:baseline;}
 .sb-meta .sb-sep{display:none;}
 #paneVideo #vCard .v10-meta{margin-bottom:8px;}   /* space between the scene number and the script */
+#paneVideo .vv-prev-only .vv-prev-b{cursor:default;}
+#paneVideo .vv-prev-only .vv-prev-b:hover{background:var(--color-background-surface);}
+#paneVideo .vv-prev:has(.vv-prev-b:hover) .vv-prev-tip{opacity:1;}   /* the Preview tag (no menu): hovering it shows what the final video adds */
+@media (min-width:641px){ .p-composer-wrap .p-disc { font-size: 10px; line-height: var(--line-height-caption); white-space: nowrap; padding-right: 0; } }   /* smaller than the type scale on purpose, so the note fits on one line beside the chat box */
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5148,12 +5152,12 @@ ${known || '(nothing yet)'}`;
       const kind=sc.kind||'clip';
       const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene">${sc.state==='layout'?rawHTML(sc,kind):''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
-      const notice = '';   // no Preview / version tag on the player (that design is kept on the branch eric/v4-versioning-draft-design)
+      const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();   // only "Preview" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)
       const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load soft" style="animation-delay:-${rv.age}ms` : rv && rv.from === 'lay' ? `vp-media vt-reveal lay" style="animation-delay:-${rv.age}ms` : '';
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="${notice.word ? notice.word + ', ' : ''}${esc(notice.name)}. Version history" aria-describedby="vvpt${i}">${notice.word ? `<span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span><span class="vv-prev-sep" aria-hidden="true"></span>` : ''}<span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
@@ -5423,6 +5427,7 @@ ${known || '(nothing yet)'}`;
     let m = vp.querySelector(':scope > .vv-prev');
     if (!src) { m?.remove(); return; }
     if (!m) { m = document.createElement('span'); m.className = 'vv-prev'; vp.appendChild(m); }
+    if (m.className !== src.className) m.className = src.className;
     const h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm'); if (m._h !== h) { m.innerHTML = h; m._h = h; }
   };
   new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
@@ -6078,7 +6083,7 @@ ${known || '(nothing yet)'}`;
     const h1 = pEditBox.offsetHeight;
     if (h0 && h1 && Math.abs(h1 - h0) > 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       pEditBox._an?.cancel(); pEditBox.classList.add('is-resizing');
-      const an = pEditBox.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });
+      const an = pEditBox.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 180, easing: 'cubic-bezier(.2,0,0,1)' });
       pEditBox._an = an; an.onfinish = an.oncancel = () => { if (pEditBox._an === an) pEditBox.classList.remove('is-resizing'); };
     }
     if (!hadDraft && !pDraft.hidden) pDraft.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.65,0,.35,1)' });

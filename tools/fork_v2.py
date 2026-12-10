@@ -140,9 +140,9 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
     "    const act = vvActEl(); if (!act.isConnected) pTabs.appendChild(act);")
 # The player says Preview until the video is generated; its tooltip holds what used to be the "… not generated" notice
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
-    "const notice = '';   // no Preview / version tag on the player (that design is kept on the branch eric/v4-versioning-draft-design)")
+    "const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();   // only \"Preview\" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
-    '''${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="${notice.word ? notice.word + ', ' : ''}${esc(notice.name)}. Version history" aria-describedby="vvpt${i}">${notice.word ? `<span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span><span class="vv-prev-sep" aria-hidden="true"></span>` : ''}<span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
+    '''${notice?`<span class="vv-prev vv-prev-only"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -331,6 +331,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     let m = vp.querySelector(':scope > .vv-prev');
     if (!src) { m?.remove(); return; }
     if (!m) { m = document.createElement('span'); m.className = 'vv-prev'; vp.appendChild(m); }
+    if (m.className !== src.className) m.className = src.className;
     const h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm'); if (m._h !== h) { m.innerHTML = h; m._h = h; }
   };
   new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
@@ -1367,6 +1368,14 @@ rep('</style></head>', """/* one scene number badge everywhere: 4px around the d
 .sb-meta .sb-sep{display:none;}
 </style></head>""")
 rep('</style></head>', """#paneVideo #vCard .v10-meta{margin-bottom:8px;}   /* space between the scene number and the script */
+</style></head>""")
+rep('</style></head>', """#paneVideo .vv-prev-only .vv-prev-b{cursor:default;}
+#paneVideo .vv-prev-only .vv-prev-b:hover{background:var(--color-background-surface);}
+#paneVideo .vv-prev:has(.vv-prev-b:hover) .vv-prev-tip{opacity:1;}   /* the Preview tag (no menu): hovering it shows what the final video adds */
+</style></head>""")
+# The chat box follows its new height quickly: short, and fast at the start
+rep("{ height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });", "{ height: h1 + 'px' }], { duration: 180, easing: 'cubic-bezier(.2,0,0,1)' });")
+rep('</style></head>', """@media (min-width:641px){ .p-composer-wrap .p-disc { font-size: 10px; line-height: var(--line-height-caption); white-space: nowrap; padding-right: 0; } }   /* smaller than the type scale on purpose, so the note fits on one line beside the chat box */
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
