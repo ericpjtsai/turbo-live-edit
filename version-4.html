@@ -1773,6 +1773,7 @@
 .p-tabact .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 .p-card > .p-tabs{z-index:10;}   /* above the strip: the menus stay on top */
 #paneVideo #vCard [data-boardexport]{display:none!important;}   /* Download script lives in Export */
+.vv-dlsep{height:1px;margin:4px 0;background:var(--color-border-subtle);}
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
 .vv-dl2 .vv-dlbtn{background:var(--color-background-surface);color:var(--color-text-heading);border:1px solid var(--color-border-subtle);}
@@ -1850,7 +1851,7 @@
 .sb-cast .sb-k{width:140px;}
 .sb-k{flex:none;width:80px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
 .sb-cast .sb-k{color:var(--color-text-body);}
-.sb-v{flex:1;min-width:0;margin:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);}
+.sb-v{flex:1;min-width:0;margin:0;font-size:var(--font-size-para);line-height:var(--line-height-para);color:var(--color-text-heading);}
 .sb-v b{font-weight:700;}
 .sb-chars{display:flex;flex-wrap:wrap;gap:8px;}
 #paneBoard .cm-card{width:260px;max-width:100%;box-sizing:border-box;}
@@ -4925,8 +4926,9 @@ ${known || '(nothing yet)'}`;
       return `<div class="vv-dl${sec ? ' vv-dl2' : ''}"><button type="button" class="btn-sm vv-dlbtn" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}">Export${VV_CHEV}</button>`
         + `<div class="vv-dlmenu" role="menu" aria-label="Export options" ${v.vvDlOpen ? '' : 'hidden'}>`
         + `<button type="button" role="menuitem" data-vvdlnow ${off(noVid)}>${VV_DL}<span>Download video</span></button>`
-        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio</span><span class="vv-beta">Beta</span></button>`
-        + `<button type="button" role="menuitem" data-vvscript>${VV_DL}<span>Download script</span></button></div></div>`;
+        + `<button type="button" role="menuitem" data-vvscript>${VV_DL}<span>Download script</span></button>`
+        + `<div class="vv-dlsep" role="separator"></div>`   // downloads above, export below
+        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio</span><span class="vv-beta">Beta</span></button></div></div>`;
     };
     let main;
     const gen = (label = 'Generate video') => { const wait = count !== v.scenes.length; return `<button type="button" class="btn-sm" data-genvideo ${wait ? `disabled title="${count} of ${v.scenes.length} scenes ready"` : 'title="Adds animation, video footage and lip-sync"'}>${label}</button>`; };
