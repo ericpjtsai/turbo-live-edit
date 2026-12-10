@@ -300,13 +300,12 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     const act = vvActNode; if (!act || !act._vvH || !S?.video || S.demoBrief) return;
     const vc = document.getElementById('vCard');
     const inPanel = vc && !document.querySelector('.v3-bar') && !paneVideo.hidden && matchMedia('(min-width:901px)').matches;
-    // narrow video area: the script sits below the video, the buttons go on the player (top right), and a handle between them sets the split
+    // narrow video area: the script sits below the video, and a handle between them sets the split
     const stacked = inPanel && (document.getElementById('pScroll')?.clientWidth || 9999) <= 960, vpEl = document.getElementById('vp');
     let sp = paneVideo.querySelector(':scope > .vv-split');
     if (stacked && vpEl) { if (!sp) { sp = document.createElement('div'); sp.className = 'vv-split'; sp.tabIndex = 0; sp.setAttribute('role', 'separator'); sp.setAttribute('aria-orientation', 'horizontal'); sp.setAttribute('aria-label', 'Resize video and script'); sp.title = 'Drag to resize'; sp.innerHTML = '<span class="vv-grip" aria-hidden="true"></span>'; } if (sp.nextElementSibling !== vc) vc.before(sp); }
     else if (sp) sp.remove();
-    if (stacked && vpEl) { if (act.parentNode !== vpEl) vpEl.appendChild(act); }
-    else if (inPanel) { if (vc.firstElementChild !== act) vc.prepend(act); }
+    if (inPanel) { if (vc.firstElementChild !== act) vc.prepend(act); }
     else if (act.parentNode !== pTabs) pTabs.appendChild(act);
   };
   const vvCardObs = new MutationObserver(vvPlaceActs);
@@ -1318,24 +1317,20 @@ rep('</style></head>', """
 @media (min-width:901px){ @container (max-width:960px){
   #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);row-gap:0;}
   /* the player's height is set by the handle below the thumbnails (--vv-ph); by default it leaves room for the script */
-  #paneVideo .v7-sticky .vp{width:max(427px, min(100%, calc(var(--vv-ph, calc(100dvh - 400px)) * 16 / 9)));}
+  #paneVideo .v7-sticky .vp{width:max(427px, min(100%, calc(var(--vv-ph, 240px) * 16 / 9)));}
   #paneVideo .v7-scenes{width:100%;}   /* the thumbnails use the full width, edge to edge */
   #paneVideo > .vv-split{grid-column:1;grid-row:3;}
-  #paneVideo #vCard{grid-column:1;grid-row:4;margin-top:0;min-height:120px;display:flex;flex-direction:column;}
-  #paneVideo #vCard > .v10-script-head{padding:0 0 8px;}
-  /* Generate, Download and Export sit on the player, top right; the version tag and Edit move to the top left */
-  #vp > .p-tabact{position:absolute;top:12px;right:12px;z-index:9;display:flex;align-items:center;gap:8px;width:auto;margin:0;padding:0;border:0;background:none;}
-  #vp > .p-tabact .vv-gen{order:0;margin:0;height:32px;}
-  #vp > .p-tabact .vv-gen[data-tip]::after{left:auto;right:0;}
-  #vp > .p-tabact .vv-act{width:32px;height:32px;border-radius:8px;background:var(--color-background-surface);}
-  #vp > .p-tabact .vv-act:hover{background:var(--color-background-surface-hover);}
-  #vp > .p-tabact .vv-sep{display:none;}
-  #vp:has(> .p-tabact) > .vv-prev{right:auto;left:12px;}
-  #vp:has(> .p-tabact) .vp-editbtn{right:auto!important;left:12px;}
+  #paneVideo #vCard{grid-column:1;grid-row:4;margin-top:0;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;}
+  /* the Script tabs and the Generate / Download / Export buttons share one line, so the script gets the room */
+  #paneVideo #vCard > .v10-script-head{grid-column:1;grid-row:1;padding:0;}
+  #paneVideo #vCard > .p-tabact{grid-column:2;grid-row:1;width:auto;margin:0;padding:0;border:0;}
+  #paneVideo #vCard > .p-tabact .vv-gen{order:0;margin-right:8px;}
+  #paneVideo #vCard > .v10-script-list{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
+  #paneVideo #vCard > .v10-music{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
 } }
 .vv-split{display:none;}
 @media (min-width:901px){ @container (max-width:960px){
-  #paneVideo > .vv-split{display:flex;align-items:center;justify-content:center;height:20px;margin:4px 0;position:relative;cursor:row-resize;touch-action:none;outline:none;}
+  #paneVideo > .vv-split{display:flex;align-items:center;justify-content:center;height:20px;margin:12px 0 16px;position:relative;cursor:row-resize;touch-action:none;outline:none;}
   #paneVideo > .vv-split::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--color-border-subtle);}
   #paneVideo > .vv-split .vv-grip{position:relative;width:40px;height:6px;border-radius:9999px;background:var(--color-border-default);box-shadow:0 0 0 4px var(--color-background-surface);transition:background .15s,width .15s;}
   #paneVideo > .vv-split:hover .vv-grip,#paneVideo > .vv-split.on .vv-grip{background:var(--color-icon-default);width:56px;}
