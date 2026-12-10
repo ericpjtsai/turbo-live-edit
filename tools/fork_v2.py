@@ -1071,6 +1071,31 @@ html[data-input="kb"] #pEditBox.drafting .p-composer:focus-within { border-color
 .p-disc { text-align: left; padding: 0 4px; }
 </style></head>""")
 
+# Primary follows the next step: one orange button at a time. Add to edits is always Secondary; Submit N edits is the
+# Primary while edits are queued (Generate video steps back and waits for them); otherwise Generate video is the Primary.
+rep("  const renderPending0 = () => {\n",
+    "  const renderPending0 = () => {\n"
+    "    { const v0 = V(), queued = !!v0?.pending?.length, drafting = v0?.pendDraft != null || v0?.pendEdit != null;\n"
+    "      document.body.classList.toggle('edits-queued', queued); document.body.classList.toggle('edit-drafting', drafting);\n"
+    "      document.querySelectorAll('.vv-gen[data-genvideo]').forEach(b => { if (queued) { if (b.dataset.t0 == null) b.dataset.t0 = b.title; b.title = 'Submit your edits first, so they are in the video'; } else if (b.dataset.t0 != null) { b.title = b.dataset.t0; delete b.dataset.t0; } }); }\n")
+rep("  const generateVideo = async () => {\n",
+    "  const generateVideo = async () => {\n"
+    "    if (V()?.pending?.length) { toast('Submit your edits first, so they are in the video'); return; }   // queued edits would be left out\n")
+rep('</style></head>', """
+/* ── One Primary at a time ── */
+/* Add to edits only adds to the list, so it is always Secondary (outline) */
+#pEditBox.drafting .p-composer .p-submit { border: 1px solid var(--color-icon-default); background: var(--color-background-surface); color: var(--color-text-body); }
+#pEditBox.drafting .p-composer .p-submit:hover:not(:disabled) { background: var(--color-background-surface-subtle); }
+#pEditBox.drafting .p-composer .p-submit:disabled { border-color: var(--color-border-subtle); background: var(--color-background-surface); color: var(--color-text-disabled); }
+/* Submit N edits: Primary, its own width, on the right */
+.pe-cta { display: flex; justify-content: flex-end; }
+.pe-send { width: auto; padding: 0 16px; }
+/* While edits are queued or being written, Generate video steps back to Secondary; with queued edits it waits for them */
+body.edits-queued .p-tabact .vv-gen:not(:disabled), body.edit-drafting .p-tabact .vv-gen:not(:disabled) { border: 1px solid var(--color-icon-default); background: var(--color-background-surface); color: var(--color-text-body); }
+body.edits-queued .p-tabact .vv-gen:not(:disabled):hover, body.edit-drafting .p-tabact .vv-gen:not(:disabled):hover { background: var(--color-background-surface-subtle); }
+body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-disabled); border-color: var(--color-border-subtle); cursor: default; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
