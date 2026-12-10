@@ -142,7 +142,7 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
     "const notice = vvTag(v, early ? '' : pendingSceneLabel(v, sc));")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
-    '''${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Preview, ${esc(notice.name)}. Version history" aria-describedby="vvpt${i}"><span class="vv-prev-i">${INFO_IC}</span><span>Preview</span><span class="vv-prev-sep" aria-hidden="true"></span><span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
+    '''${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="${notice.word ? notice.word + ', ' : ''}${esc(notice.name)}. Version history" aria-describedby="vvpt${i}"><span class="vv-prev-i">${INFO_IC}</span>${notice.word ? `<span>${notice.word}</span><span class="vv-prev-sep" aria-hidden="true"></span>` : ''}<span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -278,11 +278,11 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     let main;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
     // generated yet) or an older version whose file is gone. On a generated video it's off.
-    const gen = (why) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `${count} of ${v.scenes.length} scenes ready` : '';
-      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled title="${why}"` : 'title="Adds animation, video footage and lip-sync"'}>Generate video</button>`; };
-    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is already generated') : dl(false) + gen();   // an older version has no file: generate it again to download it
+    const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `${count} of ${v.scenes.length} scenes ready` : '';
+      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled title="${why}"` : 'title="Adds animation, video footage and lip-sync"'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
+    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is already generated', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
     else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled title="Generating the final video">Generating…</button>';
-    else if (st.k === 'ready') main = dl(true) + gen('This video is already generated. Edit a scene to make a new version');
+    else if (st.k === 'ready') main = dl(true) + gen('This video is already generated. Edit a scene to make a new version', true);
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
@@ -355,12 +355,13 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   // It stays up while scenes load, without fading in, so it doesn't blink.
   const vvTag = (v, label) => {
     const st = vvState(v); if (!st) return null;
-    const x = st.x;
-    if (x?.file || (st.k === 'view' && x)) return { name: `V.${x.n} video`, tip: x.file ? 'The generated video for this version.' : 'Generate this version again to download or export it.' };
-    if (st.k === 'ready') return { name: 'Video', tip: 'The generated video.' };
-    if (x) return { name: `V.${x.n} video`, tip: vvPreviewTip(label) };
-    return { name: vvDraftName(v, true), tip: st.k === 'busy' ? 'Generating the final video.' : vvPreviewTip(label) };
-  };
+    const x = st.x, P = 'Preview', G = '';   // a generated video needs no word (the button says Generated); anything else is a Preview
+    if (x?.file) return { word: G, name: `V.${x.n} video`, tip: 'The generated video for this version.' };
+    if (st.k === 'view' && x) return { word: P, name: `V.${x.n} video`, tip: 'Generate this version again to download or export it.' };
+    if (st.k === 'ready') return { word: G, name: 'Video', tip: 'The generated video.' };
+    if (x) return { word: P, name: `V.${x.n} video`, tip: vvPreviewTip(label) };
+    return { word: P, name: vvDraftName(v, true), tip: st.k === 'busy' ? 'Generating the final video.' : vvPreviewTip(label) };
+  };;
   // ── Strip under the tabs while an older version is on screen (read-only): Back to current, or Restore it
   function vvBanner(v) {
     let el = document.querySelector('.vv-banner');
