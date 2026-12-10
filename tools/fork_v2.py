@@ -1319,7 +1319,7 @@ rep('</style></head>', """
   /* the player's height is set by the handle below the thumbnails (--vv-ph); by default it leaves room for the script */
   #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc(var(--vv-ph, 180px) * 16 / 9)));}
   #paneVideo .v7-scenes{width:100%;}   /* the thumbnails use the full width, edge to edge */
-  #paneVideo .vthumb{width:max(64px, calc(var(--vv-ph, 180px) * 16 / 9 * .18));}   /* same size against the video as in the wide view (136px beside a ~760px player) */
+  #paneVideo .vthumb{width:max(80px, calc(var(--vv-ph, 180px) * 16 / 9 * .18));}   /* same size against the video as in the wide view (136px beside a ~760px player) */
   #paneVideo > .vv-split{grid-column:1;grid-row:3;}
   #paneVideo #vCard{grid-column:1;grid-row:4;margin-top:0;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;}
   /* the Script tabs and the Generate / Download / Export buttons share one line, so the script gets the room */
