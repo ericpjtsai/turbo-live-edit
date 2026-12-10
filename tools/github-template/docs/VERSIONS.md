@@ -1,6 +1,6 @@
 # Video versions (Versions 2, 3 and 4)
 
-There is no Draft or "official" state to learn. The main button at the right end of the tab bar says where you are, the player says **Preview** until the video is generated, and every generated video is saved in the version history. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
+There is no Draft or "official" state to learn. The main button at the right end of the button row says where you are, the player says **Preview** until the video is generated, and every generated video is saved in the version history. Code: `tools/fork_v2.py`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
 
 ## Rules
 
@@ -16,8 +16,8 @@ There is no Draft or "official" state to learn. The main button at the right end
    - Download video and Export work only on a generated video that is on screen (otherwise greyed: "Generate the video first", or "The video is still generating"; Export is also off while another export runs). Download script always works; it replaces the download icon in the script panel.
    - Generated, and nothing changed since: Generate video is greyed out ("This video is already generated. Edit a scene to make a new version"), and Export's video items work.
    - Edit a scene after that, and Generate video works again: you're on the new version's preview. The latest video can still be downloaded or exported: open it from the version history, where Download and Export work. Once you generate the edits, its file is replaced.
-5. **The player's Preview tag.** Until the storyboard on screen is generated, a white **Preview** tag sits at the top left of the player. Its info icon's tooltip says what the final video adds to the scene on screen, for example "Animation and lip-sync will be added in the final video." It replaces the Draft label and the "Animation & lip-sync not generated" notice. Generated videos have no tag.
-6. **Version history** is the clock button left of the main button. It appears once there is a version.
+5. **The player's Preview tag.** Until the storyboard on screen is generated, a white **Preview** tag sits at the top right of the player, with Edit scene just to its left. Its info icon's tooltip says what the final video adds to the scene on screen, for example "Animation and lip-sync will be added in the final video." It replaces the Draft label and the "Animation & lip-sync not generated" notice. Generated videos have no tag.
+6. **Version history** is the clock button, with a thin line after it. It is there from the first storyboard: before any video it lists the current Preview ("Not generated yet").
    - Rows are newest first, with the time each was generated.
    - **Current** marks the storyboard you work on. When it has changes that were never generated, a **Preview** row ("Not generated yet") sits at the top.
    - A tick marks what's on screen.

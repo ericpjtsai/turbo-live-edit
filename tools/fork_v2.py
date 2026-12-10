@@ -258,7 +258,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)
   const vvActHTML = (v, count) => {
     const st = vvState(v); if (!st) return '';
-    const hist = (v.vids || []).length ? `<div class="vv"><button type="button" class="vv-act vv-hist" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Version history" data-tip="Version history">${VV_CLOCK}</button>${vvMenuHTML(v)}</div>` : '';
+    const hist = `<div class="vv"><button type="button" class="vv-act vv-hist" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Version history" data-tip="Version history">${VV_CLOCK}</button>${vvMenuHTML(v)}</div>`;   // shown from the first edit: the history starts with the current preview
     // Download (a menu: the video, the script) and Export to Vyond Studio are two icon buttons, always there.
     // The video and the export work only on a generated video that is on screen; the script always downloads.
     const dl = (hasVideo) => {
@@ -282,7 +282,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
-    return view + hist + (hist ? '<span class="vv-sep" aria-hidden="true"></span>' : '') + main;   // storyboard view on the far left, a line after the version history
+    return view + hist + '<span class="vv-sep" aria-hidden="true"></span>' + main;   // storyboard view on the far left, a line after the version history
   };
   // One element for the buttons, kept even when the script panel redraws around it
   let vvActNode = null;
@@ -459,11 +459,12 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 .p-tab .p-draft{display:none!important;}   /* the player's Preview tag says it */
 /* Player tag: Preview until the video is generated; the tooltip says what the final video adds */
 #paneVideo .v5-asset-notice{display:none;}
-#paneVideo .vv-prev{position:absolute;top:12px;left:12px;z-index:4;}
+#paneVideo .vv-prev{position:absolute;top:16px;right:12px;z-index:8;}
+#vp:has(.vv-prev) .vp-editbtn{right:96px;}   /* Edit scene sits left of the Preview tag */
 #paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border:0;border-radius:6px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;cursor:help;box-shadow:var(--shadow-4);}
 #paneVideo .vv-prev-b svg{width:14px;height:14px;color:var(--color-icon-default);}
 #paneVideo .vv-prev-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-#paneVideo .vv-prev-tip{position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
+#paneVideo .vv-prev-tip{position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
 #paneVideo .vv-prev:hover .vv-prev-tip,#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}
 /* Right end of the tab bar: version history (clock), then the main button */
 .p-tabact{display:flex;align-items:center;gap:8px;}
