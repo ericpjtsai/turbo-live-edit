@@ -10,12 +10,12 @@ There is no Draft or "official" state to learn. The main button at the right end
    - Generate on anything else makes the next number.
    - The same storyboard never gets two numbers, and every number is a different video.
 3. **Versions are kept forever.** They are never overwritten or deleted. Only the latest generated version keeps its file (`keepsOldFiles: false`): generating a new one removes the file of the one before.
-4. **Two buttons, always there on the Video tab:** white **Export ▾** and orange **Generate video**, at the right end of the tab bar, with the storyboard view and version history buttons. On Project brief they are hidden.
+4. **Buttons on the Video tab, always there:** storyboard view, version history, **Download** (icon, a menu: **Download video**, **Download script**), **Export to Vyond Studio** (icon, Beta) and orange **Generate video**. On Project brief they are hidden.
    - Draft (not generated yet): Generate video works. It's off until every scene is ready (its tooltip says "3 of 5 scenes ready").
    - Generating: it says **Generating…** (off). The player shows the progress.
-   - **Export ▾** menu: **Download video** and **Download script**, a thin line, then **Export to Vyond Studio** (Beta). The video items work only on a generated video that is on screen (otherwise greyed, "Generate the video first"; Export is also off while another export runs); Download script always works. Download script replaces the download icon in the script panel.
+   - Download video and Export work only on a generated video that is on screen (otherwise greyed: "Generate the video first", or "The video is still generating"; Export is also off while another export runs). Download script always works; it replaces the download icon in the script panel.
    - Generated, and nothing changed since: Generate video is greyed out ("This video is already generated. Edit a scene to make a new version"), and Export's video items work.
-   - Edit a scene after that, and Generate video works again: you're on the new version's preview. The latest video can still be downloaded or exported: open it from the version history, where it shows **Export ▾**. Once you generate the edits, its file is replaced.
+   - Edit a scene after that, and Generate video works again: you're on the new version's preview. The latest video can still be downloaded or exported: open it from the version history, where Download and Export work. Once you generate the edits, its file is replaced.
 5. **The player's Preview tag.** Until the storyboard on screen is generated, a white **Preview** tag sits at the top left of the player. Its info icon's tooltip says what the final video adds to the scene on screen, for example "Animation and lip-sync will be added in the final video." It replaces the Draft label and the "Animation & lip-sync not generated" notice. Generated videos have no tag.
 6. **Version history** is the clock button left of the main button. It appears once there is a version.
    - Rows are newest first, with the time each was generated.
@@ -23,7 +23,7 @@ There is no Draft or "official" state to learn. The main button at the right end
    - A tick marks what's on screen.
 7. **Viewing an older version is read-only.** Picking a row shows that version in the player and the script, with a strip under the tabs: "You're viewing Version 1. To make changes, restore it." with **Back to current** and **Restore**.
    - The edit buttons hide while you view. A press on one nudges the strip, and the chat answers that the version has to be restored first.
-   - The latest generated version shows **Export ▾**. An older one has no file, so the main button is **Generate video** and the strip says "To download it, generate it again. To make changes, restore it." Generate video restores it and renders it again under its own number; it then becomes the latest video.
+   - The latest generated version can be downloaded and exported. An older one has no file, so Download video and Export are greyed out and **Generate video** works and the strip says "To download it, generate it again. To make changes, restore it." Generate video restores it and renders it again under its own number; it then becomes the latest video.
    - **Restore** makes it the storyboard you work on (a toast says "Restored Version 1"). If the current storyboard had changes that were never generated, the strip says first that restoring replaces them.
    - **Back to current** returns to the storyboard you were working on, unchanged.
    - Edits are never thrown away. Restoring a version while you have edits that were never generated keeps them in the history as a **Draft** row ("Not generated · edited just now"). Picking a Draft makes it the storyboard you work on; whatever you were working on becomes a Draft in turn, if it matches no version.

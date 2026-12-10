@@ -119,7 +119,7 @@ s=s.replace("</style></head>", """/* Project brief: content takes 75% of the spa
 rep("v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);",
     "v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);")
 rep("pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, Generate video turns on again.</p>",
-    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Export button at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>")
+    "pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>")
 # The main button carries the state (Generate video → Generating… → Export), with version history beside it
 rep("${v.finalizing ? 'Generating…' : 'Generate video'}</button>`;",
     "${v.finalizing ? 'Generating…' : 'Generate video'}</button>`; vvActs(v, act, count); vvBanner(v);")
@@ -256,27 +256,27 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const vvActHTML = (v, count) => {
     const st = vvState(v); if (!st) return '';
     const hist = (v.vids || []).length ? `<div class="vv"><button type="button" class="vv-act vv-hist" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="Version history" data-tip="Version history">${VV_CLOCK}</button>${vvMenuHTML(v)}</div>` : '';
-    // Export is always there. Its video items work only on a generated video that is on screen; the script always downloads.
-    const dl = (hasVideo, sec) => {
+    // Download (a menu: the video, the script) and Export to Vyond Studio are two icon buttons, always there.
+    // The video and the export work only on a generated video that is on screen; the script always downloads.
+    const dl = (hasVideo) => {
       const off = (why) => why ? `aria-disabled="true" title="${why}"` : '';
       const noVid = hasVideo ? '' : st.k === 'busy' ? 'The video is still generating' : 'Generate the video first';
       const noExp = noVid || (v.exporting ? 'Currently exporting video, try again later' : '');
-      return `<div class="vv-dl${sec ? ' vv-dl2' : ''}"><button type="button" class="btn-sm vv-dlbtn" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}">Export${VV_CHEV}</button>`
-        + `<div class="vv-dlmenu" role="menu" aria-label="Export options" ${v.vvDlOpen ? '' : 'hidden'}>`
+      return `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Download" data-tip="Download">${VV_DL}</button>`
+        + `<div class="vv-dlmenu" role="menu" aria-label="Download" ${v.vvDlOpen ? '' : 'hidden'}>`
         + `<button type="button" role="menuitem" data-vvdlnow ${off(noVid)}>${VV_DL}<span>Download video</span></button>`
-        + `<button type="button" role="menuitem" data-vvscript>${VV_DL}<span>Download script</span></button>`
-        + `<div class="vv-dlsep" role="separator"></div>`   // downloads above, export below
-        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio</span><span class="vv-beta">Beta</span></button></div></div>`;
+        + `<button type="button" role="menuitem" data-vvscript>${VV_DL}<span>Download script</span></button></div></div>`
+        + `<button type="button" class="vv-act" data-vvexpnow ${noExp ? 'aria-disabled="true"' : ''} aria-label="Export to Vyond Studio${noExp ? `. ${noExp}` : ''}" data-tip="${noExp ? `Export to Vyond Studio · ${noExp}` : 'Export to Vyond Studio (Beta)'}">${VV_EXP}</button>`;
     };
     let main;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
     // generated yet) or an older version whose file is gone. On a generated video it's off.
     const gen = (why) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `${count} of ${v.scenes.length} scenes ready` : '';
       return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled title="${why}"` : 'title="Adds animation, video footage and lip-sync"'}>Generate video</button>`; };
-    if (st.k === 'view') main = st.x?.file ? dl(true, true) + gen('This version is already generated') : dl(false, true) + gen();   // an older version has no file: generate it again to download it
-    else if (st.k === 'busy') main = dl(false, true) + '<button type="button" class="btn-sm vv-gen" disabled title="Generating the final video">Generating…</button>';
-    else if (st.k === 'ready') main = dl(true, true) + gen('This video is already generated. Edit a scene to make a new version');
-    else main = dl(false, true) + gen();   // a draft: the latest video is exported from the version history
+    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is already generated') : dl(false) + gen();   // an older version has no file: generate it again to download it
+    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled title="Generating the final video">Generating…</button>';
+    else if (st.k === 'ready') main = dl(true) + gen('This video is already generated. Edit a scene to make a new version');
+    else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
     return view + hist + main;
@@ -390,6 +390,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     const t = e.target;
     if (t.closest('[data-vvdlbtn]')) { v.vvDlOpen = !v.vvDlOpen; v.vvOpen = false; renderThumbs(); if (v.vvDlOpen) document.querySelector('.vv-dlmenu [role="menuitem"]')?.focus(); return; }
     const offItem = t.closest('.vv-dlmenu [aria-disabled="true"]'); if (offItem) { toast(offItem.title); return; }
+    const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ')[1] || 'Not available'); return; }
     if (t.closest('[data-vvscript]')) {   // plain-text script of the storyboard on screen (stand-in for the real export)
       v.vvDlOpen = false; renderThumbs();
       const txt = v.scenes.map((sc, i) => { const r = sc.versions[sc.cur]; return `Scene ${i + 1} — ${sc.title} (${sc.dur}s)\nScript: ${r.script}\nOn-screen: ${r.onscreen}`; }).join('\n\n');
@@ -462,6 +463,10 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo #vCard [data-boardexport]{display:none!important;}   /* Download script lives in Export */
 .vv-dlsep{height:1px;margin:4px 0;background:var(--color-border-subtle);}
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
+/* Download and Export: two icon buttons */
+.p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
+.p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}
+.p-tabact .vv-dl{flex:none!important;}
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
 .vv-dl2 .vv-dlbtn{background:var(--color-background-surface);color:var(--color-text-heading);border:1px solid var(--color-border-subtle);}
@@ -513,6 +518,9 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 @media (max-width:640px){.vv-banner{flex-wrap:wrap;row-gap:4px;padding:8px 8px 8px 16px;}.vv-banner .vv-bt{flex:1 1 220px;}.vv-bbtns{margin-left:auto;}
   /* phones: the buttons get their own full-width row above the tabs, as in the original layout */
   .p-tabs:has(> .p-tabact){flex-wrap:wrap;row-gap:12px;}
+  .p-tabs > .p-tabact{gap:4px;}
+  .p-tabs > .p-tabact .vv-act{width:36px!important;}
+  .p-tabs > .p-tabact .vv-gen{min-width:0;padding:0 8px;overflow:hidden;text-overflow:ellipsis;}
   .p-tabs > .p-tabact{order:-1;flex-basis:100%;margin:0;align-self:stretch;}
   .p-tabs > .p-tabact > .btn-sm,.p-tabs > .p-tabact > .vv-dl{flex:1;}
   .p-tabs > .p-tabact .btn-sm{width:100%;height:40px;}
