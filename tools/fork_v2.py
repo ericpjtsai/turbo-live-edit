@@ -140,9 +140,9 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
     "    const act = vvActEl(); if (!act.isConnected) pTabs.appendChild(act);")
 # The player says Preview until the video is generated; its tooltip holds what used to be the "… not generated" notice
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
-    "const notice = vvTag(v, early ? '' : pendingSceneLabel(v, sc));")
+    "const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();   // only \"Preview\" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
-    '''${notice?`<span class="vv-prev"><button type="button" class="vv-prev-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="${notice.word ? notice.word + ', ' : ''}${esc(notice.name)}. Version history" aria-describedby="vvpt${i}">${notice.word ? `<span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span><span class="vv-prev-sep" aria-hidden="true"></span>` : ''}<span class="vv-prev-v">${esc(notice.name)}</span>${VV_CARET}</button><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
+    '''${notice?`<span class="vv-prev vv-prev-only"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -219,6 +219,8 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const VV_CARET = '<svg class="vv-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   const VV_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 12a8.25 8.25 0 1 0 2.42-5.83"/><path d="M3.75 3.75v3.6h3.6"/><path d="M12 7.5V12l3 2"/></svg>';   // version history
   const VV_RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  const VV_GRID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.75 15C12.75 13.7574 13.7574 12.75 15 12.75H20.25C21.4926 12.75 22.5 13.7574 22.5 15V20.25C22.5 21.4926 21.4926 22.5 20.25 22.5H15C13.7574 22.5 12.75 21.4926 12.75 20.25V15ZM15 14.25C14.5858 14.25 14.25 14.5858 14.25 15V20.25C14.25 20.6642 14.5858 21 15 21H20.25C20.6642 21 21 20.6642 21 20.25V15C21 14.5858 20.6642 14.25 20.25 14.25H15Z"/><path fill-rule="evenodd" d="M1.5 3.75C1.5 2.50736 2.50736 1.5 3.75 1.5H9C10.2426 1.5 11.25 2.50736 11.25 3.75V9C11.25 10.2426 10.2426 11.25 9 11.25H3.75C2.50736 11.25 1.5 10.2426 1.5 9V3.75ZM3.75 3C3.33579 3 3 3.33579 3 3.75V9C3 9.41421 3.33579 9.75 3.75 9.75H9C9.41421 9.75 9.75 9.41421 9.75 9V3.75C9.75 3.33579 9.41421 3 9 3H3.75Z"/><path fill-rule="evenodd" d="M1.5 15C1.5 13.7574 2.50736 12.75 3.75 12.75H9C10.2426 12.75 11.25 13.7574 11.25 15V20.25C11.25 21.4926 10.2426 22.5 9 22.5H3.75C2.50736 22.5 1.5 21.4926 1.5 20.25V15ZM3.75 14.25C3.33579 14.25 3 14.5858 3 15V20.25C3 20.6642 3.33579 21 3.75 21H9C9.41421 21 9.75 20.6642 9.75 20.25V15C9.75 14.5858 9.41421 14.25 9 14.25H3.75Z"/><path fill-rule="evenodd" d="M12.75 3.75C12.75 2.50736 13.7574 1.5 15 1.5H20.25C21.4926 1.5 22.5 2.50736 22.5 3.75V9C22.5 10.2426 21.4926 11.25 20.25 11.25H15C13.7574 11.25 12.75 10.2426 12.75 9V3.75ZM15 3C14.5858 3 14.25 3.33579 14.25 3.75V9C14.25 9.41421 14.5858 9.75 15 9.75H20.25C20.6642 9.75 21 9.41421 21 9V3.75C21 3.33579 20.6642 3 20.25 3H15Z"/></svg>';
+  const VV_PLAYSQ = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.5 3.75C1.5 2.50736 2.50736 1.5 3.75 1.5H20.25C21.4926 1.5 22.5 2.50736 22.5 3.75V20.25C22.5 21.4926 21.4926 22.5 20.25 22.5H3.75C2.50736 22.5 1.5 21.4926 1.5 20.25V3.75ZM3.75 3C3.33579 3 3 3.33579 3 3.75V20.25C3 20.6642 3.33579 21 3.75 21H20.25C20.6642 21 21 20.6642 21 20.25V3.75C21 3.33579 20.6642 3 20.25 3H3.75ZM9.12377 7.85128C9.35507 7.7171 9.64031 7.71623 9.87243 7.84898L15.8724 11.2803C16.104 11.4128 16.2478 11.6582 16.2501 11.925C16.2523 12.1918 16.1128 12.4396 15.8835 12.576L9.88349 16.1446C9.6517 16.2825 9.36374 16.2853 9.12932 16.152C8.89489 16.0186 8.7501 15.7697 8.7501 15.5V8.50003C8.7501 8.23263 8.89247 7.98545 9.12377 7.85128ZM10.2501 9.79294V14.1813L14.0116 11.9441L10.2501 9.79294Z"/></svg>';
   const VV_BOARD = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 2.75C2.75736 2.75 1.75 3.75736 1.75 5V19C1.75 20.2426 2.75736 21.25 4 21.25H20C21.2426 21.25 22.25 20.2426 22.25 19V5C22.25 3.75736 21.2426 2.75 20 2.75H4ZM6.5 4.25H4C3.58579 4.25 3.25 4.58579 3.25 5V7.53125H6.5V4.25ZM3.25 9.03125V13.9062H6.5V9.03125H3.25ZM3.25 15.4062V19C3.25 19.4142 3.58579 19.75 4 19.75H6.5V15.4062H3.25ZM8 19.75H20C20.4142 19.75 20.75 19.4142 20.75 19V15.4062H8V19.75ZM20.75 13.9062V9.03125H8V13.9062H20.75ZM20.75 7.53125V5C20.75 4.58579 20.4142 4.25 20 4.25H8V7.53125H20.75Z"/></svg>';   // storyboard view
   const VV_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   // The storyboard you work on. While an older version is on screen (read-only), it waits in v.vvCur.
@@ -278,14 +280,16 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     let main;
     // Both buttons are always there. Generate video works only when there is something to generate: a draft (edits not
     // generated yet) or an older version whose file is gone. On a generated video it's off.
-    const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `${count} of ${v.scenes.length} scenes ready` : '';
-      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled title="${why}"` : 'title="Adds animation, video footage and lip-sync"'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
-    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is already generated', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
-    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled title="Generating the final video">Generating…</button>';
-    else if (st.k === 'ready') main = dl(true) + gen('This video is already generated. Edit a scene to make a new version', true);
+    const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.` : '';
+      return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'title=""'}>${done ? 'Generated' : 'Generate video'}</button>`; };   // Generated once the video on screen is rendered
+    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is generated. You can generate again after you edit a scene.', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
+    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled data-tip="Generating the video. You can make another after it finishes." aria-description="Generating the video">Generating…</button>';
+    else if (st.k === 'ready') main = dl(true) + gen('This video is generated. You can generate again after you edit a scene.', true);
     else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
-    const view = `<button type="button" class="vv-act vv-view${board ? ' on' : ''}" data-sbtoggle aria-pressed="${board}" aria-label="Storyboard view" data-tip="${board ? 'Back to video view' : 'Storyboard view'}">${VV_BOARD}</button>`;
+    // Video view / storyboard (grid) view: a segmented control next to the Video tab, video view first and on by default
+    const seg = (k, on, label, ic) => `<button type="button" class="vv-act vv-seg-b${on ? ' on' : ''}" data-sbtoggle data-sbview="${k}" aria-pressed="${on}" aria-label="${label}" data-tip="${label}">${ic}</button>`;
+    const view = `<span class="vv-seg" role="group" aria-label="View">${seg('video', !board, 'Video view', VV_PLAYSQ)}${seg('board', board, 'Storyboard view', VV_GRID)}</span>`;
     v._vvViewH = view;   // the storyboard view button sits next to the Video tab
     return main;
   };
@@ -296,22 +300,52 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     const act = vvActNode; if (!act || !act._vvH || !S?.video || S.demoBrief) return;
     const vc = document.getElementById('vCard');
     const inPanel = vc && !document.querySelector('.v3-bar') && !paneVideo.hidden && matchMedia('(min-width:901px)').matches;
+    // narrow video area: the script sits below the video, and a handle between them sets the split
+    const stacked = inPanel && (document.getElementById('pScroll')?.clientWidth || 9999) <= 960, vpEl = document.getElementById('vp');
+    let sp = paneVideo.querySelector(':scope > .vv-split');
+    if (stacked && vpEl) { if (!sp) { sp = document.createElement('div'); sp.className = 'vv-split'; sp.tabIndex = 0; sp.setAttribute('role', 'separator'); sp.setAttribute('aria-orientation', 'horizontal'); sp.setAttribute('aria-label', 'Resize video and script'); sp.title = 'Drag to resize'; sp.innerHTML = '<span class="vv-grip" aria-hidden="true"></span>'; } if (sp.nextElementSibling !== vc) vc.before(sp); }
+    else if (sp) sp.remove();
     if (inPanel) { if (vc.firstElementChild !== act) vc.prepend(act); }
     else if (act.parentNode !== pTabs) pTabs.appendChild(act);
   };
   const vvCardObs = new MutationObserver(vvPlaceActs);
   new MutationObserver(() => { const vc = document.getElementById('vCard'); if (vc && !vc._vvObs) { vc._vvObs = 1; vvCardObs.observe(vc, { childList: true }); } vvPlaceActs(); }).observe(paneVideo, { childList: true });
   addEventListener('resize', vvPlaceActs);
+  { const ps = document.getElementById('pScroll'); if (ps && window.ResizeObserver) new ResizeObserver(() => vvPlaceActs()).observe(ps); }
+  { let q = 0; new MutationObserver(() => { if (q || !vvActNode || vvActNode.isConnected) return; q = requestAnimationFrame(() => { q = 0; vvPlaceActs(); }); }).observe(paneVideo, { childList: true, subtree: true }); }   // the player redraws: put the buttons back
+  // the handle between the video and the script: drag (or arrow keys) to give either more room
+  const vvSetPH = (h) => { const pw = paneVideo.clientWidth, ph = document.getElementById('pScroll')?.clientHeight || innerHeight;
+    h = Math.max(180, Math.min(pw * 9 / 16, ph - 280, h));   /* 180px minimum (320px wide): the picture and its controls stay readable */ paneVideo.style.setProperty('--vv-ph', Math.round(h) + 'px'); };
+  document.addEventListener('pointerdown', (e) => { const sp = e.target.closest?.('.vv-split'); if (!sp) return;
+    e.preventDefault(); const y0 = e.clientY, h0 = document.getElementById('vp')?.getBoundingClientRect().height || 300; sp.setPointerCapture?.(e.pointerId); sp.classList.add('on');
+    const mv = (ev) => vvSetPH(h0 + ev.clientY - y0), up = () => { sp.classList.remove('on'); sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.removeEventListener('pointercancel', up); };
+    sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up); });
+  document.addEventListener('keydown', (e) => { const sp = e.target.closest?.('.vv-split'); if (!sp || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault(); vvSetPH((document.getElementById('vp')?.getBoundingClientRect().height || 300) + (e.key === 'ArrowDown' ? 24 : -24)); });
   // Edit scene sits left of the player's tag, whose width follows the version name
   // One tag on the player, above the scene layers and the loading cover, so it never fades or blinks with them.
   // Each scene still writes its own (hidden) tag; this copies the one of the scene on screen.
+  // The tag sits beside the player (in its parent), not inside it: the player redraws itself while scenes load,
+  // and a tag inside would be rebuilt each time, so it and its tooltip would blink.
+  const vvTagPos = () => {
+    const m = vvTagW.node, vp = document.getElementById('vp'); if (!m || !vp || m.parentNode !== vp.parentNode) return;
+    const t = vp.offsetTop + 12 + 'px', r = vp.parentNode.clientWidth - vp.offsetLeft - vp.offsetWidth + 12 + 'px';
+    if (m.style.top !== t) m.style.top = t; if (m.style.right !== r) m.style.right = r;
+  };
   const vvTagW = () => {
-    const vp = document.getElementById('vp'); if (!vp) return;
+    const vp = document.getElementById('vp'); if (!vp?.parentNode) return;
     const src = vp.querySelector('.vp-l.on .vv-prev') || vp.querySelector('.vp-l .vv-prev');
-    let m = vp.querySelector(':scope > .vv-prev');
-    if (!src) { m?.remove(); return; }
-    if (!m) { m = document.createElement('span'); m.className = 'vv-prev'; vp.appendChild(m); }
-    const h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm'); if (m._h !== h) { m.innerHTML = h; m._h = h; }
+    let m = vvTagW.node;
+    if (!src) { if (m?.isConnected && !m._rm) m._rm = setTimeout(() => { m._rm = 0; if (!document.querySelector('#vp .vp-l .vv-prev')) m.remove(); }, 400); return; }   /* the scenes redraw for a moment without a tag: keep it */
+    if (m?._rm) { clearTimeout(m._rm); m._rm = 0; }
+    if (!m) { m = vvTagW.node = document.createElement('span'); }
+    if (m.parentNode !== vp.parentNode) vp.parentNode.appendChild(m);
+    const c = src.className + ' vv-prev-out'; if (m.className !== c) m.className = c;
+    const tip = src.querySelector('.vv-prev-tip')?.textContent || '', h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm').replace(/(<span class="vv-prev-tip"[^>]*>)[^<]*/, '$1');
+    if (m._h !== h) { m.innerHTML = h; m._h = h; }   // rebuilt only when the tag itself changes; a new tooltip text is swapped in place, so it doesn't blink
+    const mt = m.querySelector('.vv-prev-tip'); if (mt && mt.textContent !== tip) mt.textContent = tip;
+    vvTagPos();
+    if (vvTagW.ro?.el !== vp) { vvTagW.ro?.disconnect(); vvTagW.ro = new ResizeObserver(vvTagPos); vvTagW.ro.el = vp; vvTagW.ro.observe(vp); vvTagW.ro.observe(vp.parentNode); }
   };
   new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
   // The version history menu: one node on the page, opened under the player's tag
@@ -550,14 +584,16 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneVideo #vCard:has(> .p-tabact){overflow:visible;}
 #vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 16px;margin:12px 0 16px;border-bottom:1px solid var(--color-border-subtle);}   /* Generate video lines up with the player tag; even space around the line */
 /* Download and Export: two icon buttons */
-.vv-tabview{display:flex;align-items:flex-start;margin:-4px 0 0 -16px;}   /* the icon's bottom sits on the tab text's baseline */
-#pTabs:has(> .vv-tabview) .p-tab[data-tab="video"]::after{margin-right:-32px;}
-@media (max-width:640px){.vv-tabview{margin-top:-3px;}}   /* the Video tab's underline runs under the icon too */   /* the storyboard view button, right after the Video tab */
-.vv-tabview .vv-act{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;}
-.vv-tabview .vv-act svg{width:16px;height:16px;}   /* sized to the tab text */
-#pTabs:has(.vv-tabview .vv-act.on) .p-tabact{display:none!important;}   /* storyboard view: no Download, Export or Generate */
-.vv-tabview .vv-act:hover,.vv-tabview .vv-act.on{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
-.vv-tabview .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.vv-tabview{display:flex;align-items:flex-start;margin:-6px 0 0 auto;}   /* video / storyboard view: a segmented control at the right end of the tab row, centred on the tab text */
+@media (max-width:640px){.vv-tabview{margin-top:-4px;}}
+@media (min-width:641px){#pTabs:has(> .p-tabact):not(:has(.vv-tabview [data-sbview="board"].on)) > .vv-tabview{order:5;margin-left:16px;}}   /* with the buttons in the tab row, the control goes after them, at the far right */
+.vv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:9999px;background:var(--color-background-surface-subtle);}
+.vv-tabview .vv-seg-b{display:grid;place-items:center;width:36px;height:28px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;transition:background .15s,box-shadow .15s,color .15s;}
+.vv-tabview .vv-seg-b svg{width:16px;height:16px;}
+.vv-tabview .vv-seg-b:hover{color:var(--color-text-heading);}
+.vv-tabview .vv-seg-b.on{background:var(--color-background-surface);color:var(--color-text-heading);box-shadow:var(--shadow-4);cursor:default;}
+.vv-tabview .vv-seg-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+#pTabs:has(.vv-tabview [data-sbview="board"].on) .p-tabact{display:none!important;}   /* storyboard view: no Download, Export or Generate */
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .vv-tabview{display:none;}
 .p-tabact .vv-sep{flex:none;align-self:center;width:1px;height:20px;background:var(--color-border-subtle);}
 .p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
@@ -566,7 +602,11 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 @keyframes vvFadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 .vv-fade{animation:vvFadeIn .24s ease-out;}
 @media (prefers-reduced-motion:reduce){.vv-fade{animation:none;}}
-.p-tabact .vv-gen{order:-1;margin-right:auto;}   /* Generate video on the left, Download and Export on the right */
+.p-tabact .vv-gen{order:-1;margin-right:auto;}
+.p-tabact .vv-gen[data-tip]{position:relative;overflow:visible;}
+.p-tabact .vv-gen:disabled{opacity:1;background:var(--color-background-surface-subtle);color:var(--color-text-disabled);}   /* the same look as before, without fading the tooltip */
+.p-tabact .vv-gen[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;left:0;top:calc(100% + 6px);width:max-content;max-width:260px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:var(--color-icon-inverse);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;text-align:left;white-space:normal;pointer-events:none;opacity:0;transition:opacity .15s;}
+.p-tabact .vv-gen[data-tip]:hover::after,.p-tabact .vv-gen[data-tip]:focus-visible::after{opacity:1;}   /* says why it's off, or what it does */   /* Generate video on the left, Download and Export on the right */
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
 .vv-dl2 .vv-dlbtn{background:var(--color-background-surface);color:var(--color-text-heading);border:1px solid var(--color-border-subtle);}
@@ -654,9 +694,16 @@ s=s.replace("</style></head>", """/* Strip under the tabs while an older version
 #paneBoard .cm-card{width:260px;max-width:100%;box-sizing:border-box;}
 .sb-sh{height:48px;padding:12px 16px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
 .sb-tag{height:20px;padding:0 4px;display:inline-flex;align-items:center;border-radius:4px;background:var(--color-background-surface-subtle);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;color:var(--color-text-heading);}
-.sb-sb{padding:0 16px;}
-.sb-sb .sb-rows{padding:8px 0 0;}
-.sb-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:8px;background:var(--color-background-surface-subtle);}
+/* compact scene rows: a small picture on the left, the words on the right, so the whole video can be read at a glance */
+#paneBoard{gap:12px!important;}
+#paneBoard .sec.sb-scene{display:flex;gap:16px;align-items:flex-start;padding:12px!important;}
+.sb-img{flex:none;width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:var(--color-background-surface-subtle);}
+.sb-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+.sb-meta{display:flex;align-items:center;gap:6px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;font-variant-numeric:tabular-nums;color:var(--color-text-subtle);}   /* as on the script cards: "1 | 0:00", then the words */
+.sb-sep{color:var(--color-text-disabled);font-weight:400;}
+.sb-body .sb-v + .sb-meta{margin-top:12px;padding-top:12px;border-top:1px solid var(--color-border-subtle);}   /* a line between the script and the on-screen text */
+.sb-scene .sb-v{font-size:var(--font-size-para);line-height:var(--line-height-para);font-weight:400;color:var(--color-text-heading);}
+@media (max-width:640px){#paneBoard .sec.sb-scene{display:grid;grid-template-columns:112px 1fr;gap:8px 12px;}.sb-img{width:112px;}.sb-body{display:contents;}.sb-body > *:not(.sb-meta:first-child){grid-column:1 / -1;}}   /* phone: picture and title side by side, the words full width below */
 @media (max-width:640px){.sb-r{flex-direction:column;align-items:stretch;gap:4px;}.sb-k,.sb-cast .sb-k{width:auto;}#paneBoard .cm-card{width:100%;}}
 </style></head>""")
 # Storyboard tab: the static storyboard (every scene's frame, script, on-screen text and visuals), between Project brief and Video
@@ -678,16 +725,17 @@ rep("  const showTab = (name) => {\n",
     const scenes = v.scenes.map((sc, i) => {
       const ver = sc.versions[sc.cur], src = sc.art?.img || sc.art?.poster || '';
       const on = esc(ver.onscreen || '').replace(/\\s*[\\n|·]\\s*/g, '<br>');
-      return `<div class="sec sb-scene"><div class="sb-sh"><span class="t">Scene ${i + 1}</span><span class="sb-tag">${SB_KIND[sc.kind] || 'Image'}</span></div>`
-        + `<div class="sb-sb">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : ''}`
-        + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Script</span><p class="sb-v"><b>${esc(who)}</b>: “${esc(ver.script || '')}”</p></div>`
-        + (on ? `<div class="sb-r"><span class="sb-k">On-screen</span><p class="sb-v">${on}</p></div>` : '') + `</div></div></div>`;
+      const busyS = ['first','audio'].includes(sc.state);
+      return `<div class="sec sb-scene">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" loading="lazy" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="sb-img" aria-hidden="true"></span>'}`
+        + `<div class="sb-body"><div class="sb-meta"><span class="sb-no">${i + 1}</span>${busyS ? '' : `<span class="sb-sep" aria-hidden="true">|</span>${fmtT(startOf(v, i))}`}</div>`
+        + `<p class="sb-v">${esc(spokenOf(ver.script || ''))}</p>`
+        + (on ? `<div class="sb-meta sb-ost">On-screen text</div><p class="sb-v">${on}</p>` : '') + `</div></div>`;
     }).join('');
     const html = scenes;   // scenes only: the chips and the Characters and audio card are left out for now
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
-    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video; v.view = v.view === 'board' ? null : 'board'; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('[data-sbtoggle]')?.focus(); return; }
+    const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video, want = sw.dataset.sbview ? (sw.dataset.sbview === 'board' ? 'board' : null) : (v.view === 'board' ? null : 'board'); if ((v.view || null) === want) return; v.view = want; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('.vv-seg-b.on')?.focus(); return; }
     const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
     const v = S?.video; if (!v) return;
     if (el.matches('[data-sbfold]')) { v.sbFold = !v.sbFold; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
@@ -863,17 +911,18 @@ s = s[:i] + r"""    const FILE_IC = '<svg viewBox="0 0 16 16" width="16" height=
       () => { files.splice(i, 1); renderFiles(); }));
 """ + s[j:]
 
-# Player loading order. Initial loading reveals no scene count; thumbnails show a titled placeholder once the storyboard
+# Player loading order. Initial loading reveals no scene count; thumbnails show a plain placeholder (no scene name) once the storyboard
 # is ready and the raw image once assets arrive; the script fills in on its own. The player keeps one Mist Aurora layer
 # until the Remotion preview is ready, then fades it out over 500ms. Final generation and edits keep the preview.
 rep("${sc.state === 'layout' ? wireHTML(sc, kind, small) : ''}`; };", "`; };   // Assets ready: the raw picture only, no layout wireframe")
+rep("    const img = board ? `<span class=\"vt-ph\">${esc(sc.title)}</span>`", "    const img = board ? `<span class=\"vt-ph\" aria-hidden=\"true\"></span>`")   # no scene name on loading thumbnails
 rep("      : first ? (revealOf(sc), ",
-    "      : sc.state === 'audio' ? (revealOf(sc), `<span class=\"vt-ph\">${esc(sc.title)}</span>`)   // Storyboard ready: a placeholder named after the scene\n"
+    "      : sc.state === 'audio' ? (revealOf(sc), `<span class=\"vt-ph\" aria-hidden=\"true\"></span>`)   // Storyboard ready: a plain placeholder, no scene name while loading\n"
     "      : first ? (revealOf(sc), ")
 rep("  const pendingSceneLabel = (v, sc) => {",
     "  // Initial loading: the storyboard hasn't come back yet, so nothing may reveal how many scenes there are\n"
     "  const initialLoad = (v) => !!v && !v.finalizing && v.scenes.some(sc => sc.state === 'first');\n"
-    "  const skelThumbs = () => Array.from({ length: 4 }, () => `<span class=\"vthumb vt-skel-th\" aria-hidden=\"true\"><span class=\"vt-img\"><span class=\"vt-load\" style=\"--ld:${ldPhase()}\"></span></span></span>`).join('');\n"
+    "  const skelThumbs = () => Array.from({ length: 12 }, () => `<span class=\"vthumb vt-skel-th\" aria-hidden=\"true\"><span class=\"vt-img\"><span class=\"vt-load\" style=\"--ld:${ldPhase()}\"></span></span></span>`).join('');\n"
     "  const skelRows = () => Array.from({ length: 3 }, () => `<div class=\"v10-row v10-row-skel\" aria-hidden=\"true\"><div class=\"v10-text\"><span class=\"v10-skel\" style=\"--ld:${ldPhase()}\"><i></i><i></i><i></i></span></div></div>`).join('');\n"
     "  const pendingSceneLabel = (v, sc) => {")
 rep("el.innerHTML = v.scenes.map(thumbHTML).join('');", "el.innerHTML = initialLoad(v) ? skelThumbs() : v.scenes.map(thumbHTML).join(''); el.setAttribute('aria-busy', String(initialLoad(v)));")
@@ -1017,6 +1066,349 @@ rep('</style></head>', r"""
 @media (prefers-reduced-motion: reduce) { .aurora-glow { animation: none; } }
 </style></head>""")
 
+# Edit-video components aligned with the Web Design Library (Button, Icon button, Label)
+rep("${target?'<span>Editing</span>':''}", "${target?'<span class=\"lbl-tag lbl-pen\" role=\"img\" aria-label=\"Editing\" title=\"Editing\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg></span>':''}")   # status uses the Label component
+rep('</style></head>', """
+/* ── Edit-video components, aligned with the Web Design Library ──
+   Button: Medium is 36px. Icon button: 24 (small) or 32 (medium) only. Label: small, 18px. */
+.p-tabact .vv-gen { height: 36px; }
+#paneVideo .vthumb .vt-editbtn { width: 24px; height: 24px; }
+#paneVideo .vthumb .vt-editbtn svg { width: 14px; height: 14px; }
+.pe-item button { width: 24px; height: 24px; }
+.pe-item button[data-pdel] { right: 8px; } .pe-item button[data-pedit] { right: 36px; }
+.pe-tog { width: 24px; height: 24px; margin-right: -4px; }
+.pe-tog svg { width: 16px; height: 16px; }
+/* Edits list: when the item's buttons show, the text ends with an ellipsis before them instead of being cut */
+.pe-item:hover .pe-t, .pe-item:focus-within .pe-t, .pe-item.on .pe-t { padding-right: 60px; }
+.pe-item .pe-acts-bg { display: none; }
+@media (hover:none) { .pe-item .pe-t { padding-right: 60px; } }
+.lbl-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
+</style></head>""")
+
+# Scene edit box as one library Text area: the scene is an Input chip inside it, Add to edits and Submit are Primary buttons
+rep("  const pDraft = $('#pDraft');\n", "  const pDraft = $('#pDraft');\n  pDraft.closest('.p-editbox')?.querySelector('.p-composer')?.prepend(pDraft);   // the scene chip sits inside the text area (library Text area: text or chips)\n  // Focus via keyboard (Tab) vs mouse: the library styles them differently, and text fields always match :focus-visible\n  addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.dataset.input = 'kb'; }, true);\n  addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'mouse'; }, true);\n")
+rep('</style></head>', """
+/* ── Scene edit box, following the library Text area: one container, scene as an Input chip, Primary actions ── */
+:root {
+  --color-border-default: #BCC3C8;   /* library color/border-default (text area, chips) */
+  --color-border-focused: #0000FF;   /* library color/border-focused (keyboard focus) */
+}
+/* No orange frame or tint around the draft: just the text area, or the white Edits card when edits are queued */
+#pEditBox.drafting { border-color: var(--color-border-subtle); box-shadow: 0 2px 10px rgba(0,0,0,.06); background: var(--color-background-surface); }
+#pEditBox.drafting:not(:has(> .p-pending:not([hidden]))) { border: 0; padding: 0; background: none; box-shadow: none; }
+/* Text area: 1px default border; mouse focus turns it orange, keyboard focus shows the 2px blue ring */
+#pEditBox.drafting .p-composer { border: 1px solid var(--color-border-default); border-radius: 12px; background: var(--color-background-surface); box-shadow: none; }
+#pEditBox.drafting .p-composer:focus-within { border-color: var(--color-border-primary); box-shadow: none; background: var(--color-background-surface); }
+html[data-input="kb"] #pEditBox.drafting .p-composer:focus-within { border-color: var(--color-border-focused); box-shadow: inset 0 0 0 1px var(--color-border-focused); }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
+/* Scene: an Input chip (28px, full radius, label text, trailing remove) */
+#pEditBox .p-composer .pd-head { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; gap: 4px; height: 28px; margin: 0; padding: 0 4px 0 10px; border: 1px solid var(--color-border-default); border-top-width: 1px; border-radius: var(--radius-full); background: var(--color-background-surface); }
+#pEditBox .p-composer .pd-head[hidden] { display: none; }
+#pEditBox .p-composer .pd-head .pd-t { flex: none; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 400; color: var(--color-text-body); }
+#pEditBox .p-composer .pd-head .pd-x { width: 20px; height: 20px; margin: 0; border-radius: var(--radius-full); color: var(--color-icon-default); }
+#pEditBox .p-composer .pd-head .pd-x:hover { background: var(--color-background-surface-subtle); }
+#pEditBox .p-composer .pd-head .pd-x svg { width: 8px; height: 8px; }
+/* Add to edits / Done: Primary, Small (24px) */
+#pEditBox.drafting .p-composer .p-submit { height: 24px; padding: 0 8px; border-radius: 4px; background: var(--color-brand); color: var(--color-icon-inverse); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; }
+#pEditBox.drafting .p-composer .p-submit:hover:not(:disabled) { background: var(--color-brand-hover); }
+#pEditBox.drafting .p-composer .p-submit:disabled { background: var(--color-background-surface-subtle); color: var(--color-text-disabled); }
+/* Submit N edits: Primary, Medium (36px) */
+.pe-send { height: 36px; border-radius: 4px; background: var(--color-brand); }
+.pe-send:hover { background: var(--color-brand-hover); }
+.pe-send:disabled { background: var(--color-background-surface-subtle); color: var(--color-text-disabled); }
+/* The AI note is the text area's helper message: left-aligned under it */
+.p-disc { text-align: left; padding: 0 4px; }
+</style></head>""")
+
+# Primary follows the next step: one orange button at a time. Add to edits is always Secondary; Submit N edits is the
+# Primary while edits are queued (Generate video steps back and waits for them); otherwise Generate video is the Primary.
+rep("  const renderPending0 = () => {\n",
+    "  const renderPending0 = () => {\n"
+    "    { const v0 = V(), queued = !!v0?.pending?.length, drafting = v0?.pendDraft != null || v0?.pendEdit != null;\n"
+    "      document.body.classList.toggle('edits-queued', queued); document.body.classList.toggle('edit-drafting', drafting);\n"
+    "      document.querySelectorAll('.vv-gen[data-genvideo]').forEach(b => { if (queued) { if (b.dataset.t0 == null) b.dataset.t0 = b.dataset.tip ?? ''; b.dataset.tip = 'Edits waiting to send. You can generate the video after you send them.'; } else if (b.dataset.t0 != null) { if (b.dataset.t0) b.dataset.tip = b.dataset.t0; else delete b.dataset.tip; delete b.dataset.t0; } }); }\n")
+rep("  const generateVideo = async () => {\n",
+    "  const generateVideo = async () => {\n"
+    "    if (V()?.pending?.length) { toast('Submit your edits first, so they are in the video'); return; }   // queued edits would be left out\n")
+rep('</style></head>', """
+/* ── One Primary at a time ── */
+/* Add to edits only adds to the list, so it is always Secondary (outline) */
+#pEditBox.drafting .p-composer .p-submit { border: 1px solid var(--color-icon-default); background: var(--color-background-surface); color: var(--color-text-body); }
+#pEditBox.drafting .p-composer .p-submit:hover:not(:disabled) { background: var(--color-background-surface-subtle); }
+#pEditBox.drafting .p-composer .p-submit:disabled { border-color: var(--color-border-subtle); background: var(--color-background-surface); color: var(--color-text-disabled); }
+/* Submit N edits: Primary, its own width, on the right */
+.pe-cta { display: flex; justify-content: flex-end; }
+.pe-send { width: auto; padding: 0 16px; }
+/* With queued edits, Generate video waits for them; writing an edit leaves it as it is */
+body.edits-queued .p-tabact .vv-gen:not(:disabled) { border: 1px solid var(--color-icon-default); background: var(--color-background-surface); color: var(--color-text-body); }
+body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: var(--color-background-surface-subtle); }
+body.edits-queued .p-tabact .vv-gen:not(:disabled) { color: var(--color-text-disabled); border-color: var(--color-border-subtle); cursor: default; }
+</style></head>""")
+
+# ── Bulk edits, ChatGPT style: queued scene edits become a chip in the chat box; the list opens above it; Send submits them ──
+s=s.replace("b.title = 'Submit your edits first, so they are in the video';","b.title = 'Send your edits first, so they are in the video';")
+s=s.replace("toast('Submit your edits first, so they are in the video');","toast('Send your edits first, so they are in the video');")
+rep("  const pDraft = $('#pDraft');\n",
+    "  const pDraft = $('#pDraft');\n"
+    "  const pEdChip = document.createElement('div'); pEdChip.id = 'pEdChip'; pEdChip.className = 'ed-chip'; pEdChip.hidden = true;\n")
+rep("    pDraft.hidden = v?.pendDraft == null;",
+    "    pDraft.hidden = dr == null;   // the scene being written or changed shows as a chip in the text area\n"
+    "    pEdChip.hidden = true;   // the Edits box above the chat box shows the edits and folds them away\n"
+    "    if (!pEdChip.hidden) pEdChip.innerHTML = `<button type=\"button\" class=\"ec-open\" data-ecopen aria-expanded=\"${!v.pendHide}\" aria-controls=\"pPending\" title=\"${v.pendHide ? 'Show edits' : 'Hide edits'}\">${EC_IC}<span>${list.length} edit${list.length > 1 ? 's' : ''}</span></button><button type=\"button\" class=\"ec-x\" data-ecclear aria-label=\"Remove all edits\" title=\"Remove all edits\">${XS}</button>`;")
+rep("pPending.hidden = !list.length; pSubmit.hidden = !on;",
+    "pPending.hidden = !list.length || dr != null; pSubmit.hidden = dr == null;")
+i=s.index("    pPending.innerHTML = `<div class=\"pe-head\">"); j=s.index("\n",i)
+s=s[:i]+"    pPending.innerHTML = `<div class=\"pe-list\">` + list.map((p, k) => `<div class=\"pe-item\" role=\"listitem\"><span class=\"pe-n\" aria-label=\"${sceneNo(p.i)}\">${p.i + 1}</span><p class=\"pe-t\">${esc(p.text)}</p><span class=\"pe-acts\"><button type=\"button\" data-pedit=\"${k}\" aria-label=\"Edit ${sceneNo(p.i)} change\" title=\"Edit\">${PE_PEN}</button><button type=\"button\" data-pdel=\"${k}\" aria-label=\"Remove ${sceneNo(p.i)} change\" title=\"Remove\">${PE_DEL}</button></span></div>`).join('') + `</div>`;"+s[j:]
+rep("  const peThumb = (i) =>",
+    "  const EC_IC = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 3.5A1 1 0 0 1 3.5 2.5h9a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7l-3 2.5v-2.5h-.5a1 1 0 0 1-1-1z\"/></svg>';\n"
+    "  const PE_PEN = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg>';\n"
+    "  const peThumb = (i) =>")
+rep("  pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' && (v?.pendEdit != null || v?.pendDraft != null)) { e.preventDefault(); cancelDraft(); } });",
+    "  pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' && (v?.pendEdit != null || v?.pendDraft != null)) { e.preventDefault(); cancelDraft(); } });\n"
+    "  pDraft.after(pEdChip); pPending.setAttribute('role', 'list'); pPending.setAttribute('aria-label', 'Edits to send');\n"
+    "  const setPendOpen = (open) => { const v = V(); if (!v) return; v.pendHide = !open; renderPending(); };\n"
+    "  pEdChip.addEventListener('click', e => { const v = V(); if (!v) return;\n"
+    "    if (e.target.closest('[data-ecclear]')) { v.pending = []; v.pendHide = false; renderPending(); renderThumbs(); renderCard(true); toast('Edits removed'); pInput.focus(); return; }\n"
+    "    if (e.target.closest('[data-ecopen]')) setPendOpen(!!v.pendHide); });   // the list shows by default; the chip folds it away")
+rep("pSend.disabled = !pInput.value.trim() || !!S?.storyBusy;",
+    "pSend.disabled = (!pInput.value.trim() && !(S?.video?.pending?.length && S.video.pendDraft == null && S.video.pendEdit == null)) || !!S?.storyBusy;")
+rep("    if (S.paneEditing) return;   // the chat is locked while an item is edited on the right\n",
+    "    if (S.paneEditing) return;   // the chat is locked while an item is edited on the right\n"
+    "    if (!fileList.length && S.video && V()?.pending?.length && V()?.pendDraft == null && V()?.pendEdit == null) {   // Send carries the queued edits; a typed message follows them\n"
+    "      pInput.value = ''; pRefresh(); await pendingSend(); if (!text) return; pInput.value = text; return pSendMsg(); }\n")
+rep("    if (!text && !fileList.length) return;\n    if (S.demoBrief)",
+    "    if (!text && !fileList.length && !(S.video && V()?.pending?.length && V()?.pendDraft == null && V()?.pendEdit == null)) return;   // Send with only edits queued\n    if (S.demoBrief)")
+rep('</style></head>', """
+/* Bulk edits: chip in the chat box + list above it (ChatGPT style) */
+.p-editbox { position: relative; }
+.p-editbox.has-pending:not(.drafting) { border: 0; padding: 0; background: none; box-shadow: none; }
+.p-editbox.has-pending:not(.drafting) .p-composer .send-btn { display: grid; }
+.p-editbox.has-pending:not(.drafting) .p-composer .send-btn:disabled { display: none; }
+.p-composer:has(> #pEdChip:not([hidden])) { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "chip chip chip" "up txt send"; gap: 12px 16px; padding: 12px 20px 20px; align-items: center; }
+.p-composer:has(> #pEdChip:not([hidden])) textarea { grid-area: txt; width: 100%; }
+.p-composer:has(> #pEdChip:not([hidden])) .up { grid-area: up; }
+.p-composer:has(> #pEdChip:not([hidden])) .send-btn { grid-area: send; }
+.ed-chip { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 4px 0 0; border: 1px solid var(--color-border-default); border-radius: var(--radius-full); background: var(--color-background-surface); }
+.ed-chip[hidden] { display: none; }
+.ed-chip .ec-open { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 10px; border-radius: var(--radius-full); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-body); cursor: pointer; }
+.ed-chip .ec-open svg { width: 14px; height: 14px; color: var(--color-icon-default); }
+.ed-chip .ec-open:hover span { color: var(--color-text-heading); }
+.ed-chip .ec-x { width: 20px; height: 20px; border-radius: var(--radius-full); display: grid; place-items: center; color: var(--color-icon-default); }
+.ed-chip .ec-x:hover { background: var(--color-background-surface-subtle); }
+.ed-chip .ec-x svg { width: 8px; height: 8px; }
+.ed-chip button:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+#pPending { position: static; display: block; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }   /* queued edits stack inside the chat box, at the top, each in its own grey box (as in Claude) */
+#pEditBox:has(> #pPending:not([hidden])) { gap: 0 !important; row-gap: 0 !important; padding: 8px 8px 0; border: 1px solid var(--color-border-subtle); border-radius: 16px; background: var(--color-background-surface); box-shadow: var(--shadow-4); }
+#pEditBox:has(> #pPending:not([hidden])):focus-within { border-color: var(--color-border-hover); }
+#pEditBox:has(> #pPending:not([hidden])) .p-composer.p-composer { border: 0 !important; border-radius: 0 0 16px 16px !important; box-shadow: none !important; background: transparent !important; }
+#pPending .pe-head { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+#pPending .pe-head b { font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; color: var(--color-text-heading); margin-right: auto; }
+#pPending .pe-head span { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-variant-numeric: tabular-nums; color: var(--color-text-subtle); }
+#pPending .pe-fold { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 4px; background: none; color: var(--color-icon-default); cursor: pointer; }
+#pPending .pe-fold:hover { background: var(--color-background-surface-hover); color: var(--color-text-heading); }
+#pPending .pe-fold svg { width: 14px; height: 14px; }
+#pPending .pe-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow: auto; }
+#pPending.collapsed .pe-list { display: flex; }
+#pPending.collapsed .pe-list { display: none; }
+#pPending[hidden] { display: none; }
+#pPending .pe-item { flex: none; position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--color-background-surface-subtle); cursor: pointer; }   /* one short grey box per edit: scene, then the change */   /* one short row per edit: scene, then the change */
+#pPending .pe-th { flex: none; align-self: stretch; width: 80px; min-height: 48px; position: relative; background: var(--color-background-surface-subtle); }
+#pPending .pe-th .pe-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+#pPending .pe-th .pe-no { display: none; }
+#pPending .pe-n { flex: none; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
+#pPending .pe-acts { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding-left: 16px; background: linear-gradient(to right, transparent, var(--color-background-surface-hover) 16px); opacity: 0; transition: opacity .15s; }   /* over the text on hover, so the text uses the full width */
+#pPending .pe-item:hover .pe-acts, #pPending .pe-item:focus-within .pe-acts { opacity: 1; }
+@media (hover: none) { #pPending .pe-acts { opacity: 1; } }
+#pPending .pe-item:hover { background: var(--color-background-surface-hover); }
+#pPending .pe-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#pPending .pe-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-body); }
+#pPending .pe-acts { display: inline-flex; gap: 4px; }
+#pPending .pe-acts button { position: static; transform: none; opacity: 1; width: 24px; height: 24px; border: 0; border-radius: 4px; background: none; display: grid; place-items: center; color: var(--color-icon-default); }
+#pPending .pe-acts button:hover { background: var(--color-background-surface); color: var(--color-text-heading); }
+#pPending .pe-acts button svg { width: 14px; height: 14px; }
+#pPending .pe-t { flex: 1; min-width: 0; margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
+</style></head>""")
+
+# ── Chat box hierarchy, Claude style: disclaimer above, a box with only the text (and chips) plus Send, tools in a row below ──
+rep("  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');",
+    "  { const wrap = pEditBox.parentElement, disc = wrap.querySelector('.p-disc'), up = $('#pUpload'), tools = document.createElement('div');\n"
+    "    if (disc) wrap.insertBefore(disc, pEditBox);\n"
+    "    tools.className = 'p-tools'; pEditBox.after(tools);\n"
+    "    if (up) { tools.appendChild(up); up.innerHTML = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M8 2.5v11M2.5 8h11\"/></svg>'; } }\n"
+    "  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');")
+rep('</style></head>', """
+/* Chat box hierarchy (Claude style): note above, text + Send in the box, tools below */
+.p-composer-wrap .p-disc { order: 0; text-align: center; padding: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+#pEditBox .p-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "txt send"; gap: 8px 12px; align-items: end; min-height: 0; padding: 10px 10px 10px 16px; }
+#pEditBox:not(.drafting) .p-composer { border: 1px solid var(--color-border-subtle); border-radius: 16px; background: var(--color-background-surface); box-shadow: var(--shadow-4); }
+#pEditBox:not(.drafting) .p-composer:focus-within { border-color: var(--color-border-hover); }
+#pEditBox .p-composer textarea { grid-area: txt; width: 100%; padding: 4px 0; }
+#pEditBox .p-composer .send-btn, #pEditBox .p-composer .p-submit { grid-area: send; }
+#pEditBox .p-composer .p-ctx { grid-area: ctx; }
+#pEditBox .p-composer .pd-head, #pEditBox .p-composer .ed-chip { grid-area: chip; justify-self: start; }
+#pEditBox .p-composer:has(> .p-ctx:not([hidden])) { grid-template-areas: "ctx ctx" "txt send"; }
+#pEditBox .p-composer:has(> #pEdChip:not([hidden])) { grid-template-areas: "chip chip" "txt send"; padding: 10px 10px 10px 12px; }
+#pEditBox .p-composer:has(> #pEdChip:not([hidden])) textarea { padding-left: 4px; }
+#pEditBox.drafting .p-composer { grid-template-areas: "txt txt" ". send"; padding: 10px 10px 10px 12px; }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip" "txt txt" ". send"; }
+#pEditBox.drafting .p-composer textarea { padding: 0 4px; }
+.p-tools { display: flex; align-items: center; gap: 4px; margin-top: -4px; padding: 0 4px; }
+.p-tools .up { width: 28px; height: 28px; border-radius: 4px; display: grid; place-items: center; color: var(--color-icon-default); }
+.p-tools .up:hover { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
+.p-tools .up:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+.p-tools .up svg { width: 16px; height: 16px; }
+.p-chat.locked .p-tools .up { pointer-events: none; opacity: .45; }
+</style></head>""")
+
+# ── Writing a scene edit: the arrow adds it to the edits (no separate "Add to edits" button), as in ChatGPT ──
+rep("  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');",
+    "  pDraft.after(pEdChip); pPending.setAttribute('role', 'list');\n"
+    "  { const ARROW_IC = pSend.innerHTML, ENTER_IC = '<svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15.5 4.5v5a2 2 0 0 1-2 2h-9\"/><path d=\"M8 8l-3.5 3.5L8 15\"/></svg>';\n"
+    "    // Writing a scene edit: an enter arrow adds it to the edits; the send arrow is kept for sending\n"
+    "    new MutationObserver(() => { const d = pEditBox.classList.contains('drafting'), l = d ? 'Save edit' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = ''; pSend.dataset.tip = l; pSend.innerHTML = d ? ENTER_IC : ARROW_IC; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); }")
+rep('</style></head>', """
+#pEditBox .p-composer .send-btn { display: grid; }
+#pEditBox .p-composer .send-btn[data-tip] { position: relative; }
+#pEditBox .p-composer .send-btn[data-tip]::after { content: attr(data-tip); position: absolute; z-index: 40; right: 0; bottom: calc(100% + 6px); width: max-content; padding: 4px 10px; border-radius: 4px; background: var(--color-background-inverse); color: var(--color-text-inverse, #fff); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 400; pointer-events: none; opacity: 0; transition: opacity .15s; }
+#pEditBox .p-composer .send-btn[data-tip]:hover::after, #pEditBox .p-composer .send-btn[data-tip]:focus-visible::after { opacity: 1; }   /* says what the button does: Save edit or Send */
+#pEditBox .p-composer .send-btn:disabled { background: none; color: var(--color-text-disabled); cursor: default; }
+#pEditBox .p-composer .p-submit { display: none; }
+</style></head>""")
+
+# ── Chat box alignment: chips, text and the + tool share one left edge; Send keeps the same right inset in every state ──
+rep('</style></head>', """
+#pEditBox .p-composer, #pEditBox .p-composer:has(> #pEdChip:not([hidden])), #pEditBox.drafting .p-composer { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 10px 10px 16px; }
+#pEditBox .p-composer textarea, #pEditBox .p-composer:has(> #pEdChip:not([hidden])) textarea, #pEditBox.drafting .p-composer textarea { padding-left: 0; padding-right: 0; }
+.p-tools { padding: 0 0 0 11px; }
+</style></head>""")
+
+# Chat box: the text on the first line, + and Send on the second; the note goes back below the box
+rep("    if (disc) wrap.insertBefore(disc, pEditBox);\n", "")
+rep("    if (up) { tools.appendChild(up); up.innerHTML", "    if (up) { up.innerHTML")
+rep('</style></head>', """
+/* Chat box: text on line 1, + (left) and Send (right) on line 2; the note sits below the box */
+.p-composer-wrap .p-disc { order: 10; text-align: left; padding: 0 16px; }   /* left-aligned with the text in the box */
+.p-tools:empty { display: none; }
+#pEditBox .p-composer { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "txt txt txt" "up . send"; align-items: center; gap: 4px 8px; padding: 12px 10px 8px 16px; }
+#pEditBox .p-composer > #pUpload { grid-area: up; display: grid; place-items: center; width: 28px; height: 28px; margin-left: -6px; border-radius: 4px; color: var(--color-icon-default); }
+#pEditBox .p-composer > #pUpload:hover { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
+#pEditBox .p-composer > #pUpload svg { width: 16px; height: 16px; }
+#pEditBox .p-composer:has(> .p-ctx:not([hidden])) { grid-template-areas: "ctx ctx ctx" "txt txt txt" "up . send"; }
+#pEditBox .p-composer:has(> #pEdChip:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; padding: 10px 10px 8px 12px; }
+#pEditBox.drafting .p-composer { grid-template-areas: "txt txt txt" "up . send"; }
+#pEditBox.drafting .p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
+</style></head>""")
+# ── The chat box's send arrow points up ──
+rep('aria-label="Send" title="Send" disabled>\n                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/>',
+    'aria-label="Send" title="Send" disabled>\n                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/>')
+# ── One chat box in every state: the outer box draws the border, so the height change is one smooth box, and the text never shifts ──
+rep('</style></head>', """
+#pEditBox.p-editbox { border: 1px solid var(--color-border-subtle) !important; border-radius: 16px !important; background: var(--color-background-surface) !important; box-shadow: var(--shadow-4) !important; padding: 0 !important; gap: 0 !important; transition: border-color .2s; }
+#pEditBox.p-editbox:focus-within { border-color: var(--color-border-hover) !important; }
+#pEditBox.p-editbox.drafting { border-color: var(--color-border-primary) !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) { padding: 8px 8px 0 !important; }
+#pEditBox .p-composer.p-composer { border: 0 !important; border-radius: 16px !important; box-shadow: none !important; background: transparent !important; padding: 12px 10px 8px 16px !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer.p-composer { padding: 12px 0 8px 0 !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer.p-composer textarea { padding-left: 16px !important; padding-right: 16px !important; }
+#pEditBox.p-editbox:has(> #pPending:not([hidden])) .p-composer > #pUpload { margin-left: 0; }   /* + and the send button line up with the edges of the edits above */
+#pEditBox.p-editbox { overflow: hidden; }   /* nothing spills out while the box changes size */
+#pEditBox .p-composer.p-composer textarea { padding: 4px 0 !important; }
+#pEditBox .p-composer .send-btn { transition: opacity .15s, background .15s; }
+#pEditBox .p-composer .send-btn:disabled { opacity: 0; pointer-events: none; }   /* nothing to send: no button */
+</style></head>""")
+# ── While the chat box changes height, keep its bottom row (+ and the button) inside the border ──
+rep("      pEditBox._an?.cancel(); pEditBox.style.overflow = 'hidden';",
+    "      pEditBox._an?.cancel(); pEditBox.classList.add('is-resizing');")
+rep("      pEditBox._an = an; an.onfinish = an.oncancel = () => { pEditBox.style.overflow = ''; };",
+    "      pEditBox._an = an; an.onfinish = an.oncancel = () => { if (pEditBox._an === an) pEditBox.classList.remove('is-resizing'); };")
+rep('</style></head>', """
+#pEditBox.p-editbox.is-resizing { overflow: hidden !important; display: flex !important; flex-direction: column; justify-content: flex-end; }   /* the bottom row stays put; the top opens or closes */
+#pEditBox.is-resizing > * { flex: none; }
+#pPending .pe-n { display: inline-block; flex: none; padding: 4px; min-width: 16px; box-sizing: border-box; border-radius: 4px; background: rgba(43,54,59,.72); color: #fff; font-size: var(--font-size-caption); line-height: 1; text-box: trim-both cap alphabetic; font-weight: 400; text-align: center; font-variant-numeric: tabular-nums; }   /* the scene number, exactly as on the video thumbnails */
+</style></head>""")
+# ── Narrow video area (e.g. chat open on a laptop): the right column goes below the video and thumbnails ──
+rep('</style></head>', """
+@media (min-width:901px){ @container (max-width:960px){
+  #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);row-gap:0;}
+  /* the player's height is set by the handle below the thumbnails (--vv-ph); by default it leaves room for the script */
+  #paneVideo .v7-sticky .vp{width:max(320px, min(100%, calc(var(--vv-ph, 180px) * 16 / 9)));}
+  #paneVideo .v7-scenes{width:100%;}   /* the thumbnails use the full width, edge to edge */
+  #paneVideo .vthumb{width:max(80px, calc(var(--vv-ph, 180px) * 16 / 9 * .18));}   /* same size against the video as in the wide view (136px beside a ~760px player) */
+  #paneVideo > .vv-split{grid-column:1;grid-row:3;}
+  #paneVideo #vCard{grid-column:1;grid-row:4;margin-top:0;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;}
+  /* the Script tabs and the Generate / Download / Export buttons share one line, so the script gets the room */
+  #paneVideo #vCard > .v10-script-head{grid-column:1;grid-row:1;padding:0;}
+  #paneVideo #vCard > .p-tabact{grid-column:2;grid-row:1;width:auto;margin:0;padding:0;border:0;}
+  #paneVideo #vCard > .p-tabact .vv-gen{order:0;margin-right:8px;}
+  #paneVideo #vCard > .v10-script-list{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
+  #paneVideo #vCard > .v10-music{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
+  /* scene number and time sit left of the script, so each scene saves a line */
+  #paneVideo #vCard .v10-row > div{display:flex;align-items:baseline;gap:8px;}
+  #paneVideo #vCard .v10-row .v10-meta{flex:none;width:56px;min-height:0;margin:0;}
+  #paneVideo #vCard .v10-row .v10-text{flex:1;min-width:0;}
+} }
+.vv-split{display:none;}
+@media (min-width:901px){ @container (max-width:960px){
+  #paneVideo > .vv-split{display:flex;align-items:center;justify-content:center;height:20px;margin:12px 0 2px;position:relative;cursor:row-resize;touch-action:none;outline:none;}
+  #paneVideo > .vv-split::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--color-border-subtle);}
+  #paneVideo > .vv-split .vv-grip{position:relative;width:32px;height:4px;border-radius:9999px;background:var(--color-border-default);transition:background .15s,width .15s;}   /* a quiet grip on the line; it shows more on hover */
+  #paneVideo > .vv-split:hover .vv-grip,#paneVideo > .vv-split.on .vv-grip{background:var(--color-icon-default);width:44px;}
+  #paneVideo > .vv-split:focus-visible .vv-grip{outline:2px solid var(--color-brand);outline-offset:2px;}
+} }
+</style></head>""")
+# ── Smaller screens: the Project brief and the storyboard use the full width ──
+rep('</style></head>', """
+.p-scroll{container-type:inline-size;}
+@container (max-width:960px){ #paneBrief:not([hidden]),#paneBoard:not([hidden]){width:100%!important;max-width:100%!important;} }
+</style></head>""")
+rep('</style></head>', """#paneVideo #vCard .v10-time{display:inline-flex;align-items:baseline;gap:6px;}   /* digits share a baseline, so the badge (4px around its digit) centres on the time */
+#paneVideo #vCard .v10-time .v10-sep{display:none;}
+#paneVideo #vCard .v10-time .v10-no{display:inline-block;min-width:16px;box-sizing:border-box;padding:4px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:var(--font-size-caption);line-height:1;text-box:trim-both cap alphabetic;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}   /* the scene number badge, as on the thumbnails and queued edits */
+#paneVideo #vCard .v10-row.is-active .v10-time .v10-no{background:var(--color-brand);}
+</style></head>""")
+rep('</style></head>', """@property --vt-sb{syntax:'<number>';inherits:true;initial-value:1;}
+#paneVideo .vthumbs{--vt-sb:1;transition:--vt-sb .4s ease;}
+#paneVideo .vthumbs[aria-busy="true"]{--vt-sb:0;transition:none;}   /* no scrollbar until the scenes are known; then it fades in */
+#paneVideo .vthumbs::-webkit-scrollbar-track{background:rgba(0,0,0,calc(.06 * var(--vt-sb)));}
+#paneVideo .vthumbs::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--color-border-hover) calc(var(--vt-sb) * 100%), transparent);}
+@supports not selector(::-webkit-scrollbar){#paneVideo .vthumbs{scrollbar-color:color-mix(in srgb, var(--color-border-hover) calc(var(--vt-sb) * 100%), transparent) rgba(0,0,0,calc(.06 * var(--vt-sb)));}}
+</style></head>""")
+rep('</style></head>', """/* one scene number badge everywhere: 4px around the digit, line height 1, trimmed to the digit */
+#paneVideo .vt-num,.sb-meta .sb-no{display:inline-block;min-width:16px;height:auto;box-sizing:border-box;padding:4px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:var(--font-size-caption);line-height:1;text-box:trim-both cap alphabetic;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}
+#paneVideo .vt-num{display:block;}
+#paneVideo .vthumb.board .vt-num{background:var(--color-background-surface-subtle);color:var(--color-text-subtle);}
+.sb-meta:has(> .sb-no){align-items:baseline;}
+.sb-meta .sb-sep{display:none;}
+</style></head>""")
+rep('</style></head>', """#paneVideo #vCard .v10-meta{margin-bottom:8px;}   /* space between the scene number and the script */
+</style></head>""")
+rep('</style></head>', """#paneVideo .vv-prev-only .vv-prev-b{cursor:default;}
+#paneVideo .vv-prev-only .vv-prev-b:hover{background:var(--color-background-surface);}
+#paneVideo .vv-prev:has(.vv-prev-b:hover) .vv-prev-tip{opacity:1;}   /* the Preview tag (no menu): hovering it shows what the final video adds */
+</style></head>""")
+# The chat box follows its new height quickly: short, and fast at the start
+rep("{ height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });", "{ height: h1 + 'px' }], { duration: 180, easing: 'cubic-bezier(.2,0,0,1)' });")
+rep('</style></head>', """@media (min-width:641px){ .p-composer-wrap .p-disc { font-size: 10px; line-height: var(--line-height-caption); white-space: nowrap; padding: 0; } }   /* smaller than the type scale on purpose, so the note fits on one line beside the chat box */
+</style></head>""")
+rep('</style></head>', """#paneVideo .vv-prev.vv-prev-out{position:absolute;z-index:9;}
+.v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the tag */
+#vp:fullscreen ~ .vv-prev-out{display:none;}
+</style></head>""")
+rep('</style></head>', """/* Preview tag: smaller */
+#paneVideo .vv-prev-only .vv-prev-b{height:24px;padding:0 8px;gap:4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
+#paneVideo .vv-prev-only .vv-prev-b svg{width:12px;height:12px;}
+#paneVideo .vv-prev-only .vv-prev-i{margin-right:0;}
+.v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:44px;}
+/* Editing: a pencil; beside the script it goes on the line under the scene number */
+.lbl-tag.lbl-pen{width:16px;height:16px;padding:0;justify-content:center;background:none;color:var(--color-brand-text);}
+.lbl-tag.lbl-pen svg{width:14px;height:14px;}
+@media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard .v10-row .v10-meta:has(.lbl-pen){flex-wrap:wrap;row-gap:6px;} #paneVideo #vCard .v10-meta .lbl-pen{flex-basis:100%;justify-content:flex-start;} } }
+</style></head>""")
+# The script card is rebuilt on every loading step; keep its tab row (and the buttons beside it) when nothing in them changed, so they don't blink
+rep("    const old=$('#v10ScriptList'), top=old?.scrollTop||0;",
+    "    const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=oldHead?.outerHTML, oldAct=el.querySelector(':scope > .p-tabact');")
+rep("    renderMusic();\n    const list=$('#v10ScriptList');",
+    "    { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }\n    renderMusic();\n    const list=$('#v10ScriptList');")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
