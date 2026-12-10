@@ -1310,7 +1310,7 @@ rep("      pEditBox._an = an; an.onfinish = an.oncancel = () => { pEditBox.style
 rep('</style></head>', """
 #pEditBox.p-editbox.is-resizing { overflow: hidden !important; display: flex !important; flex-direction: column; justify-content: flex-end; }   /* the bottom row stays put; the top opens or closes */
 #pEditBox.is-resizing > * { flex: none; }
-#pPending .pe-n { display: inline-block; flex: none; padding: 0 4px; border-radius: 4px; background: rgba(43,54,59,.72); color: #fff; font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 400; text-align: center; font-variant-numeric: tabular-nums; }   /* the scene number, exactly as on the video thumbnails */
+#pPending .pe-n { display: inline-block; flex: none; padding: 4px; min-width: 16px; box-sizing: border-box; border-radius: 4px; background: rgba(43,54,59,.72); color: #fff; font-size: var(--font-size-caption); line-height: 1; text-box: trim-both cap alphabetic; font-weight: 400; text-align: center; font-variant-numeric: tabular-nums; }   /* the scene number, exactly as on the video thumbnails */
 </style></head>""")
 # ── Narrow video area (e.g. chat open on a laptop): the right column goes below the video and thumbnails ──
 rep('</style></head>', """
