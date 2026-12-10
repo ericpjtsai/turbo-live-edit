@@ -6013,9 +6013,9 @@ ${known || '(nothing yet)'}`;
     tools.className = 'p-tools'; pEditBox.after(tools);
     if (up) { up.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg>'; } }
   pDraft.after(pEdChip); pPending.setAttribute('role', 'list');
-  { const ARROW_IC = pSend.innerHTML, CHECK_IC = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
-    // Writing a scene edit: a check adds it to the edits; the arrow is kept for sending
-    new MutationObserver(() => { const d = pEditBox.classList.contains('drafting'), l = d ? 'Add to edits' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = l; pSend.innerHTML = d ? CHECK_IC : ARROW_IC; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); } pPending.setAttribute('aria-label', 'Edits to send');
+  { const ARROW_IC = pSend.innerHTML;
+    // Writing a scene edit: the send arrow adds it to the edits
+    new MutationObserver(() => { const d = pEditBox.classList.contains('drafting'), l = d ? 'Add to edits' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = l; pSend.innerHTML = ARROW_IC; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); } pPending.setAttribute('aria-label', 'Edits to send');
   const setPendOpen = (open) => { const v = V(); if (!v) return; v.pendOpen = open; renderPending0(); };
   pEdChip.addEventListener('click', e => { const v = V(); if (!v) return;
     if (e.target.closest('[data-ecclear]')) { v.pending = []; v.pendOpen = false; renderPending(); renderThumbs(); renderCard(true); toast('Edits removed'); pInput.focus(); return; }
