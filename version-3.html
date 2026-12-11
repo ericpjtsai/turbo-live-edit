@@ -2322,7 +2322,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:12px;}
 #vp .vp-l .vv-prev.vv-note{display:none!important;}
 #paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:center;}
-#paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:6px 0;text-overflow:clip;}   /* a narrow player wraps the note instead of cutting it */   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
+#paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:8px 0;text-overflow:clip;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so one line sits in the middle; wrapped lines keep their spacing */   /* a narrow player wraps the note instead of cutting it */   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -4625,7 +4625,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
     const chips = [`${v.scenes.length} scenes`, '16:9 aspect ratio', len, 'English'].map(x => `<span>${esc(x)}</span>`).join('');
     const charCards = chars.map(c => `<div class="cm-card cm-char"><span class="cm-pic" data-slot="character-figure" data-character-id="${esc(c.id)}">${c.figure ? `<img src="${esc(c.figure)}" alt="">` : FIGURE_PLACEHOLDER}</span><span class="cm-txt"><span class="cm-name">${esc(c.name)}</span><span class="cm-role">${esc(c.role)}</span></span><button type="button" class="cm-play" data-charvoice="${esc(c.name)}" data-role="${esc(c.role)}" aria-label="Hear ${esc(c.name)}’s voice">${PLAY_ICON}</button></div>`).join('');
     const music = `<div class="cm-card cm-music"><span class="cm-txt"><span class="cm-name">${none ? 'No music' : esc(mname)}</span></span>${none ? '' : `<button type="button" class="cm-play" data-music aria-label="Listen to ${esc(mname)}">${PLAY_ICON}</button>`}</div>`;
-    const fold = !!v.sbFold;
+    const fold = v.sbFold !== false;   // folded until opened
     const cast = `<div class="sec sb-cast${fold ? ' fold' : ''}"><div class="sec-h"><span class="t">Characters and music</span><button type="button" class="sb-fold" data-sbfold aria-expanded="${!fold}" aria-label="${fold ? 'Show' : 'Hide'} characters and music">${VV_CHEV}</button></div>`
       + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
     const scenes = v.scenes.map((sc, i) => {
@@ -4644,7 +4644,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
     const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video, want = sw.dataset.sbview ? (sw.dataset.sbview === 'board' ? 'board' : null) : (v.view === 'board' ? null : 'board'); if ((v.view || null) === want) return; v.view = want; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('.vv-seg-b.on')?.focus(); return; }
     const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
     const v = S?.video; if (!v) return;
-    if (el.matches('[data-sbfold]')) { v.sbFold = !v.sbFold; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
+    if (el.matches('[data-sbfold]')) { v.sbFold = v.sbFold === false; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
     if (el.matches('[data-charvoice]')) { setPlaying(false); toggleVoice(el.dataset.charvoice, el.dataset.role.split(',')[0], el); return; }
     setPlaying(false); toggleMusic(S.answers.music, el);
   });
