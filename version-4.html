@@ -2297,6 +2297,9 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #vp .vt-load::after { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
 @media (prefers-reduced-motion: reduce) { #vp .vt-load::before, #vp .vt-load::after { animation: none; } }
 #paneVideo #vCard .v10-tabs{display:none;}
+#paneVideo #vCard > .v10-script-head{display:none;}   /* no tabs left: the script moves up into their place */
+#paneVideo #vCard > .p-tabact .vv-gen{margin-left:0;}   /* the buttons line up with the script's left and right edges */
+@media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard > .p-tabact .vv-gen{margin:0 0 0 8px;} } }
 /* Edit is the highlighted button (white); the Preview tag is a quiet dark-glass label */
 #vp .vp-editbtn,#paneVideo .vt-editbtn{background:var(--color-background-surface);border-color:transparent;color:var(--color-text-heading);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-4);}
 #vp .vp-editbtn:hover,#paneVideo .vt-editbtn:hover{background:var(--color-background-surface-hover);}

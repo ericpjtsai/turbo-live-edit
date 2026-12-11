@@ -1476,6 +1476,9 @@ rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpn
 # Characters and music live in the storyboard view now: the Video tab shows the script only, with no tabs
 rep("    const tab=v.cardTab==='music'?'music':'script';", "    const tab='script';")
 rep('</style></head>', """#paneVideo #vCard .v10-tabs{display:none;}
+#paneVideo #vCard > .v10-script-head{display:none;}   /* no tabs left: the script moves up into their place */
+#paneVideo #vCard > .p-tabact .vv-gen{margin-left:0;}   /* the buttons line up with the script's left and right edges */
+@media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard > .p-tabact .vv-gen{margin:0 0 0 8px;} } }
 </style></head>""")
 rep('</style></head>', """/* Edit is the highlighted button (white); the Preview tag is a quiet dark-glass label */
 #vp .vp-editbtn,#paneVideo .vt-editbtn{background:var(--color-background-surface);border-color:transparent;color:var(--color-text-heading);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-4);}
