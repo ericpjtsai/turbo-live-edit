@@ -731,7 +731,10 @@ rep("  const showTab = (name) => {\n",
         + `<p class="sb-v">${esc(spokenOf(ver.script || ''))}</p>`
         + (on ? `<div class="sb-meta sb-ost">On-screen text</div><p class="sb-v">${on}</p>` : '') + `</div></div>`;
     }).join('');
-    const html = cast + scenes;   // characters and music first, then the scenes (the Video tab no longer has a Characters and music tab)
+    const tab = v.sbTab === 'cast' ? 'cast' : 'story';   // tabs: Storyboard (the scenes) / Characters and music
+    const tabs = `<div class="sb-tabs" role="tablist" aria-label="Storyboard, characters and music"><button type="button" role="tab" class="sb-tab" data-sbtab="story" aria-selected="${tab === 'story'}">Storyboard</button><button type="button" role="tab" class="sb-tab" data-sbtab="cast" aria-selected="${tab === 'cast'}">Characters and music</button></div>`;
+    const castBody = `<div class="sec sb-cast sb-cast-tab" role="tabpanel"><div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
+    const html = tabs + (tab === 'cast' ? castBody : scenes);
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
@@ -1510,6 +1513,21 @@ rep('</style></head>', """/* Draft tag, top left: hovering it explains what the 
 #paneVideo .vv-draft .vv-dt{display:block;line-height:1;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so they sit in the exact middle */   /* a pill, like the Edit button */
 #paneVideo .vv-draft .vv-prev-tip{left:0;right:auto;}
 #vp .vp-l .vv-prev.vv-draft{display:none!important;}
+</style></head>""")
+# Storyboard view: tabs switch between the scenes and Characters and music
+rep("  const showTab = (name) => {\n", """  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('#paneBoard [data-sbtab]'); if (!b || !S?.video) return;
+    const v = S.video, want = b.dataset.sbtab; if ((v.sbTab === 'cast' ? 'cast' : 'story') === want) return;
+    v.sbTab = want; renderBoard(); document.querySelector(`#paneBoard [data-sbtab="${want}"]`)?.focus();
+  });
+  const showTab = (name) => {
+""")
+rep('</style></head>', """#paneBoard .sb-tabs{display:flex;gap:8px;margin:0 0 16px;}
+#paneBoard .sb-tab{height:28px;padding:0 8px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-full);background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-para-sm);font-weight:400;color:var(--color-text-subtle);cursor:pointer;transition:background-color .18s ease,color .18s ease;}   /* the same filter chips the Video tab used */
+#paneBoard .sb-tab:hover{background:var(--color-background-surface-subtle);border-color:var(--color-border-default);color:var(--color-text-body);}
+#paneBoard .sb-tab[aria-selected="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
+#paneBoard .sb-tab[aria-selected="true"]:hover{background:var(--color-text-body);}
+#paneBoard .sb-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
