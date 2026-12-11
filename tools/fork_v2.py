@@ -142,7 +142,7 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
     "const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();   // only \"Preview\" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
-    '''${notice?`<span class="vv-prev vv-prev-only vv-draft"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-dt">Draft</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">Animation and lip-sync will be added in the final video.</span></span>`:''}''')
+    '''${notice?`<span class="vv-prev vv-prev-only vv-draft"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-dt">Draft</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(early ? '' : pendingSceneLabel(v, sc)) || 'Animation &amp; lip-sync not generated'}</span></span>`:''}''')
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -1522,7 +1522,7 @@ rep('</style></head>', """/* Preview note, top left: the full text, and a close 
 rep('</style></head>', """/* Draft tag, top left: hovering it explains what the final video adds */
 #paneVideo .vv-draft .vv-prev-b{font-weight:500;border-radius:9999px;padding:0 10px;}
 #paneVideo .vv-draft .vv-dt{display:block;line-height:1;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so they sit in the exact middle */   /* a pill, like the Edit button */
-#paneVideo .vv-draft .vv-prev-tip{left:0;right:auto;}
+#paneVideo .vv-draft .vv-prev-tip{left:0;right:auto;max-width:none;white-space:nowrap;}   /* one line */
 #vp .vp-l .vv-prev.vv-draft{display:none!important;}
 </style></head>""")
 # Storyboard view: tabs switch between the scenes and Characters and music

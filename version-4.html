@@ -2326,7 +2326,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 /* Draft tag, top left: hovering it explains what the final video adds */
 #paneVideo .vv-draft .vv-prev-b{font-weight:500;border-radius:9999px;padding:0 10px;}
 #paneVideo .vv-draft .vv-dt{display:block;line-height:1;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so they sit in the exact middle */   /* a pill, like the Edit button */
-#paneVideo .vv-draft .vv-prev-tip{left:0;right:auto;}
+#paneVideo .vv-draft .vv-prev-tip{left:0;right:auto;max-width:none;white-space:nowrap;}   /* one line */
 #vp .vp-l .vv-prev.vv-draft{display:none!important;}
 #paneBoard .sb-tabs{display:flex;align-items:center;gap:8px;margin:0 0 4px;}   /* the cards keep their own 12px top margin: 16px in all */
 #paneBoard .sb-act{margin-left:auto;}   /* Export at the right end of the tab row */
@@ -5259,7 +5259,7 @@ ${known || '(nothing yet)'}`;
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vv-draft"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-dt">Draft</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">Animation and lip-sync will be added in the final video.</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vv-draft"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-dt">Draft</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(early ? '' : pendingSceneLabel(v, sc)) || 'Animation &amp; lip-sync not generated'}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
