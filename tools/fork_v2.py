@@ -496,7 +496,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (v.sbDlOpen) { v.sbDlOpen = false; renderBoard(); }   // any other click closes the storyboard's Export menu
     if (t.closest('[data-vvdlbtn]')) { v.vvDlOpen = !v.vvDlOpen; v.vvOpen = false; renderThumbs(); if (v.vvDlOpen) document.querySelector('.vv-dlmenu [role="menuitem"]')?.focus(); return; }
     const offItem = t.closest('.vv-dlmenu [aria-disabled="true"]'); if (offItem) { toast(offItem.title); return; }
-    const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ')[1] || 'Not available'); return; }
+    const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ').pop()); return; }
     if (t.closest('[data-vvscript]')) {   // plain-text script of the storyboard on screen (stand-in for the real export)
       v.vvDlOpen = false; renderThumbs();
       const txt = v.scenes.map((sc, i) => { const r = sc.versions[sc.cur]; return `Scene ${i + 1} — ${sc.title} (${sc.dur}s)\nScript: ${r.script}\nOn-screen: ${r.onscreen}`; }).join('\n\n');
@@ -1478,7 +1478,7 @@ rep('</style></head>', """
 # Download is one icon button (the video); Export is a menu: Export to Vyond Studio, Export storyboard
 a = s[s.index("      return `<div class=\"vv-dl\"><button type=\"button\" class=\"vv-act\" data-vvdlbtn"):]
 a = a[:a.index("${VV_EXP}</button>`;")+len("${VV_EXP}</button>`;")]
-s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="Download video${noVid ? `. ${noVid}` : ''}" data-tip="${noVid ? `Download video · ${noVid}` : 'Download video'}">${VV_DL}</button>`
+s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="${noVid ? (st.k === 'busy' ? `Download video. ${noVid}` : 'Download video. Generate the video to enable download') : 'Download video'}" data-tip="${noVid ? (st.k === 'busy' ? `Download video · ${noVid}` : 'Generate the video to enable download') : 'Download video'}">${VV_DL}</button>`
         + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
         + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
         + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
