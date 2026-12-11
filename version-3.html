@@ -2323,6 +2323,10 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #vp .vp-l .vv-prev.vv-note{display:none!important;}
 #paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:center;}
 #paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:8px 0;text-overflow:clip;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so one line sits in the middle; wrapped lines keep their spacing */   /* a narrow player wraps the note instead of cutting it */   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
+/* Draft tag, top left: hovering it explains what the final video adds */
+#paneVideo .vv-draft .vv-prev-b{font-weight:500;}
+#paneVideo .vv-draft .vv-prev-tip{left:0;right:auto;}
+#vp .vp-l .vv-prev.vv-draft{display:none!important;}
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -5392,7 +5396,7 @@ ${known || '(nothing yet)'}`;
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="Animation and lip-sync will be added in the final video." ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">Animation and lip-sync will be added in the final video.</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vv-draft"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}">Draft</span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">Animation and lip-sync will be added in the final video.</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
@@ -5676,10 +5680,6 @@ ${known || '(nothing yet)'}`;
     if (m._h !== h) { m.innerHTML = h; m._h = h; }   // rebuilt only when the tag itself changes; a new tooltip text is swapped in place, so it doesn't blink
     const mt = m.querySelector('.vv-prev-tip'); if (mt && mt.textContent !== tip) mt.textContent = tip;
     vvTagPos();
-    { const v = V(); if (v && !v._noteAuto && !v.noticeOff) { v._noteAuto = 1; setTimeout(() => {   // the note folds to its icon on its own after 3s, once per video
-      if (V() !== v || v.noticeOff) return; v.noticeOff = true;
-      document.querySelectorAll('.vv-note').forEach(n => { n.classList.add('off'); n.querySelector('.ni').tabIndex = 0; n.querySelector('.nx').tabIndex = -1; });
-    }, 3000); } }
     if (vvTagW.ro?.el !== vp) { vvTagW.ro?.disconnect(); vvTagW.ro = new ResizeObserver(vvTagPos); vvTagW.ro.el = vp; vvTagW.ro.observe(vp); vvTagW.ro.observe(vp.parentNode); }
   };
   new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
