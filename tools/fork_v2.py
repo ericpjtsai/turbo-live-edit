@@ -732,7 +732,7 @@ rep("  const showTab = (name) => {\n",
         + (on ? `<div class="sb-meta sb-ost">On-screen text</div><p class="sb-v">${on}</p>` : '') + `</div></div>`;
     }).join('');
     const tab = v.sbTab === 'cast' ? 'cast' : 'story';   // tabs: Storyboard (the scenes) / Characters and music
-    const tabs = `<div class="sb-tabs" role="tablist" aria-label="Storyboard, characters and music"><button type="button" role="tab" class="sb-tab" data-sbtab="story" aria-selected="${tab === 'story'}">Storyboard</button><button type="button" role="tab" class="sb-tab" data-sbtab="cast" aria-selected="${tab === 'cast'}">Characters and music</button></div>`;
+    const tabs = `<div class="sb-tabs" role="tablist" aria-label="Storyboard, characters and music"><button type="button" role="tab" class="sb-tab" data-sbtab="story" aria-selected="${tab === 'story'}">Storyboard</button><button type="button" role="tab" class="sb-tab" data-sbtab="cast" aria-selected="${tab === 'cast'}">Characters and music</button><button type="button" class="sb-export" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div>`;
     const castBody = `<div class="sec sb-cast sb-cast-tab" role="tabpanel"><div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
     const html = tabs + (tab === 'cast' ? castBody : scenes);
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
@@ -1471,7 +1471,7 @@ s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdl
         + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
         + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
         + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
-        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;""", 1)
+        + `</div></div>`;""", 1)
 rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "const offExp = t.closest('[data-vvdlnow][aria-disabled=\"true\"]');")
 rep("a.download = 'script.txt';", "a.download = 'storyboard.txt';")
 rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st")
@@ -1522,7 +1522,11 @@ rep("  const showTab = (name) => {\n", """  document.addEventListener('click', (
   });
   const showTab = (name) => {
 """)
-rep('</style></head>', """#paneBoard .sb-tabs{display:flex;gap:8px;margin:0 0 16px;}
+rep('</style></head>', """#paneBoard .sb-tabs{display:flex;align-items:center;gap:8px;margin:0 0 4px;}   /* the cards keep their own 12px top margin: 16px in all */
+#paneBoard .sb-export{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-full);background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);font-weight:500;color:var(--color-text-heading);cursor:pointer;white-space:nowrap;transition:background-color .18s ease;}
+#paneBoard .sb-export svg{width:16px;height:16px;flex:none;}
+#paneBoard .sb-export:hover{background:var(--color-background-surface-hover);}
+#paneBoard .sb-export:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 #paneBoard .sb-tab{height:28px;padding:0 8px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-full);background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-para-sm);font-weight:400;color:var(--color-text-subtle);cursor:pointer;transition:background-color .18s ease,color .18s ease;}   /* the same filter chips the Video tab used */
 #paneBoard .sb-tab:hover{background:var(--color-background-surface-subtle);border-color:var(--color-border-default);color:var(--color-text-body);}
 #paneBoard .sb-tab[aria-selected="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
