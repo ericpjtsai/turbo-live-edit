@@ -2321,10 +2321,8 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .12s;}
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:12px;}
 #vp .vp-l .vv-prev.vv-note{display:none!important;}
-#paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:flex-start;}
-#paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:6px 0;text-overflow:clip;}   /* a narrow player wraps the note instead of cutting it */
-#paneVideo .vv-note:not(.off) .ni,#paneVideo .vv-note:not(.off) .nx{margin-top:1px;}
-#paneVideo .vv-note:not(.off) .nx{margin-top:4px;}   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
+#paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:center;}
+#paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:6px 0;text-overflow:clip;}   /* a narrow player wraps the note instead of cutting it */   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -5394,7 +5392,7 @@ ${known || '(nothing yet)'}`;
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="Preview. ${esc(notice.tip)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt"><b>Preview</b> · ${esc(notice.tip)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.tip)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${esc(notice.tip)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.

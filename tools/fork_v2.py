@@ -142,7 +142,7 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
     "const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();   // only \"Preview\" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
-    '''${notice?`<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="Preview. ${esc(notice.tip)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt"><b>Preview</b> · ${esc(notice.tip)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''')
+    '''${notice?`<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.tip)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${esc(notice.tip)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''')
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -1502,10 +1502,8 @@ rep('</style></head>', """/* Preview note, top left: the full text, and a close 
 #paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .12s;}
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:12px;}
 #vp .vp-l .vv-prev.vv-note{display:none!important;}
-#paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:flex-start;}
-#paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:6px 0;text-overflow:clip;}   /* a narrow player wraps the note instead of cutting it */
-#paneVideo .vv-note:not(.off) .ni,#paneVideo .vv-note:not(.off) .nx{margin-top:1px;}
-#paneVideo .vv-note:not(.off) .nx{margin-top:4px;}   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
+#paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:center;}
+#paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:6px 0;text-overflow:clip;}   /* a narrow player wraps the note instead of cutting it */   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
