@@ -1506,7 +1506,7 @@ rep('</style></head>', """/* Preview note, top left: the full text, and a close 
 #paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:8px 0;text-overflow:clip;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so one line sits in the middle; wrapped lines keep their spacing */   /* a narrow player wraps the note instead of cutting it */   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
 </style></head>""")
 rep('</style></head>', """/* Draft tag, top left: hovering it explains what the final video adds */
-#paneVideo .vv-draft .vv-prev-b{font-weight:500;}
+#paneVideo .vv-draft .vv-prev-b{font-weight:500;border-radius:9999px;padding:0 10px;}   /* a pill, like the Edit button */
 #paneVideo .vv-draft .vv-prev-tip{left:0;right:auto;}
 #vp .vp-l .vv-prev.vv-draft{display:none!important;}
 </style></head>""")
