@@ -1477,6 +1477,13 @@ rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpn
 rep("    const tab=v.cardTab==='music'?'music':'script';", "    const tab='script';")
 rep('</style></head>', """#paneVideo #vCard .v10-tabs{display:none;}
 </style></head>""")
+rep('</style></head>', """/* Edit is the highlighted button (white); the Preview tag is a quiet dark-glass label */
+#vp .vp-editbtn,#paneVideo .vt-editbtn{background:var(--color-background-surface);border-color:transparent;color:var(--color-text-heading);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-4);}
+#vp .vp-editbtn:hover,#paneVideo .vt-editbtn:hover{background:var(--color-background-surface-hover);}
+#vp .vp-editbtn:focus-visible{outline-color:var(--color-brand);}
+#paneVideo .vv-prev-only .vv-prev-b,#paneVideo .vv-prev-only .vv-prev-b:hover{background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;}
+#paneVideo .vv-prev-only .vv-prev-b svg{color:#fff;}
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')

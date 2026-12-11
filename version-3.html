@@ -2297,6 +2297,12 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #vp .vt-load::after { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
 @media (prefers-reduced-motion: reduce) { #vp .vt-load::before, #vp .vt-load::after { animation: none; } }
 #paneVideo #vCard .v10-tabs{display:none;}
+/* Edit is the highlighted button (white); the Preview tag is a quiet dark-glass label */
+#vp .vp-editbtn,#paneVideo .vt-editbtn{background:var(--color-background-surface);border-color:transparent;color:var(--color-text-heading);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-4);}
+#vp .vp-editbtn:hover,#paneVideo .vt-editbtn:hover{background:var(--color-background-surface-hover);}
+#vp .vp-editbtn:focus-visible{outline-color:var(--color-brand);}
+#paneVideo .vv-prev-only .vv-prev-b,#paneVideo .vv-prev-only .vv-prev-b:hover{background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;}
+#paneVideo .vv-prev-only .vv-prev-b svg{color:#fff;}
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
