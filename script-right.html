@@ -2306,6 +2306,25 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #vp .vp-editbtn:focus-visible{outline-color:var(--color-brand);}
 #paneVideo .vv-prev-only .vv-prev-b,#paneVideo .vv-prev-only .vv-prev-b:hover{background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;}
 #paneVideo .vv-prev-only .vv-prev-b svg{color:#fff;}
+/* Preview note, top left: the full text, and a close button that folds it to its info icon (as the earlier notice did) */
+#paneVideo .vv-prev.vv-note{display:inline-flex;align-items:center;height:30px;padding:0 4px 0 0;border-radius:15px;background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;white-space:nowrap;overflow:hidden;box-sizing:border-box;max-width:min(var(--vv-note-max, 480px), 480px);transition:max-width .32s cubic-bezier(.2,0,0,1),padding .32s cubic-bezier(.2,0,0,1);font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
+#paneVideo .vv-note .ni{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;padding:0;background:none;color:#fff;border-radius:50%;cursor:default;}
+#paneVideo .vv-note.off .ni{cursor:pointer;}
+#paneVideo .vv-note .ni svg{width:14px;height:14px;}
+#paneVideo .vv-note .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;transition:opacity .22s .08s;}
+#paneVideo .vv-note .nt b{font-weight:500;}
+#paneVideo .vv-note .nx{width:22px;height:22px;margin-left:6px;flex:none;border:0;padding:0;background:none;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:.75;cursor:pointer;transition:opacity .2s;}
+#paneVideo .vv-note .nx:hover{opacity:1;background:rgba(255,255,255,.15);}
+#paneVideo .vv-note .nx svg{width:8px;height:8px;}
+#paneVideo .vv-note .ni:focus-visible,#paneVideo .vv-note .nx:focus-visible{outline:2px solid #fff;outline-offset:-2px;}
+#paneVideo .vv-prev.vv-note.off{max-width:30px;padding:0;}
+#paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .12s;}
+.v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:12px;}
+#vp .vp-l .vv-prev.vv-note{display:none!important;}
+#paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:flex-start;}
+#paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:6px 0;text-overflow:clip;}   /* a narrow player wraps the note instead of cutting it */
+#paneVideo .vv-note:not(.off) .ni,#paneVideo .vv-note:not(.off) .nx{margin-top:1px;}
+#paneVideo .vv-note:not(.off) .nx{margin-top:4px;}   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5214,7 +5233,7 @@ ${known || '(nothing yet)'}`;
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="Preview. ${esc(notice.tip)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt"><b>Preview</b> · ${esc(notice.tip)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
@@ -5482,8 +5501,8 @@ ${known || '(nothing yet)'}`;
   // and a tag inside would be rebuilt each time, so it and its tooltip would blink.
   const vvTagPos = () => {
     const m = vvTagW.node, vp = document.getElementById('vp'); if (!m || !vp || m.parentNode !== vp.parentNode) return;
-    const t = vp.offsetTop + 12 + 'px', r = vp.parentNode.clientWidth - vp.offsetLeft - vp.offsetWidth + 12 + 'px';
-    if (m.style.top !== t) m.style.top = t; if (m.style.right !== r) m.style.right = r;
+    const t = vp.offsetTop + 12 + 'px', l = vp.offsetLeft + 12 + 'px', mw = Math.max(30, vp.offsetWidth - 24 - 96) + 'px';   // top left; leaves room for Edit on the right
+    if (m.style.top !== t) m.style.top = t; if (m.style.left !== l) m.style.left = l; m.style.right = 'auto'; if (m.style.getPropertyValue('--vv-note-max') !== mw) m.style.setProperty('--vv-note-max', mw);
   };
   const vvTagW = () => {
     const vp = document.getElementById('vp'); if (!vp?.parentNode) return;
@@ -5608,7 +5627,7 @@ ${known || '(nothing yet)'}`;
   // While an older version is on screen, edits wait: the edit buttons hide, and a press on one points to Restore
   document.addEventListener('click', (e) => {
     const v = V(), t = e.target; if (!v) return;
-    if (t.closest?.('.vv-prev')) { e.stopPropagation(); vvDocClick(e); return; }   // the player's tag opens the version history; it doesn't play or pause
+    if (t.closest?.('.vv-prev')) { e.stopPropagation(); const nx = t.closest('[data-closenotice]'), ni = t.closest('[data-opennotice]'); if (nx || (ni && v.noticeOff)) { v.noticeOff = !!nx; document.querySelectorAll('.vv-note').forEach(n => { n.classList.toggle('off', v.noticeOff); n.querySelector('.ni').tabIndex = v.noticeOff ? 0 : -1; n.querySelector('.nx').tabIndex = v.noticeOff ? -1 : 0; }); (v.noticeOff ? document.querySelector('.vv-prev-out .ni') : document.querySelector('.vv-prev-out .nx'))?.focus(); } return; }   // the Preview note: close it to its icon; the icon opens it again   // the player's tag opens the version history; it doesn't play or pause
     if (v.vvView && t.closest?.('[data-genvideo]')) { const x = (v.vids || []).find(y => y.n === v.vvView); v.vvView = null; v.vvCur = null; if (x) v.vvBase = x.n; document.getElementById('paneVideo')?.classList.remove('vv-viewing'); return; }   // generating an older version restores it, then generates it again
     if (!v.vvView || !t.closest?.('[data-vpedit],[data-editthumb],[data-editscene],[data-v2edit],[data-unpin]')) return;
     e.preventDefault(); e.stopPropagation();
