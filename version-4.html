@@ -4492,7 +4492,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
     const sbExp = (() => {   // the same Export button and menu as the Video view's
       const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file));
       const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
-      return `<div class="p-tabact sb-act"><div class="vv-dl"><button type="button" class="vv-act" data-sbdlbtn aria-haspopup="menu" aria-expanded="${!!v.sbDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
+      return `<div class="p-tabact sb-act"><div class="vv-dl"><button type="button" class="vv-act" data-sbdlbtn aria-haspopup="menu" aria-expanded="${!!v.sbDlOpen}" aria-label="Export storyboard" data-tip="Export storyboard">${VV_EXP}</button>`
         + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.sbDlOpen ? '' : 'hidden'}>`
         + `<button type="button" role="menuitem" data-vvexpnow ${why ? `aria-disabled="true" title="${why}"` : ''}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
         + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div></div>`;
