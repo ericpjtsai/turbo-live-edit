@@ -1409,6 +1409,70 @@ rep("    const old=$('#v10ScriptList'), top=old?.scrollTop||0;",
     "    const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=oldHead?.outerHTML, oldAct=el.querySelector(':scope > .p-tabact');")
 rep("    renderMusic();\n    const list=$('#v10ScriptList');",
     "    { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }\n    renderMusic();\n    const list=$('#v10ScriptList');")
+# ── Web Design Library alignment on the Video tab: Filter chips for Script / Characters and music, Regular for the unselected
+#    main tab, 18px labels for scene numbers and lengths, a 24px Preview tag with 4px corners, a 28px credits chip ──
+rep('</style></head>', """
+#pTabs .p-tab:not([aria-selected="true"]) { font-weight: 400; }
+#paneVideo #vCard .v10-tabs { gap: 8px; }
+#paneVideo #vCard .v10-tab { height: 28px; padding: 0 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-full); background: var(--color-background-surface); font-size: var(--font-size-label-sm); line-height: var(--line-height-para-sm); font-weight: 400; color: var(--color-text-subtle); }
+#paneVideo #vCard .v10-tab:hover { background: var(--color-background-surface-subtle); border-color: var(--color-border-default); color: var(--color-text-body); }
+#paneVideo #vCard .v10-tab[aria-selected="true"] { background: var(--color-icon-default); border-color: transparent; color: var(--color-icon-inverse); font-weight: 400; }
+#paneVideo #vCard .v10-tab[aria-selected="true"]:hover { background: var(--color-text-body); }
+#paneVideo .vt-num, .sb-meta .sb-no, #pPending .pe-n, #paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-dur { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; line-height: 1; }
+#paneVideo .vv-prev-b { height: 24px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
+.p-top .cr-btn { height: 28px; padding: 0 8px; }
+</style></head>""")
+
+# White backgrounds: no warm gradient behind the Video tab or the Project brief
+rep('</style></head>', """
+#pScroll.p-scroll, .p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
+#paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
+</style></head>""")
+
+# ── Generate video and the icon buttons beside it, as in the Web Design Library: Primary Medium (8px corners, 12px padding),
+#    disabled = brand at 30% with white text (the label stays "Generate video"); Icon button Medium (24px icon, disabled at 30%) ──
+s=s.replace("${done ? 'Generated' : 'Generate video'}", "Generate video", 1)
+rep('</style></head>', """
+.p-tabact .vv-gen { border-radius: 8px; padding: 0 12px; margin-left: 8px; }   /* 16px from the icon buttons (8px row gap + 8px) */
+.p-tabact .vv-gen:disabled, body.edits-queued .p-tabact .vv-gen:not(:disabled) { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
+body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix(in srgb, var(--color-brand) 30%, transparent); }
+.p-tabact .vv-act svg { width: 24px; height: 24px; }
+.p-tabact .vv-act[aria-disabled="true"] { color: var(--color-icon-default); }
+.p-tabact .vv-act[aria-disabled="true"] svg { opacity: .3; }
+</style></head>""")
+
+# ── Script: the selected scene is a light brand tint with no frame; hover on the others is Slate 95 (same 8px corners) ──
+rep('</style></head>', """
+#paneVideo #vCard .v10-row.is-active, #paneVideo #vCard .v10-row.is-active:hover, #paneVideo #vCard .v10-row.is-active.sel-in, #paneVideo #vCard .v10-row.is-active.sel-in:hover {
+  animation: none !important; background: var(--color-brand-tint) !important; box-shadow: none !important; border-radius: 8px !important; }
+#paneVideo #vCard .v10-row:hover:not(.is-active) { background: var(--color-background-surface-subtle); box-shadow: none; border-radius: 8px; }
+#paneVideo #vCard .v10-row.sel-out, #paneVideo #vCard .v10-row.sel-out:not(:hover) { box-shadow: none !important; border-radius: 8px; }   /* the row being left fades its tint only: no frame flashes */
+</style></head>""")
+# Loading skeletons use the same Mist Aurora colours as the "Creating your storyboard" cover
+rep('</style></head>', """
+/* Loading: the player keeps the Mist Aurora glows of its cover; every other skeleton (thumbnails, storyboard) is a plain grey shimmer */
+.vt-load { background: var(--color-background-surface-subtle); }
+.vt-load::before { background: linear-gradient(90deg, transparent 0%, var(--color-background-surface-hover) 25%, transparent 50%, transparent 50%, var(--color-background-surface-hover) 75%, transparent 100%); }
+#paneVideo .vt-img:has(> .vt-load) { background: var(--color-background-surface-subtle); }
+#vp .vt-load { isolation: isolate; background: radial-gradient(60% 55% at 55% 105%, color-mix(in srgb, var(--aurora-glow-3) 65%, transparent), transparent 70%), var(--aurora-base, #FFFFFF); }
+#vp .vt-load::before, #vp .vt-load::after { content: ''; position: absolute; border-radius: 50%; filter: blur(min(48px, 25cqmin)); opacity: var(--aurora-opacity); will-change: transform; pointer-events: none; }
+#vp .vt-load::before { width: 70%; height: 95%; left: -12%; top: -20%; bottom: auto; background: var(--aurora-glow-1); animation: aurora-warm calc(var(--aurora-duration) * 3) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
+#vp .vt-load::after { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
+@media (prefers-reduced-motion: reduce) { #vp .vt-load::before, #vp .vt-load::after { animation: none; } }
+</style></head>""")
+
+# Download is one icon button (the video); Export is a menu: Export to Vyond Studio, Export storyboard
+a = s[s.index("      return `<div class=\"vv-dl\"><button type=\"button\" class=\"vv-act\" data-vvdlbtn"):]
+a = a[:a.index("${VV_EXP}</button>`;")+len("${VV_EXP}</button>`;")]
+s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="Download video${noVid ? `. ${noVid}` : ''}" data-tip="${noVid ? `Download video · ${noVid}` : 'Download video'}">${VV_DL}</button>`
+        + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
+        + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
+        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;""", 1)
+rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "const offExp = t.closest('[data-vvdlnow][aria-disabled=\"true\"]');")
+rep("a.download = 'script.txt';", "a.download = 'storyboard.txt';")
+rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
