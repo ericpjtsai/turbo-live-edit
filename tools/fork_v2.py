@@ -720,7 +720,7 @@ rep("  const showTab = (name) => {\n",
     const charCards = chars.map(c => `<div class="cm-card cm-char"><span class="cm-pic" data-slot="character-figure" data-character-id="${esc(c.id)}">${c.figure ? `<img src="${esc(c.figure)}" alt="">` : FIGURE_PLACEHOLDER}</span><span class="cm-txt"><span class="cm-name">${esc(c.name)}</span><span class="cm-role">${esc(c.role)}</span></span><button type="button" class="cm-play" data-charvoice="${esc(c.name)}" data-role="${esc(c.role)}" aria-label="Hear ${esc(c.name)}’s voice">${PLAY_ICON}</button></div>`).join('');
     const music = `<div class="cm-card cm-music"><span class="cm-txt"><span class="cm-name">${none ? 'No music' : esc(mname)}</span></span>${none ? '' : `<button type="button" class="cm-play" data-music aria-label="Listen to ${esc(mname)}">${PLAY_ICON}</button>`}</div>`;
     const fold = !!v.sbFold;
-    const cast = `<div class="sec sb-cast${fold ? ' fold' : ''}"><div class="sec-h"><span class="t">Characters and audio</span><button type="button" class="sb-fold" data-sbfold aria-expanded="${!fold}" aria-label="${fold ? 'Show' : 'Hide'} characters and audio">${VV_CHEV}</button></div>`
+    const cast = `<div class="sec sb-cast${fold ? ' fold' : ''}"><div class="sec-h"><span class="t">Characters and music</span><button type="button" class="sb-fold" data-sbfold aria-expanded="${!fold}" aria-label="${fold ? 'Show' : 'Hide'} characters and music">${VV_CHEV}</button></div>`
       + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
     const scenes = v.scenes.map((sc, i) => {
       const ver = sc.versions[sc.cur], src = sc.art?.img || sc.art?.poster || '';
@@ -731,7 +731,7 @@ rep("  const showTab = (name) => {\n",
         + `<p class="sb-v">${esc(spokenOf(ver.script || ''))}</p>`
         + (on ? `<div class="sb-meta sb-ost">On-screen text</div><p class="sb-v">${on}</p>` : '') + `</div></div>`;
     }).join('');
-    const html = scenes;   // scenes only: the chips and the Characters and audio card are left out for now
+    const html = cast + scenes;   // characters and music first, then the scenes (the Video tab no longer has a Characters and music tab)
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
@@ -1473,6 +1473,10 @@ rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "con
 rep("a.download = 'script.txt';", "a.download = 'storyboard.txt';")
 rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st")
 
+# Characters and music live in the storyboard view now: the Video tab shows the script only, with no tabs
+rep("    const tab=v.cardTab==='music'?'music':'script';", "    const tab='script';")
+rep('</style></head>', """#paneVideo #vCard .v10-tabs{display:none;}
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
