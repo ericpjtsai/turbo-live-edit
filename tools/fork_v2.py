@@ -142,7 +142,7 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
     "const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();   // only \"Preview\" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
-    '''${notice?`<span class="vv-prev vv-prev-only"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-prev-i">${INFO_IC}</span><span>${notice.word}</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(notice.tip)}</span></span>`:''}''')
+    '''${notice?`<span class="vv-prev vv-prev-only vv-draft"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-dt">Draft</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(early ? '' : pendingSceneLabel(v, sc)) || 'Animation &amp; lip-sync not generated'}</span></span>`:''}''')
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -329,8 +329,8 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   // and a tag inside would be rebuilt each time, so it and its tooltip would blink.
   const vvTagPos = () => {
     const m = vvTagW.node, vp = document.getElementById('vp'); if (!m || !vp || m.parentNode !== vp.parentNode) return;
-    const t = vp.offsetTop + 12 + 'px', r = vp.parentNode.clientWidth - vp.offsetLeft - vp.offsetWidth + 12 + 'px';
-    if (m.style.top !== t) m.style.top = t; if (m.style.right !== r) m.style.right = r;
+    const t = vp.offsetTop + 12 + 'px', l = vp.offsetLeft + 12 + 'px', mw = Math.max(30, vp.offsetWidth - 24 - 96) + 'px';   // top left; leaves room for Edit on the right
+    if (m.style.top !== t) m.style.top = t; if (m.style.left !== l) m.style.left = l; m.style.right = 'auto'; if (m.style.getPropertyValue('--vv-note-max') !== mw) m.style.setProperty('--vv-note-max', mw);
   };
   const vvTagW = () => {
     const vp = document.getElementById('vp'); if (!vp?.parentNode) return;
@@ -454,7 +454,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   // While an older version is on screen, edits wait: the edit buttons hide, and a press on one points to Restore
   document.addEventListener('click', (e) => {
     const v = V(), t = e.target; if (!v) return;
-    if (t.closest?.('.vv-prev')) { e.stopPropagation(); vvDocClick(e); return; }   // the player's tag opens the version history; it doesn't play or pause
+    if (t.closest?.('.vv-prev')) { e.stopPropagation(); const nx = t.closest('[data-closenotice]'), ni = t.closest('[data-opennotice]'); if (nx || (ni && v.noticeOff)) { v.noticeOff = !!nx; document.querySelectorAll('.vv-note').forEach(n => { n.classList.toggle('off', v.noticeOff); n.querySelector('.ni').tabIndex = v.noticeOff ? 0 : -1; n.querySelector('.nx').tabIndex = v.noticeOff ? -1 : 0; }); (v.noticeOff ? document.querySelector('.vv-prev-out .ni') : document.querySelector('.vv-prev-out .nx'))?.focus(); } return; }   // the Preview note: close it to its icon; the icon opens it again   // the player's tag opens the version history; it doesn't play or pause
     if (v.vvView && t.closest?.('[data-genvideo]')) { const x = (v.vids || []).find(y => y.n === v.vvView); v.vvView = null; v.vvCur = null; if (x) v.vvBase = x.n; document.getElementById('paneVideo')?.classList.remove('vv-viewing'); return; }   // generating an older version restores it, then generates it again
     if (!v.vvView || !t.closest?.('[data-vpedit],[data-editthumb],[data-editscene],[data-v2edit],[data-unpin]')) return;
     e.preventDefault(); e.stopPropagation();
@@ -492,9 +492,11 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const vvDocClick = (e) => {
     const v = V(); if (!v) return;
     const t = e.target;
+    if (t.closest('[data-sbdlbtn]')) { v.sbDlOpen = !v.sbDlOpen; renderBoard(); if (v.sbDlOpen) document.querySelector('#paneBoard .vv-dlmenu [role="menuitem"]')?.focus(); return; }
+    if (v.sbDlOpen) { v.sbDlOpen = false; renderBoard(); }   // any other click closes the storyboard's Export menu
     if (t.closest('[data-vvdlbtn]')) { v.vvDlOpen = !v.vvDlOpen; v.vvOpen = false; renderThumbs(); if (v.vvDlOpen) document.querySelector('.vv-dlmenu [role="menuitem"]')?.focus(); return; }
     const offItem = t.closest('.vv-dlmenu [aria-disabled="true"]'); if (offItem) { toast(offItem.title); return; }
-    const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ')[1] || 'Not available'); return; }
+    const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ').pop()); return; }
     if (t.closest('[data-vvscript]')) {   // plain-text script of the storyboard on screen (stand-in for the real export)
       v.vvDlOpen = false; renderThumbs();
       const txt = v.scenes.map((sc, i) => { const r = sc.versions[sc.cur]; return `Scene ${i + 1} — ${sc.title} (${sc.dur}s)\nScript: ${r.script}\nOn-screen: ${r.onscreen}`; }).join('\n\n');
@@ -520,6 +522,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (ren && e.key === 'Enter') { e.preventDefault(); vvRenameSave(v, +ren.dataset.vvren, ren.value); document.querySelector(`[data-vvpick="${ren.dataset.vvren}"]`)?.focus(); return; }
     if (ren && e.key === 'Escape') { e.preventDefault(); v.vvRenaming = null; renderThumbs(); return; }
     if (e.key === 'Escape' && v.vvOpen) { v.vvOpen = false; renderThumbs(); vvTagBtn()?.focus(); return; }
+    if (e.key === 'Escape' && v.sbDlOpen) { v.sbDlOpen = false; renderBoard(); document.querySelector('[data-sbdlbtn]')?.focus(); }
     if (e.key === 'Escape' && v.vvDlOpen) { v.vvDlOpen = false; renderThumbs(); document.querySelector('[data-vvdlbtn]')?.focus(); }
   }, true);
   // ── Script editor (scene card): words you can select""")
@@ -719,8 +722,8 @@ rep("  const showTab = (name) => {\n",
     const chips = [`${v.scenes.length} scenes`, '16:9 aspect ratio', len, 'English'].map(x => `<span>${esc(x)}</span>`).join('');
     const charCards = chars.map(c => `<div class="cm-card cm-char"><span class="cm-pic" data-slot="character-figure" data-character-id="${esc(c.id)}">${c.figure ? `<img src="${esc(c.figure)}" alt="">` : FIGURE_PLACEHOLDER}</span><span class="cm-txt"><span class="cm-name">${esc(c.name)}</span><span class="cm-role">${esc(c.role)}</span></span><button type="button" class="cm-play" data-charvoice="${esc(c.name)}" data-role="${esc(c.role)}" aria-label="Hear ${esc(c.name)}’s voice">${PLAY_ICON}</button></div>`).join('');
     const music = `<div class="cm-card cm-music"><span class="cm-txt"><span class="cm-name">${none ? 'No music' : esc(mname)}</span></span>${none ? '' : `<button type="button" class="cm-play" data-music aria-label="Listen to ${esc(mname)}">${PLAY_ICON}</button>`}</div>`;
-    const fold = !!v.sbFold;
-    const cast = `<div class="sec sb-cast${fold ? ' fold' : ''}"><div class="sec-h"><span class="t">Characters and audio</span><button type="button" class="sb-fold" data-sbfold aria-expanded="${!fold}" aria-label="${fold ? 'Show' : 'Hide'} characters and audio">${VV_CHEV}</button></div>`
+    const fold = v.sbFold !== false;   // folded until opened
+    const cast = `<div class="sec sb-cast${fold ? ' fold' : ''}"><div class="sec-h"><span class="t">Characters and music</span><button type="button" class="sb-fold" data-sbfold aria-expanded="${!fold}" aria-label="${fold ? 'Show' : 'Hide'} characters and music">${VV_CHEV}</button></div>`
       + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
     const scenes = v.scenes.map((sc, i) => {
       const ver = sc.versions[sc.cur], src = sc.art?.img || sc.art?.poster || '';
@@ -731,14 +734,25 @@ rep("  const showTab = (name) => {\n",
         + `<p class="sb-v">${esc(spokenOf(ver.script || ''))}</p>`
         + (on ? `<div class="sb-meta sb-ost">On-screen text</div><p class="sb-v">${on}</p>` : '') + `</div></div>`;
     }).join('');
-    const html = scenes;   // scenes only: the chips and the Characters and audio card are left out for now
+    const tab = v.sbTab === 'cast' ? 'cast' : 'story';   // tabs: Storyboard (the scenes) / Characters and music
+    const sbExp = (() => {   // the same Export button and menu as the Video view's
+      const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file));
+      const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
+      return `<div class="p-tabact sb-act"><div class="vv-dl"><button type="button" class="vv-act" data-sbdlbtn aria-haspopup="menu" aria-expanded="${!!v.sbDlOpen}" aria-label="Export storyboard" data-tip="Export storyboard">${VV_EXP}</button>`
+        + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.sbDlOpen ? '' : 'hidden'}>`
+        + `<button type="button" role="menuitem" data-vvexpnow ${why ? `aria-disabled="true" title="${why}"` : ''}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div></div>`;
+    })();
+    const tabs = `<div class="sb-tabs" role="tablist" aria-label="Storyboard, characters and music"><button type="button" role="tab" class="sb-tab" data-sbtab="story" aria-selected="${tab === 'story'}">Storyboard</button><button type="button" role="tab" class="sb-tab" data-sbtab="cast" aria-selected="${tab === 'cast'}">Characters and music</button>${sbExp}</div>`;
+    const castBody = `<div class="sec sb-cast sb-cast-tab" role="tabpanel"><div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
+    const html = tabs + (tab === 'cast' ? castBody : scenes);
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
     const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video, want = sw.dataset.sbview ? (sw.dataset.sbview === 'board' ? 'board' : null) : (v.view === 'board' ? null : 'board'); if ((v.view || null) === want) return; v.view = want; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('.vv-seg-b.on')?.focus(); return; }
     const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
     const v = S?.video; if (!v) return;
-    if (el.matches('[data-sbfold]')) { v.sbFold = !v.sbFold; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
+    if (el.matches('[data-sbfold]')) { v.sbFold = v.sbFold === false; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
     if (el.matches('[data-charvoice]')) { setPlaying(false); toggleVoice(el.dataset.charvoice, el.dataset.role.split(',')[0], el); return; }
     setPlaying(false); toggleMusic(S.answers.music, el);
   });
@@ -1464,15 +1478,66 @@ rep('</style></head>', """
 # Download is one icon button (the video); Export is a menu: Export to Vyond Studio, Export storyboard
 a = s[s.index("      return `<div class=\"vv-dl\"><button type=\"button\" class=\"vv-act\" data-vvdlbtn"):]
 a = a[:a.index("${VV_EXP}</button>`;")+len("${VV_EXP}</button>`;")]
-s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="Download video${noVid ? `. ${noVid}` : ''}" data-tip="${noVid ? `Download video · ${noVid}` : 'Download video'}">${VV_DL}</button>`
-        + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
-        + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
-        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
-        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;""", 1)
-rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "const offExp = t.closest('[data-vvdlnow][aria-disabled=\"true\"]');")
+s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="${noVid ? (st.k === 'busy' ? `Download video. ${noVid}` : 'Download video. Generate the video to enable download') : 'Download video'}" data-tip="${noVid ? (st.k === 'busy' ? `Download video · ${noVid}` : 'Generate the video to enable download') : 'Download video'}">${VV_DL}</button>`
+        + `<button type="button" class="vv-act" data-vvexpnow ${noExp ? 'aria-disabled="true"' : ''} aria-label="Export to Vyond Studio (Beta)${noExp ? `. ${noVid ? 'Generate the video to enable export' : noExp}` : ''}" data-tip="${noExp ? (noVid && st.k !== 'busy' ? 'Generate the video to enable export' : `Export to Vyond Studio (Beta) · ${noExp}`) : 'Export to Vyond Studio (Beta)'}">${VV_EXP}</button>`;   // one button, on and off with Download; Export storyboard lives in the storyboard view""", 1)
+rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "const offExp = t.closest('.vv-act[data-vvdlnow][aria-disabled=\"true\"], .vv-act[data-vvexpnow][aria-disabled=\"true\"]');")
 rep("a.download = 'script.txt';", "a.download = 'storyboard.txt';")
 rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st")
 
+# Characters and music live in the storyboard view now: the Video tab shows the script only, with no tabs
+rep("    const tab=v.cardTab==='music'?'music':'script';", "    const tab='script';")
+rep('</style></head>', """#paneVideo #vCard .v10-tabs{display:none;}
+#paneVideo #vCard > .v10-script-head{display:none;}   /* no tabs left: the script moves up into their place */
+#paneVideo #vCard > .p-tabact .vv-gen{margin-left:0;}   /* the buttons line up with the script's left and right edges */
+@media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard > .p-tabact .vv-gen{margin:0 0 0 8px;} } }
+</style></head>""")
+rep('</style></head>', """/* Edit is the highlighted button (white); the Preview tag is a quiet dark-glass label */
+#vp .vp-editbtn,#paneVideo .vt-editbtn{background:var(--color-background-surface);border-color:transparent;color:var(--color-text-heading);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-4);}
+#vp .vp-editbtn:hover,#paneVideo .vt-editbtn:hover{background:var(--color-background-surface-hover);}
+#vp .vp-editbtn:focus-visible{outline-color:var(--color-brand);}
+#paneVideo .vv-prev-only .vv-prev-b,#paneVideo .vv-prev-only .vv-prev-b:hover{background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;}
+#paneVideo .vv-prev-only .vv-prev-b svg{color:#fff;}
+</style></head>""")
+rep('</style></head>', """/* Preview note, top left: the full text, and a close button that folds it to its info icon (as the earlier notice did) */
+#paneVideo .vv-prev.vv-note{display:inline-flex;align-items:center;height:30px;padding:0 4px 0 0;border-radius:15px;background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;white-space:nowrap;overflow:hidden;box-sizing:border-box;max-width:min(var(--vv-note-max, 480px), 480px);transition:max-width .32s cubic-bezier(.2,0,0,1),padding .32s cubic-bezier(.2,0,0,1);font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
+#paneVideo .vv-note .ni{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;padding:0;background:none;color:#fff;border-radius:50%;cursor:default;}
+#paneVideo .vv-note.off .ni{cursor:pointer;}
+#paneVideo .vv-note .ni svg{width:14px;height:14px;}
+#paneVideo .vv-note .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;transition:opacity .22s .08s;}
+#paneVideo .vv-note .nt b{font-weight:500;}
+#paneVideo .vv-note .nx{width:22px;height:22px;margin-left:6px;flex:none;border:0;padding:0;background:none;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:.75;cursor:pointer;transition:opacity .2s;}
+#paneVideo .vv-note .nx:hover{opacity:1;background:rgba(255,255,255,.15);}
+#paneVideo .vv-note .nx svg{width:8px;height:8px;}
+#paneVideo .vv-note .ni:focus-visible,#paneVideo .vv-note .nx:focus-visible{outline:2px solid #fff;outline-offset:-2px;}
+#paneVideo .vv-prev.vv-note.off{max-width:30px;padding:0;}
+#paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .12s;}
+.v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:12px;}
+#vp .vp-l .vv-prev.vv-note{display:none!important;}
+#paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:center;}
+#paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:8px 0;text-overflow:clip;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so one line sits in the middle; wrapped lines keep their spacing */   /* a narrow player wraps the note instead of cutting it */   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
+</style></head>""")
+rep('</style></head>', """/* Draft tag, top left: hovering it explains what the final video adds */
+#paneVideo .vv-draft .vv-prev-b{font-weight:500;border-radius:9999px;padding:0 10px;}
+#paneVideo .vv-draft .vv-dt{display:block;line-height:1;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so they sit in the exact middle */   /* a pill, like the Edit button */
+#paneVideo .vv-draft .vv-prev-tip{left:0;right:auto;max-width:none;white-space:nowrap;}   /* one line */
+#vp .vp-l .vv-prev.vv-draft{display:none!important;}
+</style></head>""")
+# Storyboard view: tabs switch between the scenes and Characters and music
+rep("  const showTab = (name) => {\n", """  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('#paneBoard [data-sbtab]'); if (!b || !S?.video) return;
+    const v = S.video, want = b.dataset.sbtab; if ((v.sbTab === 'cast' ? 'cast' : 'story') === want) return;
+    v.sbTab = want; renderBoard(); document.querySelector(`#paneBoard [data-sbtab="${want}"]`)?.focus();
+  });
+  const showTab = (name) => {
+""")
+rep('</style></head>', """#paneBoard .sb-tabs{display:flex;align-items:center;gap:8px;margin:0 0 4px;}   /* the cards keep their own 12px top margin: 16px in all */
+#paneBoard .sb-act{margin-left:auto;}   /* Export at the right end of the tab row */
+#paneBoard .sb-tab{height:28px;padding:0 8px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-full);background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-para-sm);font-weight:400;color:var(--color-text-subtle);cursor:pointer;transition:background-color .18s ease,color .18s ease;}   /* the same filter chips the Video tab used */
+#paneBoard .sb-tab:hover{background:var(--color-background-surface-subtle);border-color:var(--color-border-default);color:var(--color-text-body);}
+#paneBoard .sb-tab[aria-selected="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
+#paneBoard .sb-tab[aria-selected="true"]:hover{background:var(--color-text-body);}
+#paneBoard .sb-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
