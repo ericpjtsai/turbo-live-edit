@@ -142,7 +142,7 @@ rep("    let act = pTabs.querySelector('.p-tabact'); if (!act) { act = document.
 rep("const notice = !early && !v.finalizing ? pendingSceneLabel(v, sc) : '';",
     "const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();   // only \"Preview\" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)")
 rep('''${notice?`<span class="v5-asset-notice${v.noticeOff?' off':''}${rv?' vt-late':''}"${rv?` style="animation-delay:${900-rv.age}ms"`:''}><button type="button" class="ni" data-opennotice aria-label="${esc(notice)}" title="${esc(notice)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''',
-    '''${notice?`<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.tip)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${esc(notice.tip)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''')
+    '''${notice?`<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="Animation and lip-sync will be added in the final video." ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">Animation and lip-sync will be added in the final video.</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>`:''}''')
 # Chat can switch, rename and list versions
 rep("    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }",
     "    if (S.video && !fileList.length && vvChat(text)) { pInput.value = ''; pRefresh(); return; }\n    if (S.video && ['board', 'rendering', 'video'].includes(S.mode)) { pInput.value = ''; pRefresh(); videoMessage(text, fileList); return; }")
@@ -345,6 +345,10 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (m._h !== h) { m.innerHTML = h; m._h = h; }   // rebuilt only when the tag itself changes; a new tooltip text is swapped in place, so it doesn't blink
     const mt = m.querySelector('.vv-prev-tip'); if (mt && mt.textContent !== tip) mt.textContent = tip;
     vvTagPos();
+    { const v = V(); if (v && !v._noteAuto && !v.noticeOff) { v._noteAuto = 1; setTimeout(() => {   // the note folds to its icon on its own after 3s, once per video
+      if (V() !== v || v.noticeOff) return; v.noticeOff = true;
+      document.querySelectorAll('.vv-note').forEach(n => { n.classList.add('off'); n.querySelector('.ni').tabIndex = 0; n.querySelector('.nx').tabIndex = -1; });
+    }, 3000); } }
     if (vvTagW.ro?.el !== vp) { vvTagW.ro?.disconnect(); vvTagW.ro = new ResizeObserver(vvTagPos); vvTagW.ro.el = vp; vvTagW.ro.observe(vp); vvTagW.ro.observe(vp.parentNode); }
   };
   new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
