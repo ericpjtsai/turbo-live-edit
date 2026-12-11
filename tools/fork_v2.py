@@ -1479,11 +1479,8 @@ rep('</style></head>', """
 a = s[s.index("      return `<div class=\"vv-dl\"><button type=\"button\" class=\"vv-act\" data-vvdlbtn"):]
 a = a[:a.index("${VV_EXP}</button>`;")+len("${VV_EXP}</button>`;")]
 s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="${noVid ? (st.k === 'busy' ? `Download video. ${noVid}` : 'Download video. Generate the video to enable download') : 'Download video'}" data-tip="${noVid ? (st.k === 'busy' ? `Download video · ${noVid}` : 'Generate the video to enable download') : 'Download video'}">${VV_DL}</button>`
-        + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
-        + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
-        + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
-        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;""", 1)
-rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "const offExp = t.closest('[data-vvdlnow][aria-disabled=\"true\"]');")
+        + `<button type="button" class="vv-act" data-vvexpnow ${noExp ? 'aria-disabled="true"' : ''} aria-label="Export to Vyond Studio (Beta)${noExp ? `. ${noVid ? 'Generate the video to enable export' : noExp}` : ''}" data-tip="${noExp ? (noVid && st.k !== 'busy' ? 'Generate the video to enable export' : `Export to Vyond Studio (Beta) · ${noExp}`) : 'Export to Vyond Studio (Beta)'}">${VV_EXP}</button>`;   // one button, on and off with Download; Export storyboard lives in the storyboard view""", 1)
+rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "const offExp = t.closest('.vv-act[data-vvdlnow][aria-disabled=\"true\"], .vv-act[data-vvexpnow][aria-disabled=\"true\"]');")
 rep("a.download = 'script.txt';", "a.download = 'storyboard.txt';")
 rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st")
 
