@@ -492,6 +492,8 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
   const vvDocClick = (e) => {
     const v = V(); if (!v) return;
     const t = e.target;
+    if (t.closest('[data-sbdlbtn]')) { v.sbDlOpen = !v.sbDlOpen; renderBoard(); if (v.sbDlOpen) document.querySelector('#paneBoard .vv-dlmenu [role="menuitem"]')?.focus(); return; }
+    if (v.sbDlOpen) { v.sbDlOpen = false; renderBoard(); }   // any other click closes the storyboard's Export menu
     if (t.closest('[data-vvdlbtn]')) { v.vvDlOpen = !v.vvDlOpen; v.vvOpen = false; renderThumbs(); if (v.vvDlOpen) document.querySelector('.vv-dlmenu [role="menuitem"]')?.focus(); return; }
     const offItem = t.closest('.vv-dlmenu [aria-disabled="true"]'); if (offItem) { toast(offItem.title); return; }
     const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ')[1] || 'Not available'); return; }
@@ -520,6 +522,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     if (ren && e.key === 'Enter') { e.preventDefault(); vvRenameSave(v, +ren.dataset.vvren, ren.value); document.querySelector(`[data-vvpick="${ren.dataset.vvren}"]`)?.focus(); return; }
     if (ren && e.key === 'Escape') { e.preventDefault(); v.vvRenaming = null; renderThumbs(); return; }
     if (e.key === 'Escape' && v.vvOpen) { v.vvOpen = false; renderThumbs(); vvTagBtn()?.focus(); return; }
+    if (e.key === 'Escape' && v.sbDlOpen) { v.sbDlOpen = false; renderBoard(); document.querySelector('[data-sbdlbtn]')?.focus(); }
     if (e.key === 'Escape' && v.vvDlOpen) { v.vvDlOpen = false; renderThumbs(); document.querySelector('[data-vvdlbtn]')?.focus(); }
   }, true);
   // ── Script editor (scene card): words you can select""")
@@ -732,7 +735,15 @@ rep("  const showTab = (name) => {\n",
         + (on ? `<div class="sb-meta sb-ost">On-screen text</div><p class="sb-v">${on}</p>` : '') + `</div></div>`;
     }).join('');
     const tab = v.sbTab === 'cast' ? 'cast' : 'story';   // tabs: Storyboard (the scenes) / Characters and music
-    const tabs = `<div class="sb-tabs" role="tablist" aria-label="Storyboard, characters and music"><button type="button" role="tab" class="sb-tab" data-sbtab="story" aria-selected="${tab === 'story'}">Storyboard</button><button type="button" role="tab" class="sb-tab" data-sbtab="cast" aria-selected="${tab === 'cast'}">Characters and music</button><button type="button" class="sb-export" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div>`;
+    const sbExp = (() => {   // the same Export button and menu as the Video view's
+      const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file));
+      const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
+      return `<div class="p-tabact sb-act"><div class="vv-dl"><button type="button" class="vv-act" data-sbdlbtn aria-haspopup="menu" aria-expanded="${!!v.sbDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
+        + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.sbDlOpen ? '' : 'hidden'}>`
+        + `<button type="button" role="menuitem" data-vvexpnow ${why ? `aria-disabled="true" title="${why}"` : ''}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div></div>`;
+    })();
+    const tabs = `<div class="sb-tabs" role="tablist" aria-label="Storyboard, characters and music"><button type="button" role="tab" class="sb-tab" data-sbtab="story" aria-selected="${tab === 'story'}">Storyboard</button><button type="button" role="tab" class="sb-tab" data-sbtab="cast" aria-selected="${tab === 'cast'}">Characters and music</button>${sbExp}</div>`;
     const castBody = `<div class="sec sb-cast sb-cast-tab" role="tabpanel"><div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
     const html = tabs + (tab === 'cast' ? castBody : scenes);
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
@@ -1471,7 +1482,7 @@ s = s.replace(a, """      return `<button type="button" class="vv-act" data-vvdl
         + `<div class="vv-dl"><button type="button" class="vv-act" data-vvdlbtn aria-haspopup="menu" aria-expanded="${!!v.vvDlOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
         + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vvDlOpen ? '' : 'hidden'}>`
         + `<button type="button" role="menuitem" data-vvexpnow ${off(noExp)}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
-        + `</div></div>`;""", 1)
+        + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;""", 1)
 rep("const offExp = t.closest('[data-vvexpnow][aria-disabled=\"true\"]');", "const offExp = t.closest('[data-vvdlnow][aria-disabled=\"true\"]');")
 rep("a.download = 'script.txt';", "a.download = 'storyboard.txt';")
 rep("if (t.closest('[data-vvexpnow]')) { const st", "if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st")
@@ -1523,10 +1534,9 @@ rep("  const showTab = (name) => {\n", """  document.addEventListener('click', (
   const showTab = (name) => {
 """)
 rep('</style></head>', """#paneBoard .sb-tabs{display:flex;align-items:center;gap:8px;margin:0 0 4px;}   /* the cards keep their own 12px top margin: 16px in all */
-#paneBoard .sb-export{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-full);background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);font-weight:500;color:var(--color-text-heading);cursor:pointer;white-space:nowrap;transition:background-color .18s ease;}
-#paneBoard .sb-export svg{width:16px;height:16px;flex:none;}
-#paneBoard .sb-export:hover{background:var(--color-background-surface-hover);}
-#paneBoard .sb-export:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+#paneBoard .sb-act{margin-left:auto;}   /* Export at the right end of the tab row */
+#paneBoard .sb-act .vv-act{width:28px;height:28px;}
+#paneBoard .sb-act .vv-act svg{width:18px;height:18px;}
 #paneBoard .sb-tab{height:28px;padding:0 8px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-full);background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-para-sm);font-weight:400;color:var(--color-text-subtle);cursor:pointer;transition:background-color .18s ease,color .18s ease;}   /* the same filter chips the Video tab used */
 #paneBoard .sb-tab:hover{background:var(--color-background-surface-subtle);border-color:var(--color-border-default);color:var(--color-text-body);}
 #paneBoard .sb-tab[aria-selected="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
