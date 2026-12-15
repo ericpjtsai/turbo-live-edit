@@ -19,24 +19,29 @@ Turbo never changes a scene straight from a message. Every edit goes through fou
    - picture changes (darker, warmer, closer…);
    - a new script or new on-screen text (quoted);
    - the length (shorter or longer).
-2. **Say it back.** It posts a plan in the chat with one row per request: the scenes, the user's own words, and what Turbo read from them (for example "Presenter: a woman · Picture: darker"). If a request has nothing Turbo can name, the row says "I'll apply this as written". Requests with the same words share one row, so a whole-video change shows as "All scenes", not as 15 rows.
-3. **Ask one question at a time.** Each conflict, and for a whole-video change with scenes selected the question "Where should this apply?", is asked on its own with its choices and a "1 of 3" counter. The scenes it concerns are highlighted in the plan in the warning colour. Once a question has an answer, it shrinks to one line ("The presenter is asked to be two different people: A man in all of them") and the next question shows. Confirm doesn't appear until every question has an answer.
+2. **Say it back as a plan.** Turbo posts one message, in its own words (never quoting the user's message back):
+   - **Needs your attention** (on top, in the warning colour): one short line per conflict, for example "The presenter would switch between a man and a woman." The heading counts them ("3 things need your attention").
+   - **The plan** (below, as information): one bullet per change. Each bullet starts with its verb and ends with where it applies, and both are bold: "**Change** the presenter to a man **in scene 1**". The same change in several scenes is one bullet ("in scenes 1 and 4", or "in all scenes"). A note that needs no decision is a grey bullet, for example "The presenter is already a man in this video".
+   - Scenes are written as people say them: "scene 1", "scenes 7, 10 and 15", never "Scene 01". Every scene number is a link: clicking it shows that scene in the player, paused.
 
-   | Conflict | Example | Choices |
-   |---|---|---|
-   | The presenter as two different people | Scene 1: a man, scene 4: a woman | A man in all of them · A woman in all of them · Keep as asked |
-   | The presenter changed in some scenes only | A woman in scene 1; the presenter is also in scenes 4, 7, 10, 15 | Change all of them · Only the scenes I named |
-   | Two different voices | Scene 1: female voice, scene 2: male voice | One voice everywhere · Keep as asked |
-   | Voice doesn't match the presenter | Scene 1: a man with a female voice | Use a male voice · Keep as asked |
-   | Opposite picture changes | Scene 2 darker and brighter | Darker · Brighter |
-   | Two new texts for one field | Scene 2 title "Pay rules" and "Your pay" | Either text |
-   | Shorter and longer | Scene 3 shorter and longer | Shorter · Longer |
+   The conflicts it flags:
 
-   A note that needs no answer shows as a grey line, not a question. For example: "The presenter is already a man in this video".
-4. **One final question: "Is this right?"** It comes with **Confirm**, **Change** and **Cancel**. Change and Cancel are there from the first question on.
-   - **Confirm** applies the answers and runs one regeneration per scene. When several scenes change, it offers **Undo these changes**.
-   - **Change** puts the typed message back in the box, or puts the queued edits back in the list.
-   - **Cancel** changes nothing.
+   | Conflict | Example |
+   |---|---|
+   | The presenter as two different people | Scene 1: a man, scene 4: a woman |
+   | The presenter changed in some scenes only | A woman in scene 1; the presenter is also in scenes 4, 7, 10, 15 |
+   | Two different voices | Scene 1: female voice, scene 2: male voice |
+   | Voice doesn't match the presenter | Scene 1: a man with a female voice |
+   | Opposite picture changes | Scene 2 darker and brighter |
+   | Two new texts for one field | Scene 2 title "Pay rules" and "Your pay" |
+   | Shorter and longer | Scene 3 shorter and longer |
+
+3. **Ask one question.** Below the plan: "Go ahead with this plan?", or "Some of these changes conflict. Go ahead anyway?" when something needs attention. There are no questions per item and no choices to pick.
+4. **Confirm or Cancel.**
+   - **Confirm** applies the plan as asked and runs one regeneration per scene. When several scenes change, it says which ("Scenes 1, 2 and 4 updated") and offers **Undo these changes**.
+   - **Cancel** changes nothing and hands the request back: the typed message goes back in the box, or the queued edits go back in the list, so the user can adjust it and send again.
+
+`TurboChat.resolve` can still apply a choice to a conflict (below), but the chat currently confirms the plan as asked.
 
 How the choices are applied:
 - Picking a gender rewrites the gender words in the requests ("woman" → "man"), so nothing else in them is lost.
@@ -50,14 +55,14 @@ The page calls two functions. These are the only hooks, all in `tools/fork_v2.py
 | Hook | What calls it |
 |---|---|
 | `applyTo(list, text)` | A typed scene edit, and a scene picked after "Which scene should I change?". It calls `chatConfirm(chatItems(list, text), { from: 'typed', text })`. |
-| `confirmGlobal(text, kind, list)` | A whole-video change (colours, fonts, the character…). It lists every scene the change reaches, with "only the selected scenes" as a choice. |
-| `pendingSend()` | Sending the queued edits. Presenter edits stay on their scenes, so the plan can ask about the others. Other whole-video edits reach every scene they touch. |
+| `confirmGlobal(text, kind, list)` | A whole-video change (colours, fonts, the character…). It lists every scene the change reaches. |
+| `pendingSend()` | Sending the queued edits. Presenter edits stay on their scenes, so the plan can flag the others. Other whole-video edits reach every scene they touch. |
 
 `chatConfirm(items, opts)`:
 - `items`: `[{ i, text }]`, the scene index and the request.
 - `opts`: `{ from: 'typed' | 'queued', text, queued, kind, only }`.
 
-The pure part is `TurboChat`, with `read`, `say`, `conflicts` and `resolve`. It has no DOM and no page state, so you can test it alone.
+The pure part is `TurboChat`, with `read`, `say`, `conflicts` and `resolve`, plus `sc`, `plain` and `links` for scene numbers (`sc` writes each number as a marker, `links` turns markers into scene links, `plain` into text). It has no DOM and no page state, so you can test it alone.
 
 The page names the chat uses are listed at the top of `video-chat.js`. If you rename one of them in the page, update it there too.
 

@@ -13,6 +13,7 @@
 //   scenes  sceneName(i), scenesIn(text, n), globalKind(text), globalScope(kinds), regen(i, opts)
 //   looks   LOOK_WORDS, OPPOSITE
 //   redraw  renderPending(), renderThumbs(), renderCard(true), renderPlayer()
+//   go to   selectScene(i, { still: true }), setPlaying(false)   (a scene number in a chat message is a link)
 // The page calls only chatConfirm(items, opts) and chatItems(list, text). Everything else here is internal.
 
 // ── 1. Reading one request. Pure: no page state, no DOM. ──
@@ -77,7 +78,7 @@ const TurboChat = (() => {
     const pg = per('presenter');
     if (pg.size > 1) {
       const [a, b] = [...pg.keys()], shared = [...pg.values()].every((s) => [...s].every((i) => ctx.presenter.includes(i)));
-      out.push({ key: 'presenter', title: 'The presenter is asked to be two different people',
+      out.push({ key: 'presenter', short: 'The presenter would switch between a man and a woman.', title: 'The presenter is asked to be two different people',
         detail: `${list(pg.get(a))}: ${WORD[a]}. ${list(pg.get(b))}: ${WORD[b]}.${shared ? ' It’s the same presenter in these scenes, so the video would switch from one person to another.' : ''}`,
         scenes: [...new Set([...pg.values()].flatMap((s) => [...s]))],
         options: [{ id: a, label: `${cap(WORD[a])} in all of them` }, { id: b, label: `${cap(WORD[b])} in all of them` }, { id: 'keep', label: 'Keep as asked' }], pick: null });
@@ -85,7 +86,7 @@ const TurboChat = (() => {
     // A presenter change that leaves the presenter as before in other scenes
     if (pg.size) {
       const asked = new Set([...pg.values()].flatMap((x) => [...x])), same = pg.size === 1 && ctx.current && [...pg.keys()][0] === ctx.current, rest = same ? [] : ctx.presenter.filter((i) => !asked.has(i));
-      if (rest.length) out.push({ key: 'presenterRest', title: 'The presenter also appears in other scenes',
+      if (rest.length) out.push({ key: 'presenterRest', short: `The presenter would stay as before in ${sc(rest)}.`, title: 'The presenter also appears in other scenes',
         detail: `${pg.size === 1 ? `You asked for ${WORD[[...pg.keys()][0]]} in ${list(asked)}.` : `You named ${list(asked)}.`} The presenter also appears in ${list(new Set(rest))}, which would stay as they are.`,
         scenes: [...asked, ...rest], rest, options: [{ id: 'all', label: 'Change all of them' }, { id: 'only', label: 'Only the scenes I named' }], pick: null });
       if (same) out.push({ key: 'same', title: 'Nothing to change', note: true,
@@ -95,26 +96,26 @@ const TurboChat = (() => {
     const vg = per('voice');
     if (vg.size > 1) {
       const [a, b] = [...vg.keys()];
-      out.push({ key: 'voice', title: 'The voice is asked to be two different voices', detail: `${list(vg.get(a))}: ${a} voice. ${list(vg.get(b))}: ${b} voice.`,
+      out.push({ key: 'voice', short: `The voice would switch between ${a} and ${b}.`, title: 'The voice is asked to be two different voices', detail: `${list(vg.get(a))}: ${a} voice. ${list(vg.get(b))}: ${b} voice.`,
         scenes: [...new Set([...vg.values()].flatMap((s) => [...s]))], options: [{ id: a, label: `${cap(a)} voice everywhere` }, { id: b, label: `${cap(b)} voice everywhere` }, { id: 'keep', label: 'Keep as asked' }], pick: null });
     }
     by.forEach((its, i) => {
       const p = its.map((x) => x.f.presenter).find(Boolean), vo = its.map((x) => x.f.voice).find(Boolean);
-      if (p && vo && p !== vo) out.push({ key: `match${i}`, kind: 'match', i, gender: p, title: 'The voice doesn’t match the presenter',
-        detail: `${sceneName(i)}: the presenter is ${WORD[p]}, the voice is ${vo}.`, scenes: [i], options: [{ id: 'match', label: `Use a ${p} voice` }, { id: 'keep', label: 'Keep as asked' }], pick: null });
+      if (p && vo && p !== vo) out.push({ key: `match${i}`, kind: 'match', i, gender: p, short: `The voice wouldn’t match the presenter in ${sc([i])}.`, title: 'The voice doesn’t match the presenter',
+        detail: `${cap(sc([i]))}: the presenter is ${WORD[p]}, the voice is ${vo}.`, scenes: [i], options: [{ id: 'match', label: `Use a ${p} voice` }, { id: 'keep', label: 'Keep as asked' }], pick: null });
       // Opposite looks in one scene (darker and brighter…)
       const looks = new Set(its.flatMap((x) => x.f.looks || []));
-      [...looks].forEach((k) => { const o = OPPOSITE[k]; if (o && looks.has(o) && k < o) out.push({ key: `look${i}${k}`, kind: 'look', i, a: k, b: o, title: 'Opposite changes to one picture',
-        detail: `${sceneName(i)} is asked to be both ${k} and ${o}.`, scenes: [i], options: [{ id: k, label: cap(k) }, { id: o, label: cap(o) }], pick: null }); });
+      [...looks].forEach((k) => { const o = OPPOSITE[k]; if (o && looks.has(o) && k < o) out.push({ key: `look${i}${k}`, kind: 'look', i, a: k, b: o, short: `${cap(k)} and ${o} cancel each other out in ${sc([i])}.`, title: 'Opposite changes to one picture',
+        detail: `${cap(sc([i]))} is asked to be both ${k} and ${o}.`, scenes: [i], options: [{ id: k, label: cap(k) }, { id: o, label: cap(o) }], pick: null }); });
       // Two different new texts for the same field
       ['script', 'onscreen', 'text'].forEach((field) => {
         const quotes = [...new Set(its.map((x) => x.f[field]).filter(Boolean))];
-        if (quotes.length > 1) out.push({ key: `q${i}${field}`, kind: 'quote', i, field, title: `Two different ${field === 'onscreen' ? 'on-screen texts' : field === 'script' ? 'scripts' : 'texts'}`,
-          detail: `${sceneName(i)} is given two new ${field === 'onscreen' ? 'on-screen texts' : 'texts'}.`, scenes: [i], options: quotes.map((q, k) => ({ id: String(k), label: `“${q}”`, quote: q })), pick: null });
+        if (quotes.length > 1) out.push({ key: `q${i}${field}`, kind: 'quote', i, field, short: `${cap(sc([i]))} would get two different ${field === 'onscreen' ? 'on-screen texts' : field === 'script' ? 'scripts' : 'texts'}.`, title: `Two different ${field === 'onscreen' ? 'on-screen texts' : field === 'script' ? 'scripts' : 'texts'}`,
+          detail: `${cap(sc([i]))} is given two new ${field === 'onscreen' ? 'on-screen texts' : 'texts'}.`, scenes: [i], options: quotes.map((q, k) => ({ id: String(k), label: `“${q}”`, quote: q })), pick: null });
       });
       // Shorter and longer at once
       const lens = new Set(its.map((x) => x.f.length).filter(Boolean));
-      if (lens.size > 1) out.push({ key: `len${i}`, kind: 'len', i, title: 'Shorter and longer at once', detail: `${sceneName(i)} is asked to be both shorter and longer.`,
+      if (lens.size > 1) out.push({ key: `len${i}`, kind: 'len', i, short: `${cap(sc([i]))} would be both shorter and longer.`, title: 'Shorter and longer at once', detail: `${cap(sc([i]))} is asked to be both shorter and longer.`,
         scenes: [i], options: [{ id: 'shorter', label: 'Shorter' }, { id: 'longer', label: 'Longer' }], pick: null });
     });
     return out;
@@ -150,7 +151,13 @@ const TurboChat = (() => {
     return [...per].sort((a, b) => a[0] - b[0]).map(([i, text]) => ({ i, text }));
   };
   const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
-  return { read, say, conflicts, resolve };
+  // Scenes as people say them: "scene 1", "scenes 7, 10 and 15" (no leading zeros). Each number is kept as a
+  // marker ⟦index⟧ so the chat can show it as a link to that scene (links) or as plain text (plain).
+  const sc = (a) => { a = [...new Set(a)].sort((x, y) => x - y).map((i) => `⟦${i}⟧`); return `${a.length > 1 ? 'scenes' : 'scene'} ${a.join(', ').replace(/, (⟦\d+⟧)$/, ' and $1')}`; };
+  const plain = (t) => String(t).replace(/⟦(\d+)⟧/g, (_, i) => String(+i + 1));
+  const link = (i, text) => `<a href="#" class="ch-scn" data-chscene="${i}" title="Go to scene ${+i + 1}">${text}</a>`;
+  const links = (html) => String(html).replace(/\b([Ss]cene) ⟦(\d+)⟧/g, (_, w, i) => link(i, `${w} ${+i + 1}`)).replace(/⟦(\d+)⟧/g, (_, i) => link(i, String(+i + 1)));
+  return { read, say, conflicts, resolve, sc, cap, plain, links };
 })();
 
 // ── 2. From a typed message to requests: one per scene. "Make scene 1 darker and scene 2 brighter" is two. ──
@@ -173,55 +180,45 @@ const chatConfirm = async (items, opts = {}) => {
   const whole = opts.text || items.map((x) => x.text).join(' ');
   const reqs = items.map((it) => ({ ...it, f: TurboChat.read(it.text, whole) }));
   const found = TurboChat.conflicts(reqs, ctx);
-  // A whole-video change with scenes selected: where it applies is a choice, not a conflict (preset to everywhere)
-  if (opts.only?.length) found.unshift({ key: 'scope', choice: true, title: 'Where should this apply?', detail: `It changes ${opts.kind || 'the whole video'}. You have ${opts.only.map(sceneName).join(', ')} selected.`,
-    scenes: [], options: [{ id: 'all', label: `All ${new Set(items.map((x) => x.i)).size} scenes` }, { id: 'only', label: `Only ${opts.only.map(sceneName).join(', ')}` }], pick: 'all' });
-  const hot = new Set(found.filter((c) => !c.note && !c.choice).flatMap((c) => c.scenes));
-  // Rows: requests with the same words share a row, so "all scenes" is one line, not fifteen
-  const rows = []; reqs.forEach((r) => { const row = rows.find((x) => x.text === r.text); if (row) row.scenes.push(r.i); else rows.push({ text: r.text, f: r.f, scenes: [r.i] }); });
-  const names = (s) => { s = [...new Set(s)].sort((a, b) => a - b); return s.length === v.scenes.length && s.length > 2 ? 'All scenes' : s.length > 3 && s[s.length - 1] - s[0] === s.length - 1 ? `${sceneName(s[0])}–${sceneName(s[s.length - 1]).replace('Scene ', '')}` : s.map(sceneName).join(', '); };
-  const SCENE_REF = /\s*\b(?:(?:in|for|on|to)\s+)?scenes?\s*0?\d+(?:\s*(?:,|and|&|to|-)\s*0?\d+)*\s*[:,-]?/gi;
-  const clean = (t) => t.replace(/\b(make|turn|set|keep|get|give)\s+scenes?\s*0?\d+(?:\s*(?:,|and|&|to|-)\s*0?\d+)*/gi, '$1 it')   // "make scene 3 darker" → "make it darker"
-    .replace(SCENE_REF, ' ').replace(/\s{2,}/g, ' ').trim() || t;
-  const rowHTML = (r) => { const said = [...(opts.kind ? [`Whole video: ${opts.kind}`] : []), ...TurboChat.say(r.f)]; return `<li class="ch-row${r.scenes.some((i) => hot.has(i)) ? ' ch-hot' : ''}"><b>${esc(names(r.scenes))}</b><span class="ch-said">“${esc(clean(r.text))}”</span>${said.length ? `<span class="ch-read">${said.map(esc).join(' · ')}</span>` : '<span class="ch-read">I’ll apply this as written.</span>'}</li>`; };
-  // One question at a time: each conflict (then "where should this apply?") is asked on its own; once every one has an
-  // answer, the only question left is "Is this right?" with Confirm. Notes ("already a man") are not questions.
-  const notes = found.filter((c) => c.note), asks = found.filter((c) => !c.note);
-  asks.forEach((c) => { c.pick = null; });
-  const cur = () => asks.find((c) => !c.pick);
-  const label = (c) => c.options.find((o) => o.id === c.pick)?.label || '';
-  const rowsHTML = () => { const q = cur(); hot.clear(); (q && !q.choice ? q.scenes : []).forEach((i) => hot.add(i)); return `<ol class="ch-rows">${rows.map(rowHTML).join('')}</ol>`; };
-  const askHTML = () => {
-    const q = cur(), k = found.indexOf(q);
-    const done = asks.filter((c) => c.pick).map((c) => `<li>${esc(c.title)}: <b>${esc(label(c))}</b></li>`).join('');
-    const btns = (go) => `<div class="v2-plan-actions">${go ? '<button type="button" class="btn-sm" data-chgo>Confirm</button>' : ''}<button type="button" class="btn-line" data-chchange>Change</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`;
-    return (notes.length ? notes.map((c) => `<p class="ch-notep">${esc(c.detail)}</p>`).join('') : '')
-      + (done ? `<ul class="ch-done">${done}</ul>` : '')
-      + (q ? `<div class="ch-conf${q.choice ? ' ch-choice' : ''}" role="group" aria-label="${esc(q.title)}"><p class="ch-conf-t">${esc(q.title)}${asks.length > 1 ? ` <span class="ch-step">${asks.indexOf(q) + 1} of ${asks.length}</span>` : ''}</p><p class="ch-conf-d">${esc(q.detail)}</p>`
-        + `<div class="ch-opts">${q.options.map((o) => `<button type="button" class="p-chip" data-chopt="${k}" data-id="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div></div>${btns(false)}`
-        : `<p class="ch-q">${rows.length === 1 && !asks.length ? 'Is that right?' : 'Is this right?'}</p>${btns(true)}`);
+  // The plan: one bullet per change, in Turbo's words (not the user's), changes shared by several scenes on one line.
+  // Conflicting changes are highlighted in place. One question below it, with Confirm or Cancel; nothing to answer per item.
+  const hot = new Set(found.filter((c) => !c.note).flatMap((c) => c.scenes));
+  const where = (s) => (new Set(s).size === v.scenes.length && s.length > 2 ? 'in all scenes' : `in ${TurboChat.sc(s)}`);
+  // Each change starts with its verb: [verb, the rest]. The verb and the scenes are shown in bold.
+  const phrase = (f) => {
+    const out = [];
+    if (opts.kind && !f.presenter && !f.voice) out.push(['Change', opts.kind]);
+    if (f.presenter) out.push(['Change', `the presenter to ${f.presenter === 'male' ? 'a man' : 'a woman'}`]);
+    if (f.age) out.push(['Make', `the presenter ${f.age}`]);
+    if (f.voice) out.push(['Use', `a ${f.voice} voice`]);
+    if (f.looks) out.push(['Make', `the picture ${f.looks.join(' and ')}`.replace('picture closer', 'shot closer').replace('picture wider', 'shot wider')]);
+    if (f.script) out.push(['Change', `the script to “${f.script}”`]);
+    if (f.onscreen) out.push(['Change', `the on-screen text to “${f.onscreen}”`]);
+    if (f.text) out.push(['Change', `the text to “${f.text}”`]);
+    if (f.length) out.push(['Make', `it ${f.length}`]);
+    return out.length ? out : [['Update', 'it as you described']];
   };
-  const head = rows.length === 1 ? '<p>Here’s what I understood.</p>' : `<p>Here’s my plan for your ${rows.length} changes.</p>`;
+  // Bullets: [{ say, scenes }] — the same change in several scenes is one bullet
+  const bullets = [];
+  reqs.forEach((r) => phrase(r.f).forEach(([verb, rest]) => { const say = `${verb} ${rest}`, b = bullets.find((x) => x.say === say); if (b) { if (!b.scenes.includes(r.i)) b.scenes.push(r.i); } else bullets.push({ say, verb, rest, scenes: [r.i] }); }));
+  const flags = found.filter((c) => !c.note).map((c) => c.short || c.detail), notes = found.filter((c) => c.note).map((c) => c.detail);
+  const li = (b) => `<li><b>${esc(b.verb)}</b> ${esc(b.rest)} <b>${TurboChat.links(esc(where(b.scenes)))}</b></li>`;
+  const q = flags.length ? 'Some of these changes conflict. Go ahead anyway?' : 'Go ahead with this plan?';
   await wait(300); if (!alive(v)) return;
-  const m = pBot(`${head}<div class="v2-plan ch-plan"><div class="ch-rowsw">${rowsHTML()}</div><div class="ch-ask">${askHTML()}</div></div>`);
-  const draw = () => { m.querySelector('.ch-rowsw').innerHTML = rowsHTML(); m.querySelector('.ch-ask').innerHTML = askHTML(); m.querySelector('.ch-ask .p-chip, .ch-ask [data-chgo]')?.focus(); };
-  const ready = () => !cur();
+  // Order: what needs attention first (conflicts, highlighted), then the plan itself as information, then notes
+  const top = flags.length ? `<p class="ch-att">${flags.length === 1 ? 'Needs your attention' : `${flags.length} things need your attention`}</p><ul class="ch-list ch-hotlist">${flags.map((x) => `<li>${TurboChat.links(esc(x))}</li>`).join('')}</ul>` : '';
+  const m = pBot(`${top}<p${flags.length ? ' class="ch-sub"' : ''}>${flags.length ? 'The plan' : 'Here’s the plan:'}</p><ul class="ch-list ch-info">${bullets.map(li).join('')}${notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join('')}</ul>`
+    + `<p class="ch-q">${q}</p><div class="v2-plan-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`);
+  // Cancel changes nothing and hands the request back (typed message to the box, queued edits to the list) to adjust
   const putBack = () => {
     if (opts.from === 'queued' && opts.queued) { v.pending = [...opts.queued, ...(v.pending || [])]; renderPending(); renderThumbs(); renderCard(true); }
-    else if (opts.text) { pInput.value = opts.text; pRefresh(); pInput.focus(); pInput.setSelectionRange(pInput.value.length, pInput.value.length); }
+    else if (opts.text && !pInput.value.trim()) { pInput.value = opts.text; pRefresh(); }
   };
   m.addEventListener('click', async (e) => {
-    const t = e.target; if (!alive(v)) return;
-    const opt = t.closest('[data-chopt]');
-    if (opt && !opt.disabled) { found[+opt.dataset.chopt].pick = opt.dataset.id; draw(); return; }
-    const act = t.closest('[data-chgo],[data-chchange],[data-chcancel]'); if (!act || act.disabled) return;
-    if (act.matches('[data-chgo]') && !ready()) return;
+    const act = e.target.closest('[data-chgo],[data-chcancel]'); if (!act || act.disabled || !alive(v)) return;
     m.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-    if (act.matches('[data-chchange]')) { putBack(); pBot(opts.from === 'queued' ? '<p>Your edits are back in the list. Change them, then send again.</p>' : '<p>Your message is back in the box. Change it, then send again.</p>'); return; }
-    if (act.matches('[data-chcancel]')) { pBot('<p>No changes made.</p>'); return; }
-    const scope = found.find((c) => c.key === 'scope');
-    let edits = TurboChat.resolve(reqs, found); if (scope?.pick === 'only') edits = edits.filter((e) => scope && opts.only.includes(e.i));
-    await chatApply(v, edits);
+    if (act.matches('[data-chcancel]')) { putBack(); pBot(`<p>No changes made. ${opts.from === 'queued' ? 'Your edits are back in the list' : 'Your message is back in the box'} if you want to adjust it.</p>`); return; }
+    await chatApply(v, TurboChat.resolve(reqs, found));
   });
 };
 
@@ -232,11 +229,17 @@ const chatApply = async (v, edits) => {
   const before = edits.map((e) => [e.i, v.scenes[e.i].cur, v.scenes[e.i].assetReady]);
   await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
   if (!alive(v) || edits.length < 2) return;
-  const m = pBot(`<p>${esc(edits.map((e) => sceneName(e.i)).join(', '))} updated. Other scenes are unchanged.</p><button type="button" class="btn-line" data-chundo>Undo these changes</button>`);
+  const m = pBot(`<p>${TurboChat.links(esc(TurboChat.cap(TurboChat.sc(edits.map((e) => e.i)))))} updated. Other scenes are unchanged.</p><button type="button" class="btn-line" data-chundo>Undo these changes</button>`);
   m.querySelector('[data-chundo]').onclick = (e) => {
     if (!alive(v) || before.some(([i]) => v.scenes[i].state !== 'idle')) return;
     e.currentTarget.disabled = true; before.forEach(([i, k, ready]) => { v.scenes[i].cur = k; v.scenes[i].assetReady = ready; });
     renderThumbs(); renderPlayer(); renderCard(true); pBot('<p>Previous versions restored.</p>');
   };
 };
+// Scene numbers in chat messages are links: show that scene in the player, paused
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[data-chscene]'); if (!a) return;
+  e.preventDefault(); const v = V(); if (!v) return;
+  setPlaying(false); v.solo = null; selectScene(+a.dataset.chscene, { still: true }); renderPlayer();
+});
 // ═════════ CHAT:END ═════════

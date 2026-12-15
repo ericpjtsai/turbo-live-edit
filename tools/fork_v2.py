@@ -1764,25 +1764,21 @@ s = s.replace(a, """    // CHAT: whole-video edits reach every scene they touch;
     items.filter(p => gks.includes(globalKind(p.text))).forEach(g => globalScope([globalKind(g.text)]).forEach(i => { if (!all.some(x => x.i === i && x.text === g.text)) all.push({ i, text: g.text }); }));
     chatConfirm(all, { from: 'queued', queued: items, kind: gks.join(' and ') || undefined, only: all.length > items.length ? named : null });
 """, 1)
-rep('</style></head>', """/* Chat plan (chat/video-chat.js): what Turbo understood, conflicts to settle, Confirm */
-.ch-plan .ch-rows{margin:0;padding:0;list-style:none;display:grid;gap:8px;}
-.ch-row{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}
-.ch-row b{grid-row:span 2;white-space:nowrap;font-weight:500;color:var(--color-text-heading);}
-.ch-row .ch-read{color:var(--color-text-subtle);}
-.ch-row.ch-hot b,.ch-row.ch-hot .ch-said{color:var(--color-warning);}
-.ch-conf{border-radius:8px;padding:8px 12px;background:var(--color-warning-tint);border-left:3px solid var(--color-warning);display:grid;gap:4px;}
-.ch-conf.ch-note,.ch-conf.ch-choice{background:var(--color-background-surface-subtle);border-left-color:var(--color-border-default);}
-.ch-conf p{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}
-.ch-conf .ch-conf-t{font-weight:500;color:var(--color-text-heading);}
-.ch-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
-.ch-opts .p-chip[aria-pressed="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
-.ch-plan .btn-sm:disabled{opacity:1;background:var(--color-background-surface-subtle);color:var(--color-text-disabled);cursor:not-allowed;}
-.ch-ask{display:grid;gap:8px;}
-.ch-step{margin-left:4px;font-weight:400;color:var(--color-text-subtle);}
-.ch-done{margin:0;padding:0;list-style:none;display:grid;gap:2px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
-.ch-done b{font-weight:500;color:var(--color-text-body);}
-.ch-notep{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
-.ch-q{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;color:var(--color-text-heading);}
+rep('</style></head>', """/* Chat plan (chat/video-chat.js): the plan as bullets in the message itself (no inner box), conflicts highlighted, one question */
+.p-bot .ch-list{margin:4px 0 0;padding:0 0 0 20px;list-style:disc;display:grid;gap:4px;}
+.p-bot .ch-list li::marker{color:var(--color-text-subtle);}
+.p-bot .ch-att{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--color-warning);}
+.p-bot .ch-att::before{content:'!';display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--color-warning);color:var(--color-icon-inverse);font-size:var(--font-size-caption);line-height:1;font-weight:700;}
+.p-bot .ch-hotlist li{color:var(--color-text-heading);font-weight:500;}
+.p-bot .ch-hotlist li::marker{color:var(--color-warning);}
+.p-bot .ch-sub{margin-top:12px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-bot .ch-info li{color:var(--color-text-body);}
+.p-bot .ch-list li.ch-note{color:var(--color-text-subtle);}
+.p-bot .ch-q{margin-top:12px;font-weight:500;color:var(--color-text-heading);}
+.p-bot .ch-q + .v2-plan-actions{margin-top:8px;}
+.p-bot .ch-info b{font-weight:500;color:var(--color-text-heading);}
+.p-bot .ch-scn{color:var(--color-text-link);text-decoration:underline;text-underline-offset:2px;font-weight:inherit;white-space:nowrap;cursor:pointer;}
+.p-bot .ch-scn:hover{color:var(--color-text-link-hover);}
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
