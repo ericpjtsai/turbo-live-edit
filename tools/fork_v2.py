@@ -1660,6 +1660,13 @@ rep('</style></head>', """
 #paneBoard .sb-list .sec.sb-scene { margin: 0 !important; border: 0 !important; box-shadow: none !important; border-radius: 12px; }
 </style></head>""")
 
+
+# ── Video view, script below the video (≤960px): the player starts as large as the room allows (Iris, Dec 15);
+#    once the handle is dragged, the chosen size stays ──
+rep("const mv = (ev) => vvSetPH(h0 + ev.clientY - y0),", "const mv = (ev) => { paneVideo._vvUser = 1; vvSetPH(h0 + ev.clientY - y0); },")
+rep("e.preventDefault(); vvSetPH((document.getElementById('vp')", "e.preventDefault(); paneVideo._vvUser = 1; vvSetPH((document.getElementById('vp')")
+rep("    else if (sp) sp.remove();\n    if (inPanel)", "    else if (sp) sp.remove();\n    if (stacked && vpEl && !paneVideo._vvUser) { try { vvSetPH(1e4); const ls = vc.querySelector('.v10-script-list'), lh = ls ? ls.getBoundingClientRect().height : 999; if (lh < 200) vvSetPH(vpEl.getBoundingClientRect().height - (200 - lh)); } catch (_) {} }   // as large as it can be while about two scenes of the script still show\n    if (inPanel)")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
