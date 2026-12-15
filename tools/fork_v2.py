@@ -1081,7 +1081,7 @@ rep('</style></head>', r"""
 </style></head>""")
 
 # Edit-video components aligned with the Web Design Library (Button, Icon button, Label)
-rep("${target?'<span>Editing</span>':''}", "${target?'<span class=\"lbl-tag lbl-pen\" role=\"img\" aria-label=\"Editing\" title=\"Editing\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg></span>':''}")   # status uses the Label component
+rep("${target?'<span>Editing</span>':''}", "${target?'<span class=\"lbl-tag lbl-editing\">Editing</span>':''}")
 rep('</style></head>', """
 /* ── Edit-video components, aligned with the Web Design Library ──
    Button: Medium is 36px. Icon button: 24 (small) or 32 (medium) only. Label: small, 18px. */
@@ -1538,6 +1538,174 @@ rep('</style></head>', """#paneBoard .sb-tabs{display:flex;align-items:center;ga
 #paneBoard .sb-tab[aria-selected="true"]:hover{background:var(--color-text-body);}
 #paneBoard .sb-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 </style></head>""")
+# ── Figma alignment (Iris's components, Dec 15): chat column 320px, chat items, composer spacing, brief labels and width,
+#    collapsed "Tasks complete", and the new landing (headline, Popular use cases, disclosure) ──
+s=s.replace('<span class="brand">Vyond Turbo</span><span class="rest">. Turn ideas into impact.</span>',
+            '<span class="rest">Knowledge in. </span><span class="brand">Video</span><span class="rest">. Results out.</span>',1)
+rep('<p class="disclosure">Turbo is an AI assistant that produces generated video content.</p>\n      </div>',
+    '<p class="disclosure">Turbo is an agentic AI assistant that produces generated content.</p>\n      </div>\n'
+    '      <div class="popular" aria-label="Popular use cases">\n'
+    '        <div class="pop-head"><span>Popular</span><button type="button" class="pop-more" data-usecase>Browse more</button></div>\n'
+    '        <div class="pop-cards">\n'
+    '          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 10a1.5 1.5 0 0 1 1.5-1.5h3.5A1.5 1.5 0 0 1 15 10v3.5a1.5 1.5 0 0 1-1.5 1.5H10a1.5 1.5 0 0 1-1.5-1.5V10zm1.5-.5a.5.5 0 0 0-.5.5v3.5a.5.5 0 0 0 .5.5h3.5a.5.5 0 0 0 .5-.5V10a.5.5 0 0 0-.5-.5H10zM1 2.5A1.5 1.5 0 0 1 2.5 1H6a1.5 1.5 0 0 1 1.5 1.5V6A1.5 1.5 0 0 1 6 7.5H2.5A1.5 1.5 0 0 1 1 6V2.5zM2.5 2a.5.5 0 0 0-.5.5V6a.5.5 0 0 0 .5.5H6a.5.5 0 0 0 .5-.5V2.5A.5.5 0 0 0 6 2H2.5zM1 10a1.5 1.5 0 0 1 1.5-1.5H6A1.5 1.5 0 0 1 7.5 10v3.5A1.5 1.5 0 0 1 6 15H2.5A1.5 1.5 0 0 1 1 13.5V10zm1.5-.5a.5.5 0 0 0-.5.5v3.5a.5.5 0 0 0 .5.5H6a.5.5 0 0 0 .5-.5V10a.5.5 0 0 0-.5-.5H2.5zM8.5 2.5A1.5 1.5 0 0 1 10 1h3.5A1.5 1.5 0 0 1 15 2.5V6a1.5 1.5 0 0 1-1.5 1.5H10A1.5 1.5 0 0 1 8.5 6V2.5zM10 2a.5.5 0 0 0-.5.5V6a.5.5 0 0 0 .5.5h3.5A.5.5 0 0 0 14 6V2.5a.5.5 0 0 0-.5-.5H10z"/></svg></span><span class="uc-t">On-screen presenter</span><span class="uc-d">Neutral presenter delivers any briefed business content</span></button>\n'
+    '          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-2"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.94 5.77a.5.5 0 0 0-.86-.51l-1.18 1.95-1.05-1.05a.5.5 0 0 0-.75.05L6.94 7.75l-.59-.59a.5.5 0 0 0-.75.05L4.09 9.22a.5.5 0 1 0 .8.6l1.16-1.55.6.6a.5.5 0 0 0 .75-.05l1.16-1.55 1.1 1.1a.5.5 0 0 0 .78-.1l1.5-2.5z"/><path fill-rule="evenodd" d="M8 1.5a.5.5 0 0 1 .5.5v1h6a.5.5 0 0 1 0 1h-.39v7h.39a.5.5 0 0 1 0 1h-6v.66a1 1 0 1 1-1 0V12H1.5a.5.5 0 0 1 0-1h.39V4H1.5a.5.5 0 0 1 0-1h6V2a.5.5 0 0 1 .5-.5zM2.89 11V4h10.22v7H2.89z"/></svg></span><span class="uc-t">Quick explainer</span><span class="uc-d">Micro lesson: one hook, one takeaway, one application</span></button>\n'
+    '          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-3"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.21 2a.5.5 0 0 1 .5-.5h2.62a.5.5 0 0 1 .5.5v2.62a.5.5 0 0 1-1 0V3.27C10.54 6.88 5.49 8.17 1.61 7.74a.5.5 0 1 1 .11-1c3.66.41 8.42-.84 11.46-4.24h-1.47a.5.5 0 0 1-.5-.5z"/><path fill-rule="evenodd" d="M11.9 6.84a.5.5 0 0 1 .5-.5h1.89a.5.5 0 0 1 .5.5v6.94a.5.5 0 0 1-.5.5H12.4a.5.5 0 0 1-.5-.5V6.84zm1 .5v5.94h.89V7.34h-.89zM8.82 7.8a.5.5 0 0 0-.5.5v5.48a.5.5 0 0 0 .5.5h1.89a.5.5 0 0 0 .5-.5V8.3a.5.5 0 0 0-.5-.5H8.82zm.5 5.48V8.8h.89v4.48h-.89zM4.74 9.27a.5.5 0 0 1 .5-.5h1.9a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-.5.5h-1.9a.5.5 0 0 1-.5-.5v-4.5zm1 .5v3.5h.9v-3.5h-.9zM1.17 10.25a.5.5 0 0 1 .5-.5h1.89a.5.5 0 0 1 .5.5v3.53a.5.5 0 0 1-.5.5H1.67a.5.5 0 0 1-.5-.5v-3.53zm1 .5v2.53h.89v-2.53h-.89z"/></svg></span><span class="uc-t">Sales playbook summary</span><span class="uc-d">Condensed playbook recall: when to run it, steps, quick tips</span></button>\n'
+    '        </div>\n'
+    '      </div>')
+rep("  $('#useCaseBtn').addEventListener('click', () => toast('Use cases aren\\u2019t wired in this prototype yet'));",
+    "  $('#useCaseBtn').addEventListener('click', () => toast('Use cases aren\\u2019t wired in this prototype yet'));\n"
+    "  document.querySelectorAll('.popular [data-usecase]').forEach(b => b.addEventListener('click', () => toast('Use cases aren\\u2019t wired in this prototype yet')));")
+# "Tasks complete" starts collapsed (Figma agent activity, expand=no)
+rep('<div class="tasks"><button type="button" class="tasks-head" aria-expanded="true"><span>Tasks complete</span>',
+    '<div class="tasks closed"><button type="button" class="tasks-head" aria-expanded="false"><span>Tasks complete</span>')
+# chat box: the Upload icon from the library (arrow into a tray)
+import re as _re
+_m=_re.search(r'(id="pUpload"[^>]*>\s*)<svg[\s\S]*?</svg>', s); assert _m
+s=s[:_m.start()]+_m.group(1)+'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 1.17a.5.5 0 0 1 .35.14l2.82 2.82a.5.5 0 0 1-.71.7L8.5 2.88v8.65a.5.5 0 0 1-1 0V2.87L5.54 4.84a.5.5 0 1 1-.71-.71l2.82-2.82A.5.5 0 0 1 8 1.17zM1.67 10.31a.5.5 0 0 1 .5.5v2.11c0 .5.4.91.9.91h9.86c.5 0 .9-.4.9-.9v-2.12a.5.5 0 0 1 1 0v2.12c0 1.05-.85 1.9-1.9 1.9H3.07c-1.05 0-1.9-.85-1.9-1.9v-2.12a.5.5 0 0 1 .5-.5z"/></svg>'+s[_m.end():]
+rep('</style></head>', """
+/* Figma alignment (Iris's components): chat column 320px wide on desktop */
+@media (min-width: 901px) { .p-chat { width: 320px; min-width: 320px; } }
+.p-user { gap: 8px; }
+.p-uploads .tile { width: 240px; }
+.tasks-head, .tasks li { font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+/* chat box (Figma "chat composer"): 20px padding, 16px between the text and the tools row, 14/22.4 text, the note centred below */
+#pEditBox .p-composer, #pEditBox .p-composer:has(> #pEdChip:not([hidden])), #pEditBox.drafting .p-composer, #pEditBox.has-pending .p-composer { padding: 20px; row-gap: 16px; column-gap: 8px; }
+#pEditBox .p-composer textarea, #pEditBox.drafting .p-composer textarea { font-size: var(--font-size-para); line-height: var(--line-height-para); padding: 0; }
+#pEditBox .p-composer > #pUpload { width: 24px; height: 24px; margin-left: 0; }
+#pEditBox .p-composer .send-btn { width: 32px; height: 32px; }   /* the library icon button is 32px, so the tools row is 32px high */
+.p-composer-wrap .p-disc { text-align: center; padding: 0; }
+/* brief: labels are the library Label (small): 24px high, 11/17.6, heading colour; cards are 720px wide, centred */
+.demo-brief-meta span, .demo-brief-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 4px; font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); color: var(--color-text-heading); }
+#paneBrief > .demo-brief-meta, #paneBrief > .sec { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; }
+/* landing: "Video" in the brand gradient; Popular use cases below the prompt */
+.headline.settled .brand { background: linear-gradient(90deg, var(--color-brand) 0%, var(--color-brand-light) 27%, var(--color-brand) 58%, var(--color-brand-light) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.popular { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }   /* 48px below the disclosure, as in Figma (32px slot gap + 16) */
+.main.chat .popular, .main.home-asking .popular { display: none; }
+.pop-head { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+.pop-head span { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-heading); }
+.pop-more { height: 24px; padding: 0 8px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-link); }
+.pop-more:hover { background: var(--color-background-surface-subtle); }
+.pop-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.uc-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 152px; padding: 12px; text-align: left; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
+.uc-card:hover { border-color: var(--color-border-hover); box-shadow: var(--shadow-4); }
+.uc-card:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+.uc-ic { width: 28px; height: 28px; margin-bottom: 8px; border-radius: 4px; display: grid; place-items: center; }
+.uc-ic svg { width: 16px; height: 16px; fill: var(--color-icon-inverse); }
+.uc-ic-1 { background: #9DAA68; } .uc-ic-2 { background: #D96B8A; } .uc-ic-3 { background: #E86A33; }   /* use-case art colours from the Web Design Library cards */
+.uc-t { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-heading); }
+.uc-d { font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-body); }
+@media (max-width: 640px) { .pop-cards { grid-template-columns: 1fr; } .uc-card { min-height: 0; } }
+</style></head>""")
+
+# keep the library Upload icon (the chat box script used to swap it for a +)
+_up_old="if (up) { up.innerHTML = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M8 2.5v11M2.5 8h11\"/></svg>'; } }"
+assert s.count(_up_old)==1, s.count(_up_old)
+s=s.replace(_up_old,"}")
+
+# ── Script rows follow Iris's Figma "script" component (53:2924): number and time on top, "Editing" on the right, the script below ──
+rep('</style></head>', """
+#paneVideo #vCard .v10-row, #paneVideo #vCard .v10-row.is-active { padding: 12px !important; border-radius: 8px !important; }
+#paneVideo #vCard .v10-row > div { display: flex !important; flex-direction: column; align-items: stretch; gap: 8px; }
+#paneVideo #vCard .v10-row .v10-meta { display: flex; flex-wrap: nowrap !important; align-items: center; width: auto !important; min-height: 0; margin: 0 !important; gap: 8px; }
+#paneVideo #vCard .v10-row .v10-text { flex: none; width: 100%; }
+#paneVideo #vCard .v10-row .v10-text p { color: var(--color-text-body); max-width: none; }
+#paneVideo #vCard .v10-meta .v10-time { align-items: center; gap: 8px; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); color: var(--color-text-heading); }
+#paneVideo #vCard .v10-time .v10-no { display: inline-grid; place-items: center; height: 18px; min-width: 18px; padding: 0 6px; background: var(--color-text-heading); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); text-box: none; }
+#paneVideo #vCard .v10-row.is-active .v10-meta .v10-time { color: var(--color-brand); }
+#paneVideo #vCard .v10-row.is-active .v10-time .v10-no { background: var(--color-brand); }
+#paneVideo #vCard .v10-row.is-active, #paneVideo #vCard .v10-row.is-active:hover, #paneVideo #vCard .v10-row.is-active.sel-in, #paneVideo #vCard .v10-row.is-active.sel-in:hover { background: color-mix(in srgb, var(--color-brand) 10%, var(--color-background-surface)) !important; }   /* #FAEDE8 in Figma */
+#paneVideo #vCard .v10-meta .lbl-editing { margin-left: auto; height: 18px; background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); color: var(--color-text-inverse, #fff); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); }
+#paneVideo #vCard .v10-row .v10-actions { position: static; margin: -3px -4px -3px auto; }
+#paneVideo #vCard .v10-meta .lbl-editing + .v10-actions { margin-left: 0; }
+#paneVideo #vCard .v10-row .v10-editic { width: 24px; height: 24px; }
+#paneVideo #vCard .v10-row .v10-editic svg { width: 14px; height: 14px; }
+</style></head>""")
+
+
+# ── Draft tag follows Iris's Figma Label (medium): 16px in from the player's corner, 4px corners, 12/19.2 on Slate at 50% ──
+rep("const t = vp.offsetTop + 12 + 'px', l = vp.offsetLeft + 12 + 'px'", "const t = vp.offsetTop + 16 + 'px', l = vp.offsetLeft + 16 + 'px'")
+rep('</style></head>', """
+#paneVideo .vv-draft .vv-prev-b, #paneVideo .vv-prev-only.vv-draft .vv-prev-b { height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 400; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); color: var(--color-text-inverse, #fff); }
+#paneVideo .vv-prev-only.vv-draft .vv-prev-b:hover { background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); }
+</style></head>""")
+
+
+# ── Storyboard view follows Iris's Figma (57:3143): Export on its own at the top right, then two folding cards,
+#    "Characters and audio" (characters, music) and "Storyboard" (the scenes, without their own frames) ──
+rep("    const html = tabs + (tab === 'cast' ? castBody : scenes);",
+    "    const castOpen = true, storyOpen = true;\n"
+    "    const sbHead = (t, k, open) => `<div class=\"sec-h\"><span class=\"t\">${t}</span></div>`;   // no fold button (Iris's Figma, Dec 15)\n"
+    "    const html = `<div class=\"sb-top\">${sbExp}</div>`\n"
+    "      + `<div class=\"sec sb-card sb-cast${castOpen ? '' : ' fold'}\">${sbHead('Characters and audio', 'cast', castOpen)}<div class=\"sb-rows\"><div class=\"sb-r\"><span class=\"sb-k\">Characters</span><div class=\"sb-v sb-chars\">${charCards}</div></div><div class=\"sb-r\"><span class=\"sb-k\">Music</span><div class=\"sb-v\">${music}</div></div></div></div>`\n"
+    "      + `<div class=\"sec sb-card sb-story${storyOpen ? '' : ' fold'}\">${sbHead('Storyboard', 'story', storyOpen)}<div class=\"sb-list\">${scenes}</div></div>`;")
+rep("  const showTab = (name) => {\n", """  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('#paneBoard [data-sbsec]'); if (!b || !S?.video) return;
+    const v = S.video, k = b.dataset.sbsec;
+    if (k === 'cast') v.sbCastOpen = v.sbCastOpen === false; else v.sbStoryOpen = v.sbStoryOpen === false;
+    renderBoard(); document.querySelector(`#paneBoard [data-sbsec="${k}"]`)?.focus();
+  });
+  const showTab = (name) => {
+""")
+rep('</style></head>', """
+#paneBoard .sb-top { display: flex; justify-content: flex-end; }
+#paneBoard .sb-top .sb-act { margin-left: 0; }
+#paneBoard .sec.sb-card { margin-top: 0; padding-bottom: 16px; }
+#paneBoard .sec.sb-card + .sec.sb-card { margin-top: 24px; }
+#paneBoard .sb-card .sb-r:last-child { padding-bottom: 0; }
+#paneBoard .sb-card.fold { padding-bottom: 0 !important; }
+#paneBoard .sb-card.fold .sec-h { border-bottom: 0; }
+#paneBoard .sb-card.fold .sb-rows, #paneBoard .sb-card.fold .sb-list { display: none; }
+#paneBoard .sb-card.fold .sb-fold svg { transform: none; }
+#paneBoard .sb-list { display: flex; flex-direction: column; gap: 8px; }
+#paneBoard .sb-list .sec.sb-scene { margin: 0 !important; border: 0 !important; box-shadow: none !important; border-radius: 12px; }
+</style></head>""")
+
+
+# ── Video view, script below the video (≤960px): the player starts as large as the room allows (Iris, Dec 15);
+#    once the handle is dragged, the chosen size stays ──
+rep("const mv = (ev) => vvSetPH(h0 + ev.clientY - y0),", "const mv = (ev) => { paneVideo._vvUser = 1; vvSetPH(h0 + ev.clientY - y0); },")
+rep("e.preventDefault(); vvSetPH((document.getElementById('vp')", "e.preventDefault(); paneVideo._vvUser = 1; vvSetPH((document.getElementById('vp')")
+rep("    else if (sp) sp.remove();\n    if (inPanel)", "    else if (sp) sp.remove();\n    if (stacked && vpEl && !paneVideo._vvUser) { try { vvSetPH(1e4); const ls = vc.querySelector('.v10-script-list'), lh = ls ? ls.getBoundingClientRect().height : 999; if (lh < 200) vvSetPH(vpEl.getBoundingClientRect().height - (200 - lh)); } catch (_) {} }   // as large as it can be while about two scenes of the script still show\n    if (inPanel)")
+
+
+# ── Storyboard scenes follow Iris's Figma "sec" component (62:4317): a 240px picture with its number (top left) and
+#    length (bottom right) on it, then "Script" and "On-screen text", each with its label above ──
+rep("return `<div class=\"sec sb-scene\">${src ? ", "return `<div class=\"sec sb-scene\"><span class=\"sb-pic\">${src ? ")
+rep(": '<span class=\"sb-img\" aria-hidden=\"true\"></span>'}`",
+    ": '<span class=\"sb-img\" aria-hidden=\"true\"></span>'}<span class=\"sb-tag sb-tag-no\">${i + 1}</span>${busyS ? '' : `<span class=\"sb-tag sb-tag-dur\">${((x) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`)(Math.max(0, Math.round(sc.dur || 0)))}</span>`}</span>`")
+rep("+ `<div class=\"sb-body\"><div class=\"sb-meta\"><span class=\"sb-no\">${i + 1}</span>${busyS ? '' : `<span class=\"sb-sep\" aria-hidden=\"true\">|</span>${fmtT(startOf(v, i))}`}</div>`",
+    "+ `<div class=\"sb-body\"><div class=\"sb-grp\"><div class=\"sb-lbl\">Script</div>`")
+rep("+ (on ? `<div class=\"sb-meta sb-ost\">On-screen text</div><p class=\"sb-v\">${on}</p>` : '') + `</div></div>`;",
+    "+ `</div>` + (on ? `<div class=\"sb-grp\"><div class=\"sb-lbl\">On-screen text</div><p class=\"sb-v\">${on}</p></div>` : '') + `</div></div>`;")
+rep('</style></head>', """
+#paneBoard .sec.sb-scene { gap: 16px; padding: 12px !important; }
+#paneBoard .sb-pic { position: relative; flex: none; width: 240px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--color-background-surface-subtle); }
+#paneBoard .sb-pic .sb-img { width: 100%; height: 100%; border-radius: 0; }
+#paneBoard .sb-tag { position: absolute; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 4px; background: color-mix(in srgb, var(--color-text-heading) 80%, transparent); color: var(--color-text-inverse, #fff); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); font-variant-numeric: tabular-nums; }
+#paneBoard .sb-tag-no { top: 8px; left: 8px; }
+#paneBoard .sb-tag-dur { right: 8px; bottom: 8px; }
+#paneBoard .sb-scene .sb-body { gap: 16px; }
+#paneBoard .sb-grp { display: flex; flex-direction: column; gap: 4px; }
+#paneBoard .sb-lbl { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
+#paneBoard .sb-scene .sb-v { color: var(--color-text-body); }
+@media (max-width:640px) { #paneBoard .sec.sb-scene { display: flex; flex-direction: column; gap: 12px; } #paneBoard .sb-pic { width: 100%; } #paneBoard .sb-scene .sb-body { display: flex; } }
+</style></head>""")
+
+
+# ── Storyboard rows, Figma update (Dec 15): 16px padding, rows touch (no gap), the scene number is a medium label (24px, 12/19.2) ──
+rep('</style></head>', """
+#paneBoard .sec.sb-scene { padding: 16px !important; }
+#paneBoard .sb-list { gap: 0; }
+#paneBoard .sb-tag-no { min-width: 24px; height: 24px; padding: 0 8px; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); }
+</style></head>""")
+
+
+# ── Script rows, Figma update (Dec 15): unselected rows use a Slate 80% number badge and body-colour time ──
+rep('</style></head>', """
+#paneVideo #vCard .v10-row:not(.is-active) .v10-time .v10-no { background: color-mix(in srgb, var(--color-text-heading) 80%, transparent); }
+#paneVideo #vCard .v10-row:not(.is-active) .v10-meta .v10-time { color: var(--color-text-body); }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
