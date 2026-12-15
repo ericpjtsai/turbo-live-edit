@@ -19,9 +19,9 @@ Turbo never changes a scene straight from a message. Every edit goes through fou
    - picture changes (darker, warmer, closer…);
    - a new script or new on-screen text (quoted);
    - the length (shorter or longer).
-2. **Say it back as a plan.** Turbo posts one message, in its own words (never quoting the user's message back):
-   - **Needs your attention** (on top, in the warning colour): one short line per conflict, for example "The presenter would switch between a man and a woman." The heading counts them ("3 things need your attention").
-   - **The plan** (below, as information): one bullet per change. Each bullet starts with its verb and ends with where it applies, and both are bold: "**Change** the presenter to a man **in scene 1**". The same change in several scenes is one bullet ("in scenes 1 and 4", or "in all scenes"). A note that needs no decision is a grey bullet, for example "The presenter is already a man in this video".
+2. **Say it back as a plan.** Turbo posts one message, in its own words (never quoting the user's message back), in three parts: **Needs your attention** (title and content), **Plan** (title and content), then the **Confirm** and **Cancel** buttons.
+   - **Needs your attention** (on top, title in the warning colour, only when there is a conflict): one short bullet per conflict, for example "The presenter would switch between a man and a woman."
+   - **Plan** (below, as information): one bullet per change. Each bullet starts with its verb and ends with where it applies, and both are bold: "**Change** the presenter to a man **in scene 1**". The same change in several scenes is one bullet ("in scenes 1 and 4", or "in all scenes"). A note that needs no decision is a grey bullet, for example "The presenter is already a man in this video".
    - Scenes are written as people say them: "scene 1", "scenes 7, 10 and 15", never "Scene 01". Every scene number is a link: clicking it shows that scene in the player, paused.
 
    The conflicts it flags:
@@ -36,7 +36,7 @@ Turbo never changes a scene straight from a message. Every edit goes through fou
    | Two new texts for one field | Scene 2 title "Pay rules" and "Your pay" |
    | Shorter and longer | Scene 3 shorter and longer |
 
-3. **Ask one question.** Below the plan: "Go ahead with this plan?", or "Some of these changes conflict. Go ahead anyway?" when something needs attention. There are no questions per item and no choices to pick.
+3. **No question line.** The Confirm and Cancel buttons come straight after the plan; there are no questions per item and no choices to pick.
 4. **Confirm or Cancel.**
    - **Confirm** applies the plan as asked and runs one regeneration per scene. When several scenes change, it says which ("Scenes 1, 2 and 4 updated") and offers **Undo these changes**.
    - **Cancel** changes nothing and hands the request back: the typed message goes back in the box, or the queued edits go back in the list, so the user can adjust it and send again.

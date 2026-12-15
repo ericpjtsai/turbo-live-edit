@@ -203,12 +203,14 @@ const chatConfirm = async (items, opts = {}) => {
   reqs.forEach((r) => phrase(r.f).forEach(([verb, rest]) => { const say = `${verb} ${rest}`, b = bullets.find((x) => x.say === say); if (b) { if (!b.scenes.includes(r.i)) b.scenes.push(r.i); } else bullets.push({ say, verb, rest, scenes: [r.i] }); }));
   const flags = found.filter((c) => !c.note).map((c) => c.short || c.detail), notes = found.filter((c) => c.note).map((c) => c.detail);
   const li = (b) => `<li><b>${esc(b.verb)}</b> ${esc(b.rest)} <b>${TurboChat.links(esc(where(b.scenes)))}</b></li>`;
-  const q = flags.length ? 'Some of these changes conflict. Go ahead anyway?' : 'Go ahead with this plan?';
   await wait(300); if (!alive(v)) return;
   // Order: what needs attention first (conflicts, highlighted), then the plan itself as information, then notes
-  const top = flags.length ? `<p class="ch-att">${flags.length === 1 ? 'Needs your attention' : `${flags.length} things need your attention`}</p><ul class="ch-list ch-hotlist">${flags.map((x) => `<li>${TurboChat.links(esc(x))}</li>`).join('')}</ul>` : '';
-  const m = pBot(`${top}<p${flags.length ? ' class="ch-sub"' : ''}>${flags.length ? 'The plan' : 'Here’s the plan:'}</p><ul class="ch-list ch-info">${bullets.map(li).join('')}${notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join('')}</ul>`
-    + `<p class="ch-q">${q}</p><div class="v2-plan-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`);
+  // Three parts, in this order: Needs your attention (title + conflicts, only when there are any), Plan (title + the
+  // changes as bullets), then Confirm / Cancel. No question line: the buttons are the question.
+  const sec = (cls, title, items) => `<div class="ch-sec ${cls}"><p class="ch-title">${title}</p><ul class="ch-list">${items}</ul></div>`;
+  const top = flags.length ? sec('ch-hot', 'Needs your attention', flags.map((x) => `<li>${TurboChat.links(esc(x))}</li>`).join('')) : '';
+  const m = pBot(`${top}${sec('ch-info', 'Plan', bullets.map(li).join('') + notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join(''))}`
+    + `<div class="v2-plan-actions ch-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`);
   // Cancel changes nothing and hands the request back (typed message to the box, queued edits to the list) to adjust
   const putBack = () => {
     if (opts.from === 'queued' && opts.queued) { v.pending = [...opts.queued, ...(v.pending || [])]; renderPending(); renderThumbs(); renderCard(true); }
