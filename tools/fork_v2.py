@@ -1629,6 +1629,37 @@ rep('</style></head>', """
 #paneVideo .vv-prev-only.vv-draft .vv-prev-b:hover { background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); }
 </style></head>""")
 
+
+# ── Storyboard view follows Iris's Figma (57:3143): Export on its own at the top right, then two folding cards,
+#    "Characters and audio" (characters, music) and "Storyboard" (the scenes, without their own frames) ──
+rep("    const html = tabs + (tab === 'cast' ? castBody : scenes);",
+    "    const castOpen = v.sbCastOpen !== false, storyOpen = v.sbStoryOpen !== false;\n"
+    "    const sbHead = (t, k, open) => `<div class=\"sec-h\"><span class=\"t\">${t}</span><button type=\"button\" class=\"sb-fold\" data-sbsec=\"${k}\" aria-expanded=\"${open}\" aria-label=\"${open ? 'Hide' : 'Show'} ${t.toLowerCase()}\">${VV_CHEV}</button></div>`;\n"
+    "    const html = `<div class=\"sb-top\">${sbExp}</div>`\n"
+    "      + `<div class=\"sec sb-card sb-cast${castOpen ? '' : ' fold'}\">${sbHead('Characters and audio', 'cast', castOpen)}<div class=\"sb-rows\"><div class=\"sb-r\"><span class=\"sb-k\">Characters</span><div class=\"sb-v sb-chars\">${charCards}</div></div><div class=\"sb-r\"><span class=\"sb-k\">Music</span><div class=\"sb-v\">${music}</div></div></div></div>`\n"
+    "      + `<div class=\"sec sb-card sb-story${storyOpen ? '' : ' fold'}\">${sbHead('Storyboard', 'story', storyOpen)}<div class=\"sb-list\">${scenes}</div></div>`;")
+rep("  const showTab = (name) => {\n", """  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('#paneBoard [data-sbsec]'); if (!b || !S?.video) return;
+    const v = S.video, k = b.dataset.sbsec;
+    if (k === 'cast') v.sbCastOpen = v.sbCastOpen === false; else v.sbStoryOpen = v.sbStoryOpen === false;
+    renderBoard(); document.querySelector(`#paneBoard [data-sbsec="${k}"]`)?.focus();
+  });
+  const showTab = (name) => {
+""")
+rep('</style></head>', """
+#paneBoard .sb-top { display: flex; justify-content: flex-end; }
+#paneBoard .sb-top .sb-act { margin-left: 0; }
+#paneBoard .sec.sb-card { margin-top: 0; padding-bottom: 16px; }
+#paneBoard .sec.sb-card + .sec.sb-card { margin-top: 24px; }
+#paneBoard .sb-card .sb-r:last-child { padding-bottom: 0; }
+#paneBoard .sb-card.fold { padding-bottom: 0 !important; }
+#paneBoard .sb-card.fold .sec-h { border-bottom: 0; }
+#paneBoard .sb-card.fold .sb-rows, #paneBoard .sb-card.fold .sb-list { display: none; }
+#paneBoard .sb-card.fold .sb-fold svg { transform: none; }
+#paneBoard .sb-list { display: flex; flex-direction: column; gap: 8px; }
+#paneBoard .sb-list .sec.sb-scene { margin: 0 !important; border: 0 !important; box-shadow: none !important; border-radius: 12px; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')

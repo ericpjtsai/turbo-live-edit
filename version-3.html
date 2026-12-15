@@ -2387,6 +2387,18 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 
 #paneVideo .vv-draft .vv-prev-b, #paneVideo .vv-prev-only.vv-draft .vv-prev-b { height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 400; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); color: var(--color-text-inverse, #fff); }
 #paneVideo .vv-prev-only.vv-draft .vv-prev-b:hover { background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); }
+
+#paneBoard .sb-top { display: flex; justify-content: flex-end; }
+#paneBoard .sb-top .sb-act { margin-left: 0; }
+#paneBoard .sec.sb-card { margin-top: 0; padding-bottom: 16px; }
+#paneBoard .sec.sb-card + .sec.sb-card { margin-top: 24px; }
+#paneBoard .sb-card .sb-r:last-child { padding-bottom: 0; }
+#paneBoard .sb-card.fold { padding-bottom: 0 !important; }
+#paneBoard .sb-card.fold .sec-h { border-bottom: 0; }
+#paneBoard .sb-card.fold .sb-rows, #paneBoard .sb-card.fold .sb-list { display: none; }
+#paneBoard .sb-card.fold .sb-fold svg { transform: none; }
+#paneBoard .sb-list { display: flex; flex-direction: column; gap: 8px; }
+#paneBoard .sb-list .sec.sb-scene { margin: 0 !important; border: 0 !important; box-shadow: none !important; border-radius: 12px; }
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -4721,7 +4733,11 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
     })();
     const tabs = `<div class="sb-tabs" role="tablist" aria-label="Storyboard, characters and music"><button type="button" role="tab" class="sb-tab" data-sbtab="story" aria-selected="${tab === 'story'}">Storyboard</button><button type="button" role="tab" class="sb-tab" data-sbtab="cast" aria-selected="${tab === 'cast'}">Characters and music</button>${sbExp}</div>`;
     const castBody = `<div class="sec sb-cast sb-cast-tab" role="tabpanel"><div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
-    const html = tabs + (tab === 'cast' ? castBody : scenes);
+    const castOpen = v.sbCastOpen !== false, storyOpen = v.sbStoryOpen !== false;
+    const sbHead = (t, k, open) => `<div class="sec-h"><span class="t">${t}</span><button type="button" class="sb-fold" data-sbsec="${k}" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} ${t.toLowerCase()}">${VV_CHEV}</button></div>`;
+    const html = `<div class="sb-top">${sbExp}</div>`
+      + `<div class="sec sb-card sb-cast${castOpen ? '' : ' fold'}">${sbHead('Characters and audio', 'cast', castOpen)}<div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`
+      + `<div class="sec sb-card sb-story${storyOpen ? '' : ' fold'}">${sbHead('Storyboard', 'story', storyOpen)}<div class="sb-list">${scenes}</div></div>`;
     if (el._html !== html) { el.innerHTML = html; el._html = html; }
   };
   document.addEventListener('click', (e) => {
@@ -4736,6 +4752,12 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
     const b = e.target.closest?.('#paneBoard [data-sbtab]'); if (!b || !S?.video) return;
     const v = S.video, want = b.dataset.sbtab; if ((v.sbTab === 'cast' ? 'cast' : 'story') === want) return;
     v.sbTab = want; renderBoard(); document.querySelector(`#paneBoard [data-sbtab="${want}"]`)?.focus();
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('#paneBoard [data-sbsec]'); if (!b || !S?.video) return;
+    const v = S.video, k = b.dataset.sbsec;
+    if (k === 'cast') v.sbCastOpen = v.sbCastOpen === false; else v.sbStoryOpen = v.sbStoryOpen === false;
+    renderBoard(); document.querySelector(`#paneBoard [data-sbsec="${k}"]`)?.focus();
   });
   const showTab = (name) => {
     pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); });
