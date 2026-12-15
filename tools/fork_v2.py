@@ -811,7 +811,7 @@ rep("  // Messages typed while the Video tab is active\n", """  // A change that
     const v = V(), n = scope.length, every = n === v.scenes.length, names = scope.map(sceneName).join(', ');
     const only = sel.length && sel.some(i => scope.includes(i)) && scope.some(i => !sel.includes(i)) ? `<button class="btn-line" data-gscope="sel">Only ${sel.map(sceneName).join(', ')}</button>` : '';
     const q = kinds.length === 1 && kinds[0] === 'the character' ? `This changes the character, who appears in ${n} scene${n > 1 ? 's' : ''}. Change it everywhere it appears?` : `This changes ${esc(kinds.join(' and '))} for the whole video. Apply it to all ${n} scenes?`;
-    const m = pBot(`<p>${q}</p><div class="v2-plan"><div class="v2-plan-row"><b>${every ? 'All scenes' : esc(names)}</b><span>${esc(quote)}</span></div><div class="v2-plan-actions"><button class="btn-sm" data-gscope="all">Apply to ${every ? 'all scenes' : `all ${n} scenes`}</button>${only}<button class="btn-line" data-gscope="cancel">Cancel</button></div></div>`);
+    const m = pBot(`<p>${q}</p>${every ? '' : `<p>Scenes: ${esc(names)}</p>`}<div class="v2-plan-actions p-reply-actions"><button class="btn-sm" data-gscope="all">Apply to ${every ? 'all scenes' : `all ${n} scenes`}</button>${only}<button class="btn-line" data-gscope="cancel">Cancel</button></div>`);
     m.addEventListener('click', (e) => {
       const b = e.target.closest('[data-gscope]'); if (!b || !alive(v) || b.disabled) return;
       m.querySelectorAll('[data-gscope]').forEach(x => { x.disabled = true; });
@@ -1704,6 +1704,12 @@ rep('</style></head>', """
 rep('</style></head>', """
 #paneVideo #vCard .v10-row:not(.is-active) .v10-time .v10-no { background: color-mix(in srgb, var(--color-text-heading) 80%, transparent); }
 #paneVideo #vCard .v10-row:not(.is-active) .v10-meta .v10-time { color: var(--color-text-body); }
+</style></head>""")
+
+
+# ── The whole-video scope question reads as an ordinary agent reply (Iris, Dec 15): plain text, then the choices; no card ──
+rep('</style></head>', """
+.p-reply-actions { margin-top: 8px; }
 </style></head>""")
 
 import re
