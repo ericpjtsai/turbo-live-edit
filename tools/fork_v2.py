@@ -1667,6 +1667,30 @@ rep("const mv = (ev) => vvSetPH(h0 + ev.clientY - y0),", "const mv = (ev) => { p
 rep("e.preventDefault(); vvSetPH((document.getElementById('vp')", "e.preventDefault(); paneVideo._vvUser = 1; vvSetPH((document.getElementById('vp')")
 rep("    else if (sp) sp.remove();\n    if (inPanel)", "    else if (sp) sp.remove();\n    if (stacked && vpEl && !paneVideo._vvUser) { try { vvSetPH(1e4); const ls = vc.querySelector('.v10-script-list'), lh = ls ? ls.getBoundingClientRect().height : 999; if (lh < 200) vvSetPH(vpEl.getBoundingClientRect().height - (200 - lh)); } catch (_) {} }   // as large as it can be while about two scenes of the script still show\n    if (inPanel)")
 
+
+# ── Storyboard scenes follow Iris's Figma "sec" component (62:4317): a 240px picture with its number (top left) and
+#    length (bottom right) on it, then "Script" and "On-screen text", each with its label above ──
+rep("return `<div class=\"sec sb-scene\">${src ? ", "return `<div class=\"sec sb-scene\"><span class=\"sb-pic\">${src ? ")
+rep(": '<span class=\"sb-img\" aria-hidden=\"true\"></span>'}`",
+    ": '<span class=\"sb-img\" aria-hidden=\"true\"></span>'}<span class=\"sb-tag sb-tag-no\">${i + 1}</span>${busyS ? '' : `<span class=\"sb-tag sb-tag-dur\">${((x) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`)(Math.max(0, Math.round(sc.dur || 0)))}</span>`}</span>`")
+rep("+ `<div class=\"sb-body\"><div class=\"sb-meta\"><span class=\"sb-no\">${i + 1}</span>${busyS ? '' : `<span class=\"sb-sep\" aria-hidden=\"true\">|</span>${fmtT(startOf(v, i))}`}</div>`",
+    "+ `<div class=\"sb-body\"><div class=\"sb-grp\"><div class=\"sb-lbl\">Script</div>`")
+rep("+ (on ? `<div class=\"sb-meta sb-ost\">On-screen text</div><p class=\"sb-v\">${on}</p>` : '') + `</div></div>`;",
+    "+ `</div>` + (on ? `<div class=\"sb-grp\"><div class=\"sb-lbl\">On-screen text</div><p class=\"sb-v\">${on}</p></div>` : '') + `</div></div>`;")
+rep('</style></head>', """
+#paneBoard .sec.sb-scene { gap: 16px; padding: 12px !important; }
+#paneBoard .sb-pic { position: relative; flex: none; width: 240px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--color-background-surface-subtle); }
+#paneBoard .sb-pic .sb-img { width: 100%; height: 100%; border-radius: 0; }
+#paneBoard .sb-tag { position: absolute; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 4px; background: color-mix(in srgb, var(--color-text-heading) 80%, transparent); color: var(--color-text-inverse, #fff); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); font-variant-numeric: tabular-nums; }
+#paneBoard .sb-tag-no { top: 8px; left: 8px; }
+#paneBoard .sb-tag-dur { right: 8px; bottom: 8px; }
+#paneBoard .sb-scene .sb-body { gap: 16px; }
+#paneBoard .sb-grp { display: flex; flex-direction: column; gap: 4px; }
+#paneBoard .sb-lbl { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
+#paneBoard .sb-scene .sb-v { color: var(--color-text-body); }
+@media (max-width:640px) { #paneBoard .sec.sb-scene { display: flex; flex-direction: column; gap: 12px; } #paneBoard .sb-pic { width: 100%; } #paneBoard .sb-scene .sb-body { display: flex; } }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
