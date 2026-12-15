@@ -2335,6 +2335,39 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #paneBoard .sb-tab[aria-selected="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
 #paneBoard .sb-tab[aria-selected="true"]:hover{background:var(--color-text-body);}
 #paneBoard .sb-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+
+/* Figma alignment (Iris's components): chat column 320px wide on desktop */
+@media (min-width: 901px) { .p-chat { width: 320px; min-width: 320px; } }
+.p-user { gap: 8px; }
+.p-uploads .tile { width: 240px; }
+.tasks-head, .tasks li { font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+/* chat box (Figma "chat composer"): 20px padding, 16px between the text and the tools row, 14/22.4 text, the note centred below */
+#pEditBox .p-composer, #pEditBox .p-composer:has(> #pEdChip:not([hidden])), #pEditBox.drafting .p-composer, #pEditBox.has-pending .p-composer { padding: 20px; row-gap: 16px; column-gap: 8px; }
+#pEditBox .p-composer textarea, #pEditBox.drafting .p-composer textarea { font-size: var(--font-size-para); line-height: var(--line-height-para); padding: 0; }
+#pEditBox .p-composer > #pUpload { width: 24px; height: 24px; margin-left: 0; }
+#pEditBox .p-composer .send-btn { width: 32px; height: 32px; }   /* the library icon button is 32px, so the tools row is 32px high */
+.p-composer-wrap .p-disc { text-align: center; padding: 0; }
+/* brief: labels are the library Label (small): 24px high, 11/17.6, heading colour; cards are 720px wide, centred */
+.demo-brief-meta span, .demo-brief-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 4px; font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); color: var(--color-text-heading); }
+#paneBrief > .demo-brief-meta, #paneBrief > .sec { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; }
+/* landing: "Video" in the brand gradient; Popular use cases below the prompt */
+.headline.settled .brand { background: linear-gradient(90deg, var(--color-brand) 0%, var(--color-brand-light) 27%, var(--color-brand) 58%, var(--color-brand-light) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.popular { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }   /* 48px below the disclosure, as in Figma (32px slot gap + 16) */
+.main.chat .popular, .main.home-asking .popular { display: none; }
+.pop-head { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+.pop-head span { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-heading); }
+.pop-more { height: 24px; padding: 0 8px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-link); }
+.pop-more:hover { background: var(--color-background-surface-subtle); }
+.pop-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.uc-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 152px; padding: 12px; text-align: left; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
+.uc-card:hover { border-color: var(--color-border-hover); box-shadow: var(--shadow-4); }
+.uc-card:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+.uc-ic { width: 28px; height: 28px; margin-bottom: 8px; border-radius: 4px; display: grid; place-items: center; }
+.uc-ic svg { width: 16px; height: 16px; fill: var(--color-icon-inverse); }
+.uc-ic-1 { background: #9DAA68; } .uc-ic-2 { background: #D96B8A; } .uc-ic-3 { background: #E86A33; }   /* use-case art colours from the Web Design Library cards */
+.uc-t { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-heading); }
+.uc-d { font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-body); }
+@media (max-width: 640px) { .pop-cards { grid-template-columns: 1fr; } .uc-card { min-height: 0; } }
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -2556,7 +2589,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
   <main class="main" id="main">
     <div class="thread" id="thread"><div class="thread-inner" id="threadInner" aria-live="polite"></div></div>
     <section class="slot">
-      <h1 class="headline settled" id="headline"><span class="brand">Vyond Turbo</span><span class="rest">. Turn ideas into impact.</span></h1>
+      <h1 class="headline settled" id="headline"><span class="rest">Knowledge in. </span><span class="brand">Video</span><span class="rest">. Results out.</span></h1>
 
       <div class="prompt-wrap">
         <div class="prompt-box">
@@ -2603,7 +2636,15 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
             <input type="file" id="fileInput" hidden multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md">
           </form>
         </div>
-        <p class="disclosure">Turbo is an AI assistant that produces generated video content.</p>
+        <p class="disclosure">Turbo is an agentic AI assistant that produces generated content.</p>
+      </div>
+      <div class="popular" aria-label="Popular use cases">
+        <div class="pop-head"><span>Popular</span><button type="button" class="pop-more" data-usecase>Browse more</button></div>
+        <div class="pop-cards">
+          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 10a1.5 1.5 0 0 1 1.5-1.5h3.5A1.5 1.5 0 0 1 15 10v3.5a1.5 1.5 0 0 1-1.5 1.5H10a1.5 1.5 0 0 1-1.5-1.5V10zm1.5-.5a.5.5 0 0 0-.5.5v3.5a.5.5 0 0 0 .5.5h3.5a.5.5 0 0 0 .5-.5V10a.5.5 0 0 0-.5-.5H10zM1 2.5A1.5 1.5 0 0 1 2.5 1H6a1.5 1.5 0 0 1 1.5 1.5V6A1.5 1.5 0 0 1 6 7.5H2.5A1.5 1.5 0 0 1 1 6V2.5zM2.5 2a.5.5 0 0 0-.5.5V6a.5.5 0 0 0 .5.5H6a.5.5 0 0 0 .5-.5V2.5A.5.5 0 0 0 6 2H2.5zM1 10a1.5 1.5 0 0 1 1.5-1.5H6A1.5 1.5 0 0 1 7.5 10v3.5A1.5 1.5 0 0 1 6 15H2.5A1.5 1.5 0 0 1 1 13.5V10zm1.5-.5a.5.5 0 0 0-.5.5v3.5a.5.5 0 0 0 .5.5H6a.5.5 0 0 0 .5-.5V10a.5.5 0 0 0-.5-.5H2.5zM8.5 2.5A1.5 1.5 0 0 1 10 1h3.5A1.5 1.5 0 0 1 15 2.5V6a1.5 1.5 0 0 1-1.5 1.5H10A1.5 1.5 0 0 1 8.5 6V2.5zM10 2a.5.5 0 0 0-.5.5V6a.5.5 0 0 0 .5.5h3.5A.5.5 0 0 0 14 6V2.5a.5.5 0 0 0-.5-.5H10z"/></svg></span><span class="uc-t">On-screen presenter</span><span class="uc-d">Neutral presenter delivers any briefed business content</span></button>
+          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-2"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.94 5.77a.5.5 0 0 0-.86-.51l-1.18 1.95-1.05-1.05a.5.5 0 0 0-.75.05L6.94 7.75l-.59-.59a.5.5 0 0 0-.75.05L4.09 9.22a.5.5 0 1 0 .8.6l1.16-1.55.6.6a.5.5 0 0 0 .75-.05l1.16-1.55 1.1 1.1a.5.5 0 0 0 .78-.1l1.5-2.5z"/><path fill-rule="evenodd" d="M8 1.5a.5.5 0 0 1 .5.5v1h6a.5.5 0 0 1 0 1h-.39v7h.39a.5.5 0 0 1 0 1h-6v.66a1 1 0 1 1-1 0V12H1.5a.5.5 0 0 1 0-1h.39V4H1.5a.5.5 0 0 1 0-1h6V2a.5.5 0 0 1 .5-.5zM2.89 11V4h10.22v7H2.89z"/></svg></span><span class="uc-t">Quick explainer</span><span class="uc-d">Micro lesson: one hook, one takeaway, one application</span></button>
+          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-3"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.21 2a.5.5 0 0 1 .5-.5h2.62a.5.5 0 0 1 .5.5v2.62a.5.5 0 0 1-1 0V3.27C10.54 6.88 5.49 8.17 1.61 7.74a.5.5 0 1 1 .11-1c3.66.41 8.42-.84 11.46-4.24h-1.47a.5.5 0 0 1-.5-.5z"/><path fill-rule="evenodd" d="M11.9 6.84a.5.5 0 0 1 .5-.5h1.89a.5.5 0 0 1 .5.5v6.94a.5.5 0 0 1-.5.5H12.4a.5.5 0 0 1-.5-.5V6.84zm1 .5v5.94h.89V7.34h-.89zM8.82 7.8a.5.5 0 0 0-.5.5v5.48a.5.5 0 0 0 .5.5h1.89a.5.5 0 0 0 .5-.5V8.3a.5.5 0 0 0-.5-.5H8.82zm.5 5.48V8.8h.89v4.48h-.89zM4.74 9.27a.5.5 0 0 1 .5-.5h1.9a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-.5.5h-1.9a.5.5 0 0 1-.5-.5v-4.5zm1 .5v3.5h.9v-3.5h-.9zM1.17 10.25a.5.5 0 0 1 .5-.5h1.89a.5.5 0 0 1 .5.5v3.53a.5.5 0 0 1-.5.5H1.67a.5.5 0 0 1-.5-.5v-3.53zm1 .5v2.53h.89v-2.53h-.89z"/></svg></span><span class="uc-t">Sales playbook summary</span><span class="uc-d">Condensed playbook recall: when to run it, steps, quick tips</span></button>
+        </div>
       </div>
     </section>
     <!-- Project view: shown after "Create video" -->
@@ -2633,7 +2674,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
             <div class="p-composer">
               <div class="p-ctx" id="pCtx" hidden></div>
               <button type="button" class="up" id="pUpload" aria-label="Upload a file" title="Upload a file">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5V2M4.5 5.5 8 2l3.5 3.5M2 10.5v2A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 1.17a.5.5 0 0 1 .35.14l2.82 2.82a.5.5 0 0 1-.71.7L8.5 2.88v8.65a.5.5 0 0 1-1 0V2.87L5.54 4.84a.5.5 0 1 1-.71-.71l2.82-2.82A.5.5 0 0 1 8 1.17zM1.67 10.31a.5.5 0 0 1 .5.5v2.11c0 .5.4.91.9.91h9.86c.5 0 .9-.4.9-.9v-2.12a.5.5 0 0 1 1 0v2.12c0 1.05-.85 1.9-1.9 1.9H3.07c-1.05 0-1.9-.85-1.9-1.9v-2.12a.5.5 0 0 1 .5-.5z"/></svg>
               </button>
               <textarea id="pInput" rows="1" placeholder="What’s next?" aria-label="Message Turbo"></textarea>
               <button type="button" class="send-btn" id="pSend" aria-label="Send" title="Send" disabled>
@@ -2721,6 +2762,7 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
   const apSwitch = $('#autopilot');
   apSwitch.addEventListener('change', () => form.classList.toggle('autopilot-on', apSwitch.checked));
   $('#useCaseBtn').addEventListener('click', () => toast('Use cases aren\u2019t wired in this prototype yet'));
+  document.querySelectorAll('.popular [data-usecase]').forEach(b => b.addEventListener('click', () => toast('Use cases aren\u2019t wired in this prototype yet')));
 
   // CREDITS:START ─ Turbo credit balance: the pill (#crBtn) and its details (#crPop). Ready to connect; see docs/CREDITS.md.
   //   Data in   TurboCredits.set({ available, total, resetsOn })   credits as numbers, resetsOn as 'YYYY-MM-DD'
@@ -6407,7 +6449,7 @@ ${known || '(nothing yet)'}`;
   pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' && (v?.pendEdit != null || v?.pendDraft != null)) { e.preventDefault(); cancelDraft(); } });
   { const wrap = pEditBox.parentElement, disc = wrap.querySelector('.p-disc'), up = $('#pUpload'), tools = document.createElement('div');
     tools.className = 'p-tools'; pEditBox.after(tools);
-    if (up) { up.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg>'; } }
+    }
   pDraft.after(pEdChip); pPending.setAttribute('role', 'list');
   { const ARROW_IC = pSend.innerHTML, ENTER_IC = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5v5a2 2 0 0 1-2 2h-9"/><path d="M8 8l-3.5 3.5L8 15"/></svg>';
     // Writing a scene edit: an enter arrow adds it to the edits; the send arrow is kept for sending
@@ -6837,7 +6879,7 @@ ${known || '(nothing yet)'}`;
     pStream.innerHTML = '';
     pUser(DEMO.prompt, [{ name: 'ABC Payroll and Total Rewards Explainer.mp4' }]);
     pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
-    pStream.insertAdjacentHTML('beforeend', `<div class="tasks"><button type="button" class="tasks-head" aria-expanded="true"><span>Tasks complete</span>${CHEV}</button><ul>${['Thinking...', 'Reviewing...', 'Putting a plan together...', 'Mapping out the tasks...', 'Generating content...', 'Completed'].map(t => `<li>${t}</li>`).join('')}</ul></div>`);
+    pStream.insertAdjacentHTML('beforeend', `<div class="tasks closed"><button type="button" class="tasks-head" aria-expanded="false"><span>Tasks complete</span>${CHEV}</button><ul>${['Thinking...', 'Reviewing...', 'Putting a plan together...', 'Mapping out the tasks...', 'Generating content...', 'Completed'].map(t => `<li>${t}</li>`).join('')}</ul></div>`);
     const tasks = pStream.lastElementChild, head = tasks.querySelector('.tasks-head');
     head.addEventListener('click', () => { const c = tasks.classList.toggle('closed'); head.setAttribute('aria-expanded', !c); });
     pBot(`<p>Here’s a project brief based on your request and source material.</p><div class="p-links"><button type="button" class="p-link" data-tabgo="brief">Check the project brief${ARROW}</button></div>`);

@@ -1538,6 +1538,69 @@ rep('</style></head>', """#paneBoard .sb-tabs{display:flex;align-items:center;ga
 #paneBoard .sb-tab[aria-selected="true"]:hover{background:var(--color-text-body);}
 #paneBoard .sb-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 </style></head>""")
+# ── Figma alignment (Iris's components, Dec 15): chat column 320px, chat items, composer spacing, brief labels and width,
+#    collapsed "Tasks complete", and the new landing (headline, Popular use cases, disclosure) ──
+s=s.replace('<span class="brand">Vyond Turbo</span><span class="rest">. Turn ideas into impact.</span>',
+            '<span class="rest">Knowledge in. </span><span class="brand">Video</span><span class="rest">. Results out.</span>',1)
+rep('<p class="disclosure">Turbo is an AI assistant that produces generated video content.</p>\n      </div>',
+    '<p class="disclosure">Turbo is an agentic AI assistant that produces generated content.</p>\n      </div>\n'
+    '      <div class="popular" aria-label="Popular use cases">\n'
+    '        <div class="pop-head"><span>Popular</span><button type="button" class="pop-more" data-usecase>Browse more</button></div>\n'
+    '        <div class="pop-cards">\n'
+    '          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 10a1.5 1.5 0 0 1 1.5-1.5h3.5A1.5 1.5 0 0 1 15 10v3.5a1.5 1.5 0 0 1-1.5 1.5H10a1.5 1.5 0 0 1-1.5-1.5V10zm1.5-.5a.5.5 0 0 0-.5.5v3.5a.5.5 0 0 0 .5.5h3.5a.5.5 0 0 0 .5-.5V10a.5.5 0 0 0-.5-.5H10zM1 2.5A1.5 1.5 0 0 1 2.5 1H6a1.5 1.5 0 0 1 1.5 1.5V6A1.5 1.5 0 0 1 6 7.5H2.5A1.5 1.5 0 0 1 1 6V2.5zM2.5 2a.5.5 0 0 0-.5.5V6a.5.5 0 0 0 .5.5H6a.5.5 0 0 0 .5-.5V2.5A.5.5 0 0 0 6 2H2.5zM1 10a1.5 1.5 0 0 1 1.5-1.5H6A1.5 1.5 0 0 1 7.5 10v3.5A1.5 1.5 0 0 1 6 15H2.5A1.5 1.5 0 0 1 1 13.5V10zm1.5-.5a.5.5 0 0 0-.5.5v3.5a.5.5 0 0 0 .5.5H6a.5.5 0 0 0 .5-.5V10a.5.5 0 0 0-.5-.5H2.5zM8.5 2.5A1.5 1.5 0 0 1 10 1h3.5A1.5 1.5 0 0 1 15 2.5V6a1.5 1.5 0 0 1-1.5 1.5H10A1.5 1.5 0 0 1 8.5 6V2.5zM10 2a.5.5 0 0 0-.5.5V6a.5.5 0 0 0 .5.5h3.5A.5.5 0 0 0 14 6V2.5a.5.5 0 0 0-.5-.5H10z"/></svg></span><span class="uc-t">On-screen presenter</span><span class="uc-d">Neutral presenter delivers any briefed business content</span></button>\n'
+    '          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-2"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.94 5.77a.5.5 0 0 0-.86-.51l-1.18 1.95-1.05-1.05a.5.5 0 0 0-.75.05L6.94 7.75l-.59-.59a.5.5 0 0 0-.75.05L4.09 9.22a.5.5 0 1 0 .8.6l1.16-1.55.6.6a.5.5 0 0 0 .75-.05l1.16-1.55 1.1 1.1a.5.5 0 0 0 .78-.1l1.5-2.5z"/><path fill-rule="evenodd" d="M8 1.5a.5.5 0 0 1 .5.5v1h6a.5.5 0 0 1 0 1h-.39v7h.39a.5.5 0 0 1 0 1h-6v.66a1 1 0 1 1-1 0V12H1.5a.5.5 0 0 1 0-1h.39V4H1.5a.5.5 0 0 1 0-1h6V2a.5.5 0 0 1 .5-.5zM2.89 11V4h10.22v7H2.89z"/></svg></span><span class="uc-t">Quick explainer</span><span class="uc-d">Micro lesson: one hook, one takeaway, one application</span></button>\n'
+    '          <button type="button" class="uc-card" data-usecase><span class="uc-ic uc-ic-3"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.21 2a.5.5 0 0 1 .5-.5h2.62a.5.5 0 0 1 .5.5v2.62a.5.5 0 0 1-1 0V3.27C10.54 6.88 5.49 8.17 1.61 7.74a.5.5 0 1 1 .11-1c3.66.41 8.42-.84 11.46-4.24h-1.47a.5.5 0 0 1-.5-.5z"/><path fill-rule="evenodd" d="M11.9 6.84a.5.5 0 0 1 .5-.5h1.89a.5.5 0 0 1 .5.5v6.94a.5.5 0 0 1-.5.5H12.4a.5.5 0 0 1-.5-.5V6.84zm1 .5v5.94h.89V7.34h-.89zM8.82 7.8a.5.5 0 0 0-.5.5v5.48a.5.5 0 0 0 .5.5h1.89a.5.5 0 0 0 .5-.5V8.3a.5.5 0 0 0-.5-.5H8.82zm.5 5.48V8.8h.89v4.48h-.89zM4.74 9.27a.5.5 0 0 1 .5-.5h1.9a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-.5.5h-1.9a.5.5 0 0 1-.5-.5v-4.5zm1 .5v3.5h.9v-3.5h-.9zM1.17 10.25a.5.5 0 0 1 .5-.5h1.89a.5.5 0 0 1 .5.5v3.53a.5.5 0 0 1-.5.5H1.67a.5.5 0 0 1-.5-.5v-3.53zm1 .5v2.53h.89v-2.53h-.89z"/></svg></span><span class="uc-t">Sales playbook summary</span><span class="uc-d">Condensed playbook recall: when to run it, steps, quick tips</span></button>\n'
+    '        </div>\n'
+    '      </div>')
+rep("  $('#useCaseBtn').addEventListener('click', () => toast('Use cases aren\\u2019t wired in this prototype yet'));",
+    "  $('#useCaseBtn').addEventListener('click', () => toast('Use cases aren\\u2019t wired in this prototype yet'));\n"
+    "  document.querySelectorAll('.popular [data-usecase]').forEach(b => b.addEventListener('click', () => toast('Use cases aren\\u2019t wired in this prototype yet')));")
+# "Tasks complete" starts collapsed (Figma agent activity, expand=no)
+rep('<div class="tasks"><button type="button" class="tasks-head" aria-expanded="true"><span>Tasks complete</span>',
+    '<div class="tasks closed"><button type="button" class="tasks-head" aria-expanded="false"><span>Tasks complete</span>')
+# chat box: the Upload icon from the library (arrow into a tray)
+import re as _re
+_m=_re.search(r'(id="pUpload"[^>]*>\s*)<svg[\s\S]*?</svg>', s); assert _m
+s=s[:_m.start()]+_m.group(1)+'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 1.17a.5.5 0 0 1 .35.14l2.82 2.82a.5.5 0 0 1-.71.7L8.5 2.88v8.65a.5.5 0 0 1-1 0V2.87L5.54 4.84a.5.5 0 1 1-.71-.71l2.82-2.82A.5.5 0 0 1 8 1.17zM1.67 10.31a.5.5 0 0 1 .5.5v2.11c0 .5.4.91.9.91h9.86c.5 0 .9-.4.9-.9v-2.12a.5.5 0 0 1 1 0v2.12c0 1.05-.85 1.9-1.9 1.9H3.07c-1.05 0-1.9-.85-1.9-1.9v-2.12a.5.5 0 0 1 .5-.5z"/></svg>'+s[_m.end():]
+rep('</style></head>', """
+/* Figma alignment (Iris's components): chat column 320px wide on desktop */
+@media (min-width: 901px) { .p-chat { width: 320px; min-width: 320px; } }
+.p-user { gap: 8px; }
+.p-uploads .tile { width: 240px; }
+.tasks-head, .tasks li { font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+/* chat box (Figma "chat composer"): 20px padding, 16px between the text and the tools row, 14/22.4 text, the note centred below */
+#pEditBox .p-composer, #pEditBox .p-composer:has(> #pEdChip:not([hidden])), #pEditBox.drafting .p-composer, #pEditBox.has-pending .p-composer { padding: 20px; row-gap: 16px; column-gap: 8px; }
+#pEditBox .p-composer textarea, #pEditBox.drafting .p-composer textarea { font-size: var(--font-size-para); line-height: var(--line-height-para); padding: 0; }
+#pEditBox .p-composer > #pUpload { width: 24px; height: 24px; margin-left: 0; }
+#pEditBox .p-composer .send-btn { width: 32px; height: 32px; }   /* the library icon button is 32px, so the tools row is 32px high */
+.p-composer-wrap .p-disc { text-align: center; padding: 0; }
+/* brief: labels are the library Label (small): 24px high, 11/17.6, heading colour; cards are 720px wide, centred */
+.demo-brief-meta span, .demo-brief-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 4px; font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); color: var(--color-text-heading); }
+#paneBrief > .demo-brief-meta, #paneBrief > .sec { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; }
+/* landing: "Video" in the brand gradient; Popular use cases below the prompt */
+.headline.settled .brand { background: linear-gradient(90deg, var(--color-brand) 0%, var(--color-brand-light) 27%, var(--color-brand) 58%, var(--color-brand-light) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.popular { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }   /* 48px below the disclosure, as in Figma (32px slot gap + 16) */
+.main.chat .popular, .main.home-asking .popular { display: none; }
+.pop-head { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+.pop-head span { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-heading); }
+.pop-more { height: 24px; padding: 0 8px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-link); }
+.pop-more:hover { background: var(--color-background-surface-subtle); }
+.pop-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.uc-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 152px; padding: 12px; text-align: left; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
+.uc-card:hover { border-color: var(--color-border-hover); box-shadow: var(--shadow-4); }
+.uc-card:focus-visible { outline: 2px solid var(--color-border-focused); outline-offset: 1px; }
+.uc-ic { width: 28px; height: 28px; margin-bottom: 8px; border-radius: 4px; display: grid; place-items: center; }
+.uc-ic svg { width: 16px; height: 16px; fill: var(--color-icon-inverse); }
+.uc-ic-1 { background: #9DAA68; } .uc-ic-2 { background: #D96B8A; } .uc-ic-3 { background: #E86A33; }   /* use-case art colours from the Web Design Library cards */
+.uc-t { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-heading); }
+.uc-d { font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-body); }
+@media (max-width: 640px) { .pop-cards { grid-template-columns: 1fr; } .uc-card { min-height: 0; } }
+</style></head>""")
+
+# keep the library Upload icon (the chat box script used to swap it for a +)
+_up_old="if (up) { up.innerHTML = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M8 2.5v11M2.5 8h11\"/></svg>'; } }"
+assert s.count(_up_old)==1, s.count(_up_old)
+s=s.replace(_up_old,"}")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
