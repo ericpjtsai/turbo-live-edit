@@ -20,7 +20,7 @@ Turbo never changes a scene straight from a message. Every edit goes through fou
    - a new script or new on-screen text (quoted);
    - the length (shorter or longer).
 2. **Say it back.** It posts a plan in the chat with one row per request: the scenes, the user's own words, and what Turbo read from them (for example "Presenter: a woman · Picture: darker"). If a request has nothing Turbo can name, the row says "I'll apply this as written". Requests with the same words share one row, so a whole-video change shows as "All scenes", not as 15 rows.
-3. **Flag conflicts.** Requests that pull in different directions are highlighted in the warning colour, each with its choices. **Confirm stays off until every conflict has a choice.**
+3. **Ask one question at a time.** Each conflict, and for a whole-video change with scenes selected the question "Where should this apply?", is asked on its own with its choices and a "1 of 3" counter. The scenes it concerns are highlighted in the plan in the warning colour. Once a question has an answer, it shrinks to one line ("The presenter is asked to be two different people: A man in all of them") and the next question shows. Confirm doesn't appear until every question has an answer.
 
    | Conflict | Example | Choices |
    |---|---|---|
@@ -32,11 +32,9 @@ Turbo never changes a scene straight from a message. Every edit goes through fou
    | Two new texts for one field | Scene 2 title "Pay rules" and "Your pay" | Either text |
    | Shorter and longer | Scene 3 shorter and longer | Shorter · Longer |
 
-   Two kinds of note don't block Confirm:
-   - **Grey notes:** for example "The presenter is already a man in this video". Nothing needs choosing.
-   - **Grey choices with a default:** for a whole-video change while scenes are selected, "Where should this apply?" defaults to all scenes.
-4. **Confirm, Change or Cancel.**
-   - **Confirm** applies the choices and runs one regeneration per scene. When several scenes change, it offers **Undo these changes**.
+   A note that needs no answer shows as a grey line, not a question. For example: "The presenter is already a man in this video".
+4. **One final question: "Is this right?"** It comes with **Confirm**, **Change** and **Cancel**. Change and Cancel are there from the first question on.
+   - **Confirm** applies the answers and runs one regeneration per scene. When several scenes change, it offers **Undo these changes**.
    - **Change** puts the typed message back in the box, or puts the queued edits back in the list.
    - **Cancel** changes nothing.
 

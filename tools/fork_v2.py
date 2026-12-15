@@ -1777,7 +1777,12 @@ rep('</style></head>', """/* Chat plan (chat/video-chat.js): what Turbo understo
 .ch-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
 .ch-opts .p-chip[aria-pressed="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
 .ch-plan .btn-sm:disabled{opacity:1;background:var(--color-background-surface-subtle);color:var(--color-text-disabled);cursor:not-allowed;}
-.ch-hint{margin:0;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+.ch-ask{display:grid;gap:8px;}
+.ch-step{margin-left:4px;font-weight:400;color:var(--color-text-subtle);}
+.ch-done{margin:0;padding:0;list-style:none;display:grid;gap:2px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.ch-done b{font-weight:500;color:var(--color-text-body);}
+.ch-notep{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.ch-q{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;color:var(--color-text-heading);}
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)

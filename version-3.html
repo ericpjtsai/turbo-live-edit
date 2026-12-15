@@ -2448,7 +2448,12 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 .ch-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
 .ch-opts .p-chip[aria-pressed="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
 .ch-plan .btn-sm:disabled{opacity:1;background:var(--color-background-surface-subtle);color:var(--color-text-disabled);cursor:not-allowed;}
-.ch-hint{margin:0;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+.ch-ask{display:grid;gap:8px;}
+.ch-step{margin-left:4px;font-weight:400;color:var(--color-text-subtle);}
+.ch-done{margin:0;padding:0;list-style:none;display:grid;gap:2px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.ch-done b{font-weight:500;color:var(--color-text-body);}
+.ch-notep{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.ch-q{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;color:var(--color-text-heading);}
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -6931,7 +6936,7 @@ ${known || '(nothing yet)'}`;
     if (named.length > 1 && !/\b(all|every|each)\s+(?:the\s+)?scenes?\b|\b(whole|entire)\s+video\b/i.test(text)) {
       // Split into clauses at "and", ",", ";" or "." (not inside "scenes 1 and 2"); a clause with no scene joins the one before
       const parts = text.split(/\s*(?:[;.]|,?\s+and\s+|,)\s*(?!\s*0?\d)/i).filter(Boolean), out = [];
-      parts.forEach((p) => { const s = scenesIn(p, n); if (s.length) s.forEach((i) => out.push({ i, text: p.trim() })); else if (out.length) out[out.length - 1].text += ` ${p}`; });
+      parts.forEach((p) => { const s = scenesIn(p, n); if (s.length) s.forEach((i) => out.push({ i, text: p.trim() })); else if (out.length) out[out.length - 1].text += ` and ${p}`; });
       if (out.length) return out;
     }
     return [...new Set(list)].filter((i) => i < n).map((i) => ({ i, text }));
@@ -6956,18 +6961,28 @@ ${known || '(nothing yet)'}`;
     const clean = (t) => t.replace(/\b(make|turn|set|keep|get|give)\s+scenes?\s*0?\d+(?:\s*(?:,|and|&|to|-)\s*0?\d+)*/gi, '$1 it')   // "make scene 3 darker" → "make it darker"
       .replace(SCENE_REF, ' ').replace(/\s{2,}/g, ' ').trim() || t;
     const rowHTML = (r) => { const said = [...(opts.kind ? [`Whole video: ${opts.kind}`] : []), ...TurboChat.say(r.f)]; return `<li class="ch-row${r.scenes.some((i) => hot.has(i)) ? ' ch-hot' : ''}"><b>${esc(names(r.scenes))}</b><span class="ch-said">“${esc(clean(r.text))}”</span>${said.length ? `<span class="ch-read">${said.map(esc).join(' · ')}</span>` : '<span class="ch-read">I’ll apply this as written.</span>'}</li>`; };
-    const confHTML = (c, k) => `<div class="ch-conf${c.note ? ' ch-note' : c.choice ? ' ch-choice' : ''}" role="group" aria-label="${esc(c.title)}"><p class="ch-conf-t">${esc(c.title)}</p><p class="ch-conf-d">${esc(c.detail)}</p>${c.options.length ? `<div class="ch-opts">${c.options.map((o) => `<button type="button" class="p-chip" data-chopt="${k}" data-id="${esc(o.id)}" aria-pressed="${c.pick === o.id}">${esc(o.label)}</button>`).join('')}</div>` : ''}</div>`;
-    const blocking = found.filter((c) => !c.note && !c.choice);
-    const head = blocking.length ? `<p>Here’s what I understood. Some of it pulls in different directions. Choose how to settle ${blocking.length === 1 ? 'it' : 'each one'}, then confirm.</p>`
-      : rows.length === 1 ? '<p>Here’s what I understood. Is that right?</p>' : `<p>Here’s my plan for your ${rows.length} changes. Is this right?</p>`;
+    // One question at a time: each conflict (then "where should this apply?") is asked on its own; once every one has an
+    // answer, the only question left is "Is this right?" with Confirm. Notes ("already a man") are not questions.
+    const notes = found.filter((c) => c.note), asks = found.filter((c) => !c.note);
+    asks.forEach((c) => { c.pick = null; });
+    const cur = () => asks.find((c) => !c.pick);
+    const label = (c) => c.options.find((o) => o.id === c.pick)?.label || '';
+    const rowsHTML = () => { const q = cur(); hot.clear(); (q && !q.choice ? q.scenes : []).forEach((i) => hot.add(i)); return `<ol class="ch-rows">${rows.map(rowHTML).join('')}</ol>`; };
+    const askHTML = () => {
+      const q = cur(), k = found.indexOf(q);
+      const done = asks.filter((c) => c.pick).map((c) => `<li>${esc(c.title)}: <b>${esc(label(c))}</b></li>`).join('');
+      const btns = (go) => `<div class="v2-plan-actions">${go ? '<button type="button" class="btn-sm" data-chgo>Confirm</button>' : ''}<button type="button" class="btn-line" data-chchange>Change</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`;
+      return (notes.length ? notes.map((c) => `<p class="ch-notep">${esc(c.detail)}</p>`).join('') : '')
+        + (done ? `<ul class="ch-done">${done}</ul>` : '')
+        + (q ? `<div class="ch-conf${q.choice ? ' ch-choice' : ''}" role="group" aria-label="${esc(q.title)}"><p class="ch-conf-t">${esc(q.title)}${asks.length > 1 ? ` <span class="ch-step">${asks.indexOf(q) + 1} of ${asks.length}</span>` : ''}</p><p class="ch-conf-d">${esc(q.detail)}</p>`
+          + `<div class="ch-opts">${q.options.map((o) => `<button type="button" class="p-chip" data-chopt="${k}" data-id="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div></div>${btns(false)}`
+          : `<p class="ch-q">${rows.length === 1 && !asks.length ? 'Is that right?' : 'Is this right?'}</p>${btns(true)}`);
+    };
+    const head = rows.length === 1 ? '<p>Here’s what I understood.</p>' : `<p>Here’s my plan for your ${rows.length} changes.</p>`;
     await wait(300); if (!alive(v)) return;
-    const m = pBot(`${head}<div class="v2-plan ch-plan"><ol class="ch-rows">${rows.map(rowHTML).join('')}</ol>${found.map(confHTML).join('')}`
-      + `<div class="v2-plan-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line" data-chchange>Change</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`
-      + `<p class="ch-hint"${blocking.length ? '' : ' hidden'}>Choose an option for each highlighted item to confirm.</p></div>`);
-    const go = m.querySelector('[data-chgo]'), hint = m.querySelector('.ch-hint');
-    const ready = () => blocking.every((c) => c.pick);
-    const sync = () => { go.disabled = !ready(); go.setAttribute('aria-disabled', String(!ready())); hint.hidden = ready(); };
-    sync();
+    const m = pBot(`${head}<div class="v2-plan ch-plan"><div class="ch-rowsw">${rowsHTML()}</div><div class="ch-ask">${askHTML()}</div></div>`);
+    const draw = () => { m.querySelector('.ch-rowsw').innerHTML = rowsHTML(); m.querySelector('.ch-ask').innerHTML = askHTML(); m.querySelector('.ch-ask .p-chip, .ch-ask [data-chgo]')?.focus(); };
+    const ready = () => !cur();
     const putBack = () => {
       if (opts.from === 'queued' && opts.queued) { v.pending = [...opts.queued, ...(v.pending || [])]; renderPending(); renderThumbs(); renderCard(true); }
       else if (opts.text) { pInput.value = opts.text; pRefresh(); pInput.focus(); pInput.setSelectionRange(pInput.value.length, pInput.value.length); }
@@ -6975,7 +6990,7 @@ ${known || '(nothing yet)'}`;
     m.addEventListener('click', async (e) => {
       const t = e.target; if (!alive(v)) return;
       const opt = t.closest('[data-chopt]');
-      if (opt && !opt.disabled) { const c = found[+opt.dataset.chopt]; c.pick = opt.dataset.id; opt.parentElement.querySelectorAll('[data-chopt]').forEach((b) => b.setAttribute('aria-pressed', String(b === opt))); sync(); return; }
+      if (opt && !opt.disabled) { found[+opt.dataset.chopt].pick = opt.dataset.id; draw(); return; }
       const act = t.closest('[data-chgo],[data-chchange],[data-chcancel]'); if (!act || act.disabled) return;
       if (act.matches('[data-chgo]') && !ready()) return;
       m.querySelectorAll('button').forEach((b) => { b.disabled = true; });
