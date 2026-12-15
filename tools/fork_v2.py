@@ -1633,8 +1633,8 @@ rep('</style></head>', """
 # ── Storyboard view follows Iris's Figma (57:3143): Export on its own at the top right, then two folding cards,
 #    "Characters and audio" (characters, music) and "Storyboard" (the scenes, without their own frames) ──
 rep("    const html = tabs + (tab === 'cast' ? castBody : scenes);",
-    "    const castOpen = v.sbCastOpen !== false, storyOpen = v.sbStoryOpen !== false;\n"
-    "    const sbHead = (t, k, open) => `<div class=\"sec-h\"><span class=\"t\">${t}</span><button type=\"button\" class=\"sb-fold\" data-sbsec=\"${k}\" aria-expanded=\"${open}\" aria-label=\"${open ? 'Hide' : 'Show'} ${t.toLowerCase()}\">${VV_CHEV}</button></div>`;\n"
+    "    const castOpen = true, storyOpen = true;\n"
+    "    const sbHead = (t, k, open) => `<div class=\"sec-h\"><span class=\"t\">${t}</span></div>`;   // no fold button (Iris's Figma, Dec 15)\n"
     "    const html = `<div class=\"sb-top\">${sbExp}</div>`\n"
     "      + `<div class=\"sec sb-card sb-cast${castOpen ? '' : ' fold'}\">${sbHead('Characters and audio', 'cast', castOpen)}<div class=\"sb-rows\"><div class=\"sb-r\"><span class=\"sb-k\">Characters</span><div class=\"sb-v sb-chars\">${charCards}</div></div><div class=\"sb-r\"><span class=\"sb-k\">Music</span><div class=\"sb-v\">${music}</div></div></div></div>`\n"
     "      + `<div class=\"sec sb-card sb-story${storyOpen ? '' : ' fold'}\">${sbHead('Storyboard', 'story', storyOpen)}<div class=\"sb-list\">${scenes}</div></div>`;")
@@ -1689,6 +1689,14 @@ rep('</style></head>', """
 #paneBoard .sb-lbl { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
 #paneBoard .sb-scene .sb-v { color: var(--color-text-body); }
 @media (max-width:640px) { #paneBoard .sec.sb-scene { display: flex; flex-direction: column; gap: 12px; } #paneBoard .sb-pic { width: 100%; } #paneBoard .sb-scene .sb-body { display: flex; } }
+</style></head>""")
+
+
+# ── Storyboard rows, Figma update (Dec 15): 16px padding, rows touch (no gap), the scene number is a medium label (24px, 12/19.2) ──
+rep('</style></head>', """
+#paneBoard .sec.sb-scene { padding: 16px !important; }
+#paneBoard .sb-list { gap: 0; }
+#paneBoard .sb-tag-no { min-width: 24px; height: 24px; padding: 0 8px; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); }
 </style></head>""")
 
 import re

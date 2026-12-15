@@ -2411,6 +2411,10 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #paneBoard .sb-lbl { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
 #paneBoard .sb-scene .sb-v { color: var(--color-text-body); }
 @media (max-width:640px) { #paneBoard .sec.sb-scene { display: flex; flex-direction: column; gap: 12px; } #paneBoard .sb-pic { width: 100%; } #paneBoard .sb-scene .sb-body { display: flex; } }
+
+#paneBoard .sec.sb-scene { padding: 16px !important; }
+#paneBoard .sb-list { gap: 0; }
+#paneBoard .sb-tag-no { min-width: 24px; height: 24px; padding: 0 8px; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4584,8 +4588,8 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
     })();
     const tabs = `<div class="sb-tabs" role="tablist" aria-label="Storyboard, characters and music"><button type="button" role="tab" class="sb-tab" data-sbtab="story" aria-selected="${tab === 'story'}">Storyboard</button><button type="button" role="tab" class="sb-tab" data-sbtab="cast" aria-selected="${tab === 'cast'}">Characters and music</button>${sbExp}</div>`;
     const castBody = `<div class="sec sb-cast sb-cast-tab" role="tabpanel"><div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
-    const castOpen = v.sbCastOpen !== false, storyOpen = v.sbStoryOpen !== false;
-    const sbHead = (t, k, open) => `<div class="sec-h"><span class="t">${t}</span><button type="button" class="sb-fold" data-sbsec="${k}" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} ${t.toLowerCase()}">${VV_CHEV}</button></div>`;
+    const castOpen = true, storyOpen = true;
+    const sbHead = (t, k, open) => `<div class="sec-h"><span class="t">${t}</span></div>`;   // no fold button (Iris's Figma, Dec 15)
     const html = `<div class="sb-top">${sbExp}</div>`
       + `<div class="sec sb-card sb-cast${castOpen ? '' : ' fold'}">${sbHead('Characters and audio', 'cast', castOpen)}<div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`
       + `<div class="sec sb-card sb-story${storyOpen ? '' : ' fold'}">${sbHead('Storyboard', 'story', storyOpen)}<div class="sb-list">${scenes}</div></div>`;
