@@ -499,7 +499,7 @@ r"""  // ── Video versions: a versions menu left of Generate video ──
     const offExp = t.closest('[data-vvexpnow][aria-disabled="true"]'); if (offExp) { toast(offExp.dataset.tip.split(' · ').pop()); return; }
     if (t.closest('[data-vvscript]')) {   // plain-text script of the storyboard on screen (stand-in for the real export)
       v.vvDlOpen = false; renderThumbs();
-      const txt = v.scenes.map((sc, i) => { const r = sc.versions[sc.cur]; return `Scene ${i + 1} — ${sc.title} (${sc.dur}s)\nScript: ${r.script}\nOn-screen: ${r.onscreen}`; }).join('\n\n');
+      const txt = v.scenes.map((sc, i) => { const r = sc.versions[sc.cur]; return `Scene ${i + 1} — ${sc.title} (${sc.dur}s)\nScript: ${r.script}\nOn-screen:\n${String(r.onscreen || '').split('\n').map(x => `• ${x}`).join('\n')}`; }).join('\n\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'script.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
     }
     if (t.closest('[data-vvdlnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvDownload(v, x); else { v.vvDlOpen = false; renderThumbs(); downloadVideo(); } return; }
@@ -727,7 +727,7 @@ rep("  const showTab = (name) => {\n",
       + `<div class="sb-rows"><div class="sb-r"><span class="sb-k">Characters</span><div class="sb-v sb-chars">${charCards}</div></div><div class="sb-r"><span class="sb-k">Music</span><div class="sb-v">${music}</div></div></div></div>`;
     const scenes = v.scenes.map((sc, i) => {
       const ver = sc.versions[sc.cur], src = sc.art?.img || sc.art?.poster || '';
-      const on = esc(ver.onscreen || '').replace(/\\s*[\\n|·]\\s*/g, '<br>');
+      const on = (ver.onscreen || '').split(/\\s*[\\n|]\\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');   // one bullet per line
       const busyS = ['first','audio'].includes(sc.state);
       return `<div class="sec sb-scene">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" loading="lazy" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="sb-img" aria-hidden="true"></span>'}`
         + `<div class="sb-body"><div class="sb-meta"><span class="sb-no">${i + 1}</span>${busyS ? '' : `<span class="sb-sep" aria-hidden="true">|</span>${fmtT(startOf(v, i))}`}</div>`
@@ -1675,7 +1675,7 @@ rep(": '<span class=\"sb-img\" aria-hidden=\"true\"></span>'}`",
 rep("+ `<div class=\"sb-body\"><div class=\"sb-meta\"><span class=\"sb-no\">${i + 1}</span>${busyS ? '' : `<span class=\"sb-sep\" aria-hidden=\"true\">|</span>${fmtT(startOf(v, i))}`}</div>`",
     "+ `<div class=\"sb-body\"><div class=\"sb-grp\"><div class=\"sb-lbl\">Script</div>`")
 rep("+ (on ? `<div class=\"sb-meta sb-ost\">On-screen text</div><p class=\"sb-v\">${on}</p>` : '') + `</div></div>`;",
-    "+ `</div>` + (on ? `<div class=\"sb-grp\"><div class=\"sb-lbl\">On-screen text</div><p class=\"sb-v\">${on}</p></div>` : '') + `</div></div>`;")
+    "+ `</div>` + (on ? `<div class=\"sb-grp\"><div class=\"sb-lbl\">On-screen text</div><ul class=\"sb-v sb-ost-list\">${on}</ul></div>` : '') + `</div></div>`;")
 rep('</style></head>', """
 #paneBoard .sec.sb-scene { gap: 16px; padding: 12px !important; }
 #paneBoard .sb-pic { position: relative; flex: none; width: 240px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--color-background-surface-subtle); }
@@ -1685,6 +1685,8 @@ rep('</style></head>', """
 #paneBoard .sb-tag-dur { right: 8px; bottom: 8px; }
 #paneBoard .sb-scene .sb-body { gap: 16px; }
 #paneBoard .sb-grp { display: flex; flex-direction: column; gap: 4px; }
+#paneBoard .sb-ost-list { margin: 0; padding: 0 0 0 20px; list-style: disc; }   /* on-screen text: one bullet per line */
+#paneBoard .sb-ost-list li::marker { color: var(--color-text-subtle); }
 #paneBoard .sb-lbl { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
 #paneBoard .sb-scene .sb-v { color: var(--color-text-body); }
 @media (max-width:640px) { #paneBoard .sec.sb-scene { display: flex; flex-direction: column; gap: 12px; } #paneBoard .sb-pic { width: 100%; } #paneBoard .sb-scene .sb-body { display: flex; } }
