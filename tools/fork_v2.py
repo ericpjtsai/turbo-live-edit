@@ -1081,7 +1081,7 @@ rep('</style></head>', r"""
 </style></head>""")
 
 # Edit-video components aligned with the Web Design Library (Button, Icon button, Label)
-rep("${target?'<span>Editing</span>':''}", "${target?'<span class=\"lbl-tag lbl-pen\" role=\"img\" aria-label=\"Editing\" title=\"Editing\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 2.5l3 3L6 13H3v-3z\"/></svg></span>':''}")   # status uses the Label component
+rep("${target?'<span>Editing</span>':''}", "${target?'<span class=\"lbl-tag lbl-editing\">Editing</span>':''}")
 rep('</style></head>', """
 /* ── Edit-video components, aligned with the Web Design Library ──
    Button: Medium is 36px. Icon button: 24 (small) or 32 (medium) only. Label: small, 18px. */
@@ -1601,6 +1601,26 @@ rep('</style></head>', """
 _up_old="if (up) { up.innerHTML = '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M8 2.5v11M2.5 8h11\"/></svg>'; } }"
 assert s.count(_up_old)==1, s.count(_up_old)
 s=s.replace(_up_old,"}")
+
+# ── Script rows follow Iris's Figma "script" component (53:2924): number and time on top, "Editing" on the right, the script below ──
+rep('</style></head>', """
+#paneVideo #vCard .v10-row, #paneVideo #vCard .v10-row.is-active { padding: 12px !important; border-radius: 8px !important; }
+#paneVideo #vCard .v10-row > div { display: flex !important; flex-direction: column; align-items: stretch; gap: 8px; }
+#paneVideo #vCard .v10-row .v10-meta { display: flex; flex-wrap: nowrap !important; align-items: center; width: auto !important; min-height: 0; margin: 0 !important; gap: 8px; }
+#paneVideo #vCard .v10-row .v10-text { flex: none; width: 100%; }
+#paneVideo #vCard .v10-row .v10-text p { color: var(--color-text-body); max-width: none; }
+#paneVideo #vCard .v10-meta .v10-time { align-items: center; gap: 8px; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); color: var(--color-text-heading); }
+#paneVideo #vCard .v10-time .v10-no { display: inline-grid; place-items: center; height: 18px; min-width: 18px; padding: 0 6px; background: var(--color-text-heading); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); text-box: none; }
+#paneVideo #vCard .v10-row.is-active .v10-meta .v10-time { color: var(--color-brand); }
+#paneVideo #vCard .v10-row.is-active .v10-time .v10-no { background: var(--color-brand); }
+#paneVideo #vCard .v10-row.is-active, #paneVideo #vCard .v10-row.is-active:hover, #paneVideo #vCard .v10-row.is-active.sel-in, #paneVideo #vCard .v10-row.is-active.sel-in:hover { background: color-mix(in srgb, var(--color-brand) 10%, var(--color-background-surface)) !important; }   /* #FAEDE8 in Figma */
+#paneVideo #vCard .v10-meta .lbl-editing { margin-left: auto; height: 18px; background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); color: var(--color-text-inverse, #fff); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); }
+#paneVideo #vCard .v10-row .v10-actions { position: static; margin: -3px -4px -3px auto; }
+#paneVideo #vCard .v10-meta .lbl-editing + .v10-actions { margin-left: 0; }
+#paneVideo #vCard .v10-row .v10-editic { width: 24px; height: 24px; }
+#paneVideo #vCard .v10-row .v10-editic svg { width: 14px; height: 14px; }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
