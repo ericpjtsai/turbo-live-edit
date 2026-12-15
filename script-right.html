@@ -6621,7 +6621,7 @@ ${known || '(nothing yet)'}`;
   //
   // It runs inside the page's main script and uses these names from it (keep them stable, or update them here):
   //   state   V(), alive(v), S
-  //   chat    pBot(html), pUser(text), pInput, pRefresh(), toast(text), wait(ms), esc(text)
+  //   chat    pBot(html), pUser(text), pInput, pRefresh(), toast(text), wait(ms), esc(text), workRow(label)
   //   scenes  sceneName(i), scenesIn(text, n), globalKind(text), globalScope(kinds), regen(i, opts)
   //   looks   LOOK_WORDS, OPPOSITE
   //   redraw  renderPending(), renderThumbs(), renderCard(true), renderPlayer()
@@ -6839,7 +6839,10 @@ ${known || '(nothing yet)'}`;
     if (!edits.length) { pBot('<p>Nothing left to change after your choices.</p>'); return; }
     if (edits.some((e) => v.scenes[e.i].state !== 'idle')) { pBot('<p>One or more of these scenes are still generating. Try again when they’re ready.</p>'); return; }
     const before = edits.map((e) => [e.i, v.scenes[e.i].cur, v.scenes[e.i].assetReady]);
+    // Several scenes: one "working on it" row for the whole update (regen with grouped shows none of its own)
+    const n = new Set(edits.map((e) => e.i)).size, gRow = edits.length > 1 ? workRow('Ok, working on it…') : null;
     await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
+    gRow?.done(n > 1 ? `${n} scenes updated` : `${TurboChat.cap(TurboChat.plain(TurboChat.sc([edits[0].i])))} updated`);
     if (!alive(v) || edits.length < 2) return;
     const m = pBot(`<p>${TurboChat.links(esc(TurboChat.cap(TurboChat.sc(edits.map((e) => e.i)))))} updated. Other scenes are unchanged.</p><button type="button" class="btn-line" data-chundo>Undo these changes</button>`);
     m.querySelector('[data-chundo]').onclick = (e) => {
