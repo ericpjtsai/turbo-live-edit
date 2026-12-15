@@ -1621,6 +1621,14 @@ rep('</style></head>', """
 #paneVideo #vCard .v10-row .v10-editic svg { width: 14px; height: 14px; }
 </style></head>""")
 
+
+# ── Draft tag follows Iris's Figma Label (medium): 16px in from the player's corner, 4px corners, 12/19.2 on Slate at 50% ──
+rep("const t = vp.offsetTop + 12 + 'px', l = vp.offsetLeft + 12 + 'px'", "const t = vp.offsetTop + 16 + 'px', l = vp.offsetLeft + 16 + 'px'")
+rep('</style></head>', """
+#paneVideo .vv-draft .vv-prev-b, #paneVideo .vv-prev-only.vv-draft .vv-prev-b { height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 400; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); color: var(--color-text-inverse, #fff); }
+#paneVideo .vv-prev-only.vv-draft .vv-prev-b:hover { background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); }
+</style></head>""")
+
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')

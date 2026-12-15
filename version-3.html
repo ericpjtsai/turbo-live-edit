@@ -2384,6 +2384,9 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #paneVideo #vCard .v10-meta .lbl-editing + .v10-actions { margin-left: 0; }
 #paneVideo #vCard .v10-row .v10-editic { width: 24px; height: 24px; }
 #paneVideo #vCard .v10-row .v10-editic svg { width: 14px; height: 14px; }
+
+#paneVideo .vv-draft .vv-prev-b, #paneVideo .vv-prev-only.vv-draft .vv-prev-b { height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 400; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); color: var(--color-text-inverse, #fff); }
+#paneVideo .vv-prev-only.vv-draft .vv-prev-b:hover { background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); }
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}
@@ -5743,7 +5746,7 @@ ${known || '(nothing yet)'}`;
   // and a tag inside would be rebuilt each time, so it and its tooltip would blink.
   const vvTagPos = () => {
     const m = vvTagW.node, vp = document.getElementById('vp'); if (!m || !vp || m.parentNode !== vp.parentNode) return;
-    const t = vp.offsetTop + 12 + 'px', l = vp.offsetLeft + 12 + 'px', mw = Math.max(30, vp.offsetWidth - 24 - 96) + 'px';   // top left; leaves room for Edit on the right
+    const t = vp.offsetTop + 16 + 'px', l = vp.offsetLeft + 16 + 'px', mw = Math.max(30, vp.offsetWidth - 24 - 96) + 'px';   // top left; leaves room for Edit on the right
     if (m.style.top !== t) m.style.top = t; if (m.style.left !== l) m.style.left = l; m.style.right = 'auto'; if (m.style.getPropertyValue('--vv-note-max') !== mw) m.style.setProperty('--vv-note-max', mw);
   };
   const vvTagW = () => {
