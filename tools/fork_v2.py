@@ -809,12 +809,11 @@ rep("  // Messages typed while the Video tab is active\n", """  // A change that
   // Asks in chat; resolves 'all', 'sel' or 'cancel'
   const askGlobal = (kinds, quote, sel, scope) => new Promise((done) => {
     const v = V(), n = scope.length, every = n === v.scenes.length, names = scope.map(sceneName).join(', ');
-    const only = sel.length && sel.some(i => scope.includes(i)) && scope.some(i => !sel.includes(i)) ? `<button class="btn-line" data-gscope="sel">Only ${sel.map(sceneName).join(', ')}</button>` : '';
     const q = kinds.length === 1 && kinds[0] === 'the character' ? `This changes the character, who appears in ${n} scene${n > 1 ? 's' : ''}. Change it everywhere it appears?` : `This changes ${esc(kinds.join(' and '))} for the whole video. Apply it to all ${n} scenes?`;
-    const m = pBot(`<p>${q}</p><div class="v2-plan"><div class="v2-plan-row"><b>${every ? 'All scenes' : esc(names)}</b><span>${esc(quote)}</span></div><div class="v2-plan-actions"><button class="btn-sm" data-gscope="all">Apply to ${every ? 'all scenes' : `all ${n} scenes`}</button>${only}<button class="btn-line" data-gscope="cancel">Cancel</button></div></div>`);
+    const m = pBot(`<p>${q}</p>${every ? '' : `<p>Scenes: ${esc(names)}</p>`}<div class="v2-plan-actions p-reply-actions"><button class="btn-sm" data-gscope="all">Update</button><button class="btn-line" data-gscope="cancel">Cancel</button></div>`);   // two choices: Update (every scene listed) or Cancel (Iris, Dec 15)
     m.addEventListener('click', (e) => {
       const b = e.target.closest('[data-gscope]'); if (!b || !alive(v) || b.disabled) return;
-      m.querySelectorAll('[data-gscope]').forEach(x => { x.disabled = true; });
+      m.querySelectorAll('[data-gscope]').forEach(x => { x.disabled = true; }); b.closest('.p-reply-actions')?.remove();   // the choices go away once one is picked
       if (b.dataset.gscope === 'cancel') pBot('<p>No changes made.</p>');
       done(b.dataset.gscope);
     });
@@ -1705,6 +1704,20 @@ rep('</style></head>', """
 #paneVideo #vCard .v10-row:not(.is-active) .v10-time .v10-no { background: color-mix(in srgb, var(--color-text-heading) 80%, transparent); }
 #paneVideo #vCard .v10-row:not(.is-active) .v10-meta .v10-time { color: var(--color-text-body); }
 </style></head>""")
+
+
+# ── The whole-video scope question reads as an ordinary agent reply (Iris, Dec 15): plain text, then the choices; no card ──
+rep('</style></head>', """
+.p-reply-actions { margin-top: 8px; }
+</style></head>""")
+
+
+# ── An update that reaches several scenes shows one "working on it" row for the whole update, not one per scene (Iris, Dec 15) ──
+rep("const row = workRow('Ok, working on it…');\n    let next;", "const row = grouped ? { done() {} } : workRow('Ok, working on it…');   // grouped: the caller shows one row for all scenes\n    let next;")
+rep("await Promise.all(indices.map(i=>regen(i,{text,grouped:indices.length>1})));",
+    "const gRow=indices.length>1?workRow('Ok, working on it…'):null;await Promise.all(indices.map(i=>regen(i,{text,grouped:indices.length>1})));gRow?.done(`${indices.length} scenes updated`);")
+rep("await Promise.all(items.map(p => regen(p.i, { text: p.text, grouped: items.length > 1 })));",
+    "const gRow = items.length > 1 ? workRow('Ok, working on it…') : null;\n    await Promise.all(items.map(p => regen(p.i, { text: p.text, grouped: items.length > 1 })));\n    { const n = new Set(items.map(p => p.i)).size; gRow?.done(n > 1 ? `${n} scenes updated` : `${sceneName(items[0].i)} updated`); }")
 
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)

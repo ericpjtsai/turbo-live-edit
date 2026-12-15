@@ -2418,6 +2418,8 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 
 #paneVideo #vCard .v10-row:not(.is-active) .v10-time .v10-no { background: color-mix(in srgb, var(--color-text-heading) 80%, transparent); }
 #paneVideo #vCard .v10-row:not(.is-active) .v10-meta .v10-time { color: var(--color-text-body); }
+
+.p-reply-actions { margin-top: 8px; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -6378,7 +6380,9 @@ ${known || '(nothing yet)'}`;
       if (ans === 'all') gl.forEach(g => scope.forEach(i => { if (!items.some(p => p.i === i)) items.push({ i, text: g.text }); }));
       if (items.some(p => v.scenes[p.i].state !== 'idle')) { pBot('<p>One or more scenes are still generating. Please try again when they are ready.</p>'); return; }
     }
+    const gRow = items.length > 1 ? workRow('Ok, working on it…') : null;
     await Promise.all(items.map(p => regen(p.i, { text: p.text, grouped: items.length > 1 })));
+    { const n = new Set(items.map(p => p.i)).size; gRow?.done(n > 1 ? `${n} scenes updated` : `${sceneName(items[0].i)} updated`); }
     if (alive(v) && items.length > 1) pBot(`<p>${items.map(p => sceneName(p.i)).join(', ')} updated. Other scenes remain unchanged.</p>`);
   };
 
@@ -6448,7 +6452,7 @@ ${known || '(nothing yet)'}`;
     v.finalReady=false; if(['avatar','mixed'].includes(sc.kind))sc.lipReady=false; sc.state = 'gen'; const t0 = Date.now(), prev = sc.cur, prevAssetReady=sc.assetReady;
     if (v.listen === i) stopListen();
     renderThumbs(); renderPlayer(); renderCard(true); if (v.playing && v.at === i) narrate(i);
-    const row = workRow('Ok, working on it…');
+    const row = grouped ? { done() {} } : workRow('Ok, working on it…');   // grouped: the caller shows one row for all scenes
     let next;
     if (text) {
       const [ai] = await Promise.all([aiEdit(v, i, text), wait(700)]);
@@ -6531,7 +6535,7 @@ ${known || '(nothing yet)'}`;
       if(!alive(v))return;
       if(indices.some(i=>v.scenes[i].state!=='idle')){pBot('<p>One or more affected scenes are still generating. Please try again when they are ready.</p>');return;}
       const previous=indices.map(i=>[i,v.scenes[i].cur,v.scenes[i].assetReady]);
-      await Promise.all(indices.map(i=>regen(i,{text,grouped:indices.length>1})));
+      const gRow=indices.length>1?workRow('Ok, working on it…'):null;await Promise.all(indices.map(i=>regen(i,{text,grouped:indices.length>1})));gRow?.done(`${indices.length} scenes updated`);
       if(!alive(v)||indices.length===1)return;
       const m=pBot(`<p>${indices.map(sceneName).join(', ')} updated. Other scenes remain unchanged. Visual asset changes use sample media in this prototype.</p><button class="btn-line" data-v2undo>Undo changes</button>`);
       m.querySelector('[data-v2undo]').onclick=e=>{if(!alive(v)||previous.some(([i])=>v.scenes[i].state!=='idle'))return;e.currentTarget.disabled=true;previous.forEach(([i,k,ready])=>{v.scenes[i].cur=k;v.scenes[i].assetReady=ready;});renderThumbs();renderPlayer();renderCard(true);pBot('<p>Previous versions restored.</p>');};
@@ -6568,12 +6572,11 @@ ${known || '(nothing yet)'}`;
   // Asks in chat; resolves 'all', 'sel' or 'cancel'
   const askGlobal = (kinds, quote, sel, scope) => new Promise((done) => {
     const v = V(), n = scope.length, every = n === v.scenes.length, names = scope.map(sceneName).join(', ');
-    const only = sel.length && sel.some(i => scope.includes(i)) && scope.some(i => !sel.includes(i)) ? `<button class="btn-line" data-gscope="sel">Only ${sel.map(sceneName).join(', ')}</button>` : '';
     const q = kinds.length === 1 && kinds[0] === 'the character' ? `This changes the character, who appears in ${n} scene${n > 1 ? 's' : ''}. Change it everywhere it appears?` : `This changes ${esc(kinds.join(' and '))} for the whole video. Apply it to all ${n} scenes?`;
-    const m = pBot(`<p>${q}</p><div class="v2-plan"><div class="v2-plan-row"><b>${every ? 'All scenes' : esc(names)}</b><span>${esc(quote)}</span></div><div class="v2-plan-actions"><button class="btn-sm" data-gscope="all">Apply to ${every ? 'all scenes' : `all ${n} scenes`}</button>${only}<button class="btn-line" data-gscope="cancel">Cancel</button></div></div>`);
+    const m = pBot(`<p>${q}</p>${every ? '' : `<p>Scenes: ${esc(names)}</p>`}<div class="v2-plan-actions p-reply-actions"><button class="btn-sm" data-gscope="all">Update</button><button class="btn-line" data-gscope="cancel">Cancel</button></div>`);   // two choices: Update (every scene listed) or Cancel (Iris, Dec 15)
     m.addEventListener('click', (e) => {
       const b = e.target.closest('[data-gscope]'); if (!b || !alive(v) || b.disabled) return;
-      m.querySelectorAll('[data-gscope]').forEach(x => { x.disabled = true; });
+      m.querySelectorAll('[data-gscope]').forEach(x => { x.disabled = true; }); b.closest('.p-reply-actions')?.remove();   // the choices go away once one is picked
       if (b.dataset.gscope === 'cancel') pBot('<p>No changes made.</p>');
       done(b.dataset.gscope);
     });
