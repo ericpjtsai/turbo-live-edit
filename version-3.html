@@ -2420,6 +2420,19 @@ body.edits-queued .p-tabact .vv-gen:not(:disabled):hover { background: color-mix
 #paneVideo #vCard .v10-row:not(.is-active) .v10-meta .v10-time { color: var(--color-text-body); }
 
 .p-reply-actions { margin-top: 8px; }
+@media (min-width:901px), (min-width:641px) and (pointer:fine){
+aside.p-chat{
+  --font-size-caption:var(--font-size-label-sm);--line-height-caption:var(--line-height-label-sm);
+  --font-size-caption-para:var(--font-size-label-sm);--line-height-caption-para:var(--line-height-label-sm);
+  --font-size-para-sm:var(--font-size-label-sm);--line-height-para-sm:var(--line-height-label-sm);
+  --font-size-para:var(--font-size-body);--line-height-para:var(--line-height-body);
+  --font-size-input:var(--font-size-body);--line-height-input:var(--line-height-body);
+  --font-size-message:var(--font-size-body);--line-height-message:var(--line-height-body);
+  --font-size-heading-sm:var(--font-size-body);--line-height-heading-sm:var(--line-height-body);
+  --font-size-heading:var(--font-size-body);--line-height-heading:var(--line-height-body);
+}
+aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
+}
 /* ── Version 3: chat and script as cards on a surface; the player sits on the surface ── */
 :root{--v3-surface:#FFF4E8;--v3-ease:cubic-bezier(.65,0,.35,1);--v3-dur:.45s;--v3-chatw:clamp(260px,20vw,300px);--v3-scriptw:var(--v3-chatw);--v3-gap:32px;}
 .divider{display:none;}

@@ -73,6 +73,9 @@ Single-line UI uses the tight pairs (11/16, 12/16, 14/20); text that wraps over 
 
 Every pair is a token in `:root`: `font-size: var(--font-size-body); line-height: var(--line-height-body);`. Use the tokens, not px, so the phone sizes below apply. The names are `caption`, `caption-para`, `label-sm`, `para-sm`, `body`, `para`, `heading-sm`, `heading`, `heading-lg` and `display`, plus two that look like Body on desktop but grow on phones: `input` (text fields) and `message` (chat messages). Fixed-size boxes stay in px: the stand-in scene art, the scene number on a thumbnail and the "+" on the new-option tile.
 
+### Chat panel type (Versions 2, 3 and 4)
+On desktop the chat panel uses two sizes only: Body (14/20) for messages, the input and links, and Label small (12/16) for everything smaller (progress rows, small buttons, the "AI can make mistakes" note). `tools/fork_v2.py` does this by pointing the panel's type tokens at those two, so new chat UI that uses a token follows automatically. Don't set a px size in the chat. Phones keep the mobile scale below.
+
 ### Mobile type
 
 On phones the tokens switch to the iPhone text styles at the default text size, the scale native phone apps such as the Claude app start from (Claude doesn't publish its own sizes). That means reading text and chat messages at 16/24, controls at 15/20, labels at 13/18 and captions at 12/16. "Phone" means a window up to 640px wide, or a touch screen up to 900px (phones in landscape, tablets in the stacked layout). The switch is one media query after `:root`; no component sets its own phone size.

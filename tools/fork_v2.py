@@ -1719,6 +1719,23 @@ rep("await Promise.all(indices.map(i=>regen(i,{text,grouped:indices.length>1})))
 rep("await Promise.all(items.map(p => regen(p.i, { text: p.text, grouped: items.length > 1 })));",
     "const gRow = items.length > 1 ? workRow('Ok, working on it…') : null;\n    await Promise.all(items.map(p => regen(p.i, { text: p.text, grouped: items.length > 1 })));\n    { const n = new Set(items.map(p => p.i)).size; gRow?.done(n > 1 ? `${n} scenes updated` : `${sceneName(items[0].i)} updated`); }")
 
+# ── The chat panel uses two type sizes on desktop: Body 14/20 for reading text, Label small 12/16 for everything smaller.
+#    Done by pointing the panel's type tokens at those two, so any part of the chat that uses a token follows. Phones keep
+#    the iPhone scale (see STYLE.md, "Mobile type").
+rep('</style></head>', """@media (min-width:901px), (min-width:641px) and (pointer:fine){
+aside.p-chat{
+  --font-size-caption:var(--font-size-label-sm);--line-height-caption:var(--line-height-label-sm);
+  --font-size-caption-para:var(--font-size-label-sm);--line-height-caption-para:var(--line-height-label-sm);
+  --font-size-para-sm:var(--font-size-label-sm);--line-height-para-sm:var(--line-height-label-sm);
+  --font-size-para:var(--font-size-body);--line-height-para:var(--line-height-body);
+  --font-size-input:var(--font-size-body);--line-height-input:var(--line-height-body);
+  --font-size-message:var(--font-size-body);--line-height-message:var(--line-height-body);
+  --font-size-heading-sm:var(--font-size-body);--line-height-heading-sm:var(--line-height-body);
+  --font-size-heading:var(--font-size-body);--line-height-heading:var(--line-height-body);
+}
+aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
+}
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
