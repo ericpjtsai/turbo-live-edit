@@ -2438,7 +2438,9 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 
 #paneVideo #vCard .v10-meta .lbl-editing.lbl-pen{margin-left:auto;flex-basis:auto;width:18px;height:18px;padding:0;background:none;color:var(--color-brand);}
 #paneVideo #vCard .v10-meta .lbl-editing.lbl-pen svg{width:14px;height:14px;}
-#paneVideo #vCard .v10-time .v10-no, #paneVideo .vt-num, .sb-meta .sb-no, #pPending .pe-n{line-height:1;}
+/* Centre the digit itself, not its line box: trim the text to the digit height (1cap) and pad up to the 18px box.
+   text-box trim doesn't apply to grid or flex boxes, so these are inline-block. Works with Sailec or Figtree. */
+#paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-num, .sb-meta .sb-no, #pPending .pe-n{display:inline-block;height:auto;box-sizing:border-box;min-width:18px;padding:calc((18px - 1cap) / 2) 4px;line-height:1;text-box:trim-both cap alphabetic;text-align:center;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>

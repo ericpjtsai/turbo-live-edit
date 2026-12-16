@@ -1739,12 +1739,14 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 }
 </style></head>""")
 # ── Script rows: the scene being edited shows a pencil, not an "Editing" tag; scene number boxes use line-height 100%
-#    so the number sits in the middle of its box (script rows, thumbnails, storyboard, queued edits)
+#    and are trimmed to the digit, so the number sits in the middle of its box (script rows, thumbnails, storyboard, queued edits)
 rep("<span class=\"lbl-tag lbl-editing\">Editing</span>", "<span class=\"lbl-tag lbl-editing lbl-pen\" role=\"img\" aria-label=\"Editing this scene\" title=\"Editing this scene\">'+ICONS.pencil+'</span>")
 rep('</style></head>', """
 #paneVideo #vCard .v10-meta .lbl-editing.lbl-pen{margin-left:auto;flex-basis:auto;width:18px;height:18px;padding:0;background:none;color:var(--color-brand);}
 #paneVideo #vCard .v10-meta .lbl-editing.lbl-pen svg{width:14px;height:14px;}
-#paneVideo #vCard .v10-time .v10-no, #paneVideo .vt-num, .sb-meta .sb-no, #pPending .pe-n{line-height:1;}
+/* Centre the digit itself, not its line box: trim the text to the digit height (1cap) and pad up to the 18px box.
+   text-box trim doesn't apply to grid or flex boxes, so these are inline-block. Works with Sailec or Figtree. */
+#paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-num, .sb-meta .sb-no, #pPending .pe-n{display:inline-block;height:auto;box-sizing:border-box;min-width:18px;padding:calc((18px - 1cap) / 2) 4px;line-height:1;text-box:trim-both cap alphabetic;text-align:center;}
 </style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
