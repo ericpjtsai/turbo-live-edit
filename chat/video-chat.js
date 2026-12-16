@@ -209,7 +209,7 @@ const chatConfirm = async (items, opts = {}) => {
   // changes as bullets), then Confirm / Cancel. No question line: the buttons are the question.
   const sec = (cls, title, items) => `<div class="ch-sec ${cls}"><p class="ch-title">${title}</p><ul class="ch-list">${items}</ul></div>`;
   const top = flags.length ? sec('ch-hot', 'Needs your attention', flags.map((x) => `<li>${TurboChat.links(esc(x))}</li>`).join('')) : '';
-  const m = pBot(`${top}${sec('ch-info', 'Plan', bullets.map(li).join('') + notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join(''))}`
+  const m = pBot(`<div class="ch-body">${top}${sec('ch-info', 'Plan', bullets.map(li).join('') + notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join(''))}</div>`
     + `<div class="v2-plan-actions ch-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`);
   // Cancel changes nothing and hands the request back (typed message to the box, queued edits to the list) to adjust
   const putBack = () => {

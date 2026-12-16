@@ -1765,9 +1765,9 @@ s = s.replace(a, """    // CHAT: whole-video edits reach every scene they touch;
     chatConfirm(all, { from: 'queued', queued: items, kind: gks.join(' and ') || undefined, only: all.length > items.length ? named : null });
 """, 1)
 rep('</style></head>', """/* Chat plan (chat/video-chat.js): the plan as bullets in the message itself (no inner box), conflicts highlighted, one question */
-.p-bot .ch-list{margin:4px 0 0;padding:0 0 0 20px;list-style:disc;display:grid;gap:4px;}
+.p-bot .ch-list{margin:4px 0 0;font-size:var(--font-size-message);line-height:var(--line-height-message);padding:0 0 0 20px;list-style:disc;display:grid;gap:4px;}
 .p-bot .ch-list li::marker{color:var(--color-text-subtle);}
-.p-bot .ch-sec + .ch-sec{margin-top:16px;}
+.p-bot .ch-body{display:grid;gap:12px;}   /* the two sections sit closer than separate messages */
 .p-bot .ch-title{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:var(--color-text-heading);}
 .p-bot .ch-hot .ch-title{color:var(--color-warning);}
 .p-bot .ch-hot .ch-title::before{content:'!';display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--color-warning);color:var(--color-icon-inverse);font-size:var(--font-size-caption);line-height:1;font-weight:700;}
@@ -1775,7 +1775,7 @@ rep('</style></head>', """/* Chat plan (chat/video-chat.js): the plan as bullets
 .p-bot .ch-hot li::marker{color:var(--color-warning);}
 .p-bot .ch-info li{color:var(--color-text-body);}
 .p-bot .ch-list li.ch-note{color:var(--color-text-subtle);}
-.p-bot .ch-actions{margin-top:16px;}
+.p-bot .ch-info .ch-title{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}   /* Plan: a step below Needs your attention */
 .p-bot .ch-info b{font-weight:500;color:var(--color-text-heading);}
 .p-bot .ch-scn{color:var(--color-text-link);text-decoration:underline;text-underline-offset:2px;font-weight:inherit;white-space:nowrap;cursor:pointer;}
 .p-bot .ch-scn:hover{color:var(--color-text-link-hover);}
