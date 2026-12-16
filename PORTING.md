@@ -76,6 +76,7 @@ This list is a starting point, not a spec. Open the prototype and confirm each i
 7. **Draft tag on the player.** While the video is a draft, a rounded **Draft** tag sits at the top left of the player. Hovering it shows the scene's notice (for example "Animation & lip-sync not generated"). It must not blink while scenes load. The player's **Edit** button is white (the highlighted button).
 8. **Storyboard view.** Tabs **Storyboard** / **Characters and music** at the top. Characters and music (the presenter and the music, each playable) moved here from the video view. At the right end of the tab row, an **Export storyboard** icon button opens a menu: Export to Vyond Studio (Beta), Export storyboard.
 9. **Version history** on the player. See `VERSIONS.md`, and check against the prototype: the tag and the Export menu changed since that doc was written.
+10. **Chat: confirm before changing.** Every scene edit, typed or queued, is first said back as a plan (one row per request, in the user's words, with what Turbo understood). Conflicting requests are highlighted with choices, for example a man in scene 1 and a woman in scene 4 when it's the same presenter. Nothing changes until Confirm; Change puts the request back. This is chat logic, kept in `chat/video-chat.js` and described in `chat/README.md`. Port it as its own unit, separate from the front-end changes above. Rebuild the reading and conflict checks with production's AI call and data: the prototype's keyword rules are only stand-ins.
 
 ## How to work
 

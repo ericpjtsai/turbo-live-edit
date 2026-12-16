@@ -1738,6 +1738,48 @@ aside.p-chat{
 aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 }
 </style></head>""")
+
+# ── Video chat: its logic lives in chat/video-chat.js (rules: chat/README.md) and is inlined here between CHAT:START and
+#    CHAT:END. Every scene edit, typed or queued, is said back as a plan, checked for conflicts and run only after Confirm.
+CHAT_JS = open(os.path.join(root, 'chat', 'video-chat.js')).read().rstrip('\n')
+rep("  // Messages typed while the Video tab is active\n", '\n'.join(('  ' + l) if l else l for l in CHAT_JS.split('\n')) + "\n  // Messages typed while the Video tab is active\n")
+# A typed edit goes through the chat's plan (confirmed edits call regen directly, so applyTo never runs twice)
+rep("  const applyTo = (list, text, sure) => {\n", "  const applyTo = (list, text, sure) => {\n    if (!sure) { chatConfirm(chatItems(list, text), { from: 'typed', text }); return; }   // CHAT: say the plan back first\n")
+# A whole-video change: the plan lists every scene it reaches, with "only the selected scenes" as a choice
+a = s[s.index("  const confirmGlobal = async (text, kind, list) => {\n"):]
+a = a[:a.index("  };\n") + len("  };\n")]
+s = s.replace(a, """  const confirmGlobal = async (text, kind, list) => {   // CHAT: the plan covers every scene the change reaches
+    const v = V(), scope = globalScope([kind]), sel = [...new Set(list)].filter(i => i < v.scenes.length);
+    const only = sel.length && sel.some(i => scope.includes(i)) && scope.some(i => !sel.includes(i)) ? sel : null;
+    chatConfirm([...new Set([...scope, ...sel])].sort((a, b) => a - b).map(i => ({ i, text })), { from: 'typed', text, kind, only });
+  };
+""", 1)
+# Queued edits: the same plan, conflicts across the queued scenes included
+a = s[s.index("    const gl = items.filter(p => globalKind(p.text));"):]
+a = a[:a.index("Other scenes remain unchanged.</p>`);\n") + len("Other scenes remain unchanged.</p>`);\n")]
+s = s.replace(a, """    // CHAT: whole-video edits reach every scene they touch; then the plan is said back and runs after Confirm
+    const all = items.map(p => ({ i: p.i, text: p.text }));
+    // (the presenter is left to the plan, which asks about the other scenes it appears in)
+    const named = [...new Set(items.map(p => p.i))], gks = [...new Set(items.map(p => globalKind(p.text)).filter(k => k && k !== 'the character'))];
+    items.filter(p => gks.includes(globalKind(p.text))).forEach(g => globalScope([globalKind(g.text)]).forEach(i => { if (!all.some(x => x.i === i && x.text === g.text)) all.push({ i, text: g.text }); }));
+    chatConfirm(all, { from: 'queued', queued: items, kind: gks.join(' and ') || undefined, only: all.length > items.length ? named : null });
+""", 1)
+rep('</style></head>', """/* Chat plan (chat/video-chat.js): the plan as bullets in the message itself (no inner box), conflicts highlighted, one question */
+.p-bot .ch-list{margin:4px 0 0;padding:0 0 0 20px;list-style:disc;display:grid;gap:4px;}
+.p-bot .ch-list li::marker{color:var(--color-text-subtle);}
+.p-bot .ch-sec + .ch-sec{margin-top:16px;}
+.p-bot .ch-title{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:var(--color-text-heading);}
+.p-bot .ch-hot .ch-title{color:var(--color-warning);}
+.p-bot .ch-hot .ch-title::before{content:'!';display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--color-warning);color:var(--color-icon-inverse);font-size:var(--font-size-caption);line-height:1;font-weight:700;}
+.p-bot .ch-hot li{color:var(--color-text-heading);}
+.p-bot .ch-hot li::marker{color:var(--color-warning);}
+.p-bot .ch-info li{color:var(--color-text-body);}
+.p-bot .ch-list li.ch-note{color:var(--color-text-subtle);}
+.p-bot .ch-actions{margin-top:16px;}
+.p-bot .ch-info b{font-weight:500;color:var(--color-text-heading);}
+.p-bot .ch-scn{color:var(--color-text-link);text-decoration:underline;text-underline-offset:2px;font-weight:inherit;white-space:nowrap;cursor:pointer;}
+.p-bot .ch-scn:hover{color:var(--color-text-link-hover);}
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
