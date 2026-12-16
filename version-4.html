@@ -2435,6 +2435,10 @@ aside.p-chat{
 }
 aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 }
+
+#paneVideo #vCard .v10-meta .lbl-editing.lbl-pen{margin-left:auto;flex-basis:auto;width:18px;height:18px;padding:0;background:none;color:var(--color-brand);}
+#paneVideo #vCard .v10-meta .lbl-editing.lbl-pen svg{width:14px;height:14px;}
+#paneVideo #vCard .v10-time .v10-no, #paneVideo .vt-num, .sb-meta .sb-no, #pPending .pe-n{line-height:1;}
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -6110,7 +6114,7 @@ ${known || '(nothing yet)'}`;
     const scriptAge=performance.now()-(v._scriptAt||-1e9), scriptIn=scriptAge<500?` class="v10-in" style="animation-delay:-${Math.round(scriptAge)}ms"`:'';
     if(initialLoad(v)) list.innerHTML=skelRows(); else list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span class="lbl-tag lbl-editing">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span class="lbl-tag lbl-editing lbl-pen" role="img" aria-label="Editing this scene" title="Editing this scene">'+ICONS.pencil+'</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
     }).join('');
     list.scrollTop=top;
     const selAge = performance.now() - (v._selAt || -1e9);

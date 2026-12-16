@@ -1738,6 +1738,14 @@ aside.p-chat{
 aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 }
 </style></head>""")
+# ── Script rows: the scene being edited shows a pencil, not an "Editing" tag; scene number boxes use line-height 100%
+#    so the number sits in the middle of its box (script rows, thumbnails, storyboard, queued edits)
+rep("<span class=\"lbl-tag lbl-editing\">Editing</span>", "<span class=\"lbl-tag lbl-editing lbl-pen\" role=\"img\" aria-label=\"Editing this scene\" title=\"Editing this scene\">'+ICONS.pencil+'</span>")
+rep('</style></head>', """
+#paneVideo #vCard .v10-meta .lbl-editing.lbl-pen{margin-left:auto;flex-basis:auto;width:18px;height:18px;padding:0;background:none;color:var(--color-brand);}
+#paneVideo #vCard .v10-meta .lbl-editing.lbl-pen svg{width:14px;height:14px;}
+#paneVideo #vCard .v10-time .v10-no, #paneVideo .vt-num, .sb-meta .sb-no, #pPending .pe-n{line-height:1;}
+</style></head>""")
 import re
 s=re.sub(r'#paneVideo (\.cm-[^{,]*)\{', r'#paneVideo \1,#paneBoard \1{', s)
 open(dst,'w').write(s); print('ok')
