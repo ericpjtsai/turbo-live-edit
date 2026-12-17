@@ -209,7 +209,7 @@ const chatConfirm = async (items, opts = {}) => {
   // changes as bullets), then Confirm / Cancel. No question line: the buttons are the question.
   const sec = (cls, title, items) => `<div class="ch-sec ${cls}"><p class="ch-title">${title}</p><ul class="ch-list">${items}</ul></div>`;
   const top = flags.length ? sec('ch-hot', 'Needs your attention', flags.map((x) => `<li>${TurboChat.links(esc(x))}</li>`).join('')) : '';
-  const m = pBot(`${top}${sec('ch-info', 'Plan', bullets.map(li).join('') + notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join(''))}`
+  const m = pBot(`<div class="ch-body">${top}${sec('ch-info', 'Plan', bullets.map(li).join('') + notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join(''))}</div>`
     + `<div class="v2-plan-actions ch-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`);
   // Cancel changes nothing and hands the request back (typed message to the box, queued edits to the list) to adjust
   const putBack = () => {
@@ -234,9 +234,12 @@ const chatApply = async (v, edits) => {
   await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
   gRow?.done(n > 1 ? `${n} scenes updated` : `${TurboChat.cap(TurboChat.plain(TurboChat.sc([edits[0].i])))} updated`);
   if (!alive(v) || edits.length < 2) return;
-  const m = pBot(`<p>${TurboChat.links(esc(TurboChat.cap(TurboChat.sc(edits.map((e) => e.i)))))} updated. Other scenes are unchanged.</p><button type="button" class="btn-line" data-chundo>Undo these changes</button>`);
+  const all = n === v.scenes.length;
+  const m = pBot(`<p>${all ? 'All scenes updated.' : `${TurboChat.links(esc(TurboChat.cap(TurboChat.sc(edits.map((e) => e.i)))))} updated. Other scenes are unchanged.`}</p><div class="v2-plan-actions"><button type="button" class="btn-line" data-chundo>Undo these changes</button></div>`);
   m.querySelector('[data-chundo]').onclick = (e) => {
-    if (!alive(v) || before.some(([i]) => v.scenes[i].state !== 'idle')) return;
+    if (!alive(v)) return;
+    // A scene that is updating (or the video generating) can't be put back yet: say so instead of ignoring the click
+    if (before.some(([i]) => v.scenes[i].state !== 'idle')) { toast('Wait until the scenes finish updating, then undo'); return; }
     e.currentTarget.disabled = true; before.forEach(([i, k, ready]) => { v.scenes[i].cur = k; v.scenes[i].assetReady = ready; });
     renderThumbs(); renderPlayer(); renderCard(true); pBot('<p>Previous versions restored.</p>');
   };
