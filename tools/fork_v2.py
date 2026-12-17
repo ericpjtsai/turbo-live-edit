@@ -959,7 +959,7 @@ rep("    if (ld) { pinLd(); requestAnimationFrame(pinLd); }",
     "    if (ld) { pinLd(); requestAnimationFrame(pinLd); }\n"
     "    // The aurora keeps drifting across re-renders: its glows follow the page clock instead of restarting\n"
     "    const au = vp.querySelector(':scope > .aurora-loading:not(.aurora-out)');\n"
-    "    const pinAu = () => { if (!au?.isConnected) return; au.querySelectorAll('.aurora-glow').forEach(g => g.getAnimations().forEach(a => { a.startTime = 0; })); };\n"
+    "    const pinAu = () => { if (!au?.isConnected) return; au.querySelectorAll('.aurora-glow, .aurora-icon, .aurora-message').forEach(g => g.getAnimations().forEach(a => { a.startTime = 0; })); };\n"
     "    if (au) { pinAu(); requestAnimationFrame(pinAu); }")
 
 rep('</style></head>', r"""
@@ -1074,9 +1074,14 @@ rep('</style></head>', r"""
 @keyframes aurora-soft { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-14%, -18%) scale(1.08); } 100% { transform: translate(12%, -8%) scale(.96); } }
 .aurora-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px; text-align: center; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
 .aurora-icon { width: 32px; height: 32px; flex: none; color: var(--color-brand); }
+/* Loading motion, as in Figma "Wide 1920 – 03": the sparkle twinkles every 2s and turns a quarter per 4s loop (a 4-point star looks the same after 90°), the message breathes with it */
+.aurora-icon { transform-origin: 50% 50%; animation: aurora-twinkle var(--aurora-duration) ease-in-out infinite; }
+.aurora-message { animation: aurora-breathe calc(var(--aurora-duration) / 2) ease-in-out infinite; }
+@keyframes aurora-twinkle { 0% { transform: rotate(0) scale(1); } 15% { transform: rotate(-7deg) scale(.78); } 27.5% { transform: rotate(-12deg) scale(1.15); animation-timing-function: ease-out; } 50% { transform: rotate(-45deg) scale(1); } 65% { transform: rotate(-52deg) scale(.78); } 77.5% { transform: rotate(-57deg) scale(1.15); } 100% { transform: rotate(-90deg) scale(1); } }
+@keyframes aurora-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .aurora-loading.aurora-out { pointer-events: none; animation: aurora-fade 500ms ease forwards; }
 @keyframes aurora-fade { from { opacity: 1; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .aurora-glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .aurora-glow, .aurora-icon, .aurora-message { animation: none; } }
 </style></head>""")
 
 # Edit-video components aligned with the Web Design Library (Button, Icon button, Label)
