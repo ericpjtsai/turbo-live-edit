@@ -96,16 +96,35 @@ rep("""  const vvActs = (v, act, count) => {
       if (S.demoBrief || !pTabs.querySelector('.p-tab[data-tab="video"]')) msg = '';   // only once the first storyboard is made
       if (!msg) { live?.closest('.p-bot')?.remove(); return; }   // generating or nothing to generate: an unanswered question goes away
       if (pStream.querySelector('.p-task.busy') || v.scenes.some(sc => sc.state !== 'idle')) { vsAskSync(v, msg); return; }   // after the work and its reply
-      const sig = genSig(v);
-      if (live) { if (live.dataset.sig === sig) return; live.closest('.p-bot')?.remove(); }   // edited since: ask again at the bottom
-      else if (v._askSig === sig) return;   // already answered for this script
-      const again = !!live || !!v._askSig, edited = msg.startsWith('You’ve');
-      const sub = edited ? `${msg} Generate the video again to include your edits, or keep editing.` : again ? 'You’ve edited the script. Generate the video now, or keep editing.' : 'Your storyboard is ready. Generate the video now, or keep editing the script first.';
-      const card = pBot(`<div class="p-ask" data-vsask><div class="pa-tx"><p class="pa-q">${edited ? 'Update the video?' : 'Generate the video?'}</p><p class="pa-s"></p></div><div class="pa-act"><button type="button" class="btn-line" data-vskeep>Keep editing</button><button type="button" class="btn-sm" data-vsgen>Generate video</button></div></div>`);
-      card.querySelector('.pa-s').textContent = sub; card.querySelector('.p-ask').dataset.sig = sig;
-      card.querySelector('[data-vskeep]').addEventListener('click', () => { v._askSig = sig; const a = card.querySelector('.p-ask'); a.classList.add('is-done'); a.querySelectorAll('button').forEach(b => { b.disabled = true; }); pUser('Keep editing'); pInput.focus(); });
-      card.querySelector('[data-vsgen]').addEventListener('click', () => { v._askSig = sig; const a = card.querySelector('.p-ask'); a.classList.add('is-done'); a.querySelectorAll('button').forEach(b => { b.disabled = true; }); });
+      const sig = genSig(v), edited = msg.startsWith('You’ve');
+      // after the first video, an edit asks to regenerate the storyboard first, then to update the video
+      const stage = edited && v._sbSig !== sig ? 'sb' : 'vid', key = sig + '#' + stage;
+      if (live) { if (live.dataset.key === key) return; live.closest('.p-bot')?.remove(); }   // edited since: ask again at the bottom
+      else if (v._askSig === key) return;   // already answered for this script
+      const again = !!live || !!v._askSig;
+      const Q = stage === 'sb'
+        ? ['Regenerate the storyboard?', `${msg} Regenerate the storyboard to include your edits, or keep editing.`, 'Regenerate storyboard', 'data-vsregen']
+        : edited ? ['Update the video?', 'Your storyboard is updated. Generate the video again to include your edits, or keep editing.', 'Generate video', 'data-vsgen']
+        : ['Generate the video?', again ? 'You’ve edited the script. Generate the video now, or keep editing.' : 'Your storyboard is ready. Generate the video now, or keep editing the script first.', 'Generate video', 'data-vsgen'];
+      const card = pBot(`<div class="p-ask" data-vsask><div class="pa-tx"><p class="pa-q">${Q[0]}</p><p class="pa-s"></p></div><div class="pa-act"><button type="button" class="btn-line" data-vskeep>Keep editing</button><button type="button" class="btn-sm" ${Q[3]}>${Q[2]}</button></div></div>`);
+      card.querySelector('.pa-s').textContent = Q[1]; card.querySelector('.p-ask').dataset.key = key;
+      const close = () => { v._askSig = key; const a = card.querySelector('.p-ask'); a.classList.add('is-done'); a.querySelectorAll('button').forEach(b => { b.disabled = true; }); };
+      card.querySelector('[data-vskeep]').addEventListener('click', () => { close(); pUser('Keep editing'); pInput.focus(); });
+      card.querySelector('[data-vsgen]')?.addEventListener('click', close);
+      card.querySelector('[data-vsregen]')?.addEventListener('click', () => { close(); vsRegenBoard(v); });
     }, 120);
+  };
+  // Regenerate the storyboard: the edited scenes rebuild (simulated), then the video question follows
+  const vsRegenBoard = async (v) => {
+    const idx = vsEdited(v); pUser('Regenerate storyboard'); stopVideo();
+    const row = workRow('Regenerating your storyboard…'); row.set('Rewriting the edited scenes…');
+    idx.forEach(i => { v.scenes[i].state = 'layout'; v.scenes[i]._layAt = performance.now(); }); renderThumbs(); renderPlayer(); renderCard(true);
+    await wait(1400); if (!alive(v)) return; row.set('Laying out the scenes…');
+    await wait(1200); if (!alive(v)) return;
+    idx.forEach(i => { v.scenes[i].state = 'idle'; }); v._sbSig = genSig(v);
+    row.done('Storyboard updated');
+    pBot(`<p>Your storyboard is updated with your edits.</p>${pResult({ img: pThumb(v), title: 'Storyboard', meta: `${idx.length === 1 ? '1 scene' : `${idx.length} scenes`} updated · Just now`, attrs: 'data-tabgo="video"' })}`);
+    renderThumbs(); renderPlayer(); renderCard(true);
   };
   // ── Video stage: after Generate video, the card folds down to its tab row and the video takes its place.
   //    The chevron at the right end of the tab row moves the card up (storyboard) and down (video) again.
