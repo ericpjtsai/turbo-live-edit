@@ -306,8 +306,8 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 .vs-gen[hidden]{display:none;}
 .p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
 #pTabs > .vv-tabview{order:8!important;margin:-8px 0 0 auto!important;height:36px;align-items:center;}
-#pTabs > .vv-tabview .vv-seg-b{width:36px;height:32px;}   /* the switch is as tall as Generate video (36px) */
-#pTabs > .vv-tabview .vv-seg-b svg{width:16px;height:16px;}
+#pTabs > .vv-tabview .vv-seg-b{width:32px;height:20px;}   /* a compact 24px switch, centred on Generate video */
+#pTabs > .vv-tabview .vv-seg-b svg{width:14px;height:14px;}
 #pTabs > .vv-tabview::after{content:'';flex:none;width:1px;height:16px;margin:0 0 0 12px;background:var(--color-border-subtle);}   /* a short divider before Generate video */   /* the view switch: right end of the tab row, then a divider, then Generate */
 #pTabs > .vs-hgen{order:9;margin:-8px 0 0 -12px;align-self:flex-start;height:36px;padding:0 12px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;}   /* the main action, at the size of the earlier versions */
 #pTabs > .vs-hgen:disabled{opacity:1;border:0;background:color-mix(in srgb, var(--color-brand) 30%, transparent);color:var(--color-icon-inverse);cursor:default;}
