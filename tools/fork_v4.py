@@ -471,10 +471,18 @@ rep("""    pStream.insertAdjacentHTML('beforeend', `<div class="tasks closed"><b
     """    { const r = workRow('Writing the project brief…'); ['Reviewing your request and source video', 'Putting a plan together', 'Writing the brief'].forEach(r.set); r.done('Project brief ready'); }""")
 rep("""    pBot('<p>💡Tip: Turbo does best when you enter all your edits in one go!</p>');
     const cta = pBot('<div class="p-cta"><span>Continue without edits?</span><button type="button" class="btn-sm" data-genboard aria-label="Proceed and generate the storyboard" title="Generates the storyboard from this brief">Proceed</button></div>');""",
-    """    const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Continue without edits?</p><p class="pa-s">Turbo will generate the storyboard from this brief.</p></div><div class="pa-act"><button type="button" class="btn-sm" data-genboard aria-label="Proceed and generate the storyboard" title="Generates the storyboard from this brief">Proceed</button></div></div>');""")
+    """    const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate storyboard</button></div></div>');
+    const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); };
+    cta.querySelector('[data-briefkeep]').addEventListener('click', () => {
+      askOff(true); pUser('Keep editing'); pInput.focus();
+      // once they've sent an edit to the brief, the same question comes back at the bottom
+      const again = () => { if (!S.demoBrief || !cta.isConnected) return; askOff(false); pStream.appendChild(cta); pScrollDown(); };
+      const kept = pStream.lastElementChild, mo = new MutationObserver(() => { if (![...pStream.children].some(c => c.classList.contains('p-user') && kept.compareDocumentPosition(c) & 4)) return; mo.disconnect(); setTimeout(again, 1500); });
+      mo.observe(pStream, { childList: true });
+    });""")
 rep("""      pUser('Proceed');
       pBot('<p>Okay, working on the storyboard now.</p>');""",
-    """      cta.querySelector('.p-ask')?.classList.add('is-done'); pInput.placeholder = 'What’s next?';
+    """      askOff(true); pInput.placeholder = 'What’s next?';
       pUser('Proceed');
       pBot('<p>Okay, working on the storyboard now.</p>');""")
 rep("""    pInput.placeholder = 'What’s next?';
@@ -557,4 +565,9 @@ rep("""        v.vsStage = false; document.body.classList.remove('vs-stage');
         card.animate(""",
     """        v.vsStage = false; document.body.classList.remove('vs-stage'); stopVideo(); renderPlayer();   // back to the storyboard's still frames
         card.animate(""")
+rep("""      pUser('Proceed');
+      pBot('<p>Okay, working on the storyboard now.</p>');
+      addVideoTab(); beginPreview(V());""", """      pUser('Generate storyboard');
+      pBot('<p>Okay, working on the storyboard now.</p>');
+      addVideoTab(); beginPreview(V());""")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
