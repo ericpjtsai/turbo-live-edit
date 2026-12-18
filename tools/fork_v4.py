@@ -1,7 +1,100 @@
 # Version 4: builds version-4.html from script-right.html (Version 2), with the chat back on the left.
 #   python3 tools/fork_v2.py && python3 tools/fork_v3.py && python3 tools/fork_v4.py      (run all three after every change)
 # Wide screens: [ chat ] [ player + thumbnails | script ], the same layout as Version 2.
+# Version 4 only (patched here, so Versions 2 and 3 keep their version history):
+#   · No version names anywhere. There is the video, and the video with edits that aren't in it yet.
+#   · Generate video lives in a strip on top of the chat input, shown only when there is something to generate.
+#   · The player has a strip at the top instead of the Draft tag: still frames before the first video,
+#     "Script edited" on a scene changed since the video was generated. Unchanged scenes show no strip.
+#   · Download stays on while edits are pending: it downloads the last generated video.
 import os
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 s=open(os.path.join(root,'script-right.html')).read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, ('v4 patch not found once', a[:120], s.count(a))
+    s=s.replace(a,b)
+
+# ── The player strip: per scene, from what was last generated
+rep("""      const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();""",
+    """      const notice = early || v.finalizing ? '' : vsNote(v, i);   // Version 4: a strip, not a Draft tag""")
+rep("""${notice?`<span class="vv-prev vv-prev-only vv-draft"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-dt">Draft</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(early ? '' : pendingSceneLabel(v, sc)) || 'Animation &amp; lip-sync not generated'}</span></span>`:''}""",
+    """${notice?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status"><span class="vs-ic" aria-hidden="true">${notice.k === 'edited' ? VV_PEN : VS_INFO}</span><span class="vs-t">${notice.t}</span></span>`:''}""")
+rep("""    if (m.style.top !== t) m.style.top = t; if (m.style.left !== l) m.style.left = l; m.style.right = 'auto';""",
+    """    if (m.style.top !== t) m.style.top = t; if (m.style.left !== l) m.style.left = l; m.style.right = 'auto'; { const w = vp.offsetWidth - 32 + 'px'; if (m.style.width !== w) m.style.width = w; }   /* Version 4: the strip spans the player */""")
+
+# The strip follows the scene on screen only (Versions 2 and 3 fall back to any scene's tag)
+rep("""    const src = vp.querySelector('.vp-l.on .vv-prev') || vp.querySelector('.vp-l .vv-prev');""",
+    """    const onL = vp.querySelector('.vp-l.on'), src = onL ? onL.querySelector('.vv-prev') : vp.querySelector('.vp-l .vv-prev');""")
+rep("""m._rm = setTimeout(() => { m._rm = 0; if (!document.querySelector('#vp .vp-l .vv-prev')) m.remove(); }, 400); return; }""",
+    """m._rm = setTimeout(() => { m._rm = 0; const on = document.querySelector('#vp .vp-l.on'); if (!(on ? on.querySelector('.vv-prev') : document.querySelector('#vp .vp-l .vv-prev'))) m.remove(); }, 400); return; }""")
+
+# ── The header keeps Download and Export only; Generate video moves to the strip above the chat input
+rep("""    else if (st.k === 'ready') main = dl(true) + gen('This video is generated. You can generate again after you edit a scene.', true);
+    else main = dl(false) + gen();""",
+    """    else if (st.k === 'ready') main = dl(true);
+    else main = dl(!!st.f);   // edits pending: Download and Export use the last generated video""")
+rep("""    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is generated. You can generate again after you edit a scene.', true) : dl(false) + gen();""",
+    """    if (st.k === 'view') main = dl(!!st.x?.file);""")
+rep("""    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled data-tip="Generating the video. You can make another after it finishes." aria-description="Generating the video">Generating…</button>';""",
+    """    else if (st.k === 'busy') main = dl(false);""")
+# Download with edits pending says what it downloads
+rep("""aria-label="${noVid ? (st.k === 'busy' ? `Download video. ${noVid}` : 'Download video. Generate the video to enable download') : 'Download video'}" data-tip="${noVid ? (st.k === 'busy' ? `Download video · ${noVid}` : 'Generate the video to enable download') : 'Download video'}">${VV_DL}</button>`""",
+    """aria-label="${noVid ? (st.k === 'busy' ? `Download video. ${noVid}` : 'Download video. Generate the video to enable download') : vsDlTip(v)}" data-tip="${noVid ? (st.k === 'busy' ? `Download video · ${noVid}` : 'Generate the video to enable download') : vsDlTip(v)}">${VV_DL}</button>`""")
+
+# ── Helpers and the strip above the chat input
+rep("""  const vvActs = (v, act, count) => {
+    renderBoard();   // the storyboard tab follows edits
+    vvPlaceActs(); vvMenu(v);""",
+    """  // ── Version 4: what changed since the video was generated, per scene
+  const VS_INFO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5"/><circle cx="8" cy="5.1" r=".2" fill="currentColor"/></svg>';
+  const vsLast = (v) => (v.vids || []).find(x => x.file) || (v.vids || []).slice(-1)[0] || null;   // the video people have now
+  const vsEdited = (v) => { const x = vsLast(v); if (!x) return [];
+    return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
+  const vsNote = (v, i) => {
+    if (!(v.vids || []).length) return (v.finalReady && v.legacy) ? '' : { k: 'still', t: 'Still frames only. Generate the video to add motion and voice.' };
+    return vsEdited(v).includes(i) ? { k: 'edited', t: 'Script edited. Generate the video to see this change.' } : '';
+  };
+  const vsDlTip = (v) => { const n = (v.vids || []).length ? vsEdited(v).length : 0;
+    return n ? `Downloads your current video, without your ${n === 1 ? 'edit' : `${n} edits`}` : 'Download video'; };
+  const vsGenSync = (v, count) => {
+    const wrap = document.querySelector('.p-composer-wrap'), box = document.getElementById('pEditBox'); if (!wrap || !box) return;
+    let el = document.getElementById('vsGen');
+    if (!el) { el = document.createElement('div'); el.id = 'vsGen'; el.className = 'vs-gen'; el.setAttribute('role', 'status'); el.hidden = true; }
+    if (el.nextElementSibling !== box) box.before(el);
+    const st = vvState(v), ready = count === v.scenes.length;
+    let msg = '';
+    if (st && !S.demoBrief && !v.finalizing && st.k !== 'view' && ready) {
+      if (!(v.vids || []).length) { if (!(v.finalReady && v.legacy)) msg = 'Your storyboard is ready.'; }
+      else { const n = vsEdited(v).length; if (n) msg = `You’ve edited ${n === 1 ? '1 scene' : `${n} scenes`}.`; }
+    }
+    const h = msg ? `<span class="vs-gen-t">${msg}</span><button type="button" class="btn-sm vs-gen-b" data-genvideo>Generate video</button>` : '';
+    if (el._h !== h) { if (h) el.innerHTML = h; el._h = h; }
+    el.hidden = !h; document.body.classList.toggle('vs-gen-on', !!h);
+  };
+  document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsGen [data-genvideo]')) return; const v = V(); if (!v || v.finalizing) return;
+    v.view = null; showTab('video'); generateVideo(); });
+  const vvActs = (v, act, count) => {
+    renderBoard();   // the storyboard tab follows edits
+    vvPlaceActs(); vvMenu(v); vsGenSync(v, count);""")
+
+# ── Chat copy: no version names
+rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
+    """pBot('<p>Your video is ready. Download it or export it to Vyond Studio with the buttons at the top right. If you edit a scene, generate the video again to update it.</p>""")
+
+rep('</style></head>', """
+/* Version 4: the player strip (still frames / script edited) and the Generate strip on top of the chat input */
+#paneVideo .vv-prev.vs-strip.vv-prev-out{display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:6px 12px;border-radius:8px;background:var(--color-background-surface);box-shadow:0 1px 4px rgba(0,0,0,.18);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);pointer-events:none;}
+#paneVideo .vs-strip .vs-ic{flex:none;display:grid;width:16px;height:16px;color:var(--color-icon-default);}
+#paneVideo .vs-strip .vs-ic svg{width:16px;height:16px;}
+#paneVideo .vs-strip .vs-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.v7-sticky:has(> .vs-strip) #vp .vp-editbtn{top:56px;}
+.vs-gen{display:flex;align-items:center;gap:12px;margin:0 0 -12px;padding:12px 16px 24px;border:1px solid var(--color-border-subtle);border-radius:12px 12px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
+.vs-gen[hidden]{display:none;}
+.vs-gen-t{flex:1;min-width:0;}
+.vs-gen .vs-gen-b{flex:none;}
+.vs-gen-b:hover{background:var(--color-brand-hover);}
+body.vs-gen-on #pEditBox{position:relative;}
+</style></head>""")
+
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
