@@ -150,7 +150,7 @@ rep("""  function vsMenu(v) {""",
 
 # ── Video view / storyboard view: two tabs (Video · Storyboard) instead of a switch at the right end of the tab row
 rep("""    pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); });""",
-    """    { const eff = name === 'video' && S?.video?.view === 'board' ? 'board' : name; pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === eff; t.setAttribute('aria-selected', on); }); }""")
+    """    { const eff = name; pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === eff; t.setAttribute('aria-selected', on); }); }""")
 rep("""    const t = e.target.closest('.p-tab'); if (t) { showTab(t.dataset.tab); return; }""",
     """    const t = e.target.closest('.p-tab'); if (t) {
       const k = t.dataset.tab, v = S?.video;
@@ -158,8 +158,7 @@ rep("""    const t = e.target.closest('.p-tab'); if (t) { showTab(t.dataset.tab)
       showTab(k); return; }""")
 rep("""      if (n.previousElementSibling !== vt) vt.after(n);""",
     """      if (n.previousElementSibling !== vt) vt.after(n);
-      pTabs.querySelector('.p-tab[data-tab="board"]')?.remove();   // Version 4: one Storyboard tab holds the player and the script
-      if (v.view === 'board') { v.view = null; showTab('video'); }""")
+      pTabs.querySelector('.p-tab[data-tab="board"]')?.remove();   // Version 4: one Storyboard tab holds the player and the script""")
 
 # ── One tab, called Storyboard: the player plus a panel that switches between Script and Characters and audio,
 #    with the storyboard's Export menu on the right of those tabs
@@ -227,7 +226,6 @@ body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top
 body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
 .p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
-#pTabs > .vv-tabview{display:none!important;}   /* no view switch: one Storyboard tab */
 #paneVideo #vCard .v10-tabs{display:flex!important;}
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
 #vCard .vs-exp{position:relative;margin-left:auto;}

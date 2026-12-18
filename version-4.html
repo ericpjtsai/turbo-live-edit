@@ -2462,7 +2462,6 @@ body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top
 body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
 .p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
-#pTabs > .vv-tabview{display:none!important;}   /* no view switch: one Storyboard tab */
 #paneVideo #vCard .v10-tabs{display:flex!important;}
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
 #vCard .vs-exp{position:relative;margin-left:auto;}
@@ -4708,7 +4707,7 @@ body.vs-gen-on #pEditBox{position:relative;}
     renderBoard(); document.querySelector(`#paneBoard [data-sbsec="${k}"]`)?.focus();
   });
   const showTab = (name) => {
-    { const eff = name === 'video' && S?.video?.view === 'board' ? 'board' : name; pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === eff; t.setAttribute('aria-selected', on); }); }
+    { const eff = name; pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === eff; t.setAttribute('aria-selected', on); }); }
     paneBrief.hidden = name !== 'brief';
     // the player notice stays open until it is closed with its ×
     const sbOn = name === 'video' && S?.video?.view === 'board'; if (sbOn && S.video.playing) setPlaying(false);
@@ -5853,7 +5852,6 @@ ${known || '(nothing yet)'}`;
       let n = pTabs.querySelector(':scope > .vv-tabview'); if (!n) { n = document.createElement('span'); n.className = 'vv-tabview'; }
       if (n.previousElementSibling !== vt) vt.after(n);
       pTabs.querySelector('.p-tab[data-tab="board"]')?.remove();   // Version 4: one Storyboard tab holds the player and the script
-      if (v.view === 'board') { v.view = null; showTab('video'); }
       if (n._h !== v._vvViewH) { n.innerHTML = v._vvViewH; n._h = v._vvViewH; }
     }
     if (act._vvH !== h) { act.innerHTML = h; act._vvH = h; }   // redraw only on change, so a tooltip or an open menu doesn't flicker
