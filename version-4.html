@@ -2462,6 +2462,10 @@ body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top
 body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
 .p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
+#pTabs > .vv-tabview{order:0!important;margin:-6px 0 0 8px!important;}   /* the view switch sits beside the Storyboard tab */
+#pTabs > .vs-hgen{order:9;margin:-6px 0 0 auto;align-self:flex-start;}   /* Generate video at the right end of the tab row */
+#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-hgen{display:none;}
+@media (max-width:640px){#pTabs > .vs-hgen{margin-top:-4px;}}
 #paneVideo #vCard .v10-tabs{display:flex!important;}
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
 #vCard .vs-exp{position:relative;margin-left:auto;}
@@ -5781,8 +5785,20 @@ ${known || '(nothing yet)'}`;
     const h = msg ? `<span class="vs-gen-t">${msg}</span><button type="button" class="btn-sm vs-gen-b" data-genvideo>Generate video</button>` : '';
     if (el._h !== h) { if (h) el.innerHTML = h; el._h = h; }
     el.hidden = !h; document.body.classList.toggle('vs-gen-on', !!h);
+    // the same action at the right end of the tab row, always there on the Storyboard tab (off with a reason when there is nothing to generate)
+    let hb = document.getElementById('vsHGen');
+    if (!hb) { hb = document.createElement('button'); hb.type = 'button'; hb.id = 'vsHGen'; hb.className = 'btn-sm vv-gen vs-hgen'; }
+    if (hb.parentNode !== pTabs) pTabs.appendChild(hb);
+    const busy = st?.k === 'busy' || !!v.finalizing;
+    const why = msg ? '' : busy ? 'Generating the video. You can make another after it finishes.'
+      : !ready ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.`
+      : 'This video is generated. You can generate again after you edit a scene.';
+    const label = busy ? 'Generating…' : 'Generate video';
+    if (hb.textContent !== label) hb.textContent = label;
+    hb.disabled = !!why; if (why) { hb.dataset.tip = why; hb.setAttribute('aria-description', why); } else { delete hb.dataset.tip; hb.removeAttribute('aria-description'); }
+    hb.hidden = !st || !!S.demoBrief || !pTabs.querySelector('.p-tab[data-tab="video"]');
   };
-  document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsGen [data-genvideo]')) return; const v = V(); if (!v || v.finalizing) return;
+  document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsGen [data-genvideo], #vsHGen')) return; const v = V(); if (!v || v.finalizing) return;
     v.view = null; showTab('video'); generateVideo(); });
   function vsExpHTML(v) {   // Version 4: the storyboard's Export menu, at the right of the Script / Characters and audio tabs
     const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f));
