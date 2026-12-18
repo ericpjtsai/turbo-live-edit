@@ -2466,6 +2466,23 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #pTabs > .vs-hgen{order:9;margin:-6px 0 0 auto;align-self:flex-start;}   /* Generate video at the right end of the tab row */
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-hgen{display:none;}
 @media (max-width:640px){#pTabs > .vs-hgen{margin-top:-4px;}}
+#pTabs > .vs-fold{order:10;margin:-6px 0 0 -12px;align-self:flex-start;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;}   /* move the card down (video only) and up again */
+#pTabs > .vs-fold svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .3s ease;}
+#pTabs > .vs-fold.up svg{transform:none;}
+#pTabs > .vs-fold[hidden],#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-fold{display:none;}
+@media (min-width:901px){
+  body.vs-stage .p-card{background:transparent;border-color:transparent;box-shadow:none;overflow:visible;}   /* the card folds to its tab row, at the bottom */
+  body.vs-stage .p-card > #pScroll{order:1;background:transparent;padding:0 0 16px;overflow:hidden;container-type:size;}
+  body.vs-stage .p-card > .vv-banner{display:none;}
+  body.vs-stage .p-card > #pTabs{order:2;flex:none;height:56px;padding:0 12px 0 20px;align-items:center;background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-radius:16px;box-shadow:var(--shadow-4);}
+  body.vs-stage #pTabs::after,body.vs-stage #pTabs .p-tab::after{display:none;}
+  body.vs-stage #pTabs .p-tab{gap:0;}
+  body.vs-stage #pTabs > .vv-tabview,body.vs-stage #pTabs > .vs-hgen,body.vs-stage #pTabs > .vs-fold{margin-top:0!important;align-self:center;}
+  body.vs-stage #paneVideo{display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;}
+  body.vs-stage #paneVideo > :not(.v7-sticky){display:none!important;}   /* no scene strip, no script: the video only */
+  body.vs-stage #paneVideo .v7-sticky{position:relative;display:block;width:min(100cqw,calc(100cqh * 16 / 9));height:auto;padding:0;}   /* as large as fits, at 16:9 */
+  body.vs-stage #paneVideo .v7-sticky .vp{max-height:none!important;min-height:0;width:100%!important;height:auto!important;aspect-ratio:16/9;}
+}
 #paneVideo #vCard .v10-tabs{display:flex!important;}
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
 #vCard .vs-exp{position:relative;margin-left:auto;}
@@ -5784,7 +5801,7 @@ ${known || '(nothing yet)'}`;
     }
     const h = msg ? `<span class="vs-gen-t">${msg}</span><button type="button" class="btn-sm vs-gen-b" data-genvideo>Generate video</button>` : '';
     if (el._h !== h) { if (h) el.innerHTML = h; el._h = h; }
-    el.hidden = !h; document.body.classList.toggle('vs-gen-on', !!h);
+    el.hidden = true; document.body.classList.remove('vs-gen-on');   // the strip above the chat input is off for now: Generate video is in the tab row
     // the same action at the right end of the tab row, always there on the Storyboard tab (off with a reason when there is nothing to generate)
     let hb = document.getElementById('vsHGen');
     if (!hb) { hb = document.createElement('button'); hb.type = 'button'; hb.id = 'vsHGen'; hb.className = 'btn-sm vv-gen vs-hgen'; }
@@ -5797,9 +5814,44 @@ ${known || '(nothing yet)'}`;
     if (hb.textContent !== label) hb.textContent = label;
     hb.disabled = !!why; if (why) { hb.dataset.tip = why; hb.setAttribute('aria-description', why); } else { delete hb.dataset.tip; hb.removeAttribute('aria-description'); }
     hb.hidden = !st || !!S.demoBrief || !pTabs.querySelector('.p-tab[data-tab="video"]');
+    vsFoldSync(v);
   };
+  // ── Video stage: after Generate video, the card folds down to its tab row and the video takes its place.
+  //    The chevron at the right end of the tab row moves the card up (storyboard) and down (video) again.
+  const VS_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>';
+  const vsWide = () => matchMedia('(min-width:901px)').matches;
+  const vsFoldSync = (v) => {
+    let fb = document.getElementById('vsFold');
+    if (!fb) { fb = document.createElement('button'); fb.type = 'button'; fb.id = 'vsFold'; fb.className = 'vv-act vs-fold'; fb.innerHTML = VS_CHEV; }
+    if (fb.parentNode !== pTabs || pTabs.lastElementChild !== fb) pTabs.appendChild(fb);
+    const st = v && vvState(v), on = !!(v && v.vsStage);
+    const label = on ? 'Show storyboard' : 'Show video only';
+    if (fb.dataset.tip !== label) { fb.dataset.tip = label; fb.setAttribute('aria-label', label); }
+    fb.setAttribute('aria-expanded', String(!on)); fb.classList.toggle('up', on);
+    fb.hidden = !v || !st || !!S.demoBrief || !vsWide() || !((v.vids || []).length || st.k === 'busy' || v.finalizing || on);
+    const want = on && !S.demoBrief && vsWide();
+    if (document.body.classList.contains('vs-stage') !== want) document.body.classList.toggle('vs-stage', want);
+  };
+  const vsStageSet = (on) => {
+    const v = V(); if (!v) return; on = !!on && vsWide();
+    if (on) { v.view = null; showTab('video'); }
+    const sc = document.getElementById('pScroll'), t0 = pTabs.getBoundingClientRect().top;
+    v.vsStage = on; vsFoldSync(v);
+    const d = t0 - pTabs.getBoundingClientRect().top, ease = 'cubic-bezier(.2,.7,.2,1)';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (d) pTabs.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 480, easing: ease });
+      (on ? document.querySelector('#paneVideo .v7-sticky') : sc)?.animate([{ opacity: 0, transform: on ? 'scale(.97)' : 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: ease });
+    }
+    requestAnimationFrame(() => dispatchEvent(new Event('resize')));   // the player re-measures its tags
+  };
+  pTabs.addEventListener('click', (e) => {   // a tab or the view switch, while folded, opens the card again
+    if (!document.body.classList.contains('vs-stage')) return;
+    if (e.target.closest('.p-tab, [data-sbview]')) vsStageSet(false);
+  }, true);
+  document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsFold')) return; const v = V(); if (v) vsStageSet(!v.vsStage); });
+  addEventListener('resize', () => { const v = V(); if (v) vsFoldSync(v); });
   document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsGen [data-genvideo], #vsHGen')) return; const v = V(); if (!v || v.finalizing) return;
-    v.view = null; showTab('video'); generateVideo(); });
+    v.view = null; showTab('video'); vsStageSet(true); generateVideo(); });
   function vsExpHTML(v) {   // Version 4: the storyboard's Export menu, at the right of the Script / Characters and audio tabs
     const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f));
     const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
