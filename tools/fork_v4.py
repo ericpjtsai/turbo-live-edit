@@ -78,6 +78,15 @@ rep("""  const vvActs = (v, act, count) => {
     renderBoard();   // the storyboard tab follows edits
     vvPlaceActs(); vvMenu(v); vsGenSync(v, count);""")
 
+# At the project brief (before Proceed) there is nothing to generate: the strip hides
+rep("""if (S?.demoBrief) { vvActEl().remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); return; }""",
+    """if (S?.demoBrief) { vvActEl().remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); return; }""")
+
+rep("""    const v = S.video; v.demo = true; v.status = 'preview'; v.finalReady = false; S.demoBrief = true;""",
+    """    const v = S.video; v.demo = true; v.status = 'preview'; v.finalReady = false; S.demoBrief = true;
+    { const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); }   // Version 4: no Generate strip before Proceed""")
+rep("""    if (st && !S.demoBrief && !v.finalizing""", """    if (st && !S.demoBrief && pTabs.querySelector('[data-tab="video"]') && !v.finalizing""")
+
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
     """pBot('<p>Your video is ready. Download it or export it to Vyond Studio with the buttons at the top right. If you edit a scene, generate the video again to update it.</p>""")
