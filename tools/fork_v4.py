@@ -173,7 +173,7 @@ rep("""aria-label="Characters and music" ${tab==='music'?'':'hidden'}></div>`;""
 rep("""  function vsSlides(v) {""", """  function vsExpHTML(v) {   // Version 4: the storyboard's Export menu, at the right of the Script / Characters and audio tabs
     const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f));
     const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
-    return `<div class="vv-dl vs-exp"><button type="button" class="vv-act" data-vsexpbtn aria-haspopup="menu" aria-expanded="${!!v.vsExpOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
+    return `<div class="vv-dl vs-exp"><button type="button" class="vv-act" data-vsexpbtn aria-haspopup="menu" aria-expanded="${!!v.vsExpOpen}" aria-label="Export storyboard" data-tip="Export storyboard">${VV_EXP}</button>`
       + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vsExpOpen ? '' : 'hidden'}>`
       + `<button type="button" role="menuitem" data-vvexpnow ${why ? `aria-disabled="true" title="${why}"` : ''}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
       + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;
@@ -200,6 +200,10 @@ rep("""  function vsSlides(v) {""", """  function vsOst(ver) {   // Version 4: o
 rep("""<span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>""",
     """<span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="vs-range">${fmtT(startOf(v,i))} – ${fmtT(startOf(v,i)+(+sc.dur||0))}</span>`}</button>""")
 
+# ── While the script loads, placeholder rows fill the panel (one per scene) and match the row design
+rep("""  const skelRows = () => Array.from({ length: 3 }, () => `<div class="v10-row v10-row-skel" aria-hidden="true"><div class="v10-text">""",
+    """  const skelRows = () => Array.from({ length: Math.max(8, V()?.scenes?.length || 0) }, () => `<div class="v10-row v10-row-skel" aria-hidden="true"><div class="v10-meta"><span class="v10-skel vs-skel-h" style="--ld:${ldPhase()}"><i></i></span></div><div class="v10-text">""")
+
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
     """pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>""")
@@ -225,6 +229,8 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #paneVideo #vCard #v10ScriptList > .v10-row{position:relative;display:flex;flex-direction:column;gap:6px;margin:0!important;padding:16px 12px 16px 16px!important;border:0!important;border-bottom:1px solid var(--color-border-subtle)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row > div{display:flex;flex-direction:column;gap:6px;}
 #paneVideo #vCard #v10ScriptList .v10-meta{margin:0!important;min-height:0;}
+#paneVideo #vCard #v10ScriptList .vs-skel-h{display:block;width:72px;}
+#paneVideo #vCard #v10ScriptList .v10-row-skel{flex:none;}
 #paneVideo #vCard #v10ScriptList > .v10-row.is-active{background:var(--color-background-surface-subtle)!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row.is-active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--color-brand);}
 #paneVideo #vCard #v10ScriptList .v10-time{display:flex;align-items:center;gap:10px;padding:0;background:none;border:0;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-subtle);}
@@ -233,6 +239,9 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #paneVideo #vCard #v10ScriptList .vs-range{color:var(--color-text-subtle)!important;}
 #paneVideo #vCard #v10ScriptList .v10-text p,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{margin:0;padding:0;font-size:var(--font-size-para);line-height:var(--line-height-para);color:var(--color-text-subtle);}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{color:var(--color-text-heading);}
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say{position:relative;padding-left:20px;}   /* the spoken script, braced by large quote marks */
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say::before{content:"“";position:absolute;left:0;top:0;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:var(--line-height-display);font-weight:400;color:var(--color-text-subtle);}
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say::after{content:"”";display:inline-block;height:0;margin-left:2px;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:0;font-weight:400;color:var(--color-text-subtle);vertical-align:-14px;}
 #vCard .vs-ost{margin:8px 0 0;padding:0 0 0 20px;list-style:disc;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}   /* on-screen text, no title */
 #vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 #vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
