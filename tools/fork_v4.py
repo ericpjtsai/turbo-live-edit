@@ -121,6 +121,33 @@ rep("""  const vvActs = (v, act, count) => {
 rep("""<span class="aurora-message">${esc(msg)}</span></div></div>`;""",
     """<span class="aurora-message">${esc(msg)}</span>${(v.vids || []).length ? '' : '<span class="aurora-sub">You’ll see still frames first. Generate the video to add motion and voice.</span>'}</div></div>`;""")
 
+# ── Before the first video the player steps through still frames like slides: ‹ 1 / 16 ›, no play or timeline
+rep("""        <div class="vp-bar">
+          <button type="button" class="vp-btn" data-play""",
+    """        <div class="vp-bar${vsSlides(v) ? ' vs-slides' : ''}">${vsSlides(v) ? vsNav(v) : ''}
+          <button type="button" class="vp-btn" data-play""")
+rep("""  function vsMenu(v) {""",
+    """  function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy); }   // Version 4: no video yet
+  function vsNav(v) {
+    const n = v.scenes.length, i = Math.max(0, Math.min(n - 1, v.sel || 0));
+    const ch = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    return `<div class="vs-nav" role="group" aria-label="Scenes"><button type="button" class="vp-btn sm" data-vsstep="-1" aria-label="Previous scene" title="Previous scene" ${i ? '' : 'disabled'}>${ch('M10 3.5L5.5 8l4.5 4.5')}</button>`
+      + `<span class="vs-count" aria-live="polite">${i + 1} / ${n}</span>`
+      + `<button type="button" class="vp-btn sm" data-vsstep="1" aria-label="Next scene" title="Next scene" ${i < n - 1 ? '' : 'disabled'}>${ch('M6 3.5L10.5 8 6 12.5')}</button></div>`;
+  }
+  document.addEventListener('click', (e) => {   // still frames don't play: a click on the picture does nothing
+    const t = e.target, v = V(); if (!v || !vsSlides(v) || !t.closest?.('#vp') || t.closest('.vp-bar, .vp-editbtn, .vp-segs, .v5-solo, .vp-cover')) return;
+    e.stopPropagation();
+  }, true);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('#vp [data-vsstep]'); if (!b) return;
+    e.stopPropagation(); e.preventDefault(); const v = V(); if (!v || b.disabled) return;
+    const i = Math.max(0, Math.min(v.scenes.length - 1, (v.sel || 0) + +b.dataset.vsstep));
+    setPlaying(false); v.solo = null; selectScene(i, { still: true }); renderPlayer();
+    document.querySelector(`#vp [data-vsstep="${b.dataset.vsstep}"]`)?.focus();
+  }, true);
+  function vsMenu(v) {""")
+
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
     """pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>""")
@@ -135,6 +162,11 @@ rep('</style></head>', """
 .vs-gen{display:flex;align-items:center;gap:12px;margin:0 0 -12px;padding:12px 16px 24px;border:1px solid var(--color-border-subtle);border-radius:12px 12px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 .vs-gen[hidden]{display:none;}
 .p-tabact{display:none!important;}
+#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp):not([data-full]):not(.vp-more){display:none;}   /* still frames: step through scenes like slides */
+#vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}
+#vp .vs-nav{display:flex;align-items:center;gap:4px;}
+#vp .vs-nav .vp-btn:disabled{opacity:.4;cursor:default;}
+#vp .vs-count{min-width:56px;text-align:center;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-variant-numeric:tabular-nums;}
 .aurora-content .aurora-sub{margin-top:-8px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}   /* Download and Export are in the player's ••• menu */
 .vs-gen-t{flex:1;min-width:0;}
 .vs-gen .vs-gen-b{flex:none;}
