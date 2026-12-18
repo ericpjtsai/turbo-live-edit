@@ -289,8 +289,8 @@ body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top
 body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
 .p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
-#pTabs > .vv-tabview{order:8!important;margin:-6px 0 0 auto!important;padding-right:12px;border-right:1px solid var(--color-border-subtle);}   /* the view switch: right end of the tab row, then a divider, then Generate */
-#pTabs > .vs-hgen{order:9;margin:-6px 0 0 -12px;align-self:flex-start;}
+#pTabs > .vv-tabview{order:8!important;margin:-6px 0 0 auto!important;height:32px;align-items:center;padding-right:12px;border-right:1px solid var(--color-border-subtle);}   /* the view switch: right end of the tab row, then a divider, then Generate */
+#pTabs > .vs-hgen{order:9;margin:-2px 0 0 -12px;align-self:flex-start;}   /* centred on the view switch */
 #pTabs:not(:has(> .vv-tabview:not([hidden]))) > .vs-hgen{margin-left:auto;}
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-hgen{display:none;}
 @media (max-width:640px){#pTabs > .vs-hgen{margin-top:-4px;}}
