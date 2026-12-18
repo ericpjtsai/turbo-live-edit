@@ -398,17 +398,20 @@ rep("""  const workRow = (label) => {
 """  const PT_CHEV = '<svg class="pt-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
   const workRow = (label) => {   // Version 4: one task line: orb + title + current step, folding to "✓ Done ›" with the steps inside
     const el = document.createElement('div'); el.className = 'p-task busy'; el.setAttribute('role', 'status');
-    el.innerHTML = `<div class="pt-live"><span class="pt-orb" aria-hidden="true"></span><span class="pt-tx"><b class="pt-t"></b><small class="pt-s"></small></span></div>`;
+    el.innerHTML = `<div class="pt-live"><span class="pt-ld" aria-hidden="true">${SPARK}</span><span class="pt-tx"><b class="pt-t"></b><small class="pt-s"></small></span></div>`;   // the original spinning spark
     el.querySelector('.pt-t').textContent = label;
-    const steps = [], notes = [];
+    const steps = [], notes = [], said = [];
+    // Turbo's plain replies just before the task ("Okay, working on it…") fold into it once the output is ready
+    for (let m = pStream.lastElementChild; m && m.classList.contains('p-bot') && !m.querySelector('button,a,input'); m = m.previousElementSibling) said.unshift(m);
     pStream.appendChild(el); pScrollDown(); pendBusy();
     return {
       set: (text) => { if (el.classList.contains('busy')) { steps.push(text); el.querySelector('.pt-s').textContent = text; } },
       note: (text) => { notes.push(text); },
       done: (text) => {
         el.classList.remove('busy'); el.classList.add('done'); el.removeAttribute('role');
-        const more = steps.length + notes.length > 0;
-        el.innerHTML = (more ? `<button type="button" class="pt-head" aria-expanded="false">` : `<div class="pt-head">`) + `<span class="pt-ic">${CHECK}</span><span class="pt-d"></span>` + (more ? `${PT_CHEV}</button><ul class="pt-steps" hidden>${steps.map(x => `<li><span class="pt-ic">${CHECK}</span><span>${esc(x)}</span></li>`).join('')}${notes.map(x => `<li class="pt-note">${esc(x)}</li>`).join('')}</ul>` : `</div>`);
+        const msgs = said.filter(m => m.isConnected).map(m => { const x = m.textContent.trim(); m.remove(); return x; }).filter(Boolean);
+        const more = msgs.length + steps.length + notes.length > 0;
+        el.innerHTML = (more ? `<button type="button" class="pt-head" aria-expanded="false">` : `<div class="pt-head">`) + `<span class="pt-ic">${CHECK}</span><span class="pt-d"></span>` + (more ? `${PT_CHEV}</button><ul class="pt-steps" hidden>${msgs.map(x => `<li class="pt-note">${esc(x)}</li>`).join('')}${steps.map(x => `<li><span class="pt-ic">${CHECK}</span><span>${esc(x)}</span></li>`).join('')}${notes.map(x => `<li class="pt-note">${esc(x)}</li>`).join('')}</ul>` : `</div>`);
         el.querySelector('.pt-d').textContent = text;
         const h = el.querySelector('button.pt-head'); if (h) h.addEventListener('click', () => { const ul = el.querySelector('.pt-steps'); ul.hidden = !ul.hidden; h.setAttribute('aria-expanded', String(!ul.hidden)); });
         setTimeout(pendBusy);
@@ -465,7 +468,8 @@ rep('</style></head>', """
 .p-user .p-bubble{align-self:flex-end;max-width:85%;padding:10px 16px;border-radius:16px 16px 4px 16px;background:var(--color-brand-tint);color:var(--color-text-heading);}
 .p-task{display:flex;flex-direction:column;gap:6px;animation:rise .2s ease-out;}
 .p-task .pt-live{display:flex;align-items:center;gap:10px;}
-.p-task .pt-orb{flex:none;width:24px;height:24px;border-radius:50%;background:conic-gradient(from 0deg,var(--color-brand),var(--color-brand-light),var(--color-brand-tint-strong),var(--color-brand));animation:spin 1.6s linear infinite;}
+.p-task .pt-ld{flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--color-brand);}
+.p-task .pt-ld svg{width:16px;height:16px;animation:spin 2.4s linear infinite;}
 .p-task .pt-tx{display:flex;flex-direction:column;min-width:0;}
 .p-task .pt-t{font-weight:500;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
 .p-task .pt-s{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
@@ -501,7 +505,7 @@ rep('</style></head>', """
 .p-ask .pa-s{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
 .p-ask .pa-act{display:flex;justify-content:flex-end;gap:8px;}
 .p-ask .pa-act .btn-sm{white-space:nowrap;}
-@media (prefers-reduced-motion: reduce){.p-task .pt-orb{animation:none;}}
+@media (prefers-reduced-motion: reduce){.p-task .pt-ld svg{animation:none;}}
 </style></head>""")
 
 rep("""    if(!legacy) startAtBrief();
