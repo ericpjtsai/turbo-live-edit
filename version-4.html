@@ -2459,7 +2459,8 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 .v7-sticky:has(> .vs-strip) #vp .vp-editbtn{top:56px;}
 .vs-gen{display:flex;align-items:center;gap:12px;margin:0 0 -12px;padding:12px 16px 24px;border:1px solid var(--color-border-subtle);border-radius:12px 12px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 .vs-gen[hidden]{display:none;}
-.p-tabact{display:none!important;}   /* Download and Export are in the player's ••• menu */
+.p-tabact{display:none!important;}
+.aurora-content .aurora-sub{margin-top:-8px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}   /* Download and Export are in the player's ••• menu */
 .vs-gen-t{flex:1;min-width:0;}
 .vs-gen .vs-gen-b{flex:none;}
 .vs-gen-b:hover{background:var(--color-brand-hover);}
@@ -5415,7 +5416,7 @@ ${known || '(nothing yet)'}`;
     const building = !v.finalizing && v.scenes.some(sc => ['first','audio','layout'].includes(sc.state));
     let cover = '';
     const AURORA_MSG = { first: 'Creating your storyboard', audio: 'Generating voice and visuals', layout: 'Preparing your preview' };
-    const auroraHTML = (msg, outAge) => `<div class="vp-cover aurora-loading${outAge != null ? ' aurora-out' : ''}" role="status" aria-live="polite"${outAge != null ? ` style="animation-delay:-${outAge}ms"` : ''}><div class="aurora-glow aurora-warm" aria-hidden="true"></div><div class="aurora-glow aurora-cool" aria-hidden="true"></div><div class="aurora-glow aurora-soft" aria-hidden="true"></div><div class="aurora-content"><svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg><span class="aurora-message">${esc(msg)}</span></div></div>`;
+    const auroraHTML = (msg, outAge) => `<div class="vp-cover aurora-loading${outAge != null ? ' aurora-out' : ''}" role="status" aria-live="polite"${outAge != null ? ` style="animation-delay:-${outAge}ms"` : ''}><div class="aurora-glow aurora-warm" aria-hidden="true"></div><div class="aurora-glow aurora-cool" aria-hidden="true"></div><div class="aurora-glow aurora-soft" aria-hidden="true"></div><div class="aurora-content"><svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg><span class="aurora-message">${esc(msg)}</span>${(v.vids || []).length ? '' : '<span class="aurora-sub">You’ll see still frames first. Generate the video to add motion and voice.</span>'}</div></div>`;
     if (building) {
       v._auroraMsg = AURORA_MSG[['first', 'audio', 'layout'].find(st => v.scenes.some(sc => sc.state === st))]; v._auroraOut = null;
       cover = auroraHTML(v._auroraMsg);
@@ -5716,7 +5717,7 @@ ${known || '(nothing yet)'}`;
   const vsEdited = (v) => { const x = vsLast(v); if (!x) return [];
     return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
   const vsNote = (v, i) => {
-    if (!(v.vids || []).length) return (v.finalReady && v.legacy) ? '' : { k: 'still', t: 'Still frames only. Generate the video to add motion and voice.' };
+    if (!(v.vids || []).length) return '';   // before the first video, the loading screen says it (still frames first)
     return vsEdited(v).includes(i) ? { k: 'edited', t: 'Script edited. Generate the video to see this change.' } : '';
   };
   const vsDlTip = (v) => { const n = (v.vids || []).length ? vsEdited(v).length : 0;

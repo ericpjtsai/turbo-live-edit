@@ -52,7 +52,7 @@ rep("""  const vvActs = (v, act, count) => {
   const vsEdited = (v) => { const x = vsLast(v); if (!x) return [];
     return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
   const vsNote = (v, i) => {
-    if (!(v.vids || []).length) return (v.finalReady && v.legacy) ? '' : { k: 'still', t: 'Still frames only. Generate the video to add motion and voice.' };
+    if (!(v.vids || []).length) return '';   // before the first video, the loading screen says it (still frames first)
     return vsEdited(v).includes(i) ? { k: 'edited', t: 'Script edited. Generate the video to see this change.' } : '';
   };
   const vsDlTip = (v) => { const n = (v.vids || []).length ? vsEdited(v).length : 0;
@@ -117,6 +117,10 @@ rep("""  const vvActs = (v, act, count) => {
   const vvActs = (v, act, count) => {
     renderBoard();""")
 
+# The loading screen says what comes next: still frames first, then the video adds motion and voice
+rep("""<span class="aurora-message">${esc(msg)}</span></div></div>`;""",
+    """<span class="aurora-message">${esc(msg)}</span>${(v.vids || []).length ? '' : '<span class="aurora-sub">You’ll see still frames first. Generate the video to add motion and voice.</span>'}</div></div>`;""")
+
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
     """pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>""")
@@ -130,7 +134,8 @@ rep('</style></head>', """
 .v7-sticky:has(> .vs-strip) #vp .vp-editbtn{top:56px;}
 .vs-gen{display:flex;align-items:center;gap:12px;margin:0 0 -12px;padding:12px 16px 24px;border:1px solid var(--color-border-subtle);border-radius:12px 12px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 .vs-gen[hidden]{display:none;}
-.p-tabact{display:none!important;}   /* Download and Export are in the player's ••• menu */
+.p-tabact{display:none!important;}
+.aurora-content .aurora-sub{margin-top:-8px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}   /* Download and Export are in the player's ••• menu */
 .vs-gen-t{flex:1;min-width:0;}
 .vs-gen .vs-gen-b{flex:none;}
 .vs-gen-b:hover{background:var(--color-brand-hover);}
