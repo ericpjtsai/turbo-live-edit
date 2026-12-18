@@ -2467,6 +2467,9 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
 #vCard .vs-exp{position:relative;margin-left:auto;}
 #vCard .vs-exp .vv-dlmenu{right:0;left:auto;}
+#vCard .vs-ost{margin-top:8px;}
+#vCard .vs-ost-l{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+#vCard .vs-ost ul{margin:2px 0 0;padding:0 0 0 20px;list-style:disc;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}
 #vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 #vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
 #vCard .vs-exp > .vv-act:hover,#vCard .vs-exp > .vv-act[aria-expanded="true"]{background:var(--color-background-surface-subtle);}
@@ -5774,6 +5777,10 @@ ${known || '(nothing yet)'}`;
     if (v.vsExpOpen) { const off = e.target.closest?.('#vCard .vs-exp [aria-disabled="true"]'); if (off) { e.stopPropagation(); toast(off.title); }
       v.vsExpOpen = false; setTimeout(() => renderCard(true)); }
   }, true);
+  function vsOst(ver) {   // Version 4: on-screen text under the script
+    const li = (ver?.onscreen || '').split(/\s*[\n|]\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
+    return li ? `<div class="vs-ost"><div class="vs-ost-l">On-screen text</div><ul>${li}</ul></div>` : '';
+  }
   function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy); }   // Version 4: no video yet
   function vsNav(v) {
     const n = v.scenes.length, i = Math.max(0, Math.min(n - 1, v.sel || 0));
@@ -6246,7 +6253,7 @@ ${known || '(nothing yet)'}`;
     const scriptAge=performance.now()-(v._scriptAt||-1e9), scriptIn=scriptAge<500?` class="v10-in" style="animation-delay:-${Math.round(scriptAge)}ms"`:'';
     if(initialLoad(v)) list.innerHTML=skelRows(); else list.innerHTML=v.scenes.map((sc,i)=>{
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span class="lbl-tag lbl-editing">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span class="lbl-tag lbl-editing">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>${vsOst(shown)}`}</div></div></div>`;
     }).join('');
     list.scrollTop=top;
     const selAge = performance.now() - (v._selAt || -1e9);

@@ -187,6 +187,15 @@ rep("""  function vsSlides(v) {""", """  function vsExpHTML(v) {   // Version 4:
   }, true);
   function vsSlides(v) {""")
 
+# ── The script panel also lists each scene's on-screen text, one bullet per line
+rep("""`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;""",
+    """`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>${vsOst(shown)}`}</div></div></div>`;""")
+rep("""  function vsSlides(v) {""", """  function vsOst(ver) {   // Version 4: on-screen text under the script
+    const li = (ver?.onscreen || '').split(/\\s*[\\n|]\\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
+    return li ? `<div class="vs-ost"><div class="vs-ost-l">On-screen text</div><ul>${li}</ul></div>` : '';
+  }
+  function vsSlides(v) {""")
+
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
     """pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>""")
@@ -208,6 +217,9 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
 #vCard .vs-exp{position:relative;margin-left:auto;}
 #vCard .vs-exp .vv-dlmenu{right:0;left:auto;}
+#vCard .vs-ost{margin-top:8px;}
+#vCard .vs-ost-l{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+#vCard .vs-ost ul{margin:2px 0 0;padding:0 0 0 20px;list-style:disc;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}
 #vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 #vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
 #vCard .vs-exp > .vv-act:hover,#vCard .vs-exp > .vv-act[aria-expanded="true"]{background:var(--color-background-surface-subtle);}
