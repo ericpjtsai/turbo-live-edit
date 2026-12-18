@@ -2457,12 +2457,15 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #paneVideo .vs-strip .vs-ic svg{width:16px;height:16px;}
 #paneVideo .vs-strip .vs-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .v7-sticky:has(> .vs-strip) #vp .vp-editbtn{top:56px;}
-.vs-gen{display:flex;align-items:center;gap:12px;margin:0 0 -12px;padding:12px 16px 24px;border:1px solid var(--color-border-subtle);border-radius:12px 12px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
+.vs-gen{display:flex;align-items:center;gap:12px;margin:0;padding:12px 12px 12px 16px;border:1px solid var(--color-border-subtle);border-bottom:0;border-radius:16px 16px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);box-shadow:0 0 4px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.12);clip-path:inset(-8px -8px 0 -8px);}   /* one card with the chat input, like a notice on top of it */
+body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top-left-radius:0!important;border-top-right-radius:0!important;clip-path:inset(0 -8px -8px -8px);}   /* no gap: the line between them is the input's top border */
+body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
 .p-tabact{display:none!important;}
 #vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp):not([data-full]):not(.vp-more){display:none;}   /* still frames: step through scenes like slides */
 #vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}
-#vp .vs-nav{display:flex;align-items:center;gap:4px;}
+#vp .vp-bar.vs-slides{position:relative;}
+#vp .vs-nav{display:flex;align-items:center;gap:4px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}   /* centred in the bar, like slides */
 #vp .vs-nav .vp-btn:disabled{opacity:.4;cursor:default;}
 #vp .vs-count{min-width:56px;text-align:center;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-variant-numeric:tabular-nums;}
 .aurora-content .aurora-sub{margin-top:-8px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}   /* Download and Export are in the player's ••• menu */
