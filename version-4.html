@@ -2459,6 +2459,7 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 .v7-sticky:has(> .vs-strip) #vp .vp-editbtn{top:56px;}
 .vs-gen{display:flex;align-items:center;gap:12px;margin:0 0 -12px;padding:12px 16px 24px;border:1px solid var(--color-border-subtle);border-radius:12px 12px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 .vs-gen[hidden]{display:none;}
+.p-tabact{display:none!important;}   /* Download and Export are in the player's ••• menu */
 .vs-gen-t{flex:1;min-width:0;}
 .vs-gen .vs-gen-b{flex:none;}
 .vs-gen-b:hover{background:var(--color-brand-hover);}
@@ -5446,7 +5447,7 @@ ${known || '(nothing yet)'}`;
           <input type="range" class="vp-vol" min="0" max="100" style="--vv:${v.muted ? 0 : Math.round(v.vol * 100)}%" value="${v.muted ? 0 : Math.round(v.vol * 100)}" aria-label="Audio volume">
           <div class="vp-mix" ${v.demo?'style="display:none"':''}><button type="button" class="vp-btn sm" data-mix aria-label="Background music settings" aria-expanded="${v.mixOpen}" title="Background music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/>${v.musicMuted || S.answers.music==='No music' ? '<path d="M3 3l18 18"/>' : ''}</svg></button>
           <div class="vp-mix-panel" ${v.mixOpen?'':'hidden'}><strong>Background music</strong><small>${esc(S.answers.music==='No music'?'No music':v.musicName || MUSIC_INFO[S.answers.music]?.[0] || S.answers.music || 'Formally Yours')}</small><label>Volume <input type="range" data-musicvol min="0" max="100" value="${Math.round(v.musicVol*100)}" aria-label="Background music volume" ${S.answers.music==='No music'?'disabled':''}><span data-musicpct>${Math.round(v.musicVol*100)}%</span></label><button type="button" class="pill" data-musicmute aria-pressed="${v.musicMuted}" ${S.answers.music==='No music'?'disabled':''}>${v.musicMuted?'Unmute music':'Mute music'}</button><small>Applies to the entire video.</small></div></div>
-          <button type="button" class="vp-btn sm" data-full aria-label="Full screen" title="Full screen">${FULL}</button>
+          <button type="button" class="vp-btn sm" data-full aria-label="Full screen" title="Full screen">${FULL}</button>${vsMenu(v)}
           
         </div>
       </div>${cover}`;
@@ -5737,6 +5738,28 @@ ${known || '(nothing yet)'}`;
   };
   document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsGen [data-genvideo]')) return; const v = V(); if (!v || v.finalizing) return;
     v.view = null; showTab('video'); generateVideo(); });
+  function vsMenu(v) {   // Version 4: the player's ••• menu (Download, Export to Vyond Studio)
+    const st = vvState(v); if (!st) return '';
+    const has = st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f);
+    const noVid = has ? '' : st.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download';
+    const noExp = has ? (v.exporting ? 'Currently exporting video, try again later' : '') : st.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable export';
+    const dlTip = noVid || (st.k === 'preview' ? vsDlTip(v) : '');
+    const tip = (id, x) => x ? `<span class="vm-tip" id="${id}" role="tooltip">${esc(x)}</span>` : '';
+    return `<div class="vp-more"><button type="button" class="vp-btn sm" data-more aria-label="More options" aria-haspopup="true" aria-expanded="${!!v.menu}" title="More options">${MORE}</button>`
+      + `<div class="vp-menu" role="menu" ${v.menu ? '' : 'hidden'}>`
+      + `<button type="button" role="menuitem" data-vsdl ${noVid ? 'aria-disabled="true"' : ''} data-tip="${esc(noVid)}" ${dlTip ? 'aria-describedby="vsTipDl"' : ''}>Download${tip('vsTipDl', dlTip)}</button>`
+      + `<button type="button" role="menuitem" data-vsexp ${noExp ? 'aria-disabled="true"' : ''} data-tip="${esc(noExp)}" ${noExp ? 'aria-describedby="vsTipEx"' : ''}>Export to Vyond Studio<span class="vm-beta">Beta</span>${tip('vsTipEx', noExp)}</button>`
+      + `</div></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const it = e.target.closest?.('#vp .vp-menu [data-vsdl], #vp .vp-menu [data-vsexp]'); if (!it) return;
+    e.stopPropagation(); e.preventDefault(); const v = V(); if (!v) return;
+    if (it.getAttribute('aria-disabled') === 'true') { if (it.dataset.tip) toast(it.dataset.tip); return; }
+    v.menu = false; renderPlayer();
+    const st = vvState(v), x = st?.x?.file ? st.x : st?.f;
+    if (it.hasAttribute('data-vsdl')) { if (x) vvDownload(v, x); else downloadVideo(); return; }
+    if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else if (v.legacy) offerRegenerate(); else exportVideo();
+  }, true);
   const vvActs = (v, act, count) => {
     renderBoard();   // the storyboard tab follows edits
     vvPlaceActs(); vvMenu(v); vsGenSync(v, count);
@@ -6950,7 +6973,7 @@ ${known || '(nothing yet)'}`;
     if (V()?.pending?.length) { toast('Send your edits first, so they are in the video'); return; }   // queued edits would be left out
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
     pUser('Generate video');stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
-    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>Your video is ready. Download it or export it to Vyond Studio with the buttons at the top right. If you edit a scene, generate the video again to update it.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
+    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
   };
 
   const EXPORT_MS = 8000, DOWNLOAD_MS = 1500;

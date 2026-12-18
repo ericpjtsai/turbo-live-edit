@@ -87,9 +87,39 @@ rep("""    const v = S.video; v.demo = true; v.status = 'preview'; v.finalReady 
     { const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); }   // Version 4: no Generate strip before Proceed""")
 rep("""    if (st && !S.demoBrief && !v.finalizing""", """    if (st && !S.demoBrief && pTabs.querySelector('[data-tab="video"]') && !v.finalizing""")
 
+# ── Download and Export live in a ••• menu in the player's controls, not above the script
+rep("""data-full aria-label="Full screen" title="Full screen">${FULL}</button>""",
+    """data-full aria-label="Full screen" title="Full screen">${FULL}</button>${vsMenu(v)}""")
+rep("""  const vvActs = (v, act, count) => {
+    renderBoard();""",
+    """  function vsMenu(v) {   // Version 4: the player's ••• menu (Download, Export to Vyond Studio)
+    const st = vvState(v); if (!st) return '';
+    const has = st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f);
+    const noVid = has ? '' : st.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download';
+    const noExp = has ? (v.exporting ? 'Currently exporting video, try again later' : '') : st.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable export';
+    const dlTip = noVid || (st.k === 'preview' ? vsDlTip(v) : '');
+    const tip = (id, x) => x ? `<span class="vm-tip" id="${id}" role="tooltip">${esc(x)}</span>` : '';
+    return `<div class="vp-more"><button type="button" class="vp-btn sm" data-more aria-label="More options" aria-haspopup="true" aria-expanded="${!!v.menu}" title="More options">${MORE}</button>`
+      + `<div class="vp-menu" role="menu" ${v.menu ? '' : 'hidden'}>`
+      + `<button type="button" role="menuitem" data-vsdl ${noVid ? 'aria-disabled="true"' : ''} data-tip="${esc(noVid)}" ${dlTip ? 'aria-describedby="vsTipDl"' : ''}>Download${tip('vsTipDl', dlTip)}</button>`
+      + `<button type="button" role="menuitem" data-vsexp ${noExp ? 'aria-disabled="true"' : ''} data-tip="${esc(noExp)}" ${noExp ? 'aria-describedby="vsTipEx"' : ''}>Export to Vyond Studio<span class="vm-beta">Beta</span>${tip('vsTipEx', noExp)}</button>`
+      + `</div></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const it = e.target.closest?.('#vp .vp-menu [data-vsdl], #vp .vp-menu [data-vsexp]'); if (!it) return;
+    e.stopPropagation(); e.preventDefault(); const v = V(); if (!v) return;
+    if (it.getAttribute('aria-disabled') === 'true') { if (it.dataset.tip) toast(it.dataset.tip); return; }
+    v.menu = false; renderPlayer();
+    const st = vvState(v), x = st?.x?.file ? st.x : st?.f;
+    if (it.hasAttribute('data-vsdl')) { if (x) vvDownload(v, x); else downloadVideo(); return; }
+    if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else if (v.legacy) offerRegenerate(); else exportVideo();
+  }, true);
+  const vvActs = (v, act, count) => {
+    renderBoard();""")
+
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
-    """pBot('<p>Your video is ready. Download it or export it to Vyond Studio with the buttons at the top right. If you edit a scene, generate the video again to update it.</p>""")
+    """pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>""")
 
 rep('</style></head>', """
 /* Version 4: the player strip (still frames / script edited) and the Generate strip on top of the chat input */
@@ -100,6 +130,7 @@ rep('</style></head>', """
 .v7-sticky:has(> .vs-strip) #vp .vp-editbtn{top:56px;}
 .vs-gen{display:flex;align-items:center;gap:12px;margin:0 0 -12px;padding:12px 16px 24px;border:1px solid var(--color-border-subtle);border-radius:12px 12px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 .vs-gen[hidden]{display:none;}
+.p-tabact{display:none!important;}   /* Download and Export are in the player's ••• menu */
 .vs-gen-t{flex:1;min-width:0;}
 .vs-gen .vs-gen-b{flex:none;}
 .vs-gen-b:hover{background:var(--color-brand-hover);}
