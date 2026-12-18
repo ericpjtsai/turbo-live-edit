@@ -113,11 +113,14 @@ rep("""  const vvActs = (v, act, count) => {
     vsAnim = true;
     // where the card's top ends up when it is down
     const top0 = card.getBoundingClientRect().top;
-    document.body.classList.add('vs-stage'); const downTop = pTabs.getBoundingClientRect().top; document.body.classList.remove('vs-stage');
+    let downTop;
+    if (document.body.classList.contains('vs-stage')) downTop = pTabs.getBoundingClientRect().top;   // already down: measure as it is
+    else { document.body.classList.add('vs-stage'); downTop = pTabs.getBoundingClientRect().top; document.body.classList.remove('vs-stage'); }
     const d = downTop - top0;
     if (on) {   // 1) the whole card slides down, 2) the video fades in where the card was
+      document.body.classList.add('vs-going');
       card.animate([{ transform: 'none' }, { transform: `translateY(${d}px)` }], { duration: 800, easing: ease }).finished.then(() => {
-        v.vsStage = true; document.body.classList.add('vs-stage');
+        v.vsStage = true; document.body.classList.add('vs-stage'); document.body.classList.remove('vs-going');
         stick()?.animate([{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'ease-out' });
         done();
       });
@@ -273,6 +276,14 @@ rep("""      const active=v.sel===i, gen=sc.state!=='idle',""",
 rep("""style="margin:0;box-shadow:none"><div><div class="v10-meta">""", """style="margin:0;box-shadow:none"><div${rowIn}><div class="v10-meta">""")
 rep("""`<p${scriptIn} class="vs-say">""", """`<p class="vs-say">""")
 
+# ── While the video generates, the player shows the loading screen (with the current step), and no controls
+rep("""<span class="aurora-message">${esc(msg)}</span>${(v.vids || []).length ? '' :""",
+    """<span class="aurora-message">${esc(msg)}</span>${(v.vids || []).length || v.finalizing ? '' :""")
+rep("""    if (building) {
+      v._auroraMsg = AURORA_MSG[['first', 'audio', 'layout'].find(st => v.scenes.some(sc => sc.state === st))]; v._auroraOut = null;""",
+    """    if (building || v.finalizing) {
+      v._auroraMsg = v.finalizing ? (v.finalPhase || 'Generating your video') : AURORA_MSG[['first', 'audio', 'layout'].find(st => v.scenes.some(sc => sc.state === st))]; v._auroraOut = null;""")
+
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
     """pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>""")
@@ -296,6 +307,8 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-hgen{display:none;}
 @media (max-width:640px){#pTabs > .vs-hgen{margin-top:-4px;}}
 #pTabs > .vs-fold{order:10;margin:-6px 0 0 -12px;align-self:flex-start;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;}   /* move the card down (video only) and up again */
+#vp:has(> .aurora-loading:not(.aurora-out)) :is(.vp-ui,.vp-editbtn,.vv-prev){visibility:hidden!important;}   /* no controls until the video has loaded */
+body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the card going down shows only its tabs */
 #pTabs > .vs-fold svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .3s ease;}
 #pTabs > .vs-fold.up svg{transform:none;}
 #pTabs > .vs-fold[hidden],#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-fold{display:none;}
