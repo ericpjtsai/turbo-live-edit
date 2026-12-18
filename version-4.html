@@ -2462,8 +2462,9 @@ body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top
 body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
 .p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
-#pTabs > .vv-tabview{order:0!important;margin:-6px 0 0 8px!important;}   /* the view switch sits beside the Storyboard tab */
-#pTabs > .vs-hgen{order:9;margin:-6px 0 0 auto;align-self:flex-start;}   /* Generate video at the right end of the tab row */
+#pTabs > .vv-tabview{order:8!important;margin:-6px 0 0 auto!important;padding-right:12px;border-right:1px solid var(--color-border-subtle);}   /* the view switch: right end of the tab row, then a divider, then Generate */
+#pTabs > .vs-hgen{order:9;margin:-6px 0 0 -12px;align-self:flex-start;}
+#pTabs:not(:has(> .vv-tabview:not([hidden]))) > .vs-hgen{margin-left:auto;}
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-hgen{display:none;}
 @media (max-width:640px){#pTabs > .vs-hgen{margin-top:-4px;}}
 #pTabs > .vs-fold{order:10;margin:-6px 0 0 -12px;align-self:flex-start;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;}   /* move the card down (video only) and up again */
@@ -2474,6 +2475,7 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
   body.vs-stage .p-card{background:transparent;border-color:transparent;box-shadow:none;overflow:visible;}   /* the card folds to its tab row, at the bottom */
   body.vs-stage .p-card > #pScroll{order:1;background:transparent;padding:0 0 16px;overflow:hidden;container-type:size;}
   body.vs-stage .p-card > .vv-banner{display:none;}
+  .p-work:has(.p-card){overflow:hidden;}   /* the card can slide below the screen edge */
   body.vs-stage .p-card > #pTabs{order:2;flex:none;height:72px;margin:0 0 -17px;cursor:pointer;background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:var(--shadow-4);}   /* the card, moved down: only its top shows */
   body.vs-stage #pTabs > .vv-tabview,body.vs-stage #pTabs > .vs-hgen{display:none!important;}   /* no view switch or Generate while it is down */
   body.vs-stage #pTabs > .vs-fold{margin-left:auto;}
@@ -5830,19 +5832,35 @@ ${known || '(nothing yet)'}`;
     fb.setAttribute('aria-expanded', String(!on)); fb.classList.toggle('up', on);
     fb.hidden = !v || !st || !!S.demoBrief || !vsWide() || !((v.vids || []).length || st.k === 'busy' || v.finalizing || on);
     const want = on && !S.demoBrief && vsWide();
-    if (document.body.classList.contains('vs-stage') !== want) document.body.classList.toggle('vs-stage', want);
+    if (!vsAnim && document.body.classList.contains('vs-stage') !== want) document.body.classList.toggle('vs-stage', want);
   };
+  let vsAnim = false;
   const vsStageSet = (on) => {
-    const v = V(); if (!v) return; on = !!on && vsWide();
+    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();
+    if (on === !!v.vsStage && document.body.classList.contains('vs-stage') === on) return;
     if (on) { v.view = null; showTab('video'); }
-    const sc = document.getElementById('pScroll'), t0 = pTabs.getBoundingClientRect().top;
-    v.vsStage = on; vsFoldSync(v);
-    const d = t0 - pTabs.getBoundingClientRect().top, ease = 'cubic-bezier(.2,.7,.2,1)';
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if (d) [pTabs, on ? null : sc].forEach(el => el?.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 520, easing: ease }));   // the card slides down, or back up
-      if (on) document.querySelector('#paneVideo .v7-sticky')?.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: ease });
+    const card = pTabs.closest('.p-card'), stick = () => document.querySelector('#paneVideo .v7-sticky');
+    const ease = 'cubic-bezier(.32,.72,0,1)', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const done = () => { v.vsStage = on; vsAnim = false; vsFoldSync(v); requestAnimationFrame(() => dispatchEvent(new Event('resize'))); };
+    if (still || !card) { done(); return; }
+    vsAnim = true;
+    // where the card's top ends up when it is down
+    const top0 = card.getBoundingClientRect().top;
+    document.body.classList.add('vs-stage'); const downTop = pTabs.getBoundingClientRect().top; document.body.classList.remove('vs-stage');
+    const d = downTop - top0;
+    if (on) {   // 1) the whole card slides down, 2) the video fades in where the card was
+      card.animate([{ transform: 'none' }, { transform: `translateY(${d}px)` }], { duration: 800, easing: ease }).finished.then(() => {
+        v.vsStage = true; document.body.classList.add('vs-stage');
+        stick()?.animate([{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'ease-out' });
+        done();
+      });
+    } else {   // 1) the video fades out, 2) the whole card slides back up from where its top showed
+      const s = stick(), go = () => {
+        v.vsStage = false; document.body.classList.remove('vs-stage');
+        card.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 800, easing: ease }).finished.then(done);
+      };
+      if (s) s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.then(a => { go(); requestAnimationFrame(() => s.getAnimations().forEach(x => x.cancel())); }); else go();
     }
-    requestAnimationFrame(() => dispatchEvent(new Event('resize')));   // the player re-measures its tags
   };
   pTabs.addEventListener('click', (e) => {   // while the card is down, a click anywhere on it brings it back up
     if (!document.body.classList.contains('vs-stage') || e.target.closest('#vsFold')) return;
