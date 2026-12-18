@@ -536,4 +536,15 @@ rep('</style></head>', """
 
 rep("""    if(!legacy) startAtBrief();
     pInput.placeholder = 'What’s next?';""", """    if(!legacy) startAtBrief(); else pInput.placeholder = 'What’s next?';""")
+# ── Storyboard view after a video exists: the player keeps the still frames and the ‹ 1 / 15 › bar; the video stage plays the video
+rep("""  function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy); }   // Version 4: no video yet""",
+    """  function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }   // Version 4: no video yet, or the storyboard view (card up)""")
+rep("""      const media = v.demo && !early && (v.finalReady||sc.assetReady) ?""",
+    """      const media = !early && vsSlides(v) && ((v.vids || []).length || (v.finalReady && v.legacy)) ? `<img class="vp-media" src="${sc.art.img || sc.art.poster || ''}" alt="">` : v.demo && !early && (v.finalReady||sc.assetReady) ?""")
+rep("""        an.cancel(); v.vsStage = true; document.body.classList.add('vs-stage'); document.body.classList.remove('vs-going');""",
+    """        an.cancel(); v.vsStage = true; document.body.classList.add('vs-stage'); document.body.classList.remove('vs-going'); renderPlayer();   // the stage plays the video""")
+rep("""        v.vsStage = false; document.body.classList.remove('vs-stage');
+        card.animate(""",
+    """        v.vsStage = false; document.body.classList.remove('vs-stage'); stopVideo(); renderPlayer();   // back to the storyboard's still frames
+        card.animate(""")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
