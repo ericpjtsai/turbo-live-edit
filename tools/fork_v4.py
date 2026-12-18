@@ -82,8 +82,29 @@ rep("""  const vvActs = (v, act, count) => {
     const label = busy ? 'Generating…' : 'Generate video';
     if (hb.textContent !== label) hb.textContent = label;
     hb.disabled = !!why; if (why) { hb.dataset.tip = why; hb.setAttribute('aria-description', why); } else { delete hb.dataset.tip; hb.removeAttribute('aria-description'); }
-    hb.hidden = !st || !!S.demoBrief || !pTabs.querySelector('.p-tab[data-tab="video"]');
+    hb.hidden = true;   // Generate video now lives in an action card in the chat
+    vsAskSync(v, msg);
     vsFoldSync(v);
+  };
+  // Generate video as a question in the chat. Asked when the storyboard is first ready, and again after each script edit;
+  // after a video is generated nothing is asked until the script is edited again. "Keep editing" waits for the next edit.
+  const vsAskSync = (v, msg) => {
+    clearTimeout(vsAskSync._t);
+    vsAskSync._t = setTimeout(() => {
+      if (v !== V()) return;
+      const live = pStream.querySelector('.p-ask[data-vsask]:not(.is-done)');
+      if (!msg) { live?.closest('.p-bot')?.remove(); return; }   // generating or nothing to generate: an unanswered question goes away
+      if (pStream.querySelector('.p-task.busy') || v.scenes.some(sc => sc.state !== 'idle')) { vsAskSync(v, msg); return; }   // after the work and its reply
+      const sig = genSig(v);
+      if (live) { if (live.dataset.sig === sig) return; live.closest('.p-bot')?.remove(); }   // edited since: ask again at the bottom
+      else if (v._askSig === sig) return;   // already answered for this script
+      const again = !!live || !!v._askSig, edited = msg.startsWith('You’ve');
+      const sub = edited ? `${msg} Generate the video again to include your edits, or keep editing.` : again ? 'You’ve edited the script. Generate the video now, or keep editing.' : 'Your storyboard is ready. Generate the video now, or keep editing the script first.';
+      const card = pBot(`<div class="p-ask" data-vsask><div class="pa-tx"><p class="pa-q">${edited ? 'Update the video?' : 'Generate the video?'}</p><p class="pa-s"></p></div><div class="pa-act"><button type="button" class="btn-line" data-vskeep>Keep editing</button><button type="button" class="btn-sm" data-vsgen>Generate video</button></div></div>`);
+      card.querySelector('.pa-s').textContent = sub; card.querySelector('.p-ask').dataset.sig = sig;
+      card.querySelector('[data-vskeep]').addEventListener('click', () => { v._askSig = sig; const a = card.querySelector('.p-ask'); a.classList.add('is-done'); a.querySelectorAll('button').forEach(b => { b.disabled = true; }); pUser('Keep editing'); pInput.focus(); });
+      card.querySelector('[data-vsgen]').addEventListener('click', () => { v._askSig = sig; const a = card.querySelector('.p-ask'); a.classList.add('is-done'); a.querySelectorAll('button').forEach(b => { b.disabled = true; }); });
+    }, 120);
   };
   // ── Video stage: after Generate video, the card folds down to its tab row and the video takes its place.
   //    The chevron at the right end of the tab row moves the card up (storyboard) and down (video) again.
@@ -143,7 +164,7 @@ rep("""  const vvActs = (v, act, count) => {
   }, true);
   document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsFold')) return; const v = V(); if (v) vsStageSet(!v.vsStage); });
   addEventListener('resize', () => { const v = V(); if (v) vsFoldSync(v); });
-  document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsGen [data-genvideo], #vsHGen')) return; const v = V(); if (!v || v.finalizing) return;
+  document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsGen [data-genvideo], #vsHGen, [data-vsgen]')) return; const v = V(); if (!v || v.finalizing) return;
     v.view = null; showTab('video'); vsStageSet(true); generateVideo(); });
   const vvActs = (v, act, count) => {
     renderBoard();   // the storyboard tab follows edits
@@ -308,7 +329,7 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #pTabs > .vv-tabview{order:8!important;margin:-8px 0 0 auto!important;height:36px;align-items:center;}
 #pTabs > .vv-tabview .vv-seg-b{width:32px;height:20px;}   /* a compact 24px switch, centred on Generate video */
 #pTabs > .vv-tabview .vv-seg-b svg{width:14px;height:14px;}
-#pTabs > .vv-tabview::after{content:'';flex:none;width:1px;height:16px;margin:0 0 0 12px;background:var(--color-border-subtle);}   /* a short divider before Generate video */   /* the view switch: right end of the tab row, then a divider, then Generate */
+#pTabs > .vv-tabview::after{content:none;}   /* a short divider before Generate video */   /* the view switch: right end of the tab row, then a divider, then Generate */
 #pTabs > .vs-hgen{order:9;margin:-8px 0 0 -12px;align-self:flex-start;height:36px;padding:0 12px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;}   /* the main action, at the size of the earlier versions */
 #pTabs > .vs-hgen:disabled{opacity:1;border:0;background:color-mix(in srgb, var(--color-brand) 30%, transparent);color:var(--color-icon-inverse);cursor:default;}
 #pTabs:not(:has(> .vv-tabview:not([hidden]))) > .vs-hgen{margin-left:auto;}
@@ -506,6 +527,10 @@ rep('</style></head>', """
 .p-ask .pa-act{display:flex;justify-content:flex-end;gap:8px;}
 .p-ask .pa-act .btn-sm{white-space:nowrap;}
 @media (prefers-reduced-motion: reduce){.p-task .pt-ld svg{animation:none;}}
+/* the chat uses two sizes: messages and titles at the message size, everything secondary at the small label size */
+#pStream .p-ask .pa-q,#pStream .p-result .pr-tx b,#pStream .p-bubble{font-size:var(--font-size-message);line-height:var(--line-height-message);}
+#pStream .p-ask .pa-s,#pStream .p-result .pr-tx small,#pStream .p-task,#pStream .p-task *,#pStream .btn-sm,#pStream .btn-line,#pStream .p-link,#pStream .tile small,#pStream .tile b,#pStream .p-wrow{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
+#pStream .p-ask .pa-act :is(.btn-sm,.btn-line){height:28px;padding:0 12px;border-radius:8px;}
 </style></head>""")
 
 rep("""    if(!legacy) startAtBrief();
