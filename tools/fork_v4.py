@@ -382,4 +382,140 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 body.vs-gen-on #pEditBox{position:relative;}
 </style></head>""")
 
+# ── Chat stream, after Canva's AI chat: each turn is "you → Turbo working → result"
+#   · your messages are right-aligned tinted bubbles; Turbo's replies are plain text
+#   · a task is one line (orb, title, current step) that folds to "✓ Done ›" with its steps and notes inside
+#   · results are cards that open the tab; the brief's question is a card with options; tips move to the composer
+rep("""  const workRow = (label) => {
+    const el = document.createElement('div'); el.className = 'p-wrow busy'; el.setAttribute('role', 'status');
+    el.innerHTML = `<span class="wr-ic">${SPARK}</span><span class="wr-t"></span><span aria-hidden="true">•</span><span class="wr-s">0s</span>`;
+    el.querySelector('.wr-t').textContent = label;
+    pStream.appendChild(el); pScrollDown(); pendBusy();
+    const t0 = Date.now(), sec = el.querySelector('.wr-s');
+    const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); sec.textContent = `${Math.round((Date.now() - t0) / 1000)}s`; }, 250);
+    return { set: (text) => { el.querySelector('.wr-t').textContent = text; }, done: (text) => { clearInterval(iv); el.classList.remove('busy'); el.classList.add('done'); el.querySelector('.wr-ic').innerHTML = CHECK; el.querySelector('.wr-t').textContent = text; sec.textContent = `${Math.max(1, Math.round((Date.now() - t0) / 1000))}s`; setTimeout(pendBusy); } };
+  };""",
+"""  const PT_CHEV = '<svg class="pt-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+  const workRow = (label) => {   // Version 4: one task line: orb + title + current step, folding to "✓ Done ›" with the steps inside
+    const el = document.createElement('div'); el.className = 'p-task busy'; el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="pt-live"><span class="pt-orb" aria-hidden="true"></span><span class="pt-tx"><b class="pt-t"></b><small class="pt-s"></small></span></div>`;
+    el.querySelector('.pt-t').textContent = label;
+    const steps = [], notes = [];
+    pStream.appendChild(el); pScrollDown(); pendBusy();
+    return {
+      set: (text) => { if (el.classList.contains('busy')) { steps.push(text); el.querySelector('.pt-s').textContent = text; } },
+      note: (text) => { notes.push(text); },
+      done: (text) => {
+        el.classList.remove('busy'); el.classList.add('done'); el.removeAttribute('role');
+        const more = steps.length + notes.length > 0;
+        el.innerHTML = (more ? `<button type="button" class="pt-head" aria-expanded="false">` : `<div class="pt-head">`) + `<span class="pt-ic">${CHECK}</span><span class="pt-d"></span>` + (more ? `${PT_CHEV}</button><ul class="pt-steps" hidden>${steps.map(x => `<li><span class="pt-ic">${CHECK}</span><span>${esc(x)}</span></li>`).join('')}${notes.map(x => `<li class="pt-note">${esc(x)}</li>`).join('')}</ul>` : `</div>`);
+        el.querySelector('.pt-d').textContent = text;
+        const h = el.querySelector('button.pt-head'); if (h) h.addEventListener('click', () => { const ul = el.querySelector('.pt-steps'); ul.hidden = !ul.hidden; h.setAttribute('aria-expanded', String(!ul.hidden)); });
+        setTimeout(pendBusy);
+      } };
+  };
+  // A result in the chat: a card that opens what was made
+  const pResult = (o) => `<button type="button" class="p-result" ${o.attrs}><span class="pr-th">${o.img ? `<img src="${o.img}" alt="">` : (o.icon || '')}</span><span class="pr-tx"><b>${esc(o.title)}</b><small>${esc(o.meta)}</small></span><span class="pr-go" aria-hidden="true">${ARROW}</span></button>`;
+  const pThumb = (v) => { const a = v?.scenes?.[0]?.art || {}; return a.img || a.poster || ''; };""")
+rep("pStream.querySelector('.p-wrow.busy')", "pStream.querySelector('.p-wrow.busy,.p-task.busy')")
+
+# Storyboard: a titled task with its steps, then a result card
+rep("""    const row=workRow('Preparing live preview…');""",
+    """    const row=workRow('Building your storyboard…');row.set('Writing the script…');""")
+rep("""    await wait(2200);if(!alive(v))return;
+    v._scriptAt=performance.now();""",
+    """    await wait(2200);if(!alive(v))return;row.set('Adding narration and visuals…');
+    v._scriptAt=performance.now();""")
+rep("""row.done('Live preview ready');pBot('<p>Your preview is ready. Each scene starts as a static preview. Edit any scene, then generate the final video when you’re happy with the storyboard.</p>');""",
+    """row.done('Storyboard ready');pBot(`<p>Your storyboard is ready. Each scene starts as a still preview. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Storyboard', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);""")
+
+# Video: one task, the "Simulated" note folded inside it, then a result card
+rep("""const row=workRow('Generating avatar lip-sync…');""", """const row=workRow('Generating your video…');row.set('Generating avatar lip-sync…');""")
+rep("""row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');""",
+    """row.note('Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.');row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot(`<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>${pResult({ img: pThumb(v), title: 'Video', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-goto="video"' })}`);""")
+
+# The project brief: a result card instead of a text link
+_old = """<div class="p-links"><button type="button" class="p-link" data-tabgo="brief">Check the project brief${ARROW}</button></div>"""
+assert s.count(_old) >= 1
+s = s.replace(_old, """${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}""")
+
+# The sample's brief step: a folded task, the question as a card, the tip moved into the composer
+rep("""    pStream.insertAdjacentHTML('beforeend', `<div class="tasks closed"><button type="button" class="tasks-head" aria-expanded="false"><span>Tasks complete</span>${CHEV}</button><ul>${['Thinking...', 'Reviewing...', 'Putting a plan together...', 'Mapping out the tasks...', 'Generating content...', 'Completed'].map(t => `<li>${t}</li>`).join('')}</ul></div>`);
+    const tasks = pStream.lastElementChild, head = tasks.querySelector('.tasks-head');
+    head.addEventListener('click', () => { const c = tasks.classList.toggle('closed'); head.setAttribute('aria-expanded', !c); });""",
+    """    { const r = workRow('Writing the project brief…'); ['Reviewing your request and source video', 'Putting a plan together', 'Writing the brief'].forEach(r.set); r.done('Project brief ready'); }""")
+rep("""    pBot('<p>💡Tip: Turbo does best when you enter all your edits in one go!</p>');
+    const cta = pBot('<div class="p-cta"><span>Continue without edits?</span><button type="button" class="btn-sm" data-genboard aria-label="Proceed and generate the storyboard" title="Generates the storyboard from this brief">Proceed</button></div>');""",
+    """    const cta = pBot('<div class="p-ask"><p class="pa-q">Continue without edits?</p><button type="button" class="pa-opt" data-genboard aria-label="Proceed and generate the storyboard"><b>Proceed</b><small>Generate the storyboard from this brief</small></button><button type="button" class="pa-opt pa-other" data-askedit>Or describe your edits</button></div>');
+    cta.querySelector('[data-askedit]').addEventListener('click', () => pInput.focus());
+    { const wrap = document.querySelector('.p-composer-wrap'), box = document.getElementById('pEditBox'); document.getElementById('vsSugg')?.remove();
+      const sg = document.createElement('div'); sg.className = 'vs-sugg'; sg.id = 'vsSugg';
+      sg.innerHTML = ['Make it shorter', 'Use a friendlier tone', 'Add a quiz at the end'].map(x => `<button type="button" class="vs-chip">${x}</button>`).join('');
+      sg.addEventListener('click', (e) => { const b = e.target.closest('.vs-chip'); if (!b) return; pInput.value = b.textContent; pInput.dispatchEvent(new Event('input', { bubbles: true })); pInput.focus(); });
+      if (wrap && box) wrap.insertBefore(sg, box); }""")
+rep("""      pUser('Proceed');
+      pBot('<p>Okay, working on the storyboard now.</p>');""",
+    """      cta.querySelector('.p-ask')?.classList.add('is-done'); cta.querySelectorAll('.pa-opt').forEach(b => { b.disabled = true; }); document.getElementById('vsSugg')?.remove(); pInput.placeholder = 'What’s next?';
+      pUser('Proceed');
+      pBot('<p>Okay, working on the storyboard now.</p>');""")
+rep("""    pInput.placeholder = 'What’s next?';
+  };
+  pStream.addEventListener('click', (e) => { const b = e.target.closest('[data-tabgo]');""",
+    """    pInput.placeholder = 'Describe all your edits in one go…';   // the tip, where you type
+  };
+  pStream.addEventListener('click', (e) => { const b = e.target.closest('[data-tabgo]');""")
+
+rep('</style></head>', """
+/* Version 4 chat stream */
+.p-user{align-items:flex-end;}
+.p-user .p-bubble{align-self:flex-end;max-width:85%;padding:10px 16px;border-radius:16px 16px 4px 16px;background:var(--color-brand-tint);color:var(--color-text-heading);}
+.p-task{display:flex;flex-direction:column;gap:6px;animation:rise .2s ease-out;}
+.p-task .pt-live{display:flex;align-items:center;gap:10px;}
+.p-task .pt-orb{flex:none;width:24px;height:24px;border-radius:50%;background:conic-gradient(from 0deg,var(--color-brand),var(--color-brand-light),var(--color-brand-tint-strong),var(--color-brand));animation:spin 1.6s linear infinite;}
+.p-task .pt-tx{display:flex;flex-direction:column;min-width:0;}
+.p-task .pt-t{font-weight:500;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
+.p-task .pt-s{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-task .pt-s:empty{display:none;}
+.p-task .pt-head{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:0;border:0;background:none;font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-task button.pt-head{cursor:pointer;}
+.p-task button.pt-head:hover{color:var(--color-text-body);}
+.p-task button.pt-head:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;border-radius:4px;}
+.p-task .pt-ic{flex:none;display:grid;width:14px;height:14px;color:var(--color-success);}
+.p-task .pt-ic svg{width:14px;height:14px;}
+.p-task .pt-chev{width:12px;height:12px;transition:transform .15s;}
+.p-task .pt-head[aria-expanded="true"] .pt-chev{transform:rotate(90deg);}
+.p-task .pt-steps{list-style:none;margin:0;padding:0 0 0 6px;border-left:1px solid var(--color-border-subtle);margin-left:6px;display:grid;gap:6px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-task .pt-steps[hidden]{display:none;}
+.p-task .pt-steps li{display:flex;align-items:center;gap:6px;padding-left:6px;}
+.p-task .pt-steps .pt-ic{color:var(--color-text-subtle);}
+.p-task .pt-steps .pt-note{display:block;color:var(--color-text-subtle);}
+.p-wrow.done .wr-ic{color:var(--color-success);}
+.p-result{display:flex;align-items:center;gap:12px;width:100%;max-width:320px;padding:8px 12px 8px 8px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);text-align:left;font:inherit;cursor:pointer;}
+.p-result:hover{border-color:var(--color-border-hover);background:var(--color-background-surface-hover);}
+.p-result:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.p-result .pr-th{flex:none;display:grid;place-items:center;width:64px;height:36px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-tertiary);color:var(--color-icon-default);}
+.p-result .pr-th img{width:100%;height:100%;object-fit:cover;}
+.p-result .pr-th svg{width:16px;height:16px;}
+.p-result .pr-tx{flex:1;min-width:0;display:flex;flex-direction:column;}
+.p-result .pr-tx b{font-weight:500;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
+.p-result .pr-tx small{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-result .pr-go{flex:none;display:grid;width:16px;height:16px;color:var(--color-icon-default);}
+.p-result .pr-go svg{width:16px;height:16px;}
+.p-ask{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
+.p-ask .pa-q{margin:0 0 4px;font-weight:500;color:var(--color-text-heading);}
+.p-ask .pa-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);text-align:left;font:inherit;cursor:pointer;}
+.p-ask .pa-opt:hover:not(:disabled){border-color:var(--color-brand-border);background:var(--color-brand-tint);}
+.p-ask .pa-opt:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+.p-ask .pa-opt b{font-weight:500;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
+.p-ask .pa-opt small{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-ask .pa-other{font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-subtle);}
+.p-ask.is-done .pa-opt{cursor:default;opacity:.5;}
+.vs-sugg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;}
+.vs-sugg .vs-chip{height:28px;padding:0 12px;border:1px solid var(--color-border-subtle);border-radius:999px;background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);cursor:pointer;}
+.vs-sugg .vs-chip:hover{border-color:var(--color-brand-border);background:var(--color-brand-tint);}
+@media (prefers-reduced-motion: reduce){.p-task .pt-orb{animation:none;}}
+</style></head>""")
+
+rep("""    if(!legacy) startAtBrief();
+    pInput.placeholder = 'What’s next?';""", """    if(!legacy) startAtBrief(); else pInput.placeholder = 'What’s next?';""")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
