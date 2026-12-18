@@ -2573,18 +2573,12 @@ body.vs-gen-on #pEditBox{position:relative;}
 .p-result .pr-tx small{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
 .p-result .pr-go{flex:none;display:grid;width:16px;height:16px;color:var(--color-icon-default);}
 .p-result .pr-go svg{width:16px;height:16px;}
-.p-ask{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
-.p-ask .pa-q{margin:0 0 4px;font-weight:500;color:var(--color-text-heading);}
-.p-ask .pa-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);text-align:left;font:inherit;cursor:pointer;}
-.p-ask .pa-opt:hover:not(:disabled){border-color:var(--color-brand-border);background:var(--color-brand-tint);}
-.p-ask .pa-opt:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
-.p-ask .pa-opt b{font-weight:500;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
-.p-ask .pa-opt small{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
-.p-ask .pa-other{font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-subtle);}
-.p-ask.is-done .pa-opt{cursor:default;opacity:.5;}
-.vs-sugg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;}
-.vs-sugg .vs-chip{height:28px;padding:0 12px;border:1px solid var(--color-border-subtle);border-radius:999px;background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);cursor:pointer;}
-.vs-sugg .vs-chip:hover{border-color:var(--color-brand-border);background:var(--color-brand-tint);}
+.p-ask{display:flex;flex-direction:column;gap:12px;padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}   /* an action card: question, one line of context, the button at the bottom right */
+.p-ask .pa-tx{display:flex;flex-direction:column;gap:2px;}
+.p-ask .pa-q{margin:0;font-weight:500;color:var(--color-text-heading);}
+.p-ask .pa-s{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-ask .pa-act{display:flex;justify-content:flex-end;gap:8px;}
+.p-ask .pa-act .btn-sm{white-space:nowrap;}
 @media (prefers-reduced-motion: reduce){.p-task .pt-orb{animation:none;}}
 </style></head>
 <body>
@@ -7374,16 +7368,10 @@ ${known || '(nothing yet)'}`;
     { const r = workRow('Writing the project brief…'); ['Reviewing your request and source video', 'Putting a plan together', 'Writing the brief'].forEach(r.set); r.done('Project brief ready'); }
     pBot(`<p>Here’s a project brief based on your request and source material.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
     pBot('<p>There were a few things we would like to clarify with you before proceeding, please review and make the necessary changes before proceeding.</p>');
-    const cta = pBot('<div class="p-ask"><p class="pa-q">Continue without edits?</p><button type="button" class="pa-opt" data-genboard aria-label="Proceed and generate the storyboard"><b>Proceed</b><small>Generate the storyboard from this brief</small></button><button type="button" class="pa-opt pa-other" data-askedit>Or describe your edits</button></div>');
-    cta.querySelector('[data-askedit]').addEventListener('click', () => pInput.focus());
-    { const wrap = document.querySelector('.p-composer-wrap'), box = document.getElementById('pEditBox'); document.getElementById('vsSugg')?.remove();
-      const sg = document.createElement('div'); sg.className = 'vs-sugg'; sg.id = 'vsSugg';
-      sg.innerHTML = ['Make it shorter', 'Use a friendlier tone', 'Add a quiz at the end'].map(x => `<button type="button" class="vs-chip">${x}</button>`).join('');
-      sg.addEventListener('click', (e) => { const b = e.target.closest('.vs-chip'); if (!b) return; pInput.value = b.textContent; pInput.dispatchEvent(new Event('input', { bubbles: true })); pInput.focus(); });
-      if (wrap && box) wrap.insertBefore(sg, box); }
+    const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Continue without edits?</p><p class="pa-s">Turbo will generate the storyboard from this brief.</p></div><div class="pa-act"><button type="button" class="btn-sm" data-genboard aria-label="Proceed and generate the storyboard" title="Generates the storyboard from this brief">Proceed</button></div></div>');
     cta.querySelector('[data-genboard]').addEventListener('click', (e) => {
       if (!S.demoBrief) return; e.currentTarget.disabled = true; S.demoBrief = false;
-      cta.querySelector('.p-ask')?.classList.add('is-done'); cta.querySelectorAll('.pa-opt').forEach(b => { b.disabled = true; }); document.getElementById('vsSugg')?.remove(); pInput.placeholder = 'What’s next?';
+      cta.querySelector('.p-ask')?.classList.add('is-done'); pInput.placeholder = 'What’s next?';
       pUser('Proceed');
       pBot('<p>Okay, working on the storyboard now.</p>');
       addVideoTab(); beginPreview(V());
