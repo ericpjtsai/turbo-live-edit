@@ -300,7 +300,9 @@ body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top
 body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
 .p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
-#pTabs > .vv-tabview{order:8!important;margin:-6px 0 0 auto!important;height:32px;align-items:center;}
+#pTabs > .vv-tabview{order:8!important;margin:-2px 0 0 auto!important;height:24px;align-items:center;}
+#pTabs > .vv-tabview .vv-seg-b{width:32px;height:20px;}   /* the switch is as tall as Generate video (24px) */
+#pTabs > .vv-tabview .vv-seg-b svg{width:14px;height:14px;}
 #pTabs > .vv-tabview::after{content:'';flex:none;width:1px;height:16px;margin:0 0 0 12px;background:var(--color-border-subtle);}   /* a short divider before Generate video */   /* the view switch: right end of the tab row, then a divider, then Generate */
 #pTabs > .vs-hgen{order:9;margin:-2px 0 0 -12px;align-self:flex-start;}   /* centred on the view switch */
 #pTabs:not(:has(> .vv-tabview:not([hidden]))) > .vs-hgen{margin-left:auto;}
