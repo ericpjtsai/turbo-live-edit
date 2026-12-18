@@ -247,14 +247,9 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #paneVideo #vCard #v10ScriptList .v10-time{display:flex;align-items:center;gap:10px;padding:0;background:none;border:0;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-subtle);}
 #paneVideo #vCard #v10ScriptList .v10-no{min-width:0;height:auto;padding:0;border-radius:4px;background:none!important;color:var(--color-text-subtle)!important;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-weight:400;}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{background:var(--color-background-surface)!important;color:var(--color-brand)!important;}   /* white on the grey selected row */
-#paneVideo #vCard #v10ScriptList > .v10-row > div{flex-direction:row;align-items:flex-start;gap:12px;}   /* scene number on the left of the script and on-screen text */
-#paneVideo #vCard #v10ScriptList > .v10-row > div > .v10-meta{flex:none;width:auto;flex-direction:column;align-items:flex-start;gap:6px;margin:0!important;}
-#paneVideo #vCard #v10ScriptList > .v10-row > div > .v10-text{flex:1;min-width:0;}
-#paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-top:1px;padding:0 4px;border-radius:4px;background:var(--color-background-surface-tertiary)!important;color:var(--color-text-subtle)!important;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-variant-numeric:tabular-nums;}   /* the thumbnails' chip shape, on light grey */
+#paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:4px;background:var(--color-background-surface-tertiary)!important;color:var(--color-text-subtle)!important;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-variant-numeric:tabular-nums;}   /* the thumbnails' chip shape, on light grey */
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{background:var(--color-background-surface)!important;color:var(--color-brand)!important;}   /* white on the grey selected row */
-#paneVideo #vCard #v10ScriptList .v10-row-skel{flex-direction:row;align-items:flex-start;gap:12px;}
-#paneVideo #vCard #v10ScriptList .v10-row-skel > .v10-text{flex:1;min-width:0;}
-#paneVideo #vCard #v10ScriptList .v10-row-skel > .v10-text > .v10-skel{display:flex;flex-direction:column;gap:8px;width:100%;padding-top:4px;}
+#paneVideo #vCard #v10ScriptList .v10-row-skel > .v10-text > .v10-skel{display:flex;flex-direction:column;gap:8px;width:100%;}
 #paneVideo #vCard #v10ScriptList .vs-skel-h,#paneVideo #vCard #v10ScriptList .vs-skel-h i{width:20px!important;height:20px!important;border-radius:4px;}
 #paneVideo #vCard #v10ScriptList .vs-range{color:var(--color-text-subtle)!important;}
 #paneVideo #vCard #v10ScriptList .v10-text p,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{margin:0;padding:0;font-size:var(--font-size-para);line-height:var(--line-height-para);color:var(--color-text-subtle);}
