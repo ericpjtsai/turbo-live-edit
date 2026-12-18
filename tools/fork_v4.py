@@ -189,7 +189,7 @@ rep("""  function vsSlides(v) {""", """  function vsExpHTML(v) {   // Version 4:
 
 # ── The script panel also lists each scene's on-screen text, one bullet per line
 rep("""`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;""",
-    """`<p${scriptIn} class="vs-say">“${esc(spokenOf(shown.script))}”</p>${vsOst(shown)}`}</div></div></div>`;""")
+    """`<p${scriptIn} class="vs-say">${esc(spokenOf(shown.script))}</p>${vsOst(shown)}`}</div></div></div>`;""")
 rep("""  function vsSlides(v) {""", """  function vsOst(ver) {   // Version 4: on-screen text under the script
     const li = (ver?.onscreen || '').split(/\\s*[\\n|]\\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
     return li ? `<ul class="vs-ost" aria-label="On-screen text">${li}</ul>` : '';
@@ -217,7 +217,9 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
 #vCard .vs-exp{position:relative;margin-left:auto;}
 #vCard .vs-exp .vv-dlmenu{right:0;left:auto;}
-#vCard .v10-text p.vs-say{margin:0;padding:8px 12px;border-radius:8px;background:var(--color-background-surface-subtle);}   /* the spoken script, in quotes on a grey box */
+#vCard .v10-text p.vs-say{position:relative;margin:0;padding-left:20px;}   /* the spoken script, braced by large quote marks: no box */
+#vCard .v10-text p.vs-say::before{content:"“";position:absolute;left:0;top:0;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:var(--line-height-display);font-weight:400;color:var(--color-text-subtle);}   /* serif marks read as quotes; the text keeps the UI font */
+#vCard .v10-text p.vs-say::after{content:"”";display:inline-block;height:0;margin-left:2px;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:0;font-weight:400;color:var(--color-text-subtle);vertical-align:-14px;}
 #vCard .vs-ost{margin:8px 0 0;padding:0 0 0 20px;list-style:disc;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}   /* on-screen text, no title */
 #vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 #vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
