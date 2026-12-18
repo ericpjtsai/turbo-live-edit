@@ -5881,6 +5881,7 @@ ${known || '(nothing yet)'}`;
     vsAskSync._t = setTimeout(() => {
       if (v !== V()) return;
       const live = pStream.querySelector('.p-ask[data-vsask]:not(.is-done)');
+      if (S.demoBrief || !pTabs.querySelector('.p-tab[data-tab="video"]')) msg = '';   // only once the first storyboard is made
       if (!msg) { live?.closest('.p-bot')?.remove(); return; }   // generating or nothing to generate: an unanswered question goes away
       if (pStream.querySelector('.p-task.busy') || v.scenes.some(sc => sc.state !== 'idle')) { vsAskSync(v, msg); return; }   // after the work and its reply
       const sig = genSig(v);
