@@ -198,7 +198,7 @@ rep("""  function vsSlides(v) {""", """  function vsOst(ver) {   // Version 4: o
 
 # ── Script rows follow the latest design: flat rows split by lines, "1  0:00 – 0:10", the active row grey with an orange bar
 rep("""<span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>""",
-    """<span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="vs-range">${fmtT(startOf(v,i))} – ${fmtT(startOf(v,i)+(+sc.dur||0))}</span>`}</button>""")
+    """<span class="v10-no">${i+1}</span></button>""")   # no timestamps: scene number only
 
 # ── While the script loads, placeholder rows fill the panel (one per scene) and match the row design
 rep("""  const skelRows = () => Array.from({ length: 3 }, () => `<div class="v10-row v10-row-skel" aria-hidden="true"><div class="v10-text">""",
@@ -236,7 +236,8 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #paneVideo #vCard #v10ScriptList > .v10-row{position:relative;display:flex;flex-direction:column;gap:6px;margin:0!important;padding:16px 12px 16px 16px!important;border:0!important;border-bottom:1px solid var(--color-border-subtle)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row > div{display:flex;flex-direction:column;gap:6px;}
 #paneVideo #vCard #v10ScriptList .v10-meta{margin:0!important;min-height:0;}
-#paneVideo #vCard #v10ScriptList .vs-skel-h{display:block;width:72px;}
+#paneVideo #vCard #v10ScriptList .vs-skel-h{display:block;width:24px;}
+#vThumbs .vt-dur{display:none!important;}   /* no timestamps on the scene thumbnails */
 #paneVideo #vCard #v10ScriptList .vs-in{animation:vsRowIn .6s cubic-bezier(.2,.7,.2,1) both;}
 @keyframes vsRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#paneVideo #vCard #v10ScriptList .vs-in{animation:none;}}
@@ -246,6 +247,15 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
 #paneVideo #vCard #v10ScriptList .v10-time{display:flex;align-items:center;gap:10px;padding:0;background:none;border:0;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-subtle);}
 #paneVideo #vCard #v10ScriptList .v10-no{min-width:0;height:auto;padding:0;border-radius:4px;background:none!important;color:var(--color-text-subtle)!important;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-weight:400;}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{color:var(--color-brand)!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row > div{flex-direction:row;align-items:flex-start;gap:12px;}   /* scene number on the left of the script and on-screen text */
+#paneVideo #vCard #v10ScriptList > .v10-row > div > .v10-meta{flex:none;width:auto;flex-direction:column;align-items:flex-start;gap:6px;margin:0!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row > div > .v10-text{flex:1;min-width:0;}
+#paneVideo #vCard #v10ScriptList .v10-no{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--color-background-surface-tertiary)!important;font-variant-numeric:tabular-nums;}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{background:var(--color-brand-tint)!important;}
+#paneVideo #vCard #v10ScriptList .v10-row-skel{flex-direction:row;align-items:flex-start;gap:12px;}
+#paneVideo #vCard #v10ScriptList .v10-row-skel > .v10-text{flex:1;min-width:0;}
+#paneVideo #vCard #v10ScriptList .v10-row-skel > .v10-text > .v10-skel{display:flex;flex-direction:column;gap:8px;width:100%;padding-top:4px;}
+#paneVideo #vCard #v10ScriptList .vs-skel-h,#paneVideo #vCard #v10ScriptList .vs-skel-h i{width:24px!important;height:24px!important;border-radius:999px;}
 #paneVideo #vCard #v10ScriptList .vs-range{color:var(--color-text-subtle)!important;}
 #paneVideo #vCard #v10ScriptList .v10-text p,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{margin:0;padding:0;font-size:var(--font-size-para);line-height:var(--line-height-para);color:var(--color-text-subtle);}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{color:var(--color-text-heading);}
