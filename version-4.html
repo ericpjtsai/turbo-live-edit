@@ -2478,7 +2478,8 @@ body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0
   body.vs-stage #pTabs > .vv-tabview,body.vs-stage #pTabs > .vs-hgen{display:none!important;}   /* no view switch or Generate while it is down */
   body.vs-stage #pTabs > .vs-fold{margin-left:auto;}
   body.vs-stage #paneVideo{display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;}
-  body.vs-stage #paneVideo > :not(.v7-sticky){display:none!important;}   /* no scene strip, no script: the video only */
+  body.vs-stage #paneVideo > :not(.v7-sticky){display:none!important;}
+  body.vs-stage #vp .vp-editbtn{display:none!important;}   /* no Edit on the generated video */   /* no scene strip, no script: the video only */
   body.vs-stage #paneVideo .v7-sticky{position:relative;display:block;width:min(100cqw,calc(100cqh * 16 / 9));height:auto;padding:0;}   /* as large as fits, at 16:9 */
   body.vs-stage #paneVideo .v7-sticky .vp{max-height:none!important;min-height:0;width:100%!important;height:auto!important;aspect-ratio:16/9;}
 }
