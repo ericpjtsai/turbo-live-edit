@@ -148,6 +148,23 @@ rep("""  function vsMenu(v) {""",
   }, true);
   function vsMenu(v) {""")
 
+# ── Video view / storyboard view: two tabs (Video · Storyboard) instead of a switch at the right end of the tab row
+rep("""    pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); });""",
+    """    { const eff = name === 'video' && S?.video?.view === 'board' ? 'board' : name; pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === eff; t.setAttribute('aria-selected', on); }); }""")
+rep("""    const t = e.target.closest('.p-tab'); if (t) { showTab(t.dataset.tab); return; }""",
+    """    const t = e.target.closest('.p-tab'); if (t) {
+      const k = t.dataset.tab, v = S?.video;
+      if (v && (k === 'video' || k === 'board')) { const want = k === 'board' ? 'board' : null, ch = (v.view || null) !== want; v.view = want; showTab('video'); if (ch) { renderThumbs(); vvFade(want ? sbPane() : paneVideo); } return; }
+      showTab(k); return; }""")
+rep("""      if (n.previousElementSibling !== vt) vt.after(n);""",
+    """      if (n.previousElementSibling !== vt) vt.after(n);
+      let sb = pTabs.querySelector('.p-tab[data-tab="board"]');   // Version 4: Storyboard is a tab next to Video
+      if (!sb) { sb = document.createElement('button'); sb.type = 'button'; sb.className = 'p-tab'; sb.setAttribute('role', 'tab'); sb.dataset.tab = 'board'; sb.textContent = 'Storyboard'; }
+      if (vt.nextElementSibling !== sb) vt.after(sb);
+      { const vis = !paneVideo.hidden || !sbPane().hidden, onB = vis && v.view === 'board', onV = vis && v.view !== 'board';
+        if (sb.getAttribute('aria-selected') !== String(onB)) sb.setAttribute('aria-selected', onB);
+        if (vt.getAttribute('aria-selected') !== String(onV)) vt.setAttribute('aria-selected', onV); }""")
+
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
     """pBot('<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>""")
@@ -163,8 +180,9 @@ rep('</style></head>', """
 body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top-left-radius:0!important;border-top-right-radius:0!important;clip-path:inset(0 -8px -8px -8px);}   /* no gap: the line between them is the input's top border */
 body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
-.p-tabact{display:none!important;}
-#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp):not([data-full]):not(.vp-more){display:none;}   /* still frames: step through scenes like slides */
+.p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
+#pTabs > .vv-tabview{display:none!important;}   /* the view switch is the Storyboard tab */
+#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}   /* no full screen or ••• menu before the first video */   /* still frames: step through scenes like slides */
 #vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}
 #vp .vp-bar.vs-slides{position:relative;}
 #vp .vs-nav{display:flex;align-items:center;gap:4px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}   /* centred in the bar, like slides */
