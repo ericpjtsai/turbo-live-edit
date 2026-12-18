@@ -158,12 +158,34 @@ rep("""    const t = e.target.closest('.p-tab'); if (t) { showTab(t.dataset.tab)
       showTab(k); return; }""")
 rep("""      if (n.previousElementSibling !== vt) vt.after(n);""",
     """      if (n.previousElementSibling !== vt) vt.after(n);
-      let sb = pTabs.querySelector('.p-tab[data-tab="board"]');   // Version 4: Storyboard is a tab next to Video
-      if (!sb) { sb = document.createElement('button'); sb.type = 'button'; sb.className = 'p-tab'; sb.setAttribute('role', 'tab'); sb.dataset.tab = 'board'; sb.textContent = 'Storyboard'; }
-      if (vt.nextElementSibling !== sb) vt.after(sb);
-      { const vis = !paneVideo.hidden || !sbPane().hidden, onB = vis && v.view === 'board', onV = vis && v.view !== 'board';
-        if (sb.getAttribute('aria-selected') !== String(onB)) sb.setAttribute('aria-selected', onB);
-        if (vt.getAttribute('aria-selected') !== String(onV)) vt.setAttribute('aria-selected', onV); }""")
+      pTabs.querySelector('.p-tab[data-tab="board"]')?.remove();   // Version 4: one Storyboard tab holds the player and the script
+      if (v.view === 'board') { v.view = null; showTab('video'); }""")
+
+# ── One tab, called Storyboard: the player plus a panel that switches between Script and Characters and audio,
+#    with the storyboard's Export menu on the right of those tabs
+rep("""data-tab="video"><span class="p-tab-l">Video<span class="p-draft">""", """data-tab="video"><span class="p-tab-l">Storyboard<span class="p-draft">""")
+rep("""    const tab='script';
+    el.innerHTML=`<div class="v10-script-head">""", """    const tab=v.cardTab==='music'?'music':'script';
+    el.innerHTML=`<div class="v10-script-head">""")
+rep("""<div class="v10-tabs" role="tablist" aria-label="Script, characters and music"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and music</button></div><button type="button" ${tab==='script'?'':'hidden'} class="v10-dl has-tip" data-boardexport aria-label="Download storyboard"><span class="tip" role="tooltip">Download storyboard</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></div>""",
+    """<div class="v10-tabs" role="tablist" aria-label="Script, characters and audio"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and audio</button></div>${vsExpHTML(v)}</div>""")
+rep("""aria-label="Characters and music" ${tab==='music'?'':'hidden'}></div>`;""", """aria-label="Characters and audio" ${tab==='music'?'':'hidden'}></div>`;""")
+rep("""  function vsSlides(v) {""", """  function vsExpHTML(v) {   // Version 4: the storyboard's Export menu, at the right of the Script / Characters and audio tabs
+    const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f));
+    const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
+    return `<div class="vv-dl vs-exp"><button type="button" class="vv-act" data-vsexpbtn aria-haspopup="menu" aria-expanded="${!!v.vsExpOpen}" aria-label="Export" data-tip="Export">${VV_EXP}</button>`
+      + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vsExpOpen ? '' : 'hidden'}>`
+      + `<button type="button" role="menuitem" data-vvexpnow ${why ? `aria-disabled="true" title="${why}"` : ''}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+      + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;
+  }
+  document.addEventListener('click', (e) => {   // opens and closes that menu; its items are handled with the rest of the export buttons
+    const v = V(); if (!v) return;
+    const b = e.target.closest?.('[data-vsexpbtn]');
+    if (b) { e.stopPropagation(); v.vsExpOpen = !v.vsExpOpen; renderCard(true); if (v.vsExpOpen) document.querySelector('#vCard .vs-exp [role="menuitem"]')?.focus(); return; }
+    if (v.vsExpOpen) { const off = e.target.closest?.('#vCard .vs-exp [aria-disabled="true"]'); if (off) { e.stopPropagation(); toast(off.title); }
+      v.vsExpOpen = false; setTimeout(() => renderCard(true)); }
+  }, true);
+  function vsSlides(v) {""")
 
 # ── Chat copy: no version names
 rep("""pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p>""",
@@ -181,7 +203,15 @@ body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top
 body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
 .vs-gen[hidden]{display:none;}
 .p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
-#pTabs > .vv-tabview{display:none!important;}   /* the view switch is the Storyboard tab */
+#pTabs > .vv-tabview{display:none!important;}   /* no view switch: one Storyboard tab */
+#paneVideo #vCard .v10-tabs{display:flex!important;}
+#paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
+#vCard .vs-exp{position:relative;margin-left:auto;}
+#vCard .vs-exp .vv-dlmenu{right:0;left:auto;}
+#vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
+#vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
+#vCard .vs-exp > .vv-act:hover,#vCard .vs-exp > .vv-act[aria-expanded="true"]{background:var(--color-background-surface-subtle);}
+#vCard .vs-exp > .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
 #vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}   /* no full screen or ••• menu before the first video */   /* still frames: step through scenes like slides */
 #vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}
 #vp .vp-bar.vs-slides{position:relative;}
