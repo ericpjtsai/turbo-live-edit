@@ -5846,7 +5846,7 @@ ${known || '(nothing yet)'}`;
     if (on === !!v.vsStage && document.body.classList.contains('vs-stage') === on) return;
     if (on) { v.view = null; showTab('video'); }
     const card = pTabs.closest('.p-card'), stick = () => document.querySelector('#paneVideo .v7-sticky');
-    const ease = 'cubic-bezier(.32,.72,0,1)', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ease = 'cubic-bezier(.4,0,.2,1)', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const done = () => { v.vsStage = on; vsAnim = false; vsFoldSync(v); requestAnimationFrame(() => dispatchEvent(new Event('resize'))); };
     if (still || !card) { done(); return; }
     vsAnim = true;
@@ -5857,18 +5857,23 @@ ${known || '(nothing yet)'}`;
     else { document.body.classList.add('vs-stage'); downTop = pTabs.getBoundingClientRect().top; document.body.classList.remove('vs-stage'); }
     const d = downTop - top0;
     if (on) {   // 1) the whole card slides down, 2) the video fades in where the card was
+      // the video starts to show while the card is still on its way down, so there is no empty moment
       document.body.classList.add('vs-going');
-      card.animate([{ transform: 'none' }, { transform: `translateY(${d}px)` }], { duration: 800, easing: ease }).finished.then(() => {
-        v.vsStage = true; document.body.classList.add('vs-stage'); document.body.classList.remove('vs-going');
-        stick()?.animate([{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'ease-out' });
-        done();
-      });
+      const dur = 560, an = card.animate([{ transform: 'none' }, { transform: `translateY(${d}px)` }], { duration: dur, easing: ease });
+      setTimeout(() => {
+        const m = new DOMMatrixReadOnly(getComputedStyle(card).transform), y = m.m42;   // where the card is now
+        an.cancel(); v.vsStage = true; document.body.classList.add('vs-stage'); document.body.classList.remove('vs-going');
+        const rest = dur * 0.4;
+        pTabs.animate([{ transform: `translateY(${y - d}px)` }, { transform: 'none' }], { duration: rest, easing: 'ease-out' });
+        stick()?.animate([{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' });
+        setTimeout(done, rest);
+      }, dur * 0.6);
     } else {   // 1) the video fades out, 2) the whole card slides back up from where its top showed
       const s = stick(), go = () => {
         v.vsStage = false; document.body.classList.remove('vs-stage');
-        card.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 800, easing: ease }).finished.then(done);
+        card.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 560, easing: ease }).finished.then(done);
       };
-      if (s) s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.then(a => { go(); requestAnimationFrame(() => s.getAnimations().forEach(x => x.cancel())); }); else go();
+      if (s) s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.then(a => { go(); requestAnimationFrame(() => s.getAnimations().forEach(x => x.cancel())); }); else go();
     }
   };
   pTabs.addEventListener('click', (e) => {   // while the card is down, a click anywhere on it brings it back up
