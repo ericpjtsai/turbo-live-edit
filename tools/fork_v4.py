@@ -532,6 +532,16 @@ rep('</style></head>', """
 #pStream .p-ask .pa-q,#pStream .p-result .pr-tx b,#pStream .p-bubble{font-size:var(--font-size-message);line-height:var(--line-height-message);}
 #pStream .p-ask .pa-s,#pStream .p-result .pr-tx small,#pStream .p-task,#pStream .p-task *,#pStream .btn-sm,#pStream .btn-line,#pStream .p-link,#pStream .tile small,#pStream .tile b,#pStream .p-wrow{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 #pStream .p-ask .pa-act :is(.btn-sm,.btn-line){height:28px;padding:0 12px;border-radius:8px;}
+/* the chat's plan and scope questions use the same action card: title, details, buttons at the bottom right (primary last) */
+#pStream .p-bot:has(.v2-plan-actions .btn-sm){gap:12px;padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body{gap:2px;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-bot:has(.v2-plan-actions .btn-sm) > p:first-child{margin:0;font-size:var(--font-size-message);line-height:var(--line-height-message);font-weight:500;color:var(--color-text-heading);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-warning);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,> p:not(:first-child),.v2-plan-row){font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list{margin:0;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b{font-weight:500;color:var(--color-text-body);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions{flex-direction:row-reverse;justify-content:flex-start;margin-top:0;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions :is(.btn-sm,.btn-line){height:28px;padding:0 12px;border-radius:8px;}
 </style></head>""")
 
 rep("""    if(!legacy) startAtBrief();
