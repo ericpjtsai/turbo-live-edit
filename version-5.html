@@ -2672,9 +2672,18 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 /* the export buttons moved into the ⋯ menus, so their rows above the script and the storyboard go (the buttons stay in the page for the menus to use) */
 #paneBoard .sb-top { display: none !important; }
 /* above the script, its row keeps only a "Script" title (the export button there moved into the ⋯ menu) */
-#paneVideo #vCard .v10-script-head > * { display: none !important; }
-#paneVideo #vCard .v10-script-head { justify-content: flex-start; }
-#paneVideo #vCard .v10-script-head::before { content: 'Script'; font-size: var(--font-size-heading-sm); line-height: var(--line-height-heading-sm); font-weight: 500; color: var(--color-text-heading); }
+#paneVideo #vCard .v10-script-head > :not(.v5-sh) { display: none !important; }
+#paneVideo #vCard .v10-script-head > .v5-sh { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.v5-sh-t { font-size: var(--font-size-heading-sm); line-height: var(--line-height-heading-sm); font-weight: 500; color: var(--color-text-heading); }
+/* on-screen text under each scene's script: hidden unless the toggle is on */
+body:not(.v5-ost-on) #vCard .vs-ost { display: none !important; }
+.v5-ost { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); cursor: pointer; }
+.v5-ost:hover { color: var(--color-text-heading); }
+.v5-sw { position: relative; width: 28px; height: 16px; border-radius: 999px; background: var(--color-border-subtle); transition: background .15s; flex: none; }
+.v5-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--color-background-surface); box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+.v5-ost[aria-checked="true"] .v5-sw { background: var(--color-brand); }
+.v5-ost[aria-checked="true"] .v5-sw::after { transform: translateX(12px); }
+.v5-ost:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 4px; }
 .h-menu { position: fixed; z-index: 1000; min-width: 240px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
 .h-menu [role="menuitem"] { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); text-align: left; cursor: pointer; white-space: nowrap; }
 .h-menu [role="menuitem"] svg { width: 18px; height: 18px; flex: none; }
@@ -7779,7 +7788,13 @@ ${known || '(nothing yet)'}`;
   });
   dst.addEventListener('keydown', (e) => { const b = e.target.closest('[data-htab]'); if (b && e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
   new MutationObserver(sync).observe(src, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class'], characterData: true });
-  sync(); setInterval(sync, 800);   // also picks up the first video, which changes no tab
+  sync(); setInterval(sync, 800);
+  // the script's title row: "Script" and an On-screen text switch (off by default). The app redraws the row, so it's put back when missing.
+  const ostRow = () => { const on = document.body.classList.contains('v5-ost-on');
+    return `<span class="v5-sh-t">Script</span><button type="button" class="v5-ost" role="switch" aria-checked="${on}" data-v5ost><span>On-screen text</span><span class="v5-sw" aria-hidden="true"></span></button>`; };
+  const ostPut = () => document.querySelectorAll('#vCard .v10-script-head').forEach(h => { if (h.querySelector(':scope > .v5-sh')) return; const d = document.createElement('div'); d.className = 'v5-sh'; d.innerHTML = ostRow(); h.prepend(d); });
+  new MutationObserver(ostPut).observe(document.body, { childList: true, subtree: true }); ostPut();
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-v5ost]'); if (!b) return; const on = document.body.classList.toggle('v5-ost-on'); document.querySelectorAll('[data-v5ost]').forEach(x => x.setAttribute('aria-checked', on)); });   // also picks up the first video, which changes no tab
 })();</script>
 </body>
 </html>
