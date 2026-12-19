@@ -609,5 +609,11 @@ v5css = """/* Version 5: the page, top row and left nav are grey; only the chat 
 }
 """
 assert s.count(v4css)==1
-open(os.path.join(root,'version-5.html'),'w').write(s.replace(v4css, v5css)); print('ok v5')
+s5 = s.replace(v4css, v5css)
+# Version 5: aspect ratio, length and language are rows in the Video overview table instead of chips above it
+_m = """      <div class="demo-brief-meta"><span>16:9 aspect ratio</span><span>2 min 15 sec</span><span>English</span></div>
+      ${section('Video overview',row('Objective',"""
+assert s5.count(_m)==1
+s5 = s5.replace(_m, """      ${section('Video overview',row('Aspect ratio','<p>16:9</p>')+row('Length','<p>2 min 15 sec</p>')+row('Language','<p>English</p>')+row('Objective',""")
+open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
