@@ -555,10 +555,10 @@ rep('</style></head>', """
 .p-ask .pa-act{display:flex;justify-content:flex-end;gap:8px;}
 .p-ask .pa-act .btn-sm{white-space:nowrap;}
 @media (prefers-reduced-motion: reduce){.p-task .pt-ld svg{animation:none;}}
-/* Like Synthesia: the chat is a white card on the grey page, and the editing area sits flat on the grey */
+/* Like Synthesia: the chat is a white card on a grey column; the editing area is flat on white */
 @media (min-width:901px){
-  .p-main{background:var(--color-background-surface-subtle);}
-  .p-chat{margin:8px 0 16px 16px;border:1px solid var(--color-border-subtle);border-radius:16px;overflow:hidden;background:var(--color-background-surface);}
+  .p-main{background:linear-gradient(to right,var(--color-background-surface-subtle) 352px,var(--color-background-surface) 352px);}   /* grey only behind the chat (16 + 320 + 16) */
+  .p-chat{margin:8px 16px 16px 16px;border:1px solid var(--color-border-subtle);border-radius:16px;overflow:hidden;background:var(--color-background-surface);}
   .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;}
   body:not(.vs-stage) .p-work .p-card :is(#pTabs,#pScroll){background:transparent!important;}
 }
