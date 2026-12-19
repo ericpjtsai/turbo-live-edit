@@ -2631,6 +2631,17 @@ body.vs-gen-on #pEditBox{position:relative;}
 @container (max-width: 760px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
 @media (max-width: 900px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
 #pTabs.one-tab { display: none !important; }
+.p-top .p-title { flex: 0 1 auto; }
+.h-tabs { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+.h-tabs[hidden] { display: none; }
+.h-tab { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: none; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); cursor: pointer; white-space: nowrap; }
+.h-tab svg { width: 16px; height: 16px; flex: none; }
+.h-tab:hover { color: var(--color-text-heading); }
+.h-tab[aria-selected="true"] { background: var(--color-background-surface); border-color: var(--color-border-subtle); color: var(--color-text-heading); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.h-tab:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+/* the tabs moved up, so the panel's own tab row only keeps the storyboard's view controls */
+#pTabs > .p-tab { display: none !important; }
+.p-card:has(#pTabs .p-tab[data-tab="brief"][aria-selected="true"]) #pTabs { display: none !important; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -2751,7 +2762,7 @@ body.vs-gen-on #pEditBox{position:relative;}
     </section>
     <!-- Project view: shown after "Create video" -->
     <div class="project" id="project" hidden>
-      <header class="p-top"><div class="p-title" id="pTitle"></div>
+      <header class="p-top"><div class="p-title" id="pTitle"></div><div class="h-tabs" id="hTabs" role="tablist" aria-label="Project" hidden></div>
         <!-- Turbo credits (pill + details). Filled in by the CREDITS module in the script: see docs/CREDITS.md -->
         <div class="cr" id="credits">
           <button type="button" class="cr-btn" id="crBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="crPop" aria-label="Turbo credits: 1,500,000 available" title="Turbo credits"><svg class="cr-ic" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="url(#crCoinA)"/><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.03634 4.02254C7.94296 3.97897 7.83242 3.99979 7.76097 4.0744C7.68952 4.14901 7.67284 4.26103 7.71942 4.35348C8.12109 5.20777 8.1522 6.18401 7.82007 7.05341C7.71354 7.33229 7.42413 7.52405 7.1427 7.42446C6.55851 7.21773 5.78357 6.82821 5.44214 7.34536C5.12751 7.82191 4.96722 8.39777 5.0056 8.99174C5.00596 10.6533 6.34315 12 7.99254 12C9.63255 11.9777 10.9567 10.6438 10.9788 8.99174C11.1756 6.86689 9.98585 4.85775 8.03634 4.02254Z"/><path fill="#EF8E38" d="M8.01672 1.87036C10.1073 1.87042 11.9683 2.84955 13.1691 4.37329C11.8125 3.12778 10.0035 2.36747 8.01672 2.36743C6.03116 2.36743 4.22268 3.12628 2.86633 4.37036C4.06724 2.84826 5.92743 1.87036 8.01672 1.87036Z"/><defs><linearGradient id="crCoinA" x1="8" y1=".667" x2="8" y2="15" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBC48"/><stop offset="1" stop-color="#DF5F27"/></linearGradient></defs></svg><span class="cr-amt" data-cr="short">1.5M</span></button>
@@ -7676,5 +7687,19 @@ ${known || '(nothing yet)'}`;
 })();
 </script>
 <script>(() => { const t = document.getElementById('pTabs'); if (!t) return; const f = () => t.classList.toggle('one-tab', t.querySelectorAll('.p-tab').length < 2); new MutationObserver(f).observe(t, { childList: true, subtree: true }); f(); })();</script>
+<script>(() => {
+  const src = document.getElementById('pTabs'), dst = document.getElementById('hTabs'); if (!src || !dst) return;
+  const ICON = { brief: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.75h5.5L12.5 4.75v9.5h-8.5z"/><path d="M6.5 7.5h3.5M6.5 10h3.5" stroke-linecap="round"/></svg>',
+    video: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>' };
+  const sync = () => {
+    const tabs = [...src.querySelectorAll('.p-tab')];
+    dst.hidden = !tabs.length;
+    const html = tabs.map(t => `<button type="button" class="h-tab" role="tab" aria-selected="${t.getAttribute('aria-selected') === 'true'}" data-htab="${t.dataset.tab}">${ICON[t.dataset.tab] || ICON.video}<span>${((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim()}</span></button>`).join('');
+    if (dst.innerHTML !== html) dst.innerHTML = html;
+  };
+  dst.addEventListener('click', (e) => { const b = e.target.closest('[data-htab]'); if (b) src.querySelector(`.p-tab[data-tab="${b.dataset.htab}"]`)?.click(); });
+  new MutationObserver(sync).observe(src, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'], characterData: true });
+  sync();
+})();</script>
 </body>
 </html>

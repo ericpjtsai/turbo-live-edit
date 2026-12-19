@@ -670,5 +670,36 @@ s5 = s5.replace('</style></head>', '#pTabs.one-tab { display: none !important; }
 s5 = s5.replace('</body>', """<script>(() => { const t = document.getElementById('pTabs'); if (!t) return; const f = () => t.classList.toggle('one-tab', t.querySelectorAll('.p-tab').length < 2); new MutationObserver(f).observe(t, { childList: true, subtree: true }); f(); })();</script>
 </body>""", 1) if s5.count('</body>')==1 else s5
 assert 'one-tab' in s5.split('</style></head>')[1]
+# Version 5: once there is a project brief, its tabs sit in the top row beside the video title, as pill tabs (the chosen one is a white card)
+s5 = s5.replace('</style></head>', """.p-top .p-title { flex: 0 1 auto; }
+.h-tabs { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+.h-tabs[hidden] { display: none; }
+.h-tab { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: none; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); cursor: pointer; white-space: nowrap; }
+.h-tab svg { width: 16px; height: 16px; flex: none; }
+.h-tab:hover { color: var(--color-text-heading); }
+.h-tab[aria-selected="true"] { background: var(--color-background-surface); border-color: var(--color-border-subtle); color: var(--color-text-heading); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.h-tab:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+/* the tabs moved up, so the panel's own tab row only keeps the storyboard's view controls */
+#pTabs > .p-tab { display: none !important; }
+.p-card:has(#pTabs .p-tab[data-tab="brief"][aria-selected="true"]) #pTabs { display: none !important; }
+</style></head>""", 1)
+_h = '<header class="p-top"><div class="p-title" id="pTitle"></div>'
+assert s5.count(_h)==1
+s5 = s5.replace(_h, _h + '<div class="h-tabs" id="hTabs" role="tablist" aria-label="Project" hidden></div>')
+s5 = s5.replace('</body>', """<script>(() => {
+  const src = document.getElementById('pTabs'), dst = document.getElementById('hTabs'); if (!src || !dst) return;
+  const ICON = { brief: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.75h5.5L12.5 4.75v9.5h-8.5z"/><path d="M6.5 7.5h3.5M6.5 10h3.5" stroke-linecap="round"/></svg>',
+    video: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>' };
+  const sync = () => {
+    const tabs = [...src.querySelectorAll('.p-tab')];
+    dst.hidden = !tabs.length;
+    const html = tabs.map(t => `<button type="button" class="h-tab" role="tab" aria-selected="${t.getAttribute('aria-selected') === 'true'}" data-htab="${t.dataset.tab}">${ICON[t.dataset.tab] || ICON.video}<span>${((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim()}</span></button>`).join('');
+    if (dst.innerHTML !== html) dst.innerHTML = html;
+  };
+  dst.addEventListener('click', (e) => { const b = e.target.closest('[data-htab]'); if (b) src.querySelector(`.p-tab[data-tab="${b.dataset.htab}"]`)?.click(); });
+  new MutationObserver(sync).observe(src, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'], characterData: true });
+  sync();
+})();</script>
+</body>""", 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
