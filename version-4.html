@@ -2581,6 +2581,20 @@ body.vs-gen-on #pEditBox{position:relative;}
 .p-ask .pa-act{display:flex;justify-content:flex-end;gap:8px;}
 .p-ask .pa-act .btn-sm{white-space:nowrap;}
 @media (prefers-reduced-motion: reduce){.p-task .pt-ld svg{animation:none;}}
+/* Page sections are separated by 1px lines, not floating cards (like ElevenLabs): top bar, chat, tabs, player and script */
+@media (min-width:901px){
+  .p-top{box-shadow:inset 0 -1px 0 var(--color-border-subtle);}
+  .p-chat{box-shadow:inset -1px 0 0 var(--color-border-subtle);}
+  body:not(.vs-stage) .p-work{padding:0!important;}
+  body:not(.vs-stage) .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;}
+  body:not(.vs-stage) #pTabs{padding-left:20px;padding-right:20px;box-shadow:inset 0 -1px 0 var(--color-border-subtle);}
+  body:not(.vs-stage) #pScroll{padding:0!important;}
+  body:not(.vs-stage) #pScroll > .p-pane:not(#paneVideo){padding:24px 20px 20px;}
+  body:not(.vs-stage) #paneVideo{column-gap:0!important;}
+  body:not(.vs-stage) #paneVideo > .v7-sticky{margin:20px 20px 0;}
+  body:not(.vs-stage) #paneVideo > .v7-scenes{padding:8px 18px 20px;}
+  body:not(.vs-stage) #paneVideo > #vCard{box-shadow:inset 1px 0 0 var(--color-border-subtle);padding:20px 20px 0 21px;}
+}
 /* the chat uses two sizes: messages and titles at the message size, everything secondary at the small label size */
 #pStream .p-ask .pa-q,#pStream .p-result .pr-tx b,#pStream .p-bubble{font-size:var(--font-size-message);line-height:var(--line-height-message);}
 #pStream .p-ask .pa-s,#pStream .p-result .pr-tx small,#pStream .p-task,#pStream .p-task *,#pStream .btn-sm,#pStream .btn-line,#pStream .p-link,#pStream .tile small,#pStream .tile b,#pStream .p-wrow{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
