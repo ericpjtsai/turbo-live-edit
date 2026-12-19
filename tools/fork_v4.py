@@ -686,7 +686,7 @@ body:not(.vs-stage) #pTabs > .p-tab { display: none !important; }
 body.vs-stage .h-tabs { display: none !important; }
 body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the view switch are all in the top row now */
 .h-tab.has-view { padding-right: 4px; }
-.h-view { display: inline-flex; gap: 2px; margin-left: 4px; }
+.h-view { display: inline-flex; gap: 8px; margin-left: 4px; }
 .h-view-b { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
 .h-view-b svg { width: 16px; height: 16px; }
 .h-view-b:hover { color: var(--color-text-heading); background: var(--color-background-surface-subtle); }
@@ -707,7 +707,7 @@ s5 = s5.replace('</body>', """<script>(() => {
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
       const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => `<button type="button" class="h-view-b${b.classList.contains('on') ? ' on' : ''}" data-hview="${b.dataset.sbview}" aria-pressed="${b.classList.contains('on')}" aria-label="${b.getAttribute('aria-label')}" title="${b.getAttribute('aria-label')}">${b.innerHTML}</button>`).join('')}</span>` : '';
-      return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}">${sw ? '' : (ICON[k] || ICON.video)}<span>${label}</span>${sw}</div>`;
+      return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}"><span>${label}</span>${sw || (ICON[k] || ICON.video)}</div>`;
     }).join('');
     if (dst.innerHTML !== html) dst.innerHTML = html;
   };
