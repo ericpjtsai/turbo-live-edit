@@ -704,6 +704,7 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 .h-view-i .h-more { display: none; }
 .h-view-i.on:is(:hover, :focus-within) .h-more, .h-more[aria-expanded="true"] { display: grid; }
 .h-view-i.on:not(:hover):not(:focus-within) .h-view-b.on { padding-right: 8px; }
+.h-pv { margin-left: -2px; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-tertiary); font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-subtle); }   /* before the first video */
 .h-more { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; }
 .h-more svg { width: 16px; height: 16px; }
 .h-more:hover, .h-more[aria-expanded="true"] { color: var(--color-text-heading); background: var(--color-border-subtle); }
@@ -742,7 +743,7 @@ s5 = s5.replace('</body>', """<script>(() => {
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
       const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => { const vk = b.dataset.sbview, son = b.classList.contains('on');
-        return `<span class="h-view-i${son ? ' on' : ''}"><button type="button" class="h-view-b${son ? ' on' : ''}" data-hview="${vk}" aria-pressed="${son}" aria-label="${NAME[vk]}">${vk === 'video' ? VIDEO_VIEW : vk === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[vk]}</span></button>${son ? `<button type="button" class="h-more" data-hmore="${vk}" aria-haspopup="menu" aria-expanded="${menuFor === vk}" aria-label="${NAME[vk]} options" title="Options">${DOTS}</button>` : ''}</span>`; }).join('')}</span>` : '';
+        return `<span class="h-view-i${son ? ' on' : ''}"><button type="button" class="h-view-b${son ? ' on' : ''}" data-hview="${vk}" aria-pressed="${son}" aria-label="${NAME[vk]}">${vk === 'video' ? VIDEO_VIEW : vk === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[vk]}</span>${vk === 'video' && !window.TURBO_V5?.hasVideo?.() ? '<span class="h-pv">Preview</span>' : ''}</button>${son ? `<button type="button" class="h-more" data-hmore="${vk}" aria-haspopup="menu" aria-expanded="${menuFor === vk}" aria-label="${NAME[vk]} options" title="Options">${DOTS}</button>` : ''}</span>`; }).join('')}</span>` : '';
       return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}">${sw || `${ICON[k] || ICON.video}<span>${label}</span>`}</div>`;
     }).join('');
     if (dst.innerHTML !== html) dst.innerHTML = html;
@@ -774,8 +775,18 @@ s5 = s5.replace('</body>', """<script>(() => {
   });
   dst.addEventListener('keydown', (e) => { const b = e.target.closest('[data-htab]'); if (b && e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
   new MutationObserver(sync).observe(src, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class'], characterData: true });
-  sync();
+  sync(); setInterval(sync, 800);   // also picks up the first video, which changes no tab
 })();</script>
 </body>""", 1)
+# Version 5: the brief's main button says what it makes: a video preview
+_g = '<button type="button" class="btn-sm" data-genboard>Generate storyboard</button>'
+assert s5.count(_g)==1
+s5 = s5.replace(_g, '<button type="button" class="btn-sm" data-genboard>Generate video preview</button>')
+assert s5.count("      pUser('Generate storyboard');")==1
+s5 = s5.replace("      pUser('Generate storyboard');", "      pUser('Generate video preview');")
+# Version 5: the top-row tabs can ask whether a video has been generated yet (for the Preview label on Video)
+_s = '  let S = null; // conversation state'
+assert s5.count(_s)==1
+s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length };")
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
