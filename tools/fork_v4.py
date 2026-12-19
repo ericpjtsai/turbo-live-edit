@@ -695,7 +695,7 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 .h-view-b { min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 0; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); white-space: nowrap; transition: gap .18s ease, padding .18s ease; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
 .h-view-b svg { width: 16px; height: 16px; }
 .h-view-n { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .18s ease, opacity .18s ease; }
-.h-view-b:is(:hover, :focus-visible, .on) { gap: 4px; padding: 0 8px 0 4px; }
+.h-view-b:is(:hover, :focus-visible, .on) { gap: 4px; padding: 0 4px 0 8px; }   /* name first, icon on the right */
 .h-view-b:is(:hover, :focus-visible, .on) .h-view-n { max-width: 80px; opacity: 1; }   /* the chosen view always shows its name */
 @media (prefers-reduced-motion: reduce) { .h-view-b, .h-view-n { transition: none; } }
 .h-view-b:hover { color: var(--color-text-heading); background: var(--color-background-surface-subtle); }
@@ -718,7 +718,7 @@ s5 = s5.replace('</body>', """<script>(() => {
     const seg = [...src.querySelectorAll('.vv-tabview [data-sbview]')];
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
-      const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => `<button type="button" class="h-view-b${b.classList.contains('on') ? ' on' : ''}" data-hview="${b.dataset.sbview}" aria-pressed="${b.classList.contains('on')}" aria-label="${NAME[b.dataset.sbview]}">${b.dataset.sbview === 'video' ? VIDEO_VIEW : b.dataset.sbview === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[b.dataset.sbview]}</span></button>`).join('')}</span>` : '';
+      const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => `<button type="button" class="h-view-b${b.classList.contains('on') ? ' on' : ''}" data-hview="${b.dataset.sbview}" aria-pressed="${b.classList.contains('on')}" aria-label="${NAME[b.dataset.sbview]}"><span class="h-view-n">${NAME[b.dataset.sbview]}</span>${b.dataset.sbview === 'video' ? VIDEO_VIEW : b.dataset.sbview === 'board' ? BOARD_VIEW : b.innerHTML}</button>`).join('')}</span>` : '';
       return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}">${sw || `<span>${label}</span>${ICON[k] || ICON.video}`}</div>`;
     }).join('');
     if (dst.innerHTML !== html) dst.innerHTML = html;
