@@ -2685,6 +2685,7 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 @media (prefers-reduced-motion: reduce) { .h-view-b, .h-view-n { transition: none; } }
 .h-view-b:hover { color: var(--color-text-heading); background: var(--color-background-surface-subtle); }
 .h-tab[aria-selected="true"] .h-view-b.on { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
+#vsFold { display: none !important; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -6033,7 +6034,7 @@ ${known || '(nothing yet)'}`;
   };
   let vsAnim = false;
   const vsStageSet = (on) => {
-    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();
+    const v = V(); if (!v || vsAnim) return; on = false;   // Version 5: the card never goes down
     if (on === !!v.vsStage && document.body.classList.contains('vs-stage') === on) return;
     if (on) { v.view = null; showTab('video'); }
     const card = pTabs.closest('.p-card'), stick = () => document.querySelector('#paneVideo .v7-sticky');
@@ -6094,7 +6095,7 @@ ${known || '(nothing yet)'}`;
     const li = (ver?.onscreen || '').split(/\s*[\n|]\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
     return li ? `<ul class="vs-ost" aria-label="On-screen text">${li}</ul>` : '';
   }
-  function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }   // Version 4: no video yet, or the storyboard view (card up)
+  function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Version 5: still frames only before the first video; then the player plays it   // Version 4: no video yet, or the storyboard view (card up)
   function vsNav(v) {
     const n = v.scenes.length, i = Math.max(0, Math.min(n - 1, v.sel || 0));
     const ch = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;

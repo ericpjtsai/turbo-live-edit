@@ -792,5 +792,14 @@ s5 = s5.replace("      pUser('Generate storyboard');", "      pUser('Generate vi
 _s = '  let S = null; // conversation state'
 assert s5.count(_s)==1
 s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length };")
+# Version 5: no video stage. Generating the video doesn't slide the card down; the player in the storyboard
+# shows the progress and then the finished video, and the fold button goes
+_st = "    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();"
+assert s5.count(_st)==1
+s5 = s5.replace(_st, "    const v = V(); if (!v || vsAnim) return; on = false;   // Version 5: the card never goes down")
+_sl = "function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }"
+assert s5.count(_sl)==1
+s5 = s5.replace(_sl, "function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Version 5: still frames only before the first video; then the player plays it")
+s5 = s5.replace('</style></head>', '#vsFold { display: none !important; }\n</style></head>', 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
