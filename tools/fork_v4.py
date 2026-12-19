@@ -634,8 +634,7 @@ s5 = s5.replace('</style></head>', """/* Version 5: the brief as one wide table 
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
 #paneBrief > .sec { width: 100%; max-width: 1200px; }
-/* with only the Project brief tab, the tab row is hidden: the title adds nothing until the Storyboard tab arrives */
-#pTabs:has(> .p-tab:only-child) { display: none; }
+
 #paneBrief .v5-brief { padding: 0; }
 .v5-r { display: flex; border-top: 1px solid var(--color-border-subtle); }
 .v5-r:first-child { border-top: 0; }
@@ -658,5 +657,16 @@ s5 = s5.replace('</style></head>', """/* Version 5: the brief as one wide table 
 @container (max-width: 760px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
 @media (max-width: 900px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
 </style></head>""", 1)
+# Version 5: the "Things to review" note moves from the brief into the chat, as the message before the Generate storyboard question
+_r0 = s5.index('      <div class="sec demo-brief-review">'); _r1 = s5.index('</p></div></div>`;', _r0) + len('</p></div></div>')
+s5 = s5[:_r0].rstrip(' ').rstrip('\n') + s5[_r1:]
+_q = "pBot('<p>There were a few things we would like to clarify with you before proceeding, please review and make the necessary changes before proceeding.</p>');"
+assert s5.count(_q)==1
+s5 = s5.replace(_q, "pBot('<p>One thing to review before the storyboard: presenter motion is deferred to final generation. The script is reconstructed from the source video’s scene summaries, so it isn’t a verified word-for-word transcript. The original video audio is kept.</p>');")
+# Version 5: with only the Project brief tab, the tab row is hidden (counted in script, since other controls live in the row too)
+s5 = s5.replace('</style></head>', '#pTabs.one-tab { display: none !important; }\n</style></head>', 1)
+s5 = s5.replace('</body>', """<script>(() => { const t = document.getElementById('pTabs'); if (!t) return; const f = () => t.classList.toggle('one-tab', t.querySelectorAll('.p-tab').length < 2); new MutationObserver(f).observe(t, { childList: true, subtree: true }); f(); })();</script>
+</body>""", 1) if s5.count('</body>')==1 else s5
+assert 'one-tab' in s5.split('</style></head>')[1]
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 

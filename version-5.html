@@ -2607,8 +2607,7 @@ body.vs-gen-on #pEditBox{position:relative;}
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
 #paneBrief > .sec { width: 100%; max-width: 1200px; }
-/* with only the Project brief tab, the tab row is hidden: the title adds nothing until the Storyboard tab arrives */
-#pTabs:has(> .p-tab:only-child) { display: none; }
+
 #paneBrief .v5-brief { padding: 0; }
 .v5-r { display: flex; border-top: 1px solid var(--color-border-subtle); }
 .v5-r:first-child { border-top: 0; }
@@ -2630,6 +2629,7 @@ body.vs-gen-on #pEditBox{position:relative;}
 .v5-beats li::before { content: counter(scene); width: auto; height: auto; border-radius: 0; background: none; left: 0; top: 0; min-width: 20px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-variant-numeric: tabular-nums; color: var(--color-text-subtle); }
 @container (max-width: 760px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
 @media (max-width: 900px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
+#pTabs.one-tab { display: none !important; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -7440,8 +7440,7 @@ ${known || '(nothing yet)'}`;
         <div class="v5-r">${cell('Style','<div class="v5-style"><img class="demo-brief-style" src="'+SCENE_ART(DEMO.scenes[0].art)+'" alt="Presenter and graphics style"><div class="v5-style-tx"><p>Dark navy backgrounds, white typography, orange accents, presenter and office footage.</p><div class="palette">'+['#0B2635','#254455','#E65916','#F5F7F8'].map(c=>`<span style="background:${c}"></span>`).join('')+'</div><small>Palette sampled from the source video</small></div></div>')}</div>
         <div class="v5-r">${cell('Narrative flow',`<ol class="beats v5-beats" style="--rows:${Math.ceil(DEMO.scenes.length/2)}">${DEMO.scenes.map(sc=>`<li><b>${esc(sc.title)}</b><small>${esc(sc.script)}</small></li>`).join('')}</ol>`)}</div>
         <div class="v5-r">${cell('References','<p>ABC Company Payroll and Total Rewards Explainer (1).mp4</p><small>Source video</small>')}${cell('Branding','<p>ABC Company</p><small>Visual palette sampled from the source video</small>')}${cell('Voiceover','<p>Original English soundtrack</p><small>Presenter motion appears only after final generation</small>')}</div>
-      </div>
-      <div class="sec demo-brief-review"><div class="sec-h"><span class="demo-info">i</span><span class="t">Things to review before storyboard generation</span><small>1 item</small></div><div class="demo-review-body"><p>Presenter motion is deferred to final generation. The prototype script is reconstructed from the source-video scene summaries and is not a verified verbatim transcript. Original video audio is retained.</p></div></div>`;
+      </div>`;
     pUser(DEMO.prompt);
     pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
     pBot(`<p>Here’s the project brief based on your request.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
@@ -7466,7 +7465,7 @@ ${known || '(nothing yet)'}`;
     pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
     { const r = workRow('Writing the project brief…'); ['Reviewing your request and source video', 'Putting a plan together', 'Writing the brief'].forEach(r.set); r.done('Project brief ready'); }
     pBot(`<p>Here’s a project brief based on your request and source material.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
-    pBot('<p>There were a few things we would like to clarify with you before proceeding, please review and make the necessary changes before proceeding.</p>');
+    pBot('<p>One thing to review before the storyboard: presenter motion is deferred to final generation. The script is reconstructed from the source video’s scene summaries, so it isn’t a verified word-for-word transcript. The original video audio is kept.</p>');
     const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate storyboard</button></div></div>');
     const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); };
     cta.querySelector('[data-briefkeep]').addEventListener('click', () => {
@@ -7674,5 +7673,6 @@ ${known || '(nothing yet)'}`;
   window.addEventListener('hashchange', () => { if (atStart()) { if (S) reset(); } else if (location.hash === '#older-video') openDemo({ legacy: true }); else if (location.hash === '#live-edit' && !S?.demo) openDemo(); });
 })();
 </script>
+<script>(() => { const t = document.getElementById('pTabs'); if (!t) return; const f = () => t.classList.toggle('one-tab', t.querySelectorAll('.p-tab').length < 2); new MutationObserver(f).observe(t, { childList: true, subtree: true }); f(); })();</script>
 </body>
 </html>
