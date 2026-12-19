@@ -782,6 +782,9 @@ s5 = s5.replace('</body>', """<script>(() => {
 _g = '<button type="button" class="btn-sm" data-genboard>Generate storyboard</button>'
 assert s5.count(_g)==1
 s5 = s5.replace(_g, '<button type="button" class="btn-sm" data-genboard>Generate video preview</button>')
+_q5 = '<p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p>'
+assert s5.count(_q5)==1
+s5 = s5.replace(_q5, '<p class="pa-q">Generate a video preview?</p><p class="pa-s">Generate a preview from this brief now, or keep editing the brief first.</p>')
 assert s5.count("      pUser('Generate storyboard');")==1
 s5 = s5.replace("      pUser('Generate storyboard');", "      pUser('Generate video preview');")
 # Version 5: the top-row tabs can ask whether a video has been generated yet (for the Preview label on Video)
