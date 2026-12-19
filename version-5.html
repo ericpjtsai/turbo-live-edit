@@ -2604,7 +2604,11 @@ body.vs-gen-on #pEditBox{position:relative;}
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions{flex-direction:row-reverse;justify-content:flex-start;margin-top:0;}
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
 /* Version 5: the brief as one wide table of cells */
-#paneBrief > .sec { max-width: 1040px; }
+/* the table fills the panel up to a max width */
+@media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
+#paneBrief > .sec { width: 100%; max-width: 1200px; }
+/* with only the Project brief tab, the tab row is hidden: the title adds nothing until the Storyboard tab arrives */
+#pTabs:has(> .p-tab:only-child) { display: none; }
 #paneBrief .v5-brief { padding: 0; }
 .v5-r { display: flex; border-top: 1px solid var(--color-border-subtle); }
 .v5-r:first-child { border-top: 0; }

@@ -631,7 +631,11 @@ _c = "    paneBrief.classList.add('readonly');\n    paneBrief.innerHTML = `"
 assert s5.count(_c)==1
 s5 = s5.replace(_c, "    paneBrief.classList.add('readonly');\n    const cell = (k, v) => `<div class=\"v5-c\"><span class=\"v5-k\">${k}</span><div class=\"v5-v\">${v}</div></div>`;\n    paneBrief.innerHTML = `")
 s5 = s5.replace('</style></head>', """/* Version 5: the brief as one wide table of cells */
-#paneBrief > .sec { max-width: 1040px; }
+/* the table fills the panel up to a max width */
+@media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
+#paneBrief > .sec { width: 100%; max-width: 1200px; }
+/* with only the Project brief tab, the tab row is hidden: the title adds nothing until the Storyboard tab arrives */
+#pTabs:has(> .p-tab:only-child) { display: none; }
 #paneBrief .v5-brief { padding: 0; }
 .v5-r { display: flex; border-top: 1px solid var(--color-border-subtle); }
 .v5-r:first-child { border-top: 0; }
