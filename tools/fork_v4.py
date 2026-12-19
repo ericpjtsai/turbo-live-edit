@@ -678,7 +678,8 @@ s5 = s5.replace('</style></head>', """.p-top .p-title { flex: 0 1 auto; }
 .h-tabs[hidden] { display: none; }
 .h-tab { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: none; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); cursor: pointer; white-space: nowrap; }
 .h-tab svg { width: 16px; height: 16px; flex: none; }
-.h-tab:hover { color: var(--color-text-heading); }
+.h-tab { background: color-mix(in srgb, var(--color-background-surface) 55%, transparent); }   /* unselected tabs get a light wash on the grey */
+.h-tab:hover { color: var(--color-text-heading); background: var(--color-background-surface-hover); }
 .h-tab[aria-selected="true"] { background: var(--color-background-surface); border-color: var(--color-border-subtle); color: var(--color-text-heading); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
 .h-tab:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 /* the tabs moved up, so the panel's own tab row only keeps the storyboard's view controls */
