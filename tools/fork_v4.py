@@ -597,4 +597,7 @@ rep("""      pUser('Proceed');
       addVideoTab(); beginPreview(V());""", """      pUser('Generate storyboard');
       pBot('<p>Okay, working on the storyboard now.</p>');
       addVideoTab(); beginPreview(V());""")
+# Project brief: aspect ratio, length and language are rows in the Video overview table instead of chips above it
+rep('''      <div class="demo-brief-meta"><span>16:9 aspect ratio</span><span>2 min 15 sec</span><span>English</span></div>
+      ${section('Video overview',row('Objective',''', '''      ${section('Video overview',row('Aspect ratio','<p>16:9</p>')+row('Length','<p>2 min 15 sec</p>')+row('Language','<p>English</p>')+row('Objective',''')
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
