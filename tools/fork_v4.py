@@ -695,23 +695,31 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 .h-view-b { min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 0; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); white-space: nowrap; transition: gap .18s ease, padding .18s ease; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
 .h-view-b svg { width: 16px; height: 16px; }
 .h-view-n { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .18s ease, opacity .18s ease; }
-.h-view-b:is(:hover, :focus-visible, .on) { gap: 8px; padding: 0 8px 0 4px; }   /* icon first, then the name */
+.h-view-b { gap: 8px; padding: 0 8px 0 4px; }   /* both views always show their names */   /* icon first, then the name */
 .h-view-i { display: inline-flex; align-items: center; border-radius: 6px; }
 .h-tab[aria-selected="true"] .h-view-i.on { background: var(--color-background-surface-subtle); }
 .h-tab[aria-selected="true"] .h-view-i.on .h-view-b.on { background: none; }
 .h-view-i.on .h-view-b.on { padding-right: 2px; }
+/* the ⋯ shows only while the chosen view is hovered or focused, or its menu is open */
+.h-view-i .h-more { display: none; }
+.h-view-i.on:is(:hover, :focus-within) .h-more, .h-more[aria-expanded="true"] { display: grid; }
+.h-view-i.on:not(:hover):not(:focus-within) .h-view-b.on { padding-right: 8px; }
 .h-more { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; }
 .h-more svg { width: 16px; height: 16px; }
 .h-more:hover, .h-more[aria-expanded="true"] { color: var(--color-text-heading); background: var(--color-border-subtle); }
 /* the export buttons moved into the ⋯ menus, so their rows above the script and the storyboard go (the buttons stay in the page for the menus to use) */
-#paneVideo #vCard .v10-script-head, #paneBoard .sb-top { display: none !important; }
+#paneBoard .sb-top { display: none !important; }
+/* above the script, its row keeps only a "Script" title (the export button there moved into the ⋯ menu) */
+#paneVideo #vCard .v10-script-head > * { display: none !important; }
+#paneVideo #vCard .v10-script-head { justify-content: flex-start; }
+#paneVideo #vCard .v10-script-head::before { content: 'Script'; font-size: var(--font-size-heading-sm); line-height: var(--line-height-heading-sm); font-weight: 500; color: var(--color-text-heading); }
 .h-menu { position: fixed; z-index: 1000; min-width: 240px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
 .h-menu [role="menuitem"] { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); text-align: left; cursor: pointer; white-space: nowrap; }
 .h-menu [role="menuitem"] svg { width: 18px; height: 18px; flex: none; }
 .h-menu [role="menuitem"]:hover, .h-menu [role="menuitem"]:focus-visible { background: var(--color-background-surface-hover); outline: none; }
 .h-menu [role="menuitem"][aria-disabled="true"] { color: var(--color-text-disabled); cursor: default; }
 .h-menu [role="menuitem"][aria-disabled="true"]:hover { background: none; }
-.h-view-b:is(:hover, :focus-visible, .on) .h-view-n { max-width: 80px; opacity: 1; }   /* the chosen view always shows its name */
+.h-view-n { max-width: 80px !important; opacity: 1 !important; }   /* the chosen view always shows its name */
 @media (prefers-reduced-motion: reduce) { .h-view-b, .h-view-n { transition: none; } }
 .h-view-b:hover { color: var(--color-text-heading); background: var(--color-background-surface-subtle); }
 .h-tab[aria-selected="true"] .h-view-b.on { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
