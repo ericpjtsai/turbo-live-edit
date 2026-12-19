@@ -604,11 +604,12 @@ open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
 v5css = """/* Version 5: the page, top row and left nav are grey; only the chat is a white card, and the editing area sits flat on the grey */
 @media (min-width:901px){
-  .p-main,.p-top,.navbar,.navbar .nav-main{background:var(--color-background-surface-subtle)!important;}
+  :root{--v5-page:color-mix(in srgb, var(--color-background-surface-subtle) 65%, var(--color-background-surface));}   /* a lighter page grey, like Synthesia's */
+  .p-main,.p-top,.navbar,.navbar .nav-main{background:var(--v5-page)!important;}
   .p-chat{margin:8px 0 16px 16px;border:1px solid var(--color-border-subtle);border-radius:16px;overflow:hidden;background:var(--color-background-surface);}
   .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;}
   body:not(.vs-stage) .p-work .p-card :is(#pTabs,#pScroll){background:transparent!important;}
-  .p-work .v7-sticky{background:var(--color-background-surface-subtle)!important;}   /* no white band around the video: it sits on the grey page */
+  .p-work .v7-sticky,.p-work #vp{background:var(--v5-page)!important;}   /* no white band around the video: it sits on the grey page */
 }
 """
 assert s.count(v4css)==1
@@ -746,7 +747,7 @@ s5 = s5.replace('</body>', """<script>(() => {
         return `<span class="h-view-i${son ? ' on' : ''}"><button type="button" class="h-view-b${son ? ' on' : ''}" data-hview="${vk}" aria-pressed="${son}" aria-label="${NAME[vk]}">${vk === 'video' ? VIDEO_VIEW : vk === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[vk]}</span>${vk === 'video' && !window.TURBO_V5?.hasVideo?.() ? '<span class="h-pv">Preview</span>' : ''}</button>${son ? `<button type="button" class="h-more" data-hmore="${vk}" aria-haspopup="menu" aria-expanded="${menuFor === vk}" aria-label="${NAME[vk]} options" title="Options">${DOTS}</button>` : ''}</span>`; }).join('')}</span>` : '';
       return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}">${sw || `${ICON[k] || ICON.video}<span>${label}</span>`}</div>`;
     }).join('');
-    if (dst.innerHTML !== html) dst.innerHTML = html;
+    if (dst._h !== html) { dst.innerHTML = html; dst._h = html; }   // compare with what was written, not the browser's copy, so the row is only redrawn when it changes (no flicker while the video loads)
   };
   // the ⋯ menu of the chosen view: Video has Export video to Vyond Studio and Download video, Storyboard has Export storyboard.
   // Each item stands in for the app's own button, so its icon, its on/off rule and its message when off stay the same.
