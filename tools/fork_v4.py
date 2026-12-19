@@ -555,12 +555,12 @@ rep('</style></head>', """
 .p-ask .pa-act{display:flex;justify-content:flex-end;gap:8px;}
 .p-ask .pa-act .btn-sm{white-space:nowrap;}
 @media (prefers-reduced-motion: reduce){.p-task .pt-ld svg{animation:none;}}
-/* Like Synthesia: the chat is a white card on the grey page, and the editing area sits flat on the grey */
+/* Only the Project brief / Storyboard card is a card: the header, left nav, chat and page around it are all white */
 @media (min-width:901px){
-  .p-main,.p-top,.navbar,.navbar .nav-main{background:var(--color-background-surface-subtle)!important;}   /* the page, top row and left row are all grey: only the chat is a white card */
-  .p-chat{margin:8px 0 16px 16px;border:1px solid var(--color-border-subtle);border-radius:16px;overflow:hidden;background:var(--color-background-surface);}
-  .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;}
-  body:not(.vs-stage) .p-work .p-card :is(#pTabs,#pScroll){background:transparent!important;}
+  .p-main,.p-top,.navbar,.navbar .nav-main,.p-chat{background:var(--color-background-surface)!important;}
+  .p-chat{border:0!important;border-radius:0!important;box-shadow:none!important;}
+  body:not(.vs-stage) .p-work .p-card{border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;overflow:hidden;background:var(--color-background-surface)!important;}
+  body.vs-stage .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--color-background-surface)!important;}   /* the stage keeps its own folded card */
 }
 /* the chat uses two sizes: messages and titles at the message size, everything secondary at the small label size */
 #pStream .p-ask .pa-q,#pStream .p-result .pr-tx b,#pStream .p-bubble{font-size:var(--font-size-message);line-height:var(--line-height-message);}
