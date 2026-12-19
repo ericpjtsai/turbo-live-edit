@@ -2655,7 +2655,20 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 .h-view-b { min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 0; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); white-space: nowrap; transition: gap .18s ease, padding .18s ease; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
 .h-view-b svg { width: 16px; height: 16px; }
 .h-view-n { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .18s ease, opacity .18s ease; }
-.h-view-b:is(:hover, :focus-visible, .on) { gap: 4px; padding: 0 4px 0 8px; }   /* name first, icon on the right */
+.h-view-b:is(:hover, :focus-visible, .on) { gap: 4px; padding: 0 8px 0 4px; }   /* icon first, then the name */
+.h-view-i { display: inline-flex; align-items: center; border-radius: 6px; }
+.h-tab[aria-selected="true"] .h-view-i.on { background: var(--color-background-surface-subtle); }
+.h-tab[aria-selected="true"] .h-view-i.on .h-view-b.on { background: none; }
+.h-view-i.on .h-view-b.on { padding-right: 2px; }
+.h-more { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; }
+.h-more svg { width: 16px; height: 16px; }
+.h-more:hover, .h-more[aria-expanded="true"] { color: var(--color-text-heading); background: var(--color-border-subtle); }
+.h-menu { position: fixed; z-index: 1000; min-width: 240px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.h-menu [role="menuitem"] { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); text-align: left; cursor: pointer; white-space: nowrap; }
+.h-menu [role="menuitem"] svg { width: 18px; height: 18px; flex: none; }
+.h-menu [role="menuitem"]:hover, .h-menu [role="menuitem"]:focus-visible { background: var(--color-background-surface-hover); outline: none; }
+.h-menu [role="menuitem"][aria-disabled="true"] { color: var(--color-text-disabled); cursor: default; }
+.h-menu [role="menuitem"][aria-disabled="true"]:hover { background: none; }
 .h-view-b:is(:hover, :focus-visible, .on) .h-view-n { max-width: 80px; opacity: 1; }   /* the chosen view always shows its name */
 @media (prefers-reduced-motion: reduce) { .h-view-b, .h-view-n { transition: none; } }
 .h-view-b:hover { color: var(--color-text-heading); background: var(--color-background-surface-subtle); }
@@ -7719,12 +7732,33 @@ ${known || '(nothing yet)'}`;
     const seg = [...src.querySelectorAll('.vv-tabview [data-sbview]')];
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
-      const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => `<button type="button" class="h-view-b${b.classList.contains('on') ? ' on' : ''}" data-hview="${b.dataset.sbview}" aria-pressed="${b.classList.contains('on')}" aria-label="${NAME[b.dataset.sbview]}"><span class="h-view-n">${NAME[b.dataset.sbview]}</span>${b.dataset.sbview === 'video' ? VIDEO_VIEW : b.dataset.sbview === 'board' ? BOARD_VIEW : b.innerHTML}</button>`).join('')}</span>` : '';
-      return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}">${sw || `<span>${label}</span>${ICON[k] || ICON.video}`}</div>`;
+      const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => { const vk = b.dataset.sbview, son = b.classList.contains('on');
+        return `<span class="h-view-i${son ? ' on' : ''}"><button type="button" class="h-view-b${son ? ' on' : ''}" data-hview="${vk}" aria-pressed="${son}" aria-label="${NAME[vk]}">${vk === 'video' ? VIDEO_VIEW : vk === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[vk]}</span></button>${son ? `<button type="button" class="h-more" data-hmore="${vk}" aria-haspopup="menu" aria-expanded="${menuFor === vk}" aria-label="${NAME[vk]} options" title="Options">${DOTS}</button>` : ''}</span>`; }).join('')}</span>` : '';
+      return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}">${sw || `${ICON[k] || ICON.video}<span>${label}</span>`}</div>`;
     }).join('');
     if (dst.innerHTML !== html) dst.innerHTML = html;
   };
+  // the ⋯ menu of the chosen view: Video has Export video to Vyond Studio and Download video, Storyboard has Export storyboard.
+  // Each item stands in for the app's own button, so its icon, its on/off rule and its message when off stay the same.
+  const DOTS = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12.5" cy="8" r="1.25"/></svg>';
+  let menuFor = null, menu = null;
+  const ITEMS = { video: [['.vv-act[data-vvexpnow]', 'Export video to Vyond Studio'], ['.vv-act[data-vvdlnow]', 'Download video']], board: [['[data-vvscript]', 'Export storyboard', () => BOARD_VIEW]] };
+  const closeMenu = () => { menuFor = null; menu?.remove(); menu = null; sync(); };
+  const openMenu = (k, anchor) => {
+    menu?.remove(); menuFor = k;
+    menu = document.createElement('div'); menu.className = 'h-menu'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', `${NAME[k]} options`);
+    menu.innerHTML = ITEMS[k].map(([sel, label, ic], n) => { const o = document.querySelector(sel), off = !o || o.getAttribute('aria-disabled') === 'true';
+      const why = !o ? 'Not available yet' : off ? ((o.dataset.tip || '').split(' · ').pop() || o.title || '') : '';
+      return `<button type="button" role="menuitem" data-hitem="${n}" ${off ? `aria-disabled="true" title="${why}"` : ''}>${ic ? ic() : (o?.innerHTML || '')}<span>${label}</span></button>`; }).join('');
+    document.body.appendChild(menu);
+    const r = anchor.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8))}px`;
+    menu.addEventListener('click', (e) => { const b = e.target.closest('[data-hitem]'); if (!b) return; const o = document.querySelector(ITEMS[k][+b.dataset.hitem][0]); closeMenu(); o?.click(); });   // the app's own button decides: it acts, or says why it can't
+    menu.querySelector('[role="menuitem"]')?.focus(); sync();
+  };
+  document.addEventListener('click', (e) => { if (menu && !menu.contains(e.target) && !e.target.closest('[data-hmore]')) closeMenu(); }, true);
+  document.addEventListener('keydown', (e) => { if (menu && e.key === 'Escape') { const k = menuFor; closeMenu(); dst.querySelector(`[data-hmore="${k}"]`)?.focus(); } });
   dst.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-hmore]'); if (m) { e.stopPropagation(); if (menuFor === m.dataset.hmore) closeMenu(); else openMenu(m.dataset.hmore, m); return; }
     const v = e.target.closest('[data-hview]');
     if (v) { const tab = src.querySelector('.p-tab[data-tab="video"]'); if (tab?.getAttribute('aria-selected') !== 'true') tab?.click(); src.querySelector(`.vv-tabview [data-sbview="${v.dataset.hview}"]`)?.click(); return; }
     const b = e.target.closest('[data-htab]'); if (b) src.querySelector(`.p-tab[data-tab="${b.dataset.htab}"]`)?.click();
