@@ -555,6 +555,13 @@ rep('</style></head>', """
 .p-ask .pa-act{display:flex;justify-content:flex-end;gap:8px;}
 .p-ask .pa-act .btn-sm{white-space:nowrap;}
 @media (prefers-reduced-motion: reduce){.p-task .pt-ld svg{animation:none;}}
+/* Like Synthesia: the chat is a white card on the grey page, and the editing area sits flat on the grey */
+@media (min-width:901px){
+  .p-main{background:var(--color-background-surface-subtle);}
+  .p-chat{margin:8px 0 16px 16px;border:1px solid var(--color-border-subtle);border-radius:16px;overflow:hidden;background:var(--color-background-surface);}
+  .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;}
+  body:not(.vs-stage) .p-work .p-card :is(#pTabs,#pScroll){background:transparent!important;}
+}
 /* the chat uses two sizes: messages and titles at the message size, everything secondary at the small label size */
 #pStream .p-ask .pa-q,#pStream .p-result .pr-tx b,#pStream .p-bubble{font-size:var(--font-size-message);line-height:var(--line-height-message);}
 #pStream .p-ask .pa-s,#pStream .p-result .pr-tx small,#pStream .p-task,#pStream .p-task *,#pStream .btn-sm,#pStream .btn-line,#pStream .p-link,#pStream .tile small,#pStream .tile b,#pStream .p-wrow{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
