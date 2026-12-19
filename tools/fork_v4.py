@@ -597,6 +597,8 @@ rep("""      pUser('Proceed');
       addVideoTab(); beginPreview(V());""", """      pUser('Generate storyboard');
       pBot('<p>Okay, working on the storyboard now.</p>');
       addVideoTab(); beginPreview(V());""")
+# Video view: no Script / Characters and audio tabs above the script (the script shows on its own; the Export button stays at the right)
+s = s.replace('</style></head>', '#paneVideo #vCard .v10-script-head .v10-tabs { display: none !important; }\n.v10-script-head { justify-content: flex-end; }\n</style></head>', 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
