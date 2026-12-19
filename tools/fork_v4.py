@@ -606,6 +606,7 @@ v5css = """/* Version 5: the page, top row and left nav are grey; only the chat 
   .p-chat{margin:8px 0 16px 16px;border:1px solid var(--color-border-subtle);border-radius:16px;overflow:hidden;background:var(--color-background-surface);}
   .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;}
   body:not(.vs-stage) .p-work .p-card :is(#pTabs,#pScroll){background:transparent!important;}
+  .p-work .v7-sticky{background:var(--color-background-surface-subtle)!important;}   /* no white band around the video: it sits on the grey page */
 }
 """
 assert s.count(v4css)==1
