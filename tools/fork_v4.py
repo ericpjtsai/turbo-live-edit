@@ -636,7 +636,6 @@ s5 = s5.replace('</style></head>', """/* Version 5: the brief as one wide table 
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
 #paneBrief > .sec { width: 100%; max-width: 1200px; }
 #paneBrief > .v5-title { width: 100%; max-width: 1200px; margin: 0 auto; font-size: var(--font-size-heading); line-height: var(--line-height-heading); font-weight: 500; color: var(--color-text-heading); }   /* the title sits on top of the table */
-.p-card:has(#pTabs.one-tab) #paneBrief > .v5-title { margin-top: -22px; }   /* with the tab row hidden, the title's letters line up with the top of the chat card */
 
 #paneBrief .v5-brief { padding: 0; }
 .v5-r { display: flex; border-top: 1px solid var(--color-border-subtle); }
