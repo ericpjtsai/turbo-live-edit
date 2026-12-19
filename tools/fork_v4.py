@@ -615,5 +615,40 @@ _m = """      <div class="demo-brief-meta"><span>16:9 aspect ratio</span><span>2
       ${section('Video overview',row('Objective',"""
 assert s5.count(_m)==1
 s5 = s5.replace(_m, """      ${section('Video overview',row('Aspect ratio','<p>16:9</p>')+row('Length','<p>2 min 15 sec</p>')+row('Language','<p>English</p>')+row('Objective',""")
+# Version 5: the brief is one table with no section titles, laid out in cells so the width is used:
+# short facts share a row, Objective and Scenario sit side by side, the style image sits beside its text, the scenes run in two columns
+_a = s5.index("      ${section('Video overview',")
+_b = s5.index('      <div class="sec demo-brief-review">')
+s5 = s5[:_a] + """      <div class="sec v5-brief">
+        <div class="v5-r">${cell('Aspect ratio','<p>16:9</p>')}${cell('Length','<p>2 min 15 sec</p>')}${cell('Language','<p>English</p>')}${cell('Background music',`<p>${esc(DEMO.music)}</p><small>Separate music stem unavailable</small>`)}</div>
+        <div class="v5-r">${cell('Objective','<p>Explain ABC Company payroll, worker classifications, compensation, benefits, leave and recordkeeping to employees.</p><span class="demo-brief-chip">Employee training</span>')}${cell('Scenario','<p>A presenter explains payroll and total rewards, intercut with animated charts and workplace footage.</p><span class="demo-brief-chip">On-screen presenter</span>')}</div>
+        <div class="v5-r">${cell('Style','<div class="v5-style"><img class="demo-brief-style" src="'+SCENE_ART(DEMO.scenes[0].art)+'" alt="Presenter and graphics style"><div class="v5-style-tx"><p>Dark navy backgrounds, white typography, orange accents, presenter and office footage.</p><div class="palette">'+['#0B2635','#254455','#E65916','#F5F7F8'].map(c=>`<span style="background:${c}"></span>`).join('')+'</div><small>Palette sampled from the source video</small></div></div>')}</div>
+        <div class="v5-r">${cell('Narrative flow',`<ul class="beats v5-beats">${DEMO.scenes.map(sc=>`<li><b>${esc(sc.title)}</b><small>${esc(sc.script)}</small></li>`).join('')}</ul>`)}</div>
+        <div class="v5-r">${cell('References','<p>ABC Company Payroll and Total Rewards Explainer (1).mp4</p><small>Source video</small>')}${cell('Branding','<p>ABC Company</p><small>Visual palette sampled from the source video</small>')}${cell('Voiceover','<p>Original English soundtrack</p><small>Presenter motion appears only after final generation</small>')}</div>
+      </div>
+""" + s5[_b:]
+_c = "    paneBrief.classList.add('readonly');\n    paneBrief.innerHTML = `"
+assert s5.count(_c)==1
+s5 = s5.replace(_c, "    paneBrief.classList.add('readonly');\n    const cell = (k, v) => `<div class=\"v5-c\"><span class=\"v5-k\">${k}</span><div class=\"v5-v\">${v}</div></div>`;\n    paneBrief.innerHTML = `")
+s5 = s5.replace('</style></head>', """/* Version 5: the brief as one wide table of cells */
+#paneBrief > .sec { max-width: 1040px; }
+#paneBrief .v5-brief { padding: 0; }
+.v5-r { display: flex; border-top: 1px solid var(--color-border-subtle); }
+.v5-r:first-child { border-top: 0; }
+.v5-c { flex: 1 1 0; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.v5-c + .v5-c { border-left: 1px solid var(--color-border-subtle); }
+.v5-k { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
+.v5-v { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
+.v5-v p { margin: 0; }
+.v5-v > small { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); }
+.v5-v .demo-brief-chip { margin-top: 4px; }
+.v5-style { display: flex; gap: 16px; align-items: flex-start; width: 100%; }
+.v5-style .demo-brief-style { width: 320px; flex: none; }
+.v5-style-tx { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.v5-style-tx small { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); }
+.v5-beats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; row-gap: 16px; width: 100%; }
+@container (max-width: 760px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; } }
+</style></head>""", 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
