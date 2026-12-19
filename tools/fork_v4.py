@@ -598,3 +598,16 @@ rep("""      pUser('Proceed');
       pBot('<p>Okay, working on the storyboard now.</p>');
       addVideoTab(); beginPreview(V());""")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
+# Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
+v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
+v5css = """/* Version 5: the page, top row and left nav are grey; only the chat is a white card, and the editing area sits flat on the grey */
+@media (min-width:901px){
+  .p-main,.p-top,.navbar,.navbar .nav-main{background:var(--color-background-surface-subtle)!important;}
+  .p-chat{margin:8px 0 16px 16px;border:1px solid var(--color-border-subtle);border-radius:16px;overflow:hidden;background:var(--color-background-surface);}
+  .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;}
+  body:not(.vs-stage) .p-work .p-card :is(#pTabs,#pScroll){background:transparent!important;}
+}
+"""
+assert s.count(v4css)==1
+open(os.path.join(root,'version-5.html'),'w').write(s.replace(v4css, v5css)); print('ok v5')
+
