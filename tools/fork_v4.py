@@ -619,7 +619,8 @@ s5 = s5.replace(_m, """      ${section('Video overview',row('Aspect ratio','<p>1
 # short facts share a row, Objective and Scenario sit side by side, the style image sits beside its text, the scenes run in two columns
 _a = s5.index("      ${section('Video overview',")
 _b = s5.index('      <div class="sec demo-brief-review">')
-s5 = s5[:_a] + """      <div class="sec v5-brief">
+s5 = s5[:_a] + """      <h2 class="v5-title">Project brief</h2>
+      <div class="sec v5-brief">
         <div class="v5-r">${cell('Aspect ratio','<p>16:9</p>')}${cell('Length','<p>2 min 15 sec</p>')}${cell('Language','<p>English</p>')}${cell('Background music',`<p>${esc(DEMO.music)}</p><small>Separate music stem unavailable</small>`)}</div>
         <div class="v5-r">${cell('Objective','<p>Explain ABC Company payroll, worker classifications, compensation, benefits, leave and recordkeeping to employees.</p><span class="demo-brief-chip">Employee training</span>')}${cell('Scenario','<p>A presenter explains payroll and total rewards, intercut with animated charts and workplace footage.</p><span class="demo-brief-chip">On-screen presenter</span>')}</div>
         <div class="v5-r">${cell('Style','<div class="v5-style"><img class="demo-brief-style" src="'+SCENE_ART(DEMO.scenes[0].art)+'" alt="Presenter and graphics style"><div class="v5-style-tx"><p>Dark navy backgrounds, white typography, orange accents, presenter and office footage.</p><div class="palette">'+['#0B2635','#254455','#E65916','#F5F7F8'].map(c=>`<span style="background:${c}"></span>`).join('')+'</div><small>Palette sampled from the source video</small></div></div>')}</div>
@@ -634,6 +635,7 @@ s5 = s5.replace('</style></head>', """/* Version 5: the brief as one wide table 
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
 #paneBrief > .sec { width: 100%; max-width: 1200px; }
+#paneBrief > .v5-title { width: 100%; max-width: 1200px; margin: 0 auto; font-size: var(--font-size-heading); line-height: var(--line-height-heading); font-weight: 500; color: var(--color-text-heading); }   /* the title sits on top of the table */
 
 #paneBrief .v5-brief { padding: 0; }
 .v5-r { display: flex; border-top: 1px solid var(--color-border-subtle); }

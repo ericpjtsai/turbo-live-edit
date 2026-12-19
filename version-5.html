@@ -2607,6 +2607,7 @@ body.vs-gen-on #pEditBox{position:relative;}
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
 #paneBrief > .sec { width: 100%; max-width: 1200px; }
+#paneBrief > .v5-title { width: 100%; max-width: 1200px; margin: 0 auto; font-size: var(--font-size-heading); line-height: var(--line-height-heading); font-weight: 500; color: var(--color-text-heading); }   /* the title sits on top of the table */
 
 #paneBrief .v5-brief { padding: 0; }
 .v5-r { display: flex; border-top: 1px solid var(--color-border-subtle); }
@@ -7434,6 +7435,7 @@ ${known || '(nothing yet)'}`;
     paneBrief.classList.add('readonly');
     const cell = (k, v) => `<div class="v5-c"><span class="v5-k">${k}</span><div class="v5-v">${v}</div></div>`;
     paneBrief.innerHTML = `
+      <h2 class="v5-title">Project brief</h2>
       <div class="sec v5-brief">
         <div class="v5-r">${cell('Aspect ratio','<p>16:9</p>')}${cell('Length','<p>2 min 15 sec</p>')}${cell('Language','<p>English</p>')}${cell('Background music',`<p>${esc(DEMO.music)}</p><small>Separate music stem unavailable</small>`)}</div>
         <div class="v5-r">${cell('Objective','<p>Explain ABC Company payroll, worker classifications, compensation, benefits, leave and recordkeeping to employees.</p><span class="demo-brief-chip">Employee training</span>')}${cell('Scenario','<p>A presenter explains payroll and total rewards, intercut with animated charts and workplace footage.</p><span class="demo-brief-chip">On-screen presenter</span>')}</div>
