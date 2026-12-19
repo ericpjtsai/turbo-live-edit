@@ -623,7 +623,7 @@ s5 = s5[:_a] + """      <div class="sec v5-brief">
         <div class="v5-r">${cell('Aspect ratio','<p>16:9</p>')}${cell('Length','<p>2 min 15 sec</p>')}${cell('Language','<p>English</p>')}${cell('Background music',`<p>${esc(DEMO.music)}</p><small>Separate music stem unavailable</small>`)}</div>
         <div class="v5-r">${cell('Objective','<p>Explain ABC Company payroll, worker classifications, compensation, benefits, leave and recordkeeping to employees.</p><span class="demo-brief-chip">Employee training</span>')}${cell('Scenario','<p>A presenter explains payroll and total rewards, intercut with animated charts and workplace footage.</p><span class="demo-brief-chip">On-screen presenter</span>')}</div>
         <div class="v5-r">${cell('Style','<div class="v5-style"><img class="demo-brief-style" src="'+SCENE_ART(DEMO.scenes[0].art)+'" alt="Presenter and graphics style"><div class="v5-style-tx"><p>Dark navy backgrounds, white typography, orange accents, presenter and office footage.</p><div class="palette">'+['#0B2635','#254455','#E65916','#F5F7F8'].map(c=>`<span style="background:${c}"></span>`).join('')+'</div><small>Palette sampled from the source video</small></div></div>')}</div>
-        <div class="v5-r">${cell('Narrative flow',`<ul class="beats v5-beats">${DEMO.scenes.map(sc=>`<li><b>${esc(sc.title)}</b><small>${esc(sc.script)}</small></li>`).join('')}</ul>`)}</div>
+        <div class="v5-r">${cell('Narrative flow',`<ol class="beats v5-beats" style="--rows:${Math.ceil(DEMO.scenes.length/2)}">${DEMO.scenes.map(sc=>`<li><b>${esc(sc.title)}</b><small>${esc(sc.script)}</small></li>`).join('')}</ol>`)}</div>
         <div class="v5-r">${cell('References','<p>ABC Company Payroll and Total Rewards Explainer (1).mp4</p><small>Source video</small>')}${cell('Branding','<p>ABC Company</p><small>Visual palette sampled from the source video</small>')}${cell('Voiceover','<p>Original English soundtrack</p><small>Presenter motion appears only after final generation</small>')}</div>
       </div>
 """ + s5[_b:]
@@ -651,8 +651,12 @@ s5 = s5.replace('</style></head>', """/* Version 5: the brief as one wide table 
 .v5-style-tx { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .v5-style-tx small { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); }
 .v5-beats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; row-gap: 16px; width: 100%; }
-@container (max-width: 760px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; } }
-@media (max-width: 900px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; } }
+/* numbered scenes, read down the first column then the second */
+.v5-beats { grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; counter-reset: scene; }
+.v5-beats li { counter-increment: scene; padding-left: 28px; }
+.v5-beats li::before { content: counter(scene); width: auto; height: auto; border-radius: 0; background: none; left: 0; top: 0; min-width: 20px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-variant-numeric: tabular-nums; color: var(--color-text-subtle); }
+@container (max-width: 760px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
+@media (max-width: 900px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
 </style></head>""", 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
