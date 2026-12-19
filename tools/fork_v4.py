@@ -703,6 +703,8 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 .h-more { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; }
 .h-more svg { width: 16px; height: 16px; }
 .h-more:hover, .h-more[aria-expanded="true"] { color: var(--color-text-heading); background: var(--color-border-subtle); }
+/* the export buttons moved into the ⋯ menus, so their rows above the script and the storyboard go (the buttons stay in the page for the menus to use) */
+#paneVideo #vCard .v10-script-head, #paneBoard .sb-top { display: none !important; }
 .h-menu { position: fixed; z-index: 1000; min-width: 240px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
 .h-menu [role="menuitem"] { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); text-align: left; cursor: pointer; white-space: nowrap; }
 .h-menu [role="menuitem"] svg { width: 18px; height: 18px; flex: none; }
