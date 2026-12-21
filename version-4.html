@@ -2617,10 +2617,15 @@ body.vs-gen-on #pEditBox{position:relative;}
 .p-result .pr-th { width: 24px; height: 24px; border-radius: 0; background: none; color: var(--color-icon-default); }
 .p-result .pr-th svg { width: 24px; height: 24px; }
 .p-result .pr-tx b { font-weight: 400; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
-.p-ask .pa-go { display: inline-flex; align-items: center; gap: 8px; }
-.p-ask .pa-cost { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--color-text-subtle); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
+#pStream .p-ask .pa-act { justify-content: flex-start; }   /* action buttons sit on the left */
+#pStream .p-ask .pa-act .btn-sm[data-vsgen] { display: inline-flex; align-items: center; gap: 8px; }
+.p-ask .pa-cost { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent); white-space: nowrap; }
 .p-ask .pa-coin { width: 16px; height: 16px; flex: none; }
-.p-ask.is-done .pa-cost { opacity: .5; }
+#vCard .vs-exp .vv-dlmenu { min-width: 240px; padding: 4px 0; }
+#vCard .vs-exp .vv-dlmenu [role="menuitem"] { height: 44px; padding: 0 16px; border-radius: 0; }
+#vCard .vs-exp .vv-dlmenu [role="menuitem"] + [role="menuitem"] { border-top: 1px solid var(--color-border-subtle); }
+#vCard .vs-exp .vm-beta { display: inline-flex; align-items: center; height: 20px; margin-left: auto; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-heading); font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+#vCard .vs-exp [aria-disabled="true"] .vm-beta { opacity: .6; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -5607,7 +5612,7 @@ ${known || '(nothing yet)'}`;
           <input type="range" class="vp-vol" min="0" max="100" style="--vv:${v.muted ? 0 : Math.round(v.vol * 100)}%" value="${v.muted ? 0 : Math.round(v.vol * 100)}" aria-label="Audio volume">
           <div class="vp-mix" ${v.demo?'style="display:none"':''}><button type="button" class="vp-btn sm" data-mix aria-label="Background music settings" aria-expanded="${v.mixOpen}" title="Background music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/>${v.musicMuted || S.answers.music==='No music' ? '<path d="M3 3l18 18"/>' : ''}</svg></button>
           <div class="vp-mix-panel" ${v.mixOpen?'':'hidden'}><strong>Background music</strong><small>${esc(S.answers.music==='No music'?'No music':v.musicName || MUSIC_INFO[S.answers.music]?.[0] || S.answers.music || 'Formally Yours')}</small><label>Volume <input type="range" data-musicvol min="0" max="100" value="${Math.round(v.musicVol*100)}" aria-label="Background music volume" ${S.answers.music==='No music'?'disabled':''}><span data-musicpct>${Math.round(v.musicVol*100)}%</span></label><button type="button" class="pill" data-musicmute aria-pressed="${v.musicMuted}" ${S.answers.music==='No music'?'disabled':''}>${v.musicMuted?'Unmute music':'Mute music'}</button><small>Applies to the entire video.</small></div></div>
-          <button type="button" class="vp-btn sm" data-full aria-label="Full screen" title="Full screen">${FULL}</button>${vsMenu(v)}
+          <button type="button" class="vp-btn sm" data-full aria-label="Full screen" title="Full screen">${FULL}</button>
           
         </div>
       </div>${cover}`;
@@ -5930,7 +5935,7 @@ ${known || '(nothing yet)'}`;
         ? ['Regenerate the storyboard?', `${msg} Regenerate the storyboard to include your edits, or keep editing.`, 'Regenerate storyboard', 'data-vsregen']
         : edited ? ['Update the video?', 'Your storyboard is updated. Generate the video again to include your edits, or keep editing.', 'Generate video', 'data-vsgen']
         : ['Generate the video?', again ? 'You’ve edited the script. Generate the video now, or keep editing.' : 'Your video clips are ready. Generate the full video now, or keep editing the script first.', 'Generate video', 'data-vsgen'];
-      const card = pBot(`<div class="p-ask" data-vsask><div class="pa-tx"><p class="pa-q">${Q[0]}</p><p class="pa-s"></p></div><div class="pa-act"><button type="button" class="btn-line" data-vskeep>Keep editing</button>${Q[3] === 'data-vsgen' ? `<span class="pa-go"><span class="pa-cost" title="Credits this video uses"><svg class="pa-coin" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="url(#gcCoinA)"/><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.03634 4.02254C7.94296 3.97897 7.83242 3.99979 7.76097 4.0744C7.68952 4.14901 7.67284 4.26103 7.71942 4.35348C8.12109 5.20777 8.1522 6.18401 7.82007 7.05341C7.71354 7.33229 7.42413 7.52405 7.1427 7.42446C6.55851 7.21773 5.78357 6.82821 5.44214 7.34536C5.12751 7.82191 4.96722 8.39777 5.0056 8.99174C5.00596 10.6533 6.34315 12 7.99254 12C9.63255 11.9777 10.9567 10.6438 10.9788 8.99174C11.1756 6.86689 9.98585 4.85775 8.03634 4.02254Z"/><path fill="#EF8E38" d="M8.01672 1.87036C10.1073 1.87042 11.9683 2.84955 13.1691 4.37329C11.8125 3.12778 10.0035 2.36747 8.01672 2.36743C6.03116 2.36743 4.22268 3.12628 2.86633 4.37036C4.06724 2.84826 5.92743 1.87036 8.01672 1.87036Z"/><defs><linearGradient id="gcCoinA" x1="8" y1=".667" x2="8" y2="15" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBC48"/><stop offset="1" stop-color="#DF5F27"/></linearGradient></defs></svg>${(window.TURBO_VIDEO_COST?.(v) ?? v.scenes.length * 100).toLocaleString('en-US')} credits</span><button type="button" class="btn-sm" ${Q[3]}>${Q[2]}</button></span>` : `<button type="button" class="btn-sm" ${Q[3]}>${Q[2]}</button>`}</div></div>`);
+      const card = pBot(`<div class="p-ask" data-vsask><div class="pa-tx"><p class="pa-q">${Q[0]}</p><p class="pa-s"></p></div><div class="pa-act"><button type="button" class="btn-line" data-vskeep>Keep editing</button><button type="button" class="btn-sm" ${Q[3]}>${Q[2]}${Q[3] === 'data-vsgen' ? `<span class="pa-cost" aria-label="uses ${(window.TURBO_VIDEO_COST?.(v) ?? v.scenes.length * 100).toLocaleString('en-US')} credits"><svg class="pa-coin" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="url(#gcCoinA)"/><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.03634 4.02254C7.94296 3.97897 7.83242 3.99979 7.76097 4.0744C7.68952 4.14901 7.67284 4.26103 7.71942 4.35348C8.12109 5.20777 8.1522 6.18401 7.82007 7.05341C7.71354 7.33229 7.42413 7.52405 7.1427 7.42446C6.55851 7.21773 5.78357 6.82821 5.44214 7.34536C5.12751 7.82191 4.96722 8.39777 5.0056 8.99174C5.00596 10.6533 6.34315 12 7.99254 12C9.63255 11.9777 10.9567 10.6438 10.9788 8.99174C11.1756 6.86689 9.98585 4.85775 8.03634 4.02254Z"/><path fill="#EF8E38" d="M8.01672 1.87036C10.1073 1.87042 11.9683 2.84955 13.1691 4.37329C11.8125 3.12778 10.0035 2.36747 8.01672 2.36743C6.03116 2.36743 4.22268 3.12628 2.86633 4.37036C4.06724 2.84826 5.92743 1.87036 8.01672 1.87036Z"/><defs><linearGradient id="gcCoinA" x1="8" y1=".667" x2="8" y2="15" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBC48"/><stop offset="1" stop-color="#DF5F27"/></linearGradient></defs></svg>${(window.TURBO_VIDEO_COST?.(v) ?? v.scenes.length * 100).toLocaleString('en-US')}</span>` : ''}</button></div></div>`);
       card.querySelector('.pa-s').textContent = Q[1]; card.querySelector('.p-ask').dataset.key = key;
       const close = () => { v._askSig = key; const a = card.querySelector('.p-ask'); a.classList.add('is-done'); a.querySelectorAll('button').forEach(b => { b.disabled = true; }); };
       card.querySelector('[data-vskeep]').addEventListener('click', () => { close(); pUser('Keep editing'); pInput.focus(); });
@@ -6013,10 +6018,10 @@ ${known || '(nothing yet)'}`;
   function vsExpHTML(v) {   // Version 4: the storyboard's Export menu, at the right of the Script / Characters and audio tabs
     const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f));
     const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
-    return `<div class="vv-dl vs-exp"><button type="button" class="vv-act" data-vsexpbtn aria-haspopup="menu" aria-expanded="${!!v.vsExpOpen}" aria-label="Export storyboard" data-tip="Export storyboard">${VV_EXP}</button>`
-      + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vsExpOpen ? '' : 'hidden'}>`
-      + `<button type="button" role="menuitem" data-vvexpnow ${why ? `aria-disabled="true" title="${why}"` : ''}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
-      + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;
+    return `<div class="vv-dl vs-exp"><button type="button" class="vv-act" data-vsexpbtn aria-haspopup="menu" aria-expanded="${!!v.vsExpOpen}" aria-label="Download and export" data-tip="Download and export">${VV_EXP}</button>`
+      + `<div class="vv-dlmenu" role="menu" aria-label="Download and export" ${v.vsExpOpen ? '' : 'hidden'}>`
+      + `<button type="button" role="menuitem" data-vsdl ${!has ? `aria-disabled="true" title="${st?.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download'}"` : ''}>Download</button>`
+      + `<button type="button" role="menuitem" data-vsexp ${why ? `aria-disabled="true" title="${why === 'Generate the video first' ? 'Generate the video to enable export' : why}"` : ''}>Export to Vyond Studio<span class="vm-beta">Beta</span></button></div></div>`;
   }
   document.addEventListener('click', (e) => {   // opens and closes that menu; its items are handled with the rest of the export buttons
     const v = V(); if (!v) return;
@@ -6062,7 +6067,7 @@ ${known || '(nothing yet)'}`;
       + `</div></div>`;
   }
   document.addEventListener('click', (e) => {
-    const it = e.target.closest?.('#vp .vp-menu [data-vsdl], #vp .vp-menu [data-vsexp]'); if (!it) return;
+    const it = e.target.closest?.('#vp .vp-menu [data-vsdl], #vp .vp-menu [data-vsexp], #vCard .vs-exp [data-vsdl], #vCard .vs-exp [data-vsexp]'); if (!it) return;
     e.stopPropagation(); e.preventDefault(); const v = V(); if (!v) return;
     if (it.getAttribute('aria-disabled') === 'true') { if (it.dataset.tip) toast(it.dataset.tip); return; }
     v.menu = false; renderPlayer();
