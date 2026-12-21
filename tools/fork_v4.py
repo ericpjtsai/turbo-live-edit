@@ -692,6 +692,13 @@ for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q"
                ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:
     assert s.count(_a)==1, _a
     s = s.replace(_a, _b)
+# Versions 4 and 5: once a video exists, an edit asks "Regenerate video"
+_a = "or keep editing the script first.', 'Generate video', 'data-vsgen'];"
+assert s.count(_a)==1, _a
+s = s.replace(_a, _a + "\n      if (Q[3] === 'data-vsgen' && ((v.vids || []).length || v.finalReady)) { Q[0] = 'Regenerate video'; Q[1] = 'Your edits aren’t in the video yet. Regenerate it to include them, or keep editing.'; }")
+# Versions 4 and 5: the plan's bullets are one weight (no bold verb or scenes)
+s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
+</style></head>""", 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
