@@ -876,9 +876,7 @@ s5 = s5.replace('</body>', """<script>(() => {
   const sync = () => {
     const tabs = [...src.querySelectorAll('.p-tab')];
     dst.hidden = !tabs.length;
-    // only the Video view: the Storyboard view is gone, so switch back to Video if the app opens it
-    const boardOn = src.querySelector('.vv-tabview [data-sbview="board"].on'); if (boardOn) src.querySelector('.vv-tabview [data-sbview="video"]')?.click();
-    const seg = [...src.querySelectorAll('.vv-tabview [data-sbview="video"]')];
+    const seg = [...src.querySelectorAll('.vv-tabview [data-sbview]')];   // both views: Video and Storyboard
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
       const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => { const vk = b.dataset.sbview, son = b.classList.contains('on');
@@ -933,15 +931,6 @@ s5 = s5.replace('</body>', """<script>(() => {
 _s = '  let S = null; // conversation state'
 assert s5.count(_s)==1
 s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length || !!S?.video?.finalizing };")
-# Version 5: the Video tab is one plain button like Project brief: no inner button look inside it
-s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
-.h-tab.has-view .h-view { margin: 0; }
-.h-tab .h-view-i, .h-tab[aria-selected="true"] .h-view-i.on { background: none !important; }
-.h-tab .h-view-b, .h-tab .h-view-b:hover, .h-tab[aria-selected="true"] .h-view-b.on, .h-view-i.on .h-view-b.on { background: none !important; padding: 0 !important; color: inherit; }
-.h-tab .h-view-i .h-more { margin-left: 4px; }
-.h-tab:not([aria-selected="true"]) .h-view-i .h-more:not([aria-expanded="true"]) { width: 0; opacity: 0; margin-left: 0; }   /* the ⋯ only shows while Video is selected */
-.h-tab.has-view:not([aria-selected="true"]) { padding-right: 12px; }
-</style></head>""", 1)
 assert s5.count('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n')==1
 s5 = s5.replace('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n', '')   # Version 5 keeps its On-screen text switch
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
