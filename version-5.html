@@ -2636,6 +2636,8 @@ body.vs-gen-on #pEditBox{position:relative;}
 @media (max-width: 900px) { .v5-r { flex-direction: column; } .v5-c + .v5-c { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .v5-style { flex-direction: column; } .v5-style .demo-brief-style { width: 100%; } .v5-beats { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; } }
 #pTabs.one-tab { display: none !important; }
 .p-top .p-title { flex: 0 1 auto; }
+.p-work #paneVideo #vp { justify-self: start; margin-left: 0; }   /* the player starts at the left edge, under the header tabs */
+.p-work .p-card > #pScroll { padding-left: 20px !important; }   /* brief and video start at the same left edge */
 .h-tabs { display: flex; align-items: center; gap: 4px; }
 .p-top > .cr { margin-left: auto; }   /* credits stay at the far right with or without the tabs */
 .h-tabs[hidden] { display: none; }
@@ -2663,8 +2665,7 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 .h-view-i.on .h-view-b.on { padding-right: 2px; }
 /* the ⋯ shows only while the chosen view is hovered or focused, or its menu is open */
 .h-view-i .h-more { width: 0; opacity: 0; overflow: hidden; transition: width .35s ease, opacity .35s ease, background .15s, color .15s; }
-.h-view-i.on:is(:hover, :focus-within) .h-more, .h-view-i .h-more[aria-expanded="true"] { width: 24px; opacity: 1; }
-.h-view-i.on:not(:hover):not(:focus-within) .h-view-b.on { padding-right: 8px; }
+.h-view-i.on .h-more, .h-view-i .h-more[aria-expanded="true"] { width: 24px; opacity: 1; }   /* the chosen view always shows its ⋯ */
 .h-pv { margin-left: -2px; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-tertiary); font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-subtle); }   /* before the first video */
 .h-more { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; }
 .h-more svg { width: 16px; height: 16px; }
@@ -7789,6 +7790,12 @@ ${known || '(nothing yet)'}`;
   dst.addEventListener('keydown', (e) => { const b = e.target.closest('[data-htab]'); if (b && e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
   new MutationObserver(sync).observe(src, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class'], characterData: true });
   sync(); setInterval(sync, 800);
+  // the tabs start at the same left edge as the page content (video player / brief) below; a long title is cut short to make room
+  const align = () => { if (dst.hidden || !dst.offsetParent) return; const sc = document.getElementById('pScroll'), ti = document.getElementById('pTitle'); if (!sc) return;
+    const target = sc.getBoundingClientRect().left + parseFloat(getComputedStyle(sc).paddingLeft);
+    if (ti) { ti.style.maxWidth = ''; const room = target - ti.getBoundingClientRect().left - 12; if (ti.getBoundingClientRect().right > target - 12) ti.style.maxWidth = Math.max(0, room) + 'px'; }
+    dst.style.marginLeft = '0px'; dst.style.marginLeft = Math.max(0, target - dst.getBoundingClientRect().left) + 'px'; };
+  addEventListener('resize', align); new ResizeObserver(align).observe(document.body); setInterval(align, 800); align();
   // the script's title row: "Script" and an On-screen text switch (off by default). The app redraws the row, so it's put back when missing.
   const ostRow = () => { const on = document.body.classList.contains('v5-ost-on');
     return `<span class="v5-sh-t">Script</span><button type="button" class="v5-ost" role="switch" aria-checked="${on}" data-v5ost><span>On-screen text</span><span class="v5-sw" aria-hidden="true"></span></button>`; };
