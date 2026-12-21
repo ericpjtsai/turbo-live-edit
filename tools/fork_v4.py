@@ -633,6 +633,11 @@ s = s.replace('</style></head>', _v4fill + '</style></head>', 1)
 # Version 4: the player's Edit button reads Edit scene
 assert s.count('title="Edit scene">${WAND}<span>Edit</span></button>')==1
 s = s.replace('title="Edit scene">${WAND}<span>Edit</span></button>', 'title="Edit scene">${WAND}<span>Edit scene</span></button>')
+# Versions 4 and 5: the chat's two Generate questions talk about clips, then the full video
+for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate video clips</p>'),
+               ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
