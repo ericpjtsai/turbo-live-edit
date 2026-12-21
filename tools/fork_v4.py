@@ -790,7 +790,7 @@ s5 = s5.replace('</body>', """<script>(() => {
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
       const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => { const vk = b.dataset.sbview, son = b.classList.contains('on');
-        return `<span class="h-view-i${son ? ' on' : ''}"><button type="button" class="h-view-b${son ? ' on' : ''}" data-hview="${vk}" aria-pressed="${son}" aria-label="${NAME[vk]}">${vk === 'video' ? VIDEO_VIEW : vk === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[vk]}</span>${vk === 'video' && !window.TURBO_V5?.hasVideo?.() ? '<span class="h-pv">Preview clips</span>' : ''}</button>${son ? `<button type="button" class="h-more" data-hmore="${vk}" aria-haspopup="menu" aria-expanded="${menuFor === vk}" aria-label="${NAME[vk]} options" title="Options">${DOTS}</button>` : ''}</span>`; }).join('')}</span>` : '';
+        return `<span class="h-view-i${son ? ' on' : ''}"><button type="button" class="h-view-b${son ? ' on' : ''}" data-hview="${vk}" aria-pressed="${son}" aria-label="${NAME[vk]}">${vk === 'video' ? VIDEO_VIEW : vk === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[vk]}</span>${vk === 'video' && !window.TURBO_V5?.hasVideo?.() ? '<span class="h-pv">Previewing clips</span>' : ''}</button>${son ? `<button type="button" class="h-more" data-hmore="${vk}" aria-haspopup="menu" aria-expanded="${menuFor === vk}" aria-label="${NAME[vk]} options" title="Options">${DOTS}</button>` : ''}</span>`; }).join('')}</span>` : '';
       return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}">${sw || `${ICON[k] || ICON.video}<span>${label}</span>`}</div>`;
     }).join('');
     if (dst._h !== html) { dst.innerHTML = html; dst._h = html; }   // compare with what was written, not the browser's copy, so the row is only redrawn when it changes (no flicker while the video loads)
@@ -837,15 +837,6 @@ s5 = s5.replace('</body>', """<script>(() => {
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-v5ost]'); if (!b) return; const on = document.body.classList.toggle('v5-ost-on'); document.querySelectorAll('[data-v5ost]').forEach(x => x.setAttribute('aria-checked', on)); });   // also picks up the first video, which changes no tab
 })();</script>
 </body>""", 1)
-# Version 5: the brief's main button says what it makes: a video preview
-_g = '<button type="button" class="btn-sm" data-genboard>Generate video clips</button>'
-assert s5.count(_g)==1
-s5 = s5.replace(_g, '<button type="button" class="btn-sm" data-genboard>Generate video preview</button>')
-_q5 = '<p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p>'
-assert s5.count(_q5)==1
-s5 = s5.replace(_q5, '<p class="pa-q">Generate a video preview?</p><p class="pa-s">Generate a preview from this brief now, or keep editing the brief first.</p>')
-assert s5.count("      pUser('Generate video clips');")==1
-s5 = s5.replace("      pUser('Generate video clips');", "      pUser('Generate video preview');")
 # Version 5: the top-row tabs can ask whether a video has been generated yet (for the Preview label on Video)
 _s = '  let S = null; // conversation state'
 assert s5.count(_s)==1
@@ -859,17 +850,7 @@ s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
 .h-tab:not([aria-selected="true"]) .h-view-i .h-more:not([aria-expanded="true"]) { width: 0; opacity: 0; margin-left: 0; }   /* the ⋯ only shows while Video is selected */
 .h-tab.has-view:not([aria-selected="true"]) { padding-right: 12px; }
 </style></head>""", 1)
-# Version 5: the "Generate the video?" card's main button reads "Generate video preview", and the chat echoes what was clicked
-_r = [("'Your storyboard is ready. Generate the video now, or keep editing the script first.', 'Generate video', 'data-vsgen']", "'Your storyboard is ready. Generate the video now, or keep editing the script first.', 'Generate video preview', 'data-vsgen']"),
-      ("card.querySelector('[data-vsgen]')?.addEventListener('click', close);", "card.querySelector('[data-vsgen]')?.addEventListener('click', () => { window.__v5gen = Q[2]; close(); });"),
-      ("pUser('Generate video');stopVideo();v.finalizing=true;", "pUser(window.__v5gen || 'Generate video'); window.__v5gen = null;stopVideo();v.finalizing=true;")]
-for _a, _b in _r:
-    assert s5.count(_a) == 1, _a
-    s5 = s5.replace(_a, _b)
 assert s5.count('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n')==1
 s5 = s5.replace('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n', '')   # Version 5 keeps its On-screen text switch
-assert s5.count(_v4fill)==1
-s5 = s5.replace(_v4fill, '')   # Version 5 keeps its bordered chat cards
-s5 = s5.replace('title="Edit scene">${WAND}<span>Edit scene</span></button>', 'title="Edit scene">${WAND}<span>Edit</span></button>')   # Version 5 keeps Edit
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
