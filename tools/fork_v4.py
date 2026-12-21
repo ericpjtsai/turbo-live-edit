@@ -613,6 +613,7 @@ for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "
     assert s.count(_x) == 1, _x
     s = s.replace(_x, '')
 s = s.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
+s = s.replace('</style></head>', '#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n'+'</style></head>', 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
@@ -846,5 +847,7 @@ _r = [("'Your storyboard is ready. Generate the video now, or keep editing the s
 for _a, _b in _r:
     assert s5.count(_a) == 1, _a
     s5 = s5.replace(_a, _b)
+assert s5.count('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n')==1
+s5 = s5.replace('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n', '')   # Version 5 keeps its On-screen text switch
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
