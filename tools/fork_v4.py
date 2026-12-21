@@ -836,6 +836,8 @@ s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
 .h-tab .h-view-i, .h-tab[aria-selected="true"] .h-view-i.on { background: none !important; }
 .h-tab .h-view-b, .h-tab .h-view-b:hover, .h-tab[aria-selected="true"] .h-view-b.on, .h-view-i.on .h-view-b.on { background: none !important; padding: 0 !important; color: inherit; }
 .h-tab .h-view-i .h-more { margin-left: 4px; }
+.h-tab:not([aria-selected="true"]) .h-view-i .h-more:not([aria-expanded="true"]) { width: 0; opacity: 0; margin-left: 0; }   /* the ⋯ only shows while Video is selected */
+.h-tab.has-view:not([aria-selected="true"]) { padding-right: 12px; }
 </style></head>""", 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
