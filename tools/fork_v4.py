@@ -648,6 +648,16 @@ for _a, _b in [("dr.hidden = !!(v.finalReady || v.vids?.length);", "dr.hidden = 
                ("pUser('Generate video');stopVideo();v.finalizing=true;", "pUser('Generate video');stopVideo();v.finalizing=true;{ const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = true; }")]:
     assert s.count(_a)==1, _a
     s = s.replace(_a, _b)
+# Versions 4 and 5: the Generate video button shows its credit price beside it (window.TURBO_VIDEO_COST(v) can supply the real price)
+_GCOIN = '<svg class="pa-coin" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="url(#gcCoinA)"/><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.03634 4.02254C7.94296 3.97897 7.83242 3.99979 7.76097 4.0744C7.68952 4.14901 7.67284 4.26103 7.71942 4.35348C8.12109 5.20777 8.1522 6.18401 7.82007 7.05341C7.71354 7.33229 7.42413 7.52405 7.1427 7.42446C6.55851 7.21773 5.78357 6.82821 5.44214 7.34536C5.12751 7.82191 4.96722 8.39777 5.0056 8.99174C5.00596 10.6533 6.34315 12 7.99254 12C9.63255 11.9777 10.9567 10.6438 10.9788 8.99174C11.1756 6.86689 9.98585 4.85775 8.03634 4.02254Z"/><path fill="#EF8E38" d="M8.01672 1.87036C10.1073 1.87042 11.9683 2.84955 13.1691 4.37329C11.8125 3.12778 10.0035 2.36747 8.01672 2.36743C6.03116 2.36743 4.22268 3.12628 2.86633 4.37036C4.06724 2.84826 5.92743 1.87036 8.01672 1.87036Z"/><defs><linearGradient id="gcCoinA" x1="8" y1=".667" x2="8" y2="15" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBC48"/><stop offset="1" stop-color="#DF5F27"/></linearGradient></defs></svg>'
+_a = """<button type="button" class="btn-sm" ${Q[3]}>${Q[2]}</button></div></div>`);"""
+assert s.count(_a)==1, _a
+s = s.replace(_a, """${Q[3] === 'data-vsgen' ? `<span class="pa-go"><span class="pa-cost" title="Credits this video uses">""" + _GCOIN + """${(window.TURBO_VIDEO_COST?.(v) ?? v.scenes.length * 100).toLocaleString('en-US')} credits</span><button type="button" class="btn-sm" ${Q[3]}>${Q[2]}</button></span>` : `<button type="button" class="btn-sm" ${Q[3]}>${Q[2]}</button>`}</div></div>`);""")
+s = s.replace('</style></head>', """.p-ask .pa-go { display: inline-flex; align-items: center; gap: 8px; }
+.p-ask .pa-cost { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--color-text-subtle); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
+.p-ask .pa-coin { width: 16px; height: 16px; flex: none; }
+.p-ask.is-done .pa-cost { opacity: .5; }
+</style></head>""", 1)
 # Versions 4 and 5: the chat's two Generate questions talk about clips, then the full video
 for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate video clips</p>'),
                ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:
