@@ -633,18 +633,21 @@ s = s.replace('</style></head>', _v4fill + '</style></head>', 1)
 # Version 4: the player's Edit button reads Edit scene
 assert s.count('title="Edit scene">${WAND}<span>Edit</span></button>')==1
 s = s.replace('title="Edit scene">${WAND}<span>Edit</span></button>', 'title="Edit scene">${WAND}<span>Edit scene</span></button>')
-# Versions 4 and 5: the Project brief card shows the text-to-video icon in front, with no thumbnail box and no subtitle
+# Versions 4 and 5: every result card (Project brief, Storyboard, Video) is the same plain row: the text-to-video icon, the name in body text, the arrow; no thumbnail, no subtitle
 _T2V = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.25391 3.10352C4.83969 3.10352 4.50391 3.4393 4.50391 3.85352V19.8535C4.50391 20.2677 4.83969 20.6035 5.25391 20.6035H11.2539C11.6681 20.6035 12.0039 20.9393 12.0039 21.3535C12.0039 21.7677 11.6681 22.1035 11.2539 22.1035H5.25391C4.01127 22.1035 3.00391 21.0962 3.00391 19.8535V3.85352C3.00391 2.61087 4.01127 1.60352 5.25391 1.60352H15.5715C16.2204 1.60352 16.8376 1.8836 17.2648 2.37188L19.9455 5.43548C20.3044 5.84564 20.5022 6.37212 20.5022 6.91712V12.8535C20.5022 13.2677 20.1664 13.6035 19.7522 13.6035C19.338 13.6035 19.0022 13.2677 19.0022 12.8535V6.91712C19.0022 6.73545 18.9363 6.55996 18.8166 6.42324L16.136 3.35964C15.9936 3.19688 15.7878 3.10352 15.5715 3.10352H5.25391Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/><path d="M20.0226 16.9897C20.3938 16.9464 20.6771 16.6363 20.686 16.2625C20.6949 15.8887 20.4271 15.5654 20.0582 15.5047L20.0548 15.5041L20.0378 15.5011C20.022 15.4983 19.9974 15.4939 19.9651 15.4878C19.9004 15.4756 19.8049 15.4566 19.6861 15.4305C19.4478 15.3781 19.1201 15.2978 18.7627 15.1865C18.0118 14.9527 17.2662 14.6228 16.8666 14.2232C16.4669 13.8235 16.137 13.078 15.9033 12.3271C15.792 11.9696 15.7117 11.6419 15.6593 11.4036C15.6331 11.2849 15.6142 11.1893 15.6019 11.1247C15.5958 11.0923 15.5914 11.0678 15.5886 11.052L15.5857 11.0349L15.5851 11.0316C15.5851 11.0316 15.5851 11.0316 15.5851 11.0316C15.5253 10.6695 15.2121 10.4035 14.8451 10.4035C14.4779 10.4035 14.1648 10.6693 14.1051 11.0316L14.1045 11.0349L14.1015 11.052C14.0987 11.0678 14.0943 11.0923 14.0882 11.1247C14.076 11.1893 14.057 11.2849 14.0309 11.4036C13.9785 11.6419 13.8982 11.9696 13.7869 12.3271C13.5531 13.078 13.2232 13.8235 12.8236 14.2232C12.4239 14.6228 11.6784 14.9527 10.9275 15.1865C10.57 15.2978 10.2423 15.3781 10.004 15.4305C9.88526 15.4566 9.78974 15.4756 9.72505 15.4878C9.69274 15.4939 9.66819 15.4983 9.65238 15.5011L9.63535 15.5041L9.63218 15.5046C9.26052 15.566 8.99152 15.8937 9.00434 16.2702C9.01717 16.6468 9.30745 16.9554 9.68256 16.9913L9.68596 16.9916L9.70362 16.9935C9.72006 16.9952 9.74561 16.9981 9.77929 17.0022C9.84669 17.0104 9.94625 17.0234 10.07 17.0424C10.3184 17.0807 10.6593 17.1422 11.0301 17.2353C11.8136 17.4318 12.571 17.7313 12.9647 18.125C13.3585 18.5187 13.6579 19.2762 13.8545 20.0596C13.9475 20.4305 14.0091 20.7714 14.0473 21.0198C14.0663 21.1435 14.0794 21.2431 14.0876 21.3105C14.0917 21.3441 14.0945 21.3697 14.0963 21.3861L14.0981 21.4038L14.0985 21.4069C14.1349 21.7873 14.4516 22.08 14.8337 22.0858C15.2159 22.0915 15.5413 21.809 15.5892 21.4298L15.5896 21.4265L15.592 21.409C15.5942 21.3927 15.5979 21.3673 15.603 21.3339C15.6132 21.2669 15.6293 21.1678 15.6523 21.0447C15.6983 20.7974 15.771 20.4577 15.8768 20.0876C16.0993 19.3094 16.4289 18.544 16.8547 18.1366C17.2643 17.7447 18.0046 17.4457 18.7471 17.2459C19.1007 17.1508 19.4237 17.0861 19.6583 17.0453C19.7752 17.0249 19.869 17.0107 19.9324 17.0017C19.964 16.9972 19.988 16.9941 20.0034 16.9921L20.0198 16.99L20.0226 16.9897ZM14.8911 18.4217C15.1226 17.9208 15.4246 17.4289 15.8178 17.0527C16.2023 16.6849 16.6954 16.4056 17.1912 16.1939C16.6872 15.9627 16.1866 15.6646 15.8059 15.2838C15.3967 14.8746 15.0829 14.327 14.8451 13.7854C14.6073 14.327 14.2935 14.8746 13.8842 15.2838C13.5223 15.6458 13.0521 15.9331 12.5736 16.1592C13.1026 16.3753 13.6288 16.6677 14.0254 17.0643C14.3984 17.4373 14.6792 17.9249 14.8911 18.4217Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>'
-_a = "${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo=\"brief\"' })}"
-assert s.count(_a) >= 1, _a
-s = s.replace(_a, "${pResult({ icon: '" + _T2V + "', title: 'Project brief', attrs: 'data-tabgo=\"brief\" data-plain' })}")
-_a = '<small>${esc(o.meta)}</small>'
-assert s.count(_a)==1
-s = s.replace(_a, "${o.meta ? `<small>${esc(o.meta)}</small>` : ''}")
-s = s.replace('</style></head>', """.p-result[data-plain] { padding: 12px; }
-.p-result[data-plain] .pr-th { width: 24px; height: 24px; border-radius: 0; background: none; color: var(--color-icon-default); }
-.p-result[data-plain] .pr-th svg { width: 24px; height: 24px; }
+_a = "<span class=\"pr-th\">${o.img ? `<img src=\"${o.img}\" alt=\"\">` : (o.icon || '')}</span><span class=\"pr-tx\"><b>${esc(o.title)}</b><small>${esc(o.meta)}</small></span>"
+assert s.count(_a)==1, _a
+s = s.replace(_a, "<span class=\"pr-th\">" + _T2V + "</span><span class=\"pr-tx\"><b>${esc(o.title)}</b></span>")
+s = s.replace('</style></head>', """.p-result { padding: 12px; }
+.p-result .pr-th { width: 24px; height: 24px; border-radius: 0; background: none; color: var(--color-icon-default); }
+.p-result .pr-th svg { width: 24px; height: 24px; }
+.p-result .pr-tx b { font-weight: 400; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
 </style></head>""", 1)
+# Versions 4 and 5: the Previewing clips label goes as soon as Generate video is clicked
+for _a, _b in [("dr.hidden = !!(v.finalReady || v.vids?.length);", "dr.hidden = !!(v.finalReady || v.finalizing || v.vids?.length);"),
+               ("pUser('Generate video');stopVideo();v.finalizing=true;", "pUser('Generate video');stopVideo();v.finalizing=true;{ const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = true; }")]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
 # Versions 4 and 5: the chat's two Generate questions talk about clips, then the full video
 for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate video clips</p>'),
                ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:
@@ -857,7 +860,7 @@ s5 = s5.replace('</body>', """<script>(() => {
 # Version 5: the top-row tabs can ask whether a video has been generated yet (for the Preview label on Video)
 _s = '  let S = null; // conversation state'
 assert s5.count(_s)==1
-s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length };")
+s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length || !!S?.video?.finalizing };")
 # Version 5: the Video tab is one plain button like Project brief: no inner button look inside it
 s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
 .h-tab.has-view .h-view { margin: 0; }
