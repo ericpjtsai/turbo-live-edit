@@ -677,6 +677,9 @@ s = s.replace('</style></head>', """#vCard .vs-exp .vv-dlmenu { min-width: 240px
 #vCard .vs-exp .vm-beta { display: inline-flex; align-items: center; height: 20px; margin-left: auto; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-heading); font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
 #vCard .vs-exp [aria-disabled="true"] .vm-beta { opacity: .6; }
 </style></head>""", 1)
+# Versions 4 and 5: the storyboard's result card is called Video, like its tab
+assert s.count("pResult({ img: pThumb(v), title: 'Storyboard'")==2
+s = s.replace("pResult({ img: pThumb(v), title: 'Storyboard'", "pResult({ img: pThumb(v), title: 'Video'")
 # Versions 4 and 5: the chat's two Generate questions talk about clips, then the full video
 for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate video clips</p>'),
                ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:

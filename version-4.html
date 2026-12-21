@@ -5952,7 +5952,7 @@ ${known || '(nothing yet)'}`;
     await wait(1200); if (!alive(v)) return;
     idx.forEach(i => { v.scenes[i].state = 'idle'; }); v._sbSig = genSig(v);
     row.done('Storyboard updated');
-    pBot(`<p>Your storyboard is updated with your edits.</p>${pResult({ img: pThumb(v), title: 'Storyboard', meta: `${idx.length === 1 ? '1 scene' : `${idx.length} scenes`} updated · Just now`, attrs: 'data-tabgo="video"' })}`);
+    pBot(`<p>Your storyboard is updated with your edits.</p>${pResult({ img: pThumb(v), title: 'Video', meta: `${idx.length === 1 ? '1 scene' : `${idx.length} scenes`} updated · Just now`, attrs: 'data-tabgo="video"' })}`);
     renderThumbs(); renderPlayer(); renderCard(true);
   };
   // ── Video stage: after Generate video, the card folds down to its tab row and the video takes its place.
@@ -7292,7 +7292,7 @@ ${known || '(nothing yet)'}`;
     await wait(2200);if(!alive(v))return;row.set('Adding narration and visuals…');
     v._scriptAt=performance.now();v.scenes.forEach(sc=>{sc.state='audio';});renderThumbs();renderPlayer();renderCard(true);
     await Promise.all(v.scenes.map(async(sc,i)=>{await wait(1600+i*320);if(!alive(v))return;update(sc,'layout');await wait(1500+i*260);if(!alive(v))return;update(sc,'idle');}));
-    if(!alive(v))return;row.done('Storyboard ready');pBot(`<p>Your storyboard is ready. Each scene starts as a still preview. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Storyboard', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);
+    if(!alive(v))return;row.done('Storyboard ready');pBot(`<p>Your storyboard is ready. Each scene starts as a still preview. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Video', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);
   };
   const startStoryboard = async () => {
     pBot('<p>Okay, working on the storyboard now.</p>');
