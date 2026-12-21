@@ -830,5 +830,12 @@ for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "
     assert s5.count(_x) == 1, _x
     s5 = s5.replace(_x, '')
 s5 = s5.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
+# Version 5: the Video tab is one plain button like Project brief: no inner button look inside it
+s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
+.h-tab.has-view .h-view { margin: 0; }
+.h-tab .h-view-i, .h-tab[aria-selected="true"] .h-view-i.on { background: none !important; }
+.h-tab .h-view-b, .h-tab .h-view-b:hover, .h-tab[aria-selected="true"] .h-view-b.on, .h-view-i.on .h-view-b.on { background: none !important; padding: 0 !important; color: inherit; }
+.h-tab .h-view-i .h-more { margin-left: 4px; }
+</style></head>""", 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
