@@ -2450,6 +2450,161 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 .p-bot .ch-info b{font-weight:500;color:var(--color-text-heading);}
 .p-bot .ch-scn{color:var(--color-text-link);text-decoration:underline;text-underline-offset:2px;font-weight:inherit;white-space:nowrap;cursor:pointer;}
 .p-bot .ch-scn:hover{color:var(--color-text-link-hover);}
+
+/* Version 4: the player strip (still frames / script edited) and the Generate strip on top of the chat input */
+#paneVideo .vv-prev.vs-strip.vv-prev-out{display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:6px 12px;border-radius:8px;background:var(--color-background-surface);box-shadow:0 1px 4px rgba(0,0,0,.18);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);pointer-events:none;}
+#paneVideo .vs-strip .vs-ic{flex:none;display:grid;width:16px;height:16px;color:var(--color-icon-default);}
+#paneVideo .vs-strip .vs-ic svg{width:16px;height:16px;}
+#paneVideo .vs-strip .vs-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.v7-sticky:has(> .vs-strip) #vp .vp-editbtn{top:56px;}
+.vs-gen{display:flex;align-items:center;gap:12px;margin:0;padding:12px 12px 12px 16px;border:1px solid var(--color-border-subtle);border-bottom:0;border-radius:16px 16px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);box-shadow:0 0 4px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.12);clip-path:inset(-8px -8px 0 -8px);}   /* one card with the chat input, like a notice on top of it */
+body.vs-gen-on .p-composer-wrap > #pEditBox{margin-top:-8px!important;border-top-left-radius:0!important;border-top-right-radius:0!important;clip-path:inset(0 -8px -8px -8px);}   /* no gap: the line between them is the input's top border */
+body.vs-gen-on .p-composer-wrap > #pEditBox .p-composer{border-top-left-radius:0!important;border-top-right-radius:0!important;}
+.vs-gen[hidden]{display:none;}
+.p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
+#pTabs > .vv-tabview{order:8!important;margin:-8px 0 0 auto!important;height:36px;align-items:center;}
+#pTabs > .vv-tabview .vv-seg-b{width:32px;height:20px;}   /* a compact 24px switch, centred on Generate video */
+#pTabs > .vv-tabview .vv-seg-b svg{width:14px;height:14px;}
+#pTabs > .vv-tabview::after{content:none;}   /* a short divider before Generate video */   /* the view switch: right end of the tab row, then a divider, then Generate */
+#pTabs > .vs-hgen{order:9;margin:-8px 0 0 -12px;align-self:flex-start;height:36px;padding:0 12px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;}   /* the main action, at the size of the earlier versions */
+#pTabs > .vs-hgen:disabled{opacity:1;border:0;background:color-mix(in srgb, var(--color-brand) 30%, transparent);color:var(--color-icon-inverse);cursor:default;}
+#pTabs:not(:has(> .vv-tabview:not([hidden]))) > .vs-hgen{margin-left:auto;}
+#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-hgen{display:none;}
+@media (max-width:640px){#pTabs > .vs-hgen{margin-top:-4px;}}
+#pTabs > .vs-fold{order:10;margin:-6px 0 0 -12px;align-self:flex-start;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;}   /* move the card down (video only) and up again */
+#vp:has(> .aurora-loading:not(.aurora-out)) :is(.vp-ui,.vp-editbtn,.vv-prev){visibility:hidden!important;}   /* no controls until the video has loaded */
+body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the card going down shows only its tabs */
+#pTabs > .vs-fold svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .3s ease;}
+#pTabs > .vs-fold.up svg{transform:none;}
+#pTabs > .vs-fold[hidden],#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-fold{display:none;}
+@media (min-width:901px){
+  body.vs-stage .p-card{background:transparent;border-color:transparent;box-shadow:none;overflow:visible;}   /* the card folds to its tab row, at the bottom */
+  body.vs-stage .p-card > #pScroll{order:1;background:transparent;padding:0 0 16px;overflow:hidden;container-type:size;}
+  body.vs-stage .p-card > .vv-banner{display:none;}
+  .p-work:has(.p-card){overflow:hidden;}   /* the card can slide below the screen edge */
+  body.vs-stage .p-card > #pTabs{order:2;flex:none;height:72px;margin:0 0 -17px;cursor:pointer;background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:var(--shadow-4);}   /* the card, moved down: only its top shows */
+  body.vs-stage #pTabs > .vv-tabview,body.vs-stage #pTabs > .vs-hgen{display:none!important;}   /* no view switch or Generate while it is down */
+  body.vs-stage #pTabs > .vs-fold{margin-left:auto;}
+  body.vs-stage #paneVideo{display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;}
+  body.vs-stage #paneVideo > :not(.v7-sticky){display:none!important;}
+  body.vs-stage #vp .vp-editbtn{display:none!important;}   /* no Edit on the generated video */   /* no scene strip, no script: the video only */
+  body.vs-stage #paneVideo .v7-sticky{position:relative;display:block;width:min(100cqw,calc(100cqh * 16 / 9));height:auto;padding:0;}   /* as large as fits, at 16:9 */
+  body.vs-stage #paneVideo .v7-sticky .vp{max-height:none!important;min-height:0;width:100%!important;height:auto!important;aspect-ratio:16/9;}
+}
+#paneVideo #vCard .v10-tabs{display:flex!important;}
+#paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
+#vCard .vs-exp{position:relative;margin-left:auto;}
+#vCard .vs-exp .vv-dlmenu{right:0;left:auto;}
+#paneVideo #vCard #v10ScriptList{display:flex;flex-direction:column;gap:0!important;padding:0 4px 0 0!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row{position:relative;display:flex;flex-direction:column;gap:6px;margin:0!important;padding:16px 12px 16px 16px!important;border:0!important;border-bottom:1px solid var(--color-border-subtle)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row > div{display:flex;flex-direction:column;gap:6px;}
+#paneVideo #vCard #v10ScriptList .v10-meta{margin:0!important;min-height:0;}
+#paneVideo #vCard #v10ScriptList .vs-skel-h{display:block;width:24px;}
+#vThumbs .vt-dur{display:none!important;}   /* no timestamps on the scene thumbnails */
+#paneVideo #vCard #v10ScriptList .vs-in{animation:vsRowIn .6s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes vsRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#paneVideo #vCard #v10ScriptList .vs-in{animation:none;}}
+#paneVideo #vCard #v10ScriptList .v10-row-skel{flex:none;}
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active{background:var(--color-background-surface-subtle)!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--color-brand);}
+#paneVideo #vCard #v10ScriptList .v10-time{display:flex;align-items:center;gap:10px;padding:0;background:none;border:0;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-subtle);}
+#paneVideo #vCard #v10ScriptList .v10-no{min-width:0;height:auto;padding:0;border-radius:4px;background:none!important;color:var(--color-text-subtle)!important;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-weight:400;}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{background:var(--color-background-surface)!important;color:var(--color-brand)!important;}   /* white on the grey selected row */
+#paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;box-sizing:border-box;padding:2px 4px 0;border-radius:4px;background:var(--color-background-surface-tertiary)!important;color:var(--color-text-subtle)!important;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-variant-numeric:tabular-nums;}   /* the thumbnails' chip shape, on light grey */
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{background:var(--color-background-surface)!important;color:var(--color-brand)!important;}   /* white on the grey selected row */
+#paneVideo #vCard #v10ScriptList .v10-row-skel > .v10-text > .v10-skel{display:flex;flex-direction:column;gap:8px;width:100%;}
+#paneVideo #vCard #v10ScriptList .vs-skel-h,#paneVideo #vCard #v10ScriptList .vs-skel-h i{width:20px!important;height:20px!important;border-radius:4px;}
+#paneVideo #vCard #v10ScriptList .vs-range{color:var(--color-text-subtle)!important;}
+#paneVideo #vCard #v10ScriptList .v10-text p,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{margin:0;padding:0;font-size:var(--font-size-para);line-height:var(--line-height-para);color:var(--color-text-subtle);}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{color:var(--color-text-heading);}
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say{position:relative;padding-left:20px;}   /* the spoken script, braced by large quote marks */
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say::before{content:"“";position:absolute;left:0;top:0;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:var(--line-height-display);font-weight:400;color:var(--color-text-disabled);}
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say::after{content:"”";display:inline-block;height:0;margin-left:2px;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:0;font-weight:400;color:var(--color-text-disabled);vertical-align:-14px;}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say::before,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say::after{color:var(--color-brand);}   /* quote marks: light grey, orange on the selected scene */
+#vCard .vs-ost{margin:12px 0 0;padding:0 0 0 20px;list-style:disc;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}   /* on-screen text, no title */
+#vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
+#vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
+#vCard .vs-exp > .vv-act:hover,#vCard .vs-exp > .vv-act[aria-expanded="true"]{background:var(--color-background-surface-subtle);}
+#vCard .vs-exp > .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}   /* no full screen or ••• menu before the first video */   /* still frames: step through scenes like slides */
+#vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}
+#vp .vp-bar.vs-slides{position:relative;}
+#vp .vs-nav{display:flex;align-items:center;gap:4px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}   /* centred in the bar, like slides */
+#vp .vs-nav .vp-btn:disabled{opacity:.4;cursor:default;}
+#vp .vs-count{min-width:56px;text-align:center;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-variant-numeric:tabular-nums;}
+.aurora-content .aurora-sub{margin-top:-8px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}   /* Download and Export are in the player's ••• menu */
+.vs-gen-t{flex:1;min-width:0;}
+.vs-gen .vs-gen-b{flex:none;}
+.vs-gen-b:hover{background:var(--color-brand-hover);}
+body.vs-gen-on #pEditBox{position:relative;}
+
+/* Version 4 chat stream */
+.p-user{align-items:flex-end;}
+.p-user .p-bubble{align-self:flex-end;max-width:85%;padding:10px 16px;border-radius:16px 16px 4px 16px;background:var(--color-brand-tint);color:var(--color-text-heading);}
+.p-task{display:flex;flex-direction:column;gap:6px;animation:rise .2s ease-out;}
+.p-task .pt-live{display:flex;align-items:center;gap:10px;}
+.p-task .pt-ld{flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--color-brand);}
+.p-task .pt-ld svg{width:16px;height:16px;animation:spin 2.4s linear infinite;}
+.p-task .pt-tx{display:flex;flex-direction:column;min-width:0;}
+.p-task .pt-t{font-weight:400;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}   /* the same type as the step line and the done line */
+.p-task .pt-s{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-task .pt-s:empty{display:none;}
+.p-task .pt-head{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:0;border:0;background:none;font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-task button.pt-head{cursor:pointer;}
+.p-task button.pt-head:hover{color:var(--color-text-body);}
+.p-task button.pt-head:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;border-radius:4px;}
+.p-task .pt-ic{flex:none;display:grid;width:14px;height:14px;color:var(--color-success);}
+.p-task .pt-ic svg{width:14px;height:14px;}
+.p-task .pt-chev{width:12px;height:12px;transition:transform .15s;}
+.p-task .pt-head[aria-expanded="true"] .pt-chev{transform:rotate(90deg);}
+.p-task .pt-steps{list-style:none;margin:0;padding:0 0 0 6px;border-left:1px solid var(--color-border-subtle);margin-left:6px;display:grid;gap:6px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-task .pt-steps[hidden]{display:none;}
+.p-task .pt-steps li{display:flex;align-items:center;gap:6px;padding-left:6px;}
+.p-task .pt-steps .pt-ic{color:var(--color-text-subtle);}
+.p-task .pt-steps .pt-note{display:block;color:var(--color-text-subtle);}
+.p-wrow.done .wr-ic{color:var(--color-success);}
+.p-result{display:flex;align-items:center;gap:12px;width:100%;max-width:320px;padding:8px 12px 8px 8px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);text-align:left;font:inherit;cursor:pointer;}
+.p-result:hover{border-color:var(--color-border-hover);background:var(--color-background-surface-hover);}
+.p-result:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.p-result .pr-th{flex:none;display:grid;place-items:center;width:64px;height:36px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-tertiary);color:var(--color-icon-default);}
+.p-result .pr-th img{width:100%;height:100%;object-fit:cover;}
+.p-result .pr-th svg{width:16px;height:16px;}
+.p-result .pr-tx{flex:1;min-width:0;display:flex;flex-direction:column;}
+.p-result .pr-tx b{font-weight:500;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
+.p-result .pr-tx small{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-result .pr-go{flex:none;display:grid;width:16px;height:16px;color:var(--color-icon-default);}
+.p-result .pr-go svg{width:16px;height:16px;}
+.p-ask{display:flex;flex-direction:column;gap:12px;padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}   /* an action card: question, one line of context, the button at the bottom right */
+.p-ask .pa-tx{display:flex;flex-direction:column;gap:2px;}
+.p-ask .pa-q{margin:0;font-weight:500;color:var(--color-text-heading);}
+.p-ask .pa-s{margin:0;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+.p-ask .pa-act{display:flex;justify-content:flex-end;gap:8px;}
+.p-ask .pa-act .btn-sm{white-space:nowrap;}
+@media (prefers-reduced-motion: reduce){.p-task .pt-ld svg{animation:none;}}
+/* Only the Project brief / Storyboard card is a card: the header, left nav, chat and page around it are all white */
+@media (min-width:901px){
+  .p-main,.p-top,.navbar,.navbar .nav-main,.p-chat{background:var(--color-background-surface)!important;}
+  .p-chat{border:0!important;border-radius:0!important;box-shadow:none!important;}
+  body:not(.vs-stage) .p-work .p-card{border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;overflow:hidden;background:var(--color-background-surface)!important;}
+  body.vs-stage .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--color-background-surface)!important;}   /* the stage keeps its own folded card */
+}
+/* the chat uses two sizes: messages and titles at the message size, everything secondary at the small label size */
+#pStream .p-ask .pa-q,#pStream .p-result .pr-tx b,#pStream .p-bubble{font-size:var(--font-size-message);line-height:var(--line-height-message);}
+#pStream .p-ask .pa-s,#pStream .p-result .pr-tx small,#pStream .p-task,#pStream .p-task *,#pStream .btn-sm,#pStream .btn-line,#pStream .p-link,#pStream .tile small,#pStream .tile b,#pStream .p-wrow{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
+#pStream .p-ask .pa-act :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}   /* labels stay on one line */
+#pStream .p-ask .pa-act{flex-wrap:wrap;}   /* a narrow chat wraps the buttons instead of squeezing them */
+/* the chat's plan and scope questions use the same action card: title, details, buttons at the bottom right (primary last) */
+#pStream .p-bot:has(.v2-plan-actions .btn-sm){gap:12px;padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body{gap:2px;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-bot:has(.v2-plan-actions .btn-sm) > p:first-child{margin:0;font-size:var(--font-size-message);line-height:var(--line-height-message);font-weight:500;color:var(--color-text-heading);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-warning);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,> p:not(:first-child),.v2-plan-row){font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list{margin:0;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b{font-weight:500;color:var(--color-text-body);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions{flex-direction:row-reverse;justify-content:flex-start;margin-top:0;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
+#paneVideo #vCard .v10-script-head .v10-tabs { display: none !important; }
+.v10-script-head { justify-content: flex-end; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -4650,7 +4805,7 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
     renderBoard(); document.querySelector(`#paneBoard [data-sbsec="${k}"]`)?.focus();
   });
   const showTab = (name) => {
-    pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); });
+    { const eff = name; pTabs.querySelectorAll('.p-tab').forEach(t => { const on = t.dataset.tab === eff; t.setAttribute('aria-selected', on); }); }
     paneBrief.hidden = name !== 'brief';
     // the player notice stays open until it is closed with its ×
     const sbOn = name === 'video' && S?.video?.view === 'board'; if (sbOn && S.video.playing) setPlaying(false);
@@ -4659,7 +4814,10 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
     pScroll.scrollTop = 0;
   };
   pTabs.addEventListener('click', (e) => {
-    const t = e.target.closest('.p-tab'); if (t) { showTab(t.dataset.tab); return; }
+    const t = e.target.closest('.p-tab'); if (t) {
+      const k = t.dataset.tab, v = S?.video;
+      if (v && (k === 'video' || k === 'board')) { const want = k === 'board' ? 'board' : null, ch = (v.view || null) !== want; v.view = want; showTab('video'); if (ch) { renderThumbs(); vvFade(want ? sbPane() : paneVideo); } return; }
+      showTab(k); return; }
     const v = V(); if (!v) return;
     if (e.target.closest('[data-genvideo]')) { v.view = null; showTab('video'); generateVideo(); }   // the player shows the progress
     else if (e.target.closest('[data-download]') && v.finalReady) downloadVideo();
@@ -5362,7 +5520,7 @@ ${known || '(nothing yet)'}`;
   // Initial loading: the storyboard hasn't come back yet, so nothing may reveal how many scenes there are
   const initialLoad = (v) => !!v && !v.finalizing && v.scenes.some(sc => sc.state === 'first');
   const skelThumbs = () => Array.from({ length: 12 }, () => `<span class="vthumb vt-skel-th" aria-hidden="true"><span class="vt-img"><span class="vt-load" style="--ld:${ldPhase()}"></span></span></span>`).join('');
-  const skelRows = () => Array.from({ length: 3 }, () => `<div class="v10-row v10-row-skel" aria-hidden="true"><div class="v10-text"><span class="v10-skel" style="--ld:${ldPhase()}"><i></i><i></i><i></i></span></div></div>`).join('');
+  const skelRows = () => Array.from({ length: Math.max(8, V()?.scenes?.length || 0) }, () => `<div class="v10-row v10-row-skel" aria-hidden="true"><div class="v10-meta"><span class="v10-skel vs-skel-h" style="--ld:${ldPhase()}"><i></i></span></div><div class="v10-text"><span class="v10-skel" style="--ld:${ldPhase()}"><i></i><i></i><i></i></span></div></div>`).join('');
   const pendingSceneLabel = (v, sc) => {
     if(v.finalReady) return '';
     if(v.finalizing || sc.state === 'gen') return 'Generating…';
@@ -5386,14 +5544,14 @@ ${known || '(nothing yet)'}`;
       const ver = verOf(sc), F = FRAMES[ver.look.frame] || FRAMES[0];
       const early=['first','audio','layout'].includes(sc.state);
       const kind=sc.kind||'clip';
-      const media = v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene">${sc.state==='layout'?rawHTML(sc,kind):''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
+      const media = !early && vsSlides(v) && ((v.vids || []).length || (v.finalReady && v.legacy)) ? `<img class="vp-media" src="${sc.art.img || sc.art.poster || ''}" alt="">` : v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene">${sc.state==='layout'?rawHTML(sc,kind):''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
-      const notice = (() => { const t = vvTag(v, early ? '' : pendingSceneLabel(v, sc)); return t && t.word ? t : ''; })();   // only "Preview" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)
+      const notice = early || v.finalizing ? '' : vsNote(v, i);   // Version 4: a strip, not a Draft tag   // only "Preview" while the video is a draft; no version name or history menu (that design is on eric/v4-versioning-draft-design)
       const rv = revealOf(sc), rvAttr = rv && rv.from === 'load' ? `vp-media vt-reveal load soft" style="animation-delay:-${rv.age}ms` : rv && rv.from === 'lay' ? `vp-media vt-reveal lay" style="animation-delay:-${rv.age}ms` : '';
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vv-draft"><span class="vv-prev-b" tabindex="0" aria-describedby="vvpt${i}"><span class="vv-dt">Draft</span></span><span class="vv-prev-tip" id="vvpt${i}" role="tooltip">${esc(early ? '' : pendingSceneLabel(v, sc)) || 'Animation &amp; lip-sync not generated'}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status"><span class="vs-ic" aria-hidden="true">${notice.k === 'edited' ? VV_PEN : VS_INFO}</span><span class="vs-t">${notice.t}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
@@ -5401,9 +5559,9 @@ ${known || '(nothing yet)'}`;
     const building = !v.finalizing && v.scenes.some(sc => ['first','audio','layout'].includes(sc.state));
     let cover = '';
     const AURORA_MSG = { first: 'Creating your storyboard', audio: 'Generating voice and visuals', layout: 'Preparing your preview' };
-    const auroraHTML = (msg, outAge) => `<div class="vp-cover aurora-loading${outAge != null ? ' aurora-out' : ''}" role="status" aria-live="polite"${outAge != null ? ` style="animation-delay:-${outAge}ms"` : ''}><div class="aurora-glow aurora-warm" aria-hidden="true"></div><div class="aurora-glow aurora-cool" aria-hidden="true"></div><div class="aurora-glow aurora-soft" aria-hidden="true"></div><div class="aurora-content"><svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg><span class="aurora-message">${esc(msg)}</span></div></div>`;
-    if (building) {
-      v._auroraMsg = AURORA_MSG[['first', 'audio', 'layout'].find(st => v.scenes.some(sc => sc.state === st))]; v._auroraOut = null;
+    const auroraHTML = (msg, outAge) => `<div class="vp-cover aurora-loading${outAge != null ? ' aurora-out' : ''}" role="status" aria-live="polite"${outAge != null ? ` style="animation-delay:-${outAge}ms"` : ''}><div class="aurora-glow aurora-warm" aria-hidden="true"></div><div class="aurora-glow aurora-cool" aria-hidden="true"></div><div class="aurora-glow aurora-soft" aria-hidden="true"></div><div class="aurora-content"><svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg><span class="aurora-message">${esc(msg)}</span>${(v.vids || []).length || v.finalizing ? '' : '<span class="aurora-sub">You’ll see still frames first. Generate the video to add motion and voice.</span>'}</div></div>`;
+    if (building || v.finalizing) {
+      v._auroraMsg = v.finalizing ? (v.finalPhase || 'Generating your video') : AURORA_MSG[['first', 'audio', 'layout'].find(st => v.scenes.some(sc => sc.state === st))]; v._auroraOut = null;
       cover = auroraHTML(v._auroraMsg);
     } else if (v._auroraMsg) {   // Remotion preview ready: the layer fades out over 500ms, revealing the playable preview
       const now = document.timeline.currentTime; if (v._auroraOut == null) v._auroraOut = now;
@@ -5426,14 +5584,14 @@ ${known || '(nothing yet)'}`;
       ${uiReady ? `<button type="button" class="vp-editbtn" data-vpedit aria-label="Edit the scene on screen" title="Edit scene">${WAND}<span>Edit</span></button>` : ''}
       <div class="vp-ui${uiCls}"${uiSty} ${uiReady ? '' : 'aria-hidden="true" inert'}>${v.solo!=null?`<div class="v5-solo">Previewing ${sceneName(v.solo)} <button data-exitsolo>Back to full video</button></div>`:""}
         <div class="vp-segs">${v.scenes.map((sc, i) => v.solo!=null&&v.solo!==i?'':`<button type="button" class="vp-seg${sc.state === 'gen' ? ' gen' : ''}" data-seek="${i}" aria-label="Play from ${sceneName(i)}" ${ready ? '' : 'disabled'}><i></i></button>`).join('')}</div>
-        <div class="vp-bar">
+        <div class="vp-bar${vsSlides(v) ? ' vs-slides' : ''}">${vsSlides(v) ? vsNav(v) : ''}
           <button type="button" class="vp-btn" data-play aria-label="${v.playing ? 'Pause' : 'Play'}" ${ready ? '' : 'disabled'}>${v.playing ? BIG_PAUSE : BIG_PLAY}</button>
           <span class="vp-time"></span><span class="vp-sp"></span>
           <button type="button" class="vp-btn sm" data-mute aria-label="${v.muted ? 'Turn narration on' : 'Mute narration'}" title="Audio">${v.muted ? VOL_OFF : VOL_ON}</button>
           <input type="range" class="vp-vol" min="0" max="100" style="--vv:${v.muted ? 0 : Math.round(v.vol * 100)}%" value="${v.muted ? 0 : Math.round(v.vol * 100)}" aria-label="Audio volume">
           <div class="vp-mix" ${v.demo?'style="display:none"':''}><button type="button" class="vp-btn sm" data-mix aria-label="Background music settings" aria-expanded="${v.mixOpen}" title="Background music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/>${v.musicMuted || S.answers.music==='No music' ? '<path d="M3 3l18 18"/>' : ''}</svg></button>
           <div class="vp-mix-panel" ${v.mixOpen?'':'hidden'}><strong>Background music</strong><small>${esc(S.answers.music==='No music'?'No music':v.musicName || MUSIC_INFO[S.answers.music]?.[0] || S.answers.music || 'Formally Yours')}</small><label>Volume <input type="range" data-musicvol min="0" max="100" value="${Math.round(v.musicVol*100)}" aria-label="Background music volume" ${S.answers.music==='No music'?'disabled':''}><span data-musicpct>${Math.round(v.musicVol*100)}%</span></label><button type="button" class="pill" data-musicmute aria-pressed="${v.musicMuted}" ${S.answers.music==='No music'?'disabled':''}>${v.musicMuted?'Unmute music':'Mute music'}</button><small>Applies to the entire video.</small></div></div>
-          <button type="button" class="vp-btn sm" data-full aria-label="Full screen" title="Full screen">${FULL}</button>
+          <button type="button" class="vp-btn sm" data-full aria-label="Full screen" title="Full screen">${FULL}</button>${vsMenu(v)}
           
         </div>
       </div>${cover}`;
@@ -5471,7 +5629,7 @@ ${known || '(nothing yet)'}`;
   const genSig = (v) => v.scenes.map(sc => { const ver = verOf(sc); return `${sc.cur}/${sc.versions.length}/${ver.script}/${ver.onscreen}/${sc.draft ? 1 : 0}`; }).join('|');
   const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || v.vids?.length); /* once there are versions, the versions pill replaces Draft */ const left=el.scrollLeft; el.innerHTML = initialLoad(v) ? skelThumbs() : v.scenes.map(thumbHTML).join(''); el.setAttribute('aria-busy', String(initialLoad(v))); el.scrollLeft=left;
     const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=initialLoad(v)?'':`${sceneName(v.sel)} of ${v.scenes.length}`;
-    if (S?.demoBrief) { vvActEl().remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); return; }   // still at the project brief: no storyboard yet
+    if (S?.demoBrief) { vvActEl().remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); return; }   // still at the project brief: no storyboard yet
     // Main action, at the right end of the tab bar (it never scrolls): Generate video → Rendering… → Download
     const act = vvActEl(); if (!act.isConnected) pTabs.appendChild(act);
     const waiting = count !== v.scenes.length;
@@ -5603,7 +5761,7 @@ ${known || '(nothing yet)'}`;
       const off = (why) => why ? `aria-disabled="true" title="${why}"` : '';
       const noVid = hasVideo ? '' : st.k === 'busy' ? 'The video is still generating' : 'Generate the video first';
       const noExp = noVid || (v.exporting ? 'Currently exporting video, try again later' : '');
-      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="${noVid ? (st.k === 'busy' ? `Download video. ${noVid}` : 'Download video. Generate the video to enable download') : 'Download video'}" data-tip="${noVid ? (st.k === 'busy' ? `Download video · ${noVid}` : 'Generate the video to enable download') : 'Download video'}">${VV_DL}</button>`
+      return `<button type="button" class="vv-act" data-vvdlnow ${noVid ? 'aria-disabled="true"' : ''} aria-label="${noVid ? (st.k === 'busy' ? `Download video. ${noVid}` : 'Download video. Generate the video to enable download') : vsDlTip(v)}" data-tip="${noVid ? (st.k === 'busy' ? `Download video · ${noVid}` : 'Generate the video to enable download') : vsDlTip(v)}">${VV_DL}</button>`
         + `<button type="button" class="vv-act" data-vvexpnow ${noExp ? 'aria-disabled="true"' : ''} aria-label="Export to Vyond Studio (Beta)${noExp ? `. ${noVid ? 'Generate the video to enable export' : noExp}` : ''}" data-tip="${noExp ? (noVid && st.k !== 'busy' ? 'Generate the video to enable export' : `Export to Vyond Studio (Beta) · ${noExp}`) : 'Export to Vyond Studio (Beta)'}">${VV_EXP}</button>`;   // one button, on and off with Download; Export storyboard lives in the storyboard view
     };
     let main;
@@ -5611,10 +5769,10 @@ ${known || '(nothing yet)'}`;
     // generated yet) or an older version whose file is gone. On a generated video it's off.
     const gen = (why, done) => { const wait = !why && count !== v.scenes.length; why ||= wait ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.` : '';
       return `<button type="button" class="btn-sm vv-gen" data-genvideo ${why ? `disabled data-tip="${why}" aria-description="${why}"` : 'title=""'}>Generate video</button>`; };   // Generated once the video on screen is rendered
-    if (st.k === 'view') main = st.x?.file ? dl(true) + gen('This version is generated. You can generate again after you edit a scene.', true) : dl(false) + gen();   // an older version has no file: generate it again to download it
-    else if (st.k === 'busy') main = dl(false) + '<button type="button" class="btn-sm vv-gen" disabled data-tip="Generating the video. You can make another after it finishes." aria-description="Generating the video">Generating…</button>';
-    else if (st.k === 'ready') main = dl(true) + gen('This video is generated. You can generate again after you edit a scene.', true);
-    else main = dl(false) + gen();   // a draft: the latest video is exported from the version history
+    if (st.k === 'view') main = dl(!!st.x?.file);   // an older version has no file: generate it again to download it
+    else if (st.k === 'busy') main = dl(false);
+    else if (st.k === 'ready') main = dl(true);
+    else main = dl(!!st.f);   // edits pending: Download and Export use the last generated video   // a draft: the latest video is exported from the version history
     const board = v.view === 'board';
     // Video view / storyboard (grid) view: a segmented control next to the Video tab, video view first and on by default
     const seg = (k, on, label, ic) => `<button type="button" class="vv-act vv-seg-b${on ? ' on' : ''}" data-sbtoggle data-sbview="${k}" aria-pressed="${on}" aria-label="${label}" data-tip="${label}">${ic}</button>`;
@@ -5660,13 +5818,13 @@ ${known || '(nothing yet)'}`;
   const vvTagPos = () => {
     const m = vvTagW.node, vp = document.getElementById('vp'); if (!m || !vp || m.parentNode !== vp.parentNode) return;
     const t = vp.offsetTop + 16 + 'px', l = vp.offsetLeft + 16 + 'px', mw = Math.max(30, vp.offsetWidth - 24 - 96) + 'px';   // top left; leaves room for Edit on the right
-    if (m.style.top !== t) m.style.top = t; if (m.style.left !== l) m.style.left = l; m.style.right = 'auto'; if (m.style.getPropertyValue('--vv-note-max') !== mw) m.style.setProperty('--vv-note-max', mw);
+    if (m.style.top !== t) m.style.top = t; if (m.style.left !== l) m.style.left = l; m.style.right = 'auto'; { const w = vp.offsetWidth - 32 + 'px'; if (m.style.width !== w) m.style.width = w; }   /* Version 4: the strip spans the player */ if (m.style.getPropertyValue('--vv-note-max') !== mw) m.style.setProperty('--vv-note-max', mw);
   };
   const vvTagW = () => {
     const vp = document.getElementById('vp'); if (!vp?.parentNode) return;
-    const src = vp.querySelector('.vp-l.on .vv-prev') || vp.querySelector('.vp-l .vv-prev');
+    const onL = vp.querySelector('.vp-l.on'), src = onL ? onL.querySelector('.vv-prev') : vp.querySelector('.vp-l .vv-prev');
     let m = vvTagW.node;
-    if (!src) { if (m?.isConnected && !m._rm) m._rm = setTimeout(() => { m._rm = 0; if (!document.querySelector('#vp .vp-l .vv-prev')) m.remove(); }, 400); return; }   /* the scenes redraw for a moment without a tag: keep it */
+    if (!src) { if (m?.isConnected && !m._rm) m._rm = setTimeout(() => { m._rm = 0; const on = document.querySelector('#vp .vp-l.on'); if (!(on ? on.querySelector('.vv-prev') : document.querySelector('#vp .vp-l .vv-prev'))) m.remove(); }, 400); return; }   /* the scenes redraw for a moment without a tag: keep it */
     if (m?._rm) { clearTimeout(m._rm); m._rm = 0; }
     if (!m) { m = vvTagW.node = document.createElement('span'); }
     if (m.parentNode !== vp.parentNode) vp.parentNode.appendChild(m);
@@ -5696,13 +5854,214 @@ ${known || '(nothing yet)'}`;
     const h = vvMenuHTML(v); if (vvMenuNode._h !== h) { vvMenuNode.innerHTML = h; vvMenuNode._h = h; }
     if (v.vvOpen) requestAnimationFrame(vvPosMenu);
   };
+  // ── Version 4: what changed since the video was generated, per scene
+  const VS_INFO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5"/><circle cx="8" cy="5.1" r=".2" fill="currentColor"/></svg>';
+  const vsLast = (v) => (v.vids || []).find(x => x.file) || (v.vids || []).slice(-1)[0] || null;   // the video people have now
+  const vsEdited = (v) => { const x = vsLast(v); if (!x) return [];
+    return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
+  const vsNote = (v, i) => {
+    if (!(v.vids || []).length) return '';   // before the first video, the loading screen says it (still frames first)
+    return vsEdited(v).includes(i) ? { k: 'edited', t: 'Script edited. Generate the video to see this change.' } : '';
+  };
+  const vsDlTip = (v) => { const n = (v.vids || []).length ? vsEdited(v).length : 0;
+    return n ? `Downloads your current video, without your ${n === 1 ? 'edit' : `${n} edits`}` : 'Download video'; };
+  const vsGenSync = (v, count) => {
+    const wrap = document.querySelector('.p-composer-wrap'), box = document.getElementById('pEditBox'); if (!wrap || !box) return;
+    let el = document.getElementById('vsGen');
+    if (!el) { el = document.createElement('div'); el.id = 'vsGen'; el.className = 'vs-gen'; el.setAttribute('role', 'status'); el.hidden = true; }
+    if (el.nextElementSibling !== box) box.before(el);
+    const st = vvState(v), ready = count === v.scenes.length;
+    let msg = '';
+    if (st && !S.demoBrief && pTabs.querySelector('[data-tab="video"]') && !v.finalizing && st.k !== 'view' && ready) {
+      if (!(v.vids || []).length) { if (!(v.finalReady && v.legacy)) msg = 'Your storyboard is ready.'; }
+      else { const n = vsEdited(v).length; if (n) msg = `You’ve edited ${n === 1 ? '1 scene' : `${n} scenes`}.`; }
+    }
+    const h = msg ? `<span class="vs-gen-t">${msg}</span><button type="button" class="btn-sm vs-gen-b" data-genvideo>Generate video</button>` : '';
+    if (el._h !== h) { if (h) el.innerHTML = h; el._h = h; }
+    el.hidden = true; document.body.classList.remove('vs-gen-on');   // the strip above the chat input is off for now: Generate video is in the tab row
+    // the same action at the right end of the tab row, always there on the Storyboard tab (off with a reason when there is nothing to generate)
+    let hb = document.getElementById('vsHGen');
+    if (!hb) { hb = document.createElement('button'); hb.type = 'button'; hb.id = 'vsHGen'; hb.className = 'btn-sm vv-gen vs-hgen'; }
+    if (hb.parentNode !== pTabs) pTabs.appendChild(hb);
+    const busy = st?.k === 'busy' || !!v.finalizing;
+    const why = msg ? '' : busy ? 'Generating the video. You can make another after it finishes.'
+      : !ready ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.`
+      : 'This video is generated. You can generate again after you edit a scene.';
+    const label = busy ? 'Generating…' : 'Generate video';
+    if (hb.textContent !== label) hb.textContent = label;
+    hb.disabled = !!why; if (why) { hb.dataset.tip = why; hb.setAttribute('aria-description', why); } else { delete hb.dataset.tip; hb.removeAttribute('aria-description'); }
+    hb.hidden = true;   // Generate video now lives in an action card in the chat
+    vsAskSync(v, msg);
+    vsFoldSync(v);
+  };
+  // Generate video as a question in the chat. Asked when the storyboard is first ready, and again after each script edit;
+  // after a video is generated nothing is asked until the script is edited again. "Keep editing" waits for the next edit.
+  const vsAskSync = (v, msg) => {
+    clearTimeout(vsAskSync._t);
+    vsAskSync._t = setTimeout(() => {
+      if (v !== V()) return;
+      const live = pStream.querySelector('.p-ask[data-vsask]:not(.is-done)');
+      if (S.demoBrief || !pTabs.querySelector('.p-tab[data-tab="video"]')) msg = '';   // only once the first storyboard is made
+      if (!msg) { live?.closest('.p-bot')?.remove(); return; }   // generating or nothing to generate: an unanswered question goes away
+      if (pStream.querySelector('.p-task.busy') || v.scenes.some(sc => sc.state !== 'idle')) { vsAskSync(v, msg); return; }   // after the work and its reply
+      const sig = genSig(v), edited = msg.startsWith('You’ve');
+      // after the first video, an edit asks to regenerate the storyboard first, then to update the video
+      const stage = edited && v._sbSig !== sig ? 'sb' : 'vid', key = sig + '#' + stage;
+      if (live) { if (live.dataset.key === key) return; live.closest('.p-bot')?.remove(); }   // edited since: ask again at the bottom
+      else if (v._askSig === key) return;   // already answered for this script
+      const again = !!live || !!v._askSig;
+      const Q = stage === 'sb'
+        ? ['Regenerate the storyboard?', `${msg} Regenerate the storyboard to include your edits, or keep editing.`, 'Regenerate storyboard', 'data-vsregen']
+        : edited ? ['Update the video?', 'Your storyboard is updated. Generate the video again to include your edits, or keep editing.', 'Generate video', 'data-vsgen']
+        : ['Generate the video?', again ? 'You’ve edited the script. Generate the video now, or keep editing.' : 'Your storyboard is ready. Generate the video now, or keep editing the script first.', 'Generate video', 'data-vsgen'];
+      const card = pBot(`<div class="p-ask" data-vsask><div class="pa-tx"><p class="pa-q">${Q[0]}</p><p class="pa-s"></p></div><div class="pa-act"><button type="button" class="btn-line" data-vskeep>Keep editing</button><button type="button" class="btn-sm" ${Q[3]}>${Q[2]}</button></div></div>`);
+      card.querySelector('.pa-s').textContent = Q[1]; card.querySelector('.p-ask').dataset.key = key;
+      const close = () => { v._askSig = key; const a = card.querySelector('.p-ask'); a.classList.add('is-done'); a.querySelectorAll('button').forEach(b => { b.disabled = true; }); };
+      card.querySelector('[data-vskeep]').addEventListener('click', () => { close(); pUser('Keep editing'); pInput.focus(); });
+      card.querySelector('[data-vsgen]')?.addEventListener('click', close);
+      card.querySelector('[data-vsregen]')?.addEventListener('click', () => { close(); vsRegenBoard(v); });
+    }, 120);
+  };
+  // Regenerate the storyboard: the edited scenes rebuild (simulated), then the video question follows
+  const vsRegenBoard = async (v) => {
+    const idx = vsEdited(v); pUser('Regenerate storyboard'); stopVideo();
+    const row = workRow('Regenerating your storyboard…'); row.set('Rewriting the edited scenes…');
+    idx.forEach(i => { v.scenes[i].state = 'layout'; v.scenes[i]._layAt = performance.now(); }); renderThumbs(); renderPlayer(); renderCard(true);
+    await wait(1400); if (!alive(v)) return; row.set('Laying out the scenes…');
+    await wait(1200); if (!alive(v)) return;
+    idx.forEach(i => { v.scenes[i].state = 'idle'; }); v._sbSig = genSig(v);
+    row.done('Storyboard updated');
+    pBot(`<p>Your storyboard is updated with your edits.</p>${pResult({ img: pThumb(v), title: 'Storyboard', meta: `${idx.length === 1 ? '1 scene' : `${idx.length} scenes`} updated · Just now`, attrs: 'data-tabgo="video"' })}`);
+    renderThumbs(); renderPlayer(); renderCard(true);
+  };
+  // ── Video stage: after Generate video, the card folds down to its tab row and the video takes its place.
+  //    The chevron at the right end of the tab row moves the card up (storyboard) and down (video) again.
+  const VS_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>';
+  const vsWide = () => matchMedia('(min-width:901px)').matches;
+  const vsFoldSync = (v) => {
+    let fb = document.getElementById('vsFold');
+    if (!fb) { fb = document.createElement('button'); fb.type = 'button'; fb.id = 'vsFold'; fb.className = 'vv-act vs-fold'; fb.innerHTML = VS_CHEV; }
+    if (fb.parentNode !== pTabs || pTabs.lastElementChild !== fb) pTabs.appendChild(fb);
+    const st = v && vvState(v), on = !!(v && v.vsStage);
+    const label = on ? 'Show storyboard' : 'Show video only';
+    if (fb.dataset.tip !== label) { fb.dataset.tip = label; fb.setAttribute('aria-label', label); }
+    fb.setAttribute('aria-expanded', String(!on)); fb.classList.toggle('up', on);
+    fb.hidden = !v || !st || !!S.demoBrief || !vsWide() || !((v.vids || []).length || st.k === 'busy' || v.finalizing || on);
+    const want = on && !S.demoBrief && vsWide();
+    if (!vsAnim && document.body.classList.contains('vs-stage') !== want) document.body.classList.toggle('vs-stage', want);
+  };
+  let vsAnim = false;
+  const vsStageSet = (on) => {
+    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();
+    if (on === !!v.vsStage && document.body.classList.contains('vs-stage') === on) return;
+    if (on) { v.view = null; showTab('video'); }
+    const card = pTabs.closest('.p-card'), stick = () => document.querySelector('#paneVideo .v7-sticky');
+    const ease = 'cubic-bezier(.4,0,.2,1)', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const done = () => { v.vsStage = on; vsAnim = false; vsFoldSync(v); requestAnimationFrame(() => dispatchEvent(new Event('resize'))); };
+    if (still || !card) { done(); return; }
+    vsAnim = true;
+    // where the card's top ends up when it is down
+    const top0 = card.getBoundingClientRect().top;
+    let downTop;
+    if (document.body.classList.contains('vs-stage')) downTop = pTabs.getBoundingClientRect().top;   // already down: measure as it is
+    else { document.body.classList.add('vs-stage'); downTop = pTabs.getBoundingClientRect().top; document.body.classList.remove('vs-stage'); }
+    const d = downTop - top0;
+    if (on) {   // 1) the whole card slides down, 2) the video fades in where the card was
+      // the video starts to show while the card is still on its way down, so there is no empty moment
+      document.body.classList.add('vs-going');
+      const dur = 560, an = card.animate([{ transform: 'none' }, { transform: `translateY(${d}px)` }], { duration: dur, easing: ease });
+      setTimeout(() => {
+        const m = new DOMMatrixReadOnly(getComputedStyle(card).transform), y = m.m42;   // where the card is now
+        an.cancel(); v.vsStage = true; document.body.classList.add('vs-stage'); document.body.classList.remove('vs-going'); renderPlayer();   // the stage plays the video
+        const rest = dur * 0.4;
+        pTabs.animate([{ transform: `translateY(${y - d}px)` }, { transform: 'none' }], { duration: rest, easing: 'ease-out' });
+        stick()?.animate([{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' });
+        setTimeout(done, rest);
+      }, dur * 0.6);
+    } else {   // 1) the video fades out, 2) the whole card slides back up from where its top showed
+      const s = stick(), go = () => {
+        v.vsStage = false; document.body.classList.remove('vs-stage'); stopVideo(); renderPlayer();   // back to the storyboard's still frames
+        card.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 560, easing: ease }).finished.then(done);
+      };
+      if (s) s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.then(a => { go(); requestAnimationFrame(() => s.getAnimations().forEach(x => x.cancel())); }); else go();
+    }
+  };
+  pTabs.addEventListener('click', (e) => {   // while the card is down, a click anywhere on it brings it back up
+    if (!document.body.classList.contains('vs-stage') || e.target.closest('#vsFold')) return;
+    vsStageSet(false);
+  }, true);
+  document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsFold')) return; const v = V(); if (v) vsStageSet(!v.vsStage); });
+  addEventListener('resize', () => { const v = V(); if (v) vsFoldSync(v); });
+  document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsGen [data-genvideo], #vsHGen, [data-vsgen]')) return; const v = V(); if (!v || v.finalizing) return;
+    v.view = null; showTab('video'); vsStageSet(true); generateVideo(); });
+  function vsExpHTML(v) {   // Version 4: the storyboard's Export menu, at the right of the Script / Characters and audio tabs
+    const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f));
+    const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
+    return `<div class="vv-dl vs-exp"><button type="button" class="vv-act" data-vsexpbtn aria-haspopup="menu" aria-expanded="${!!v.vsExpOpen}" aria-label="Export storyboard" data-tip="Export storyboard">${VV_EXP}</button>`
+      + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vsExpOpen ? '' : 'hidden'}>`
+      + `<button type="button" role="menuitem" data-vvexpnow ${why ? `aria-disabled="true" title="${why}"` : ''}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+      + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;
+  }
+  document.addEventListener('click', (e) => {   // opens and closes that menu; its items are handled with the rest of the export buttons
+    const v = V(); if (!v) return;
+    const b = e.target.closest?.('[data-vsexpbtn]');
+    if (b) { e.stopPropagation(); v.vsExpOpen = !v.vsExpOpen; renderCard(true); if (v.vsExpOpen) document.querySelector('#vCard .vs-exp [role="menuitem"]')?.focus(); return; }
+    if (v.vsExpOpen) { const off = e.target.closest?.('#vCard .vs-exp [aria-disabled="true"]'); if (off) { e.stopPropagation(); toast(off.title); }
+      v.vsExpOpen = false; setTimeout(() => renderCard(true)); }
+  }, true);
+  function vsOst(ver) {   // Version 4: on-screen text under the script
+    const li = (ver?.onscreen || '').split(/\s*[\n|]\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
+    return li ? `<ul class="vs-ost" aria-label="On-screen text">${li}</ul>` : '';
+  }
+  function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }   // Version 4: no video yet, or the storyboard view (card up)
+  function vsNav(v) {
+    const n = v.scenes.length, i = Math.max(0, Math.min(n - 1, v.sel || 0));
+    const ch = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    return `<div class="vs-nav" role="group" aria-label="Scenes"><button type="button" class="vp-btn sm" data-vsstep="-1" aria-label="Previous scene" title="Previous scene" ${i ? '' : 'disabled'}>${ch('M10 3.5L5.5 8l4.5 4.5')}</button>`
+      + `<span class="vs-count" aria-live="polite">${i + 1} / ${n}</span>`
+      + `<button type="button" class="vp-btn sm" data-vsstep="1" aria-label="Next scene" title="Next scene" ${i < n - 1 ? '' : 'disabled'}>${ch('M6 3.5L10.5 8 6 12.5')}</button></div>`;
+  }
+  document.addEventListener('click', (e) => {   // still frames don't play: a click on the picture does nothing
+    const t = e.target, v = V(); if (!v || !vsSlides(v) || !t.closest?.('#vp') || t.closest('.vp-bar, .vp-editbtn, .vp-segs, .v5-solo, .vp-cover')) return;
+    e.stopPropagation();
+  }, true);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('#vp [data-vsstep]'); if (!b) return;
+    e.stopPropagation(); e.preventDefault(); const v = V(); if (!v || b.disabled) return;
+    const i = Math.max(0, Math.min(v.scenes.length - 1, (v.sel || 0) + +b.dataset.vsstep));
+    setPlaying(false); v.solo = null; selectScene(i, { still: true }); renderPlayer();
+    document.querySelector(`#vp [data-vsstep="${b.dataset.vsstep}"]`)?.focus();
+  }, true);
+  function vsMenu(v) {   // Version 4: the player's ••• menu (Download, Export to Vyond Studio)
+    const st = vvState(v); if (!st) return '';
+    const has = st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f);
+    const noVid = has ? '' : st.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download';
+    const noExp = has ? (v.exporting ? 'Currently exporting video, try again later' : '') : st.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable export';
+    const dlTip = noVid || (st.k === 'preview' ? vsDlTip(v) : '');
+    const tip = (id, x) => x ? `<span class="vm-tip" id="${id}" role="tooltip">${esc(x)}</span>` : '';
+    return `<div class="vp-more"><button type="button" class="vp-btn sm" data-more aria-label="More options" aria-haspopup="true" aria-expanded="${!!v.menu}" title="More options">${MORE}</button>`
+      + `<div class="vp-menu" role="menu" ${v.menu ? '' : 'hidden'}>`
+      + `<button type="button" role="menuitem" data-vsdl ${noVid ? 'aria-disabled="true"' : ''} data-tip="${esc(noVid)}" ${dlTip ? 'aria-describedby="vsTipDl"' : ''}>Download${tip('vsTipDl', dlTip)}</button>`
+      + `<button type="button" role="menuitem" data-vsexp ${noExp ? 'aria-disabled="true"' : ''} data-tip="${esc(noExp)}" ${noExp ? 'aria-describedby="vsTipEx"' : ''}>Export to Vyond Studio<span class="vm-beta">Beta</span>${tip('vsTipEx', noExp)}</button>`
+      + `</div></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const it = e.target.closest?.('#vp .vp-menu [data-vsdl], #vp .vp-menu [data-vsexp]'); if (!it) return;
+    e.stopPropagation(); e.preventDefault(); const v = V(); if (!v) return;
+    if (it.getAttribute('aria-disabled') === 'true') { if (it.dataset.tip) toast(it.dataset.tip); return; }
+    v.menu = false; renderPlayer();
+    const st = vvState(v), x = st?.x?.file ? st.x : st?.f;
+    if (it.hasAttribute('data-vsdl')) { if (x) vvDownload(v, x); else downloadVideo(); return; }
+    if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else if (v.legacy) offerRegenerate(); else exportVideo();
+  }, true);
   const vvActs = (v, act, count) => {
     renderBoard();   // the storyboard tab follows edits
-    vvPlaceActs(); vvMenu(v);
+    vvPlaceActs(); vvMenu(v); vsGenSync(v, count);
     const h = vvActHTML(v, count), vt = pTabs.querySelector('.p-tab[data-tab="video"]');
     if (vt && v._vvViewH) {
       let n = pTabs.querySelector(':scope > .vv-tabview'); if (!n) { n = document.createElement('span'); n.className = 'vv-tabview'; }
       if (n.previousElementSibling !== vt) vt.after(n);
+      pTabs.querySelector('.p-tab[data-tab="board"]')?.remove();   // Version 4: one Storyboard tab holds the player and the script
       if (n._h !== v._vvViewH) { n.innerHTML = v._vvViewH; n._h = v._vvViewH; }
     }
     if (act._vvH !== h) { act.innerHTML = h; act._vvH = h; }   // redraw only on change, so a tooltip or an open menu doesn't flicker
@@ -6111,8 +6470,8 @@ ${known || '(nothing yet)'}`;
   const renderCard = (force = false) => {
     const v=V(), el=$('#vCard'); if(!v||!el)return;
     const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=oldHead?.outerHTML, oldAct=el.querySelector(':scope > .p-tabact');
-    const tab='script';
-    el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script, characters and music"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and music</button></div><button type="button" ${tab==='script'?'':'hidden'} class="v10-dl has-tip" data-boardexport aria-label="Download storyboard"><span class="tip" role="tooltip">Download storyboard</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10"/></svg></button></div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Characters and music" ${tab==='music'?'':'hidden'}></div>`;
+    const tab=v.cardTab==='music'?'music':'script';
+    el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script, characters and audio"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and audio</button></div>${vsExpHTML(v)}</div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Characters and audio" ${tab==='music'?'':'hidden'}></div>`;
     { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }
     renderMusic();
     const list=$('#v10ScriptList');
@@ -6124,8 +6483,9 @@ ${known || '(nothing yet)'}`;
     const loadingAll=v.scenes.some(x=>x.state!=='idle');
     const scriptAge=performance.now()-(v._scriptAt||-1e9), scriptIn=scriptAge<500?` class="v10-in" style="animation-delay:-${Math.round(scriptAge)}ms"`:'';
     if(initialLoad(v)) list.innerHTML=skelRows(); else list.innerHTML=v.scenes.map((sc,i)=>{
+      const rowIn=scriptAge<700+i*60?` class="vs-in" style="animation-delay:${Math.round(i*60-scriptAge)}ms"`:'';
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-sep" aria-hidden="true">|</span>${fmtT(startOf(v,i))}`}</button>${target?'<span class="lbl-tag lbl-editing">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p${scriptIn}>${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div${rowIn}><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span></button>${target?'<span class="lbl-tag lbl-editing">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p class="vs-say">${esc(spokenOf(shown.script))}</p>${vsOst(shown)}`}</div></div></div>`;
     }).join('');
     list.scrollTop=top;
     const selAge = performance.now() - (v._selAt || -1e9);
@@ -6361,7 +6721,7 @@ ${known || '(nothing yet)'}`;
   };
   // Submit waits while Turbo is working on something else (a chat prompt, an edit, the final render)
   const pendBusy = () => { const b = pPending.querySelector('[data-psubmit]'); if (!b) return; const v = V();
-    const busy = !!pStream.querySelector('.p-wrow.busy') || !!v?.finalizing || !!v?.scenes?.some(sc => sc.state !== 'idle');
+    const busy = !!pStream.querySelector('.p-wrow.busy,.p-task.busy') || !!v?.finalizing || !!v?.scenes?.some(sc => sc.state !== 'idle');
     b.disabled = busy; b.title = busy ? 'Turbo is working on another request. Submit when it finishes.' : ''; };
   pPending.addEventListener('click', e => {
     const v = V(); if (!v) return;
@@ -6410,15 +6770,31 @@ ${known || '(nothing yet)'}`;
   };
 
   // ── Chat rows: the live "working on it" row and links back to the pane ──
-  const workRow = (label) => {
-    const el = document.createElement('div'); el.className = 'p-wrow busy'; el.setAttribute('role', 'status');
-    el.innerHTML = `<span class="wr-ic">${SPARK}</span><span class="wr-t"></span><span aria-hidden="true">•</span><span class="wr-s">0s</span>`;
-    el.querySelector('.wr-t').textContent = label;
+  const PT_CHEV = '<svg class="pt-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+  const workRow = (label) => {   // Version 4: one task line: orb + title + current step, folding to "✓ Done ›" with the steps inside
+    const el = document.createElement('div'); el.className = 'p-task busy'; el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="pt-live"><span class="pt-ld" aria-hidden="true">${SPARK}</span><span class="pt-tx"><b class="pt-t"></b><small class="pt-s"></small></span></div>`;   // the original spinning spark
+    el.querySelector('.pt-t').textContent = label;
+    const steps = [], notes = [], said = [];
+    // Turbo's plain replies just before the task ("Okay, working on it…") fold into it once the output is ready
+    for (let m = pStream.lastElementChild; m && m.classList.contains('p-bot') && !m.querySelector('button,a,input'); m = m.previousElementSibling) said.unshift(m);
     pStream.appendChild(el); pScrollDown(); pendBusy();
-    const t0 = Date.now(), sec = el.querySelector('.wr-s');
-    const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); sec.textContent = `${Math.round((Date.now() - t0) / 1000)}s`; }, 250);
-    return { set: (text) => { el.querySelector('.wr-t').textContent = text; }, done: (text) => { clearInterval(iv); el.classList.remove('busy'); el.classList.add('done'); el.querySelector('.wr-ic').innerHTML = CHECK; el.querySelector('.wr-t').textContent = text; sec.textContent = `${Math.max(1, Math.round((Date.now() - t0) / 1000))}s`; setTimeout(pendBusy); } };
+    return {
+      set: (text) => { if (el.classList.contains('busy')) { steps.push(text); el.querySelector('.pt-s').textContent = text; } },
+      note: (text) => { notes.push(text); },
+      done: (text) => {
+        el.classList.remove('busy'); el.classList.add('done'); el.removeAttribute('role');
+        const msgs = said.filter(m => m.isConnected).map(m => { const x = m.textContent.trim(); m.remove(); return x; }).filter(Boolean);
+        const more = msgs.length + steps.length + notes.length > 0;
+        el.innerHTML = (more ? `<button type="button" class="pt-head" aria-expanded="false">` : `<div class="pt-head">`) + `<span class="pt-ic">${CHECK}</span><span class="pt-d"></span>` + (more ? `${PT_CHEV}</button><ul class="pt-steps" hidden>${msgs.map(x => `<li class="pt-note">${esc(x)}</li>`).join('')}${steps.map(x => `<li><span class="pt-ic">${CHECK}</span><span>${esc(x)}</span></li>`).join('')}${notes.map(x => `<li class="pt-note">${esc(x)}</li>`).join('')}</ul>` : `</div>`);
+        el.querySelector('.pt-d').textContent = text;
+        const h = el.querySelector('button.pt-head'); if (h) h.addEventListener('click', () => { const ul = el.querySelector('.pt-steps'); ul.hidden = !ul.hidden; h.setAttribute('aria-expanded', String(!ul.hidden)); });
+        setTimeout(pendBusy);
+      } };
   };
+  // A result in the chat: a card that opens what was made
+  const pResult = (o) => `<button type="button" class="p-result" ${o.attrs}><span class="pr-th">${o.img ? `<img src="${o.img}" alt="">` : (o.icon || '')}</span><span class="pr-tx"><b>${esc(o.title)}</b><small>${esc(o.meta)}</small></span><span class="pr-go" aria-hidden="true">${ARROW}</span></button>`;
+  const pThumb = (v) => { const a = v?.scenes?.[0]?.art || {}; return a.img || a.poster || ''; };
   const linkHTML = (label, attrs) => `<button type="button" class="p-link" ${attrs}>${esc(label)}${ARROW}</button>`;
   pStream.addEventListener('click', (e) => {
     const go = e.target.closest('[data-goto]'); if (!go || !V()) return;
@@ -6883,19 +7259,19 @@ ${known || '(nothing yet)'}`;
 
   // ── Steps: confirm → storyboard → generate ──
   const addVideoTab = () => {
-    if (!pTabs.querySelector('[data-tab="video"]')) pTabs.insertAdjacentHTML('beforeend', '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="video"><span class="p-tab-l">Video<span class="p-draft">Draft</span></span></button>');
+    if (!pTabs.querySelector('[data-tab="video"]')) pTabs.insertAdjacentHTML('beforeend', '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="video"><span class="p-tab-l">Storyboard<span class="p-draft">Draft</span></span></button>');
   };
   const beginPreview = async (v) => {
     v.status='preview'; v.finalReady=false; S.mode='video'; v.scenes.forEach(sc=>sc.state='first');
     renderVideo(); showTab('video'); seekTo(0);
-    const row=workRow('Preparing live preview…');
+    const row=workRow('Building your storyboard…');row.set('Writing the script…');
     // Same order as the backend: 1 storyboard JSON + script (skeleton UI meanwhile) → 2 TTS with word timestamps and the image/video/avatar
     // per scene (then its time, duration and picture show) → 3 Remotion layout code per scene (then the composed scene shows)
     const update=(sc,state)=>{if(!alive(v))return;sc.state=state;if(state==='layout'){sc._layAt=performance.now();if(v.at===v.scenes.indexOf(sc))v.restartNarration=true;}renderThumbs();renderPlayer();renderCard(true);};
-    await wait(2200);if(!alive(v))return;
+    await wait(2200);if(!alive(v))return;row.set('Adding narration and visuals…');
     v._scriptAt=performance.now();v.scenes.forEach(sc=>{sc.state='audio';});renderThumbs();renderPlayer();renderCard(true);
     await Promise.all(v.scenes.map(async(sc,i)=>{await wait(1600+i*320);if(!alive(v))return;update(sc,'layout');await wait(1500+i*260);if(!alive(v))return;update(sc,'idle');}));
-    if(!alive(v))return;row.done('Live preview ready');pBot('<p>Your preview is ready. Each scene starts as a static preview. Edit any scene, then generate the final video when you’re happy with the storyboard.</p>');
+    if(!alive(v))return;row.done('Storyboard ready');pBot(`<p>Your storyboard is ready. Each scene starts as a still preview. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Storyboard', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);
   };
   const startStoryboard = async () => {
     pBot('<p>Okay, working on the storyboard now.</p>');
@@ -6908,8 +7284,8 @@ ${known || '(nothing yet)'}`;
   const generateVideo = async () => {
     if (V()?.pending?.length) { toast('Send your edits first, so they are in the video'); return; }   // queued edits would be left out
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
-    pUser('Generate video');stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
-    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot('<p>'+vvSaid(vRec)+' Download it or export it to Vyond Studio with the Download and Export buttons at the top right. If you edit a scene, the player shows a Preview until you generate the video again.</p><p>(Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.)</p>');
+    pUser('Generate video');stopVideo();v.finalizing=true;v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating your video…');row.set('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
+    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.note('Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.');row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot(`<p>Your video is ready. Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it.</p>${pResult({ img: pThumb(v), title: 'Video', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-goto="video"' })}`);
   };
 
   const EXPORT_MS = 8000, DOWNLOAD_MS = 1500;
@@ -7038,7 +7414,7 @@ ${known || '(nothing yet)'}`;
       <div class="sec demo-brief-review"><div class="sec-h"><span class="demo-info">i</span><span class="t">Things to review before storyboard generation</span><small>1 item</small></div><div class="demo-review-body"><p>Presenter motion is deferred to final generation. The prototype script is reconstructed from the source-video scene summaries and is not a verified verbatim transcript. Original video audio is retained.</p></div></div>`;
     pUser(DEMO.prompt);
     pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
-    pBot(`<p>Here’s the project brief based on your request.</p><div class="p-links"><button type="button" class="p-link" data-tabgo="brief">Check the project brief${ARROW}</button></div>`);
+    pBot(`<p>Here’s the project brief based on your request.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
     pUser('Looks good. Proceed');
     pBot('<p>Okay, working on the storyboard now. Here’s a storyboard for your video, which should give you a good impression of the overall runtime.</p>');
     pUser('Looks good. Proceed');
@@ -7047,31 +7423,37 @@ ${known || '(nothing yet)'}`;
       <div class="p-links">${linkHTML('Check the finished video', 'data-goto="video"')}</div>`);
     S.video.status = 'ready'; S.video.finalReady=true;
     renderVideo(); showTab('video'); seekTo(0);
-    if(!legacy) startAtBrief();
-    pInput.placeholder = 'What’s next?';
+    if(!legacy) startAtBrief(); else pInput.placeholder = 'What’s next?';
   };
   // The sample starts at the confirmed project brief; "Generate storyboard" in the chat runs the whole storyboard loading flow
   const startAtBrief = () => {
     const v = S.video; v.demo = true; v.status = 'preview'; v.finalReady = false; S.demoBrief = true;
+    { const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); }   // Version 4: no Generate strip before Proceed
     pTabs.innerHTML = '<button type="button" class="p-tab" role="tab" aria-selected="true" data-tab="brief">Project brief</button>';
     showTab('brief');
     pStream.innerHTML = '';
     pUser(DEMO.prompt, [{ name: 'ABC Payroll and Total Rewards Explainer.mp4' }]);
     pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
-    pStream.insertAdjacentHTML('beforeend', `<div class="tasks closed"><button type="button" class="tasks-head" aria-expanded="false"><span>Tasks complete</span>${CHEV}</button><ul>${['Thinking...', 'Reviewing...', 'Putting a plan together...', 'Mapping out the tasks...', 'Generating content...', 'Completed'].map(t => `<li>${t}</li>`).join('')}</ul></div>`);
-    const tasks = pStream.lastElementChild, head = tasks.querySelector('.tasks-head');
-    head.addEventListener('click', () => { const c = tasks.classList.toggle('closed'); head.setAttribute('aria-expanded', !c); });
-    pBot(`<p>Here’s a project brief based on your request and source material.</p><div class="p-links"><button type="button" class="p-link" data-tabgo="brief">Check the project brief${ARROW}</button></div>`);
+    { const r = workRow('Writing the project brief…'); ['Reviewing your request and source video', 'Putting a plan together', 'Writing the brief'].forEach(r.set); r.done('Project brief ready'); }
+    pBot(`<p>Here’s a project brief based on your request and source material.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
     pBot('<p>There were a few things we would like to clarify with you before proceeding, please review and make the necessary changes before proceeding.</p>');
-    pBot('<p>💡Tip: Turbo does best when you enter all your edits in one go!</p>');
-    const cta = pBot('<div class="p-cta"><span>Continue without edits?</span><button type="button" class="btn-sm" data-genboard aria-label="Proceed and generate the storyboard" title="Generates the storyboard from this brief">Proceed</button></div>');
+    const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate storyboard</button></div></div>');
+    const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); };
+    cta.querySelector('[data-briefkeep]').addEventListener('click', () => {
+      askOff(true); pUser('Keep editing'); pInput.focus();
+      // once they've sent an edit to the brief, the same question comes back at the bottom
+      const again = () => { if (!S.demoBrief || !cta.isConnected) return; askOff(false); pStream.appendChild(cta); pScrollDown(); };
+      const kept = pStream.lastElementChild, mo = new MutationObserver(() => { if (![...pStream.children].some(c => c.classList.contains('p-user') && kept.compareDocumentPosition(c) & 4)) return; mo.disconnect(); setTimeout(again, 1500); });
+      mo.observe(pStream, { childList: true });
+    });
     cta.querySelector('[data-genboard]').addEventListener('click', (e) => {
       if (!S.demoBrief) return; e.currentTarget.disabled = true; S.demoBrief = false;
-      pUser('Proceed');
+      askOff(true); pInput.placeholder = 'What’s next?';
+      pUser('Generate storyboard');
       pBot('<p>Okay, working on the storyboard now.</p>');
       addVideoTab(); beginPreview(V());
     });
-    pInput.placeholder = 'What’s next?';
+    pInput.placeholder = 'Describe all your edits in one go…';   // the tip, where you type
   };
   pStream.addEventListener('click', (e) => { const b = e.target.closest('[data-tabgo]'); if (b) showTab(b.dataset.tabgo); });
   $('#navRecent').addEventListener('click', (e) => { const b = e.target.closest('[data-recent]'); if (!b) return; const legacy = b.dataset.recent === 'older'; try { history.replaceState(null, '', legacy ? '#older-video' : '#live-edit'); } catch (x) {} openDemo({ legacy }); });
