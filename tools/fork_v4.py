@@ -823,5 +823,10 @@ _sl = "function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.fina
 assert s5.count(_sl)==1
 s5 = s5.replace(_sl, "function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Version 5: still frames only before the first video; then the player plays it")
 s5 = s5.replace('</style></head>', '#vsFold { display: none !important; }\n</style></head>', 1)
+# Version 5: the storyboard preview keeps the full video controls (play, timeline, audio, full screen); the 1 / 15 stepper goes, the thumbnails below already step through scenes
+for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "#vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}"]:
+    assert s5.count(_x) == 1, _x
+    s5 = s5.replace(_x, '')
+s5 = s5.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
