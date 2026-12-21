@@ -638,9 +638,9 @@ _T2V = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http:
 _a = "<span class=\"pr-th\">${o.img ? `<img src=\"${o.img}\" alt=\"\">` : (o.icon || '')}</span><span class=\"pr-tx\"><b>${esc(o.title)}</b><small>${esc(o.meta)}</small></span>"
 assert s.count(_a)==1, _a
 s = s.replace(_a, "<span class=\"pr-th\">" + _T2V + "</span><span class=\"pr-tx\"><b>${esc(o.title)}</b></span>")
-s = s.replace('</style></head>', """.p-result { padding: 12px; }
-.p-result .pr-th { width: 24px; height: 24px; border-radius: 0; background: none; color: var(--color-icon-default); }
-.p-result .pr-th svg { width: 24px; height: 24px; }
+s = s.replace('</style></head>', """.p-result { gap: 10px; padding: 10px 12px; }
+.p-result .pr-th { width: 16px; height: 16px; border-radius: 0; background: none; color: var(--color-icon-default); }
+.p-result .pr-th svg { width: 16px; height: 16px; }
 .p-result .pr-tx b { font-weight: 400; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
 </style></head>""", 1)
 # Versions 4 and 5: the Previewing clips label goes as soon as Generate video is clicked
