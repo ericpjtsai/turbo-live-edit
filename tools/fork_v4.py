@@ -657,6 +657,7 @@ s = s.replace('</style></head>', """#pStream .p-ask .pa-act { justify-content: f
 #pStream .p-ask .pa-act .btn-sm[data-vsgen] { display: inline-flex; align-items: center; gap: 8px; }
 .p-ask .pa-cost { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent); white-space: nowrap; }
 .p-ask .pa-coin { width: 16px; height: 16px; flex: none; }
+.p-ask .pa-cost { display: none !important; }   /* price hidden for now: delete this line to show it */
 </style></head>""", 1)
 # Versions 4 and 5: no ••• menu on the player; the Export menu above the script has its two items instead (Download, Export to Vyond Studio · Beta)
 _a = 'title="Full screen">${FULL}</button>${vsMenu(v)}'
