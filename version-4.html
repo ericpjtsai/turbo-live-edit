@@ -7262,7 +7262,7 @@ ${known || '(nothing yet)'}`;
 
   // ── Steps: confirm → storyboard → generate ──
   const addVideoTab = () => {
-    if (!pTabs.querySelector('[data-tab="video"]')) pTabs.insertAdjacentHTML('beforeend', '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="video"><span class="p-tab-l">Storyboard<span class="p-draft">Draft</span></span></button>');
+    if (!pTabs.querySelector('[data-tab="video"]')) pTabs.insertAdjacentHTML('beforeend', '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="video"><span class="p-tab-l">Video<span class="p-draft">Draft</span></span></button>');
   };
   const beginPreview = async (v) => {
     v.status='preview'; v.finalReady=false; S.mode='video'; v.scenes.forEach(sc=>sc.state='first');
@@ -7440,7 +7440,7 @@ ${known || '(nothing yet)'}`;
     { const r = workRow('Writing the project brief…'); ['Reviewing your request and source video', 'Putting a plan together', 'Writing the brief'].forEach(r.set); r.done('Project brief ready'); }
     pBot(`<p>Here’s a project brief based on your request and source material.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
     pBot('<p>There were a few things we would like to clarify with you before proceeding, please review and make the necessary changes before proceeding.</p>');
-    const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate storyboard</button></div></div>');
+    const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate video clips</button></div></div>');
     const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); };
     cta.querySelector('[data-briefkeep]').addEventListener('click', () => {
       askOff(true); pUser('Keep editing'); pInput.focus();
@@ -7452,7 +7452,7 @@ ${known || '(nothing yet)'}`;
     cta.querySelector('[data-genboard]').addEventListener('click', (e) => {
       if (!S.demoBrief) return; e.currentTarget.disabled = true; S.demoBrief = false;
       askOff(true); pInput.placeholder = 'What’s next?';
-      pUser('Generate storyboard');
+      pUser('Generate video clips');
       pBot('<p>Okay, working on the storyboard now.</p>');
       addVideoTab(); beginPreview(V());
     });

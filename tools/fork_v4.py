@@ -614,6 +614,14 @@ for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "
     s = s.replace(_x, '')
 s = s.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
 s = s.replace('</style></head>', '#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n'+'</style></head>', 1)
+# Version 4: the brief card's main button reads "Generate video clips" (the chat echoes it)
+for _a, _b in [('data-genboard>Generate storyboard</button>', 'data-genboard>Generate video clips</button>'), ("      pUser('Generate storyboard');", "      pUser('Generate video clips');")]:
+    assert s.count(_a) == 1, _a
+    s = s.replace(_a, _b)
+# Version 4: the Storyboard tab is called Video
+_a = 'data-tab="video"><span class="p-tab-l">Storyboard<span'
+assert s.count(_a) == 1, _a
+s = s.replace(_a, 'data-tab="video"><span class="p-tab-l">Video<span')
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
@@ -819,14 +827,14 @@ s5 = s5.replace('</body>', """<script>(() => {
 })();</script>
 </body>""", 1)
 # Version 5: the brief's main button says what it makes: a video preview
-_g = '<button type="button" class="btn-sm" data-genboard>Generate storyboard</button>'
+_g = '<button type="button" class="btn-sm" data-genboard>Generate video clips</button>'
 assert s5.count(_g)==1
 s5 = s5.replace(_g, '<button type="button" class="btn-sm" data-genboard>Generate video preview</button>')
 _q5 = '<p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p>'
 assert s5.count(_q5)==1
 s5 = s5.replace(_q5, '<p class="pa-q">Generate a video preview?</p><p class="pa-s">Generate a preview from this brief now, or keep editing the brief first.</p>')
-assert s5.count("      pUser('Generate storyboard');")==1
-s5 = s5.replace("      pUser('Generate storyboard');", "      pUser('Generate video preview');")
+assert s5.count("      pUser('Generate video clips');")==1
+s5 = s5.replace("      pUser('Generate video clips');", "      pUser('Generate video preview');")
 # Version 5: the top-row tabs can ask whether a video has been generated yet (for the Preview label on Video)
 _s = '  let S = null; // conversation state'
 assert s5.count(_s)==1
