@@ -625,7 +625,7 @@ s = s.replace(_a, 'data-tab="video"><span class="p-tab-l">Video<span')
 # Version 4: a "Clips" label beside the Video tab until the first video is generated (the old Draft badge, restyled)
 _a = '<span class="p-tab-l">Video<span class="p-draft">Draft</span>'
 assert s.count(_a) == 1, _a
-s = s.replace(_a, '<span class="p-tab-l">Video<span class="p-draft">Clips</span>')
+s = s.replace(_a, '<span class="p-tab-l">Video<span class="p-draft">Clips preview</span>')
 s = s.replace('</style></head>', """#pTabs .p-tab .p-draft:not([hidden]) { display: inline-flex !important; height: auto; margin-left: 0; padding: 0 6px; border: 0; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 400; }
 </style></head>""", 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')

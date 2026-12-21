@@ -7263,7 +7263,7 @@ ${known || '(nothing yet)'}`;
 
   // ── Steps: confirm → storyboard → generate ──
   const addVideoTab = () => {
-    if (!pTabs.querySelector('[data-tab="video"]')) pTabs.insertAdjacentHTML('beforeend', '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="video"><span class="p-tab-l">Video<span class="p-draft">Clips</span></span></button>');
+    if (!pTabs.querySelector('[data-tab="video"]')) pTabs.insertAdjacentHTML('beforeend', '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="video"><span class="p-tab-l">Video<span class="p-draft">Clips preview</span></span></button>');
   };
   const beginPreview = async (v) => {
     v.status='preview'; v.finalReady=false; S.mode='video'; v.scenes.forEach(sc=>sc.state='first');
