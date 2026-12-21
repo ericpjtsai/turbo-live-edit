@@ -839,5 +839,12 @@ s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
 .h-tab:not([aria-selected="true"]) .h-view-i .h-more:not([aria-expanded="true"]) { width: 0; opacity: 0; margin-left: 0; }   /* the ⋯ only shows while Video is selected */
 .h-tab.has-view:not([aria-selected="true"]) { padding-right: 12px; }
 </style></head>""", 1)
+# Version 5: the "Generate the video?" card's main button reads "Generate video preview", and the chat echoes what was clicked
+_r = [("'Your storyboard is ready. Generate the video now, or keep editing the script first.', 'Generate video', 'data-vsgen']", "'Your storyboard is ready. Generate the video now, or keep editing the script first.', 'Generate video preview', 'data-vsgen']"),
+      ("card.querySelector('[data-vsgen]')?.addEventListener('click', close);", "card.querySelector('[data-vsgen]')?.addEventListener('click', () => { window.__v5gen = Q[2]; close(); });"),
+      ("pUser('Generate video');stopVideo();v.finalizing=true;", "pUser(window.__v5gen || 'Generate video'); window.__v5gen = null;stopVideo();v.finalizing=true;")]
+for _a, _b in _r:
+    assert s5.count(_a) == 1, _a
+    s5 = s5.replace(_a, _b)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
