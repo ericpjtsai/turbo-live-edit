@@ -599,6 +599,132 @@ rep("""      pUser('Proceed');
       addVideoTab(); beginPreview(V());""")
 # Video view: no Script / Characters and audio tabs above the script (the script shows on its own; the Export button stays at the right)
 s = s.replace('</style></head>', '#paneVideo #vCard .v10-script-head .v10-tabs { display: none !important; }\n.v10-script-head { justify-content: flex-end; }\n</style></head>', 1)
+# Versions 4 and 5: no video stage. Generating the video doesn't slide the card down; the player in the storyboard
+# shows the progress and then the finished video, and the fold button goes
+_st = "    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();"
+assert s.count(_st)==1
+s = s.replace(_st, "    const v = V(); if (!v || vsAnim) return; on = false;   // Versions 4 and 5: the card never goes down")
+_sl = "function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }"
+assert s.count(_sl)==1
+s = s.replace(_sl, "function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Versions 4 and 5: still frames only before the first video; then the player plays it")
+s = s.replace('</style></head>', '#vsFold { display: none !important; }\n</style></head>', 1)
+# Versions 4 and 5: the storyboard preview keeps the full video controls (play, timeline, audio, full screen); the 1 / 15 stepper goes, the thumbnails below already step through scenes
+for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "#vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}"]:
+    assert s.count(_x) == 1, _x
+    s = s.replace(_x, '')
+s = s.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
+s = s.replace('</style></head>', '#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n'+'</style></head>', 1)
+# Version 4: the brief card's main button reads "Generate video clips" (the chat echoes it)
+for _a, _b in [('data-genboard>Generate storyboard</button>', 'data-genboard>Generate video clips</button>'), ("      pUser('Generate storyboard');", "      pUser('Generate video clips');")]:
+    assert s.count(_a) == 1, _a
+    s = s.replace(_a, _b)
+# Version 4: the Storyboard tab is called Video
+_a = 'data-tab="video"><span class="p-tab-l">Storyboard<span'
+assert s.count(_a) == 1, _a
+s = s.replace(_a, 'data-tab="video"><span class="p-tab-l">Video<span')
+# Version 4: a "Clips" label beside the Video tab until the first video is generated (the old Draft badge, restyled)
+_a = '<span class="p-tab-l">Video<span class="p-draft">Draft</span>'
+assert s.count(_a) == 1, _a
+s = s.replace(_a, '<span class="p-tab-l">Video<span class="p-draft">Previewing clips</span>')
+s = s.replace('</style></head>', """#pTabs .p-tab .p-draft:not([hidden]) { display: inline-flex !important; height: auto; margin-left: 0; padding: 0 6px; border: 0; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 400; }
+</style></head>""", 1)
+_v4fill = '/* Version 4: result cards (Storyboard, Video) use a light fill instead of a border; action questions stay outlined */\n.p-result { border-color: transparent !important; background: color-mix(in srgb, var(--color-background-surface-subtle) 60%, var(--color-background-surface)) !important; }\n.p-ask { background: transparent !important; }   /* action questions keep the line border, with no fill */\n.p-result:hover { background: var(--color-background-surface-subtle) !important; }\n'
+s = s.replace('</style></head>', _v4fill + '</style></head>', 1)
+# Version 4: the player's Edit button reads Edit scene
+assert s.count('title="Edit scene">${WAND}<span>Edit</span></button>')==1
+s = s.replace('title="Edit scene">${WAND}<span>Edit</span></button>', 'title="Edit scene">${WAND}<span>Edit scene</span></button>')
+# Versions 4 and 5: every result card (Project brief, Storyboard, Video) is the same plain row: the text-to-video icon, the name in body text, the arrow; no thumbnail, no subtitle
+_T2V = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.25391 3.10352C4.83969 3.10352 4.50391 3.4393 4.50391 3.85352V19.8535C4.50391 20.2677 4.83969 20.6035 5.25391 20.6035H11.2539C11.6681 20.6035 12.0039 20.9393 12.0039 21.3535C12.0039 21.7677 11.6681 22.1035 11.2539 22.1035H5.25391C4.01127 22.1035 3.00391 21.0962 3.00391 19.8535V3.85352C3.00391 2.61087 4.01127 1.60352 5.25391 1.60352H15.5715C16.2204 1.60352 16.8376 1.8836 17.2648 2.37188L19.9455 5.43548C20.3044 5.84564 20.5022 6.37212 20.5022 6.91712V12.8535C20.5022 13.2677 20.1664 13.6035 19.7522 13.6035C19.338 13.6035 19.0022 13.2677 19.0022 12.8535V6.91712C19.0022 6.73545 18.9363 6.55996 18.8166 6.42324L16.136 3.35964C15.9936 3.19688 15.7878 3.10352 15.5715 3.10352H5.25391Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/><path d="M20.0226 16.9897C20.3938 16.9464 20.6771 16.6363 20.686 16.2625C20.6949 15.8887 20.4271 15.5654 20.0582 15.5047L20.0548 15.5041L20.0378 15.5011C20.022 15.4983 19.9974 15.4939 19.9651 15.4878C19.9004 15.4756 19.8049 15.4566 19.6861 15.4305C19.4478 15.3781 19.1201 15.2978 18.7627 15.1865C18.0118 14.9527 17.2662 14.6228 16.8666 14.2232C16.4669 13.8235 16.137 13.078 15.9033 12.3271C15.792 11.9696 15.7117 11.6419 15.6593 11.4036C15.6331 11.2849 15.6142 11.1893 15.6019 11.1247C15.5958 11.0923 15.5914 11.0678 15.5886 11.052L15.5857 11.0349L15.5851 11.0316C15.5851 11.0316 15.5851 11.0316 15.5851 11.0316C15.5253 10.6695 15.2121 10.4035 14.8451 10.4035C14.4779 10.4035 14.1648 10.6693 14.1051 11.0316L14.1045 11.0349L14.1015 11.052C14.0987 11.0678 14.0943 11.0923 14.0882 11.1247C14.076 11.1893 14.057 11.2849 14.0309 11.4036C13.9785 11.6419 13.8982 11.9696 13.7869 12.3271C13.5531 13.078 13.2232 13.8235 12.8236 14.2232C12.4239 14.6228 11.6784 14.9527 10.9275 15.1865C10.57 15.2978 10.2423 15.3781 10.004 15.4305C9.88526 15.4566 9.78974 15.4756 9.72505 15.4878C9.69274 15.4939 9.66819 15.4983 9.65238 15.5011L9.63535 15.5041L9.63218 15.5046C9.26052 15.566 8.99152 15.8937 9.00434 16.2702C9.01717 16.6468 9.30745 16.9554 9.68256 16.9913L9.68596 16.9916L9.70362 16.9935C9.72006 16.9952 9.74561 16.9981 9.77929 17.0022C9.84669 17.0104 9.94625 17.0234 10.07 17.0424C10.3184 17.0807 10.6593 17.1422 11.0301 17.2353C11.8136 17.4318 12.571 17.7313 12.9647 18.125C13.3585 18.5187 13.6579 19.2762 13.8545 20.0596C13.9475 20.4305 14.0091 20.7714 14.0473 21.0198C14.0663 21.1435 14.0794 21.2431 14.0876 21.3105C14.0917 21.3441 14.0945 21.3697 14.0963 21.3861L14.0981 21.4038L14.0985 21.4069C14.1349 21.7873 14.4516 22.08 14.8337 22.0858C15.2159 22.0915 15.5413 21.809 15.5892 21.4298L15.5896 21.4265L15.592 21.409C15.5942 21.3927 15.5979 21.3673 15.603 21.3339C15.6132 21.2669 15.6293 21.1678 15.6523 21.0447C15.6983 20.7974 15.771 20.4577 15.8768 20.0876C16.0993 19.3094 16.4289 18.544 16.8547 18.1366C17.2643 17.7447 18.0046 17.4457 18.7471 17.2459C19.1007 17.1508 19.4237 17.0861 19.6583 17.0453C19.7752 17.0249 19.869 17.0107 19.9324 17.0017C19.964 16.9972 19.988 16.9941 20.0034 16.9921L20.0198 16.99L20.0226 16.9897ZM14.8911 18.4217C15.1226 17.9208 15.4246 17.4289 15.8178 17.0527C16.2023 16.6849 16.6954 16.4056 17.1912 16.1939C16.6872 15.9627 16.1866 15.6646 15.8059 15.2838C15.3967 14.8746 15.0829 14.327 14.8451 13.7854C14.6073 14.327 14.2935 14.8746 13.8842 15.2838C13.5223 15.6458 13.0521 15.9331 12.5736 16.1592C13.1026 16.3753 13.6288 16.6677 14.0254 17.0643C14.3984 17.4373 14.6792 17.9249 14.8911 18.4217Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>'
+_a = "<span class=\"pr-th\">${o.img ? `<img src=\"${o.img}\" alt=\"\">` : (o.icon || '')}</span><span class=\"pr-tx\"><b>${esc(o.title)}</b><small>${esc(o.meta)}</small></span>"
+assert s.count(_a)==1, _a
+s = s.replace(_a, "<span class=\"pr-th\">" + _T2V + "</span><span class=\"pr-tx\"><b>${esc(o.title)}</b></span>")
+s = s.replace('</style></head>', """.p-result { gap: 10px; padding: 10px 12px; }
+.p-result .pr-th { width: 16px; height: 16px; border-radius: 0; background: none; color: var(--color-icon-default); }
+.p-result .pr-th svg { width: 16px; height: 16px; }
+.p-result .pr-tx b { font-weight: 400; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
+</style></head>""", 1)
+# Versions 4 and 5: the Previewing clips label goes as soon as Generate video is clicked
+for _a, _b in [("dr.hidden = !!(v.finalReady || v.vids?.length);", "dr.hidden = !!(v.finalReady || v.finalizing || v.vids?.length);"),
+               ("pUser('Generate video');stopVideo();v.finalizing=true;", "pUser('Generate video');stopVideo();v.finalizing=true;{ const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = true; }")]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+# Versions 4 and 5: the Generate video button shows its credit price beside it (window.TURBO_VIDEO_COST(v) can supply the real price)
+_GCOIN = '<svg class="pa-coin" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="url(#gcCoinA)"/><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.03634 4.02254C7.94296 3.97897 7.83242 3.99979 7.76097 4.0744C7.68952 4.14901 7.67284 4.26103 7.71942 4.35348C8.12109 5.20777 8.1522 6.18401 7.82007 7.05341C7.71354 7.33229 7.42413 7.52405 7.1427 7.42446C6.55851 7.21773 5.78357 6.82821 5.44214 7.34536C5.12751 7.82191 4.96722 8.39777 5.0056 8.99174C5.00596 10.6533 6.34315 12 7.99254 12C9.63255 11.9777 10.9567 10.6438 10.9788 8.99174C11.1756 6.86689 9.98585 4.85775 8.03634 4.02254Z"/><path fill="#EF8E38" d="M8.01672 1.87036C10.1073 1.87042 11.9683 2.84955 13.1691 4.37329C11.8125 3.12778 10.0035 2.36747 8.01672 2.36743C6.03116 2.36743 4.22268 3.12628 2.86633 4.37036C4.06724 2.84826 5.92743 1.87036 8.01672 1.87036Z"/><defs><linearGradient id="gcCoinA" x1="8" y1=".667" x2="8" y2="15" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBC48"/><stop offset="1" stop-color="#DF5F27"/></linearGradient></defs></svg>'
+_a = """<button type="button" class="btn-sm" ${Q[3]}>${Q[2]}</button></div></div>`);"""
+assert s.count(_a)==1, _a
+s = s.replace(_a, """<button type="button" class="btn-sm" ${Q[3]}>${Q[2]}${Q[3] === 'data-vsgen' ? `<span class="pa-cost" aria-label="uses ${(window.TURBO_VIDEO_COST?.(v) ?? v.scenes.length * 100).toLocaleString('en-US')} credits">""" + _GCOIN + """${(window.TURBO_VIDEO_COST?.(v) ?? v.scenes.length * 100).toLocaleString('en-US')}</span>` : ''}</button></div></div>`);""")
+s = s.replace('</style></head>', """#pStream .p-ask .pa-act { justify-content: flex-start; }   /* action buttons sit on the left */
+#pStream .p-ask .pa-act .btn-sm[data-vsgen] { display: inline-flex; align-items: center; gap: 8px; }
+.p-ask .pa-cost { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent); white-space: nowrap; }
+.p-ask .pa-coin { width: 16px; height: 16px; flex: none; }
+.p-ask .pa-cost { display: none !important; }   /* price hidden for now: delete this line to show it */
+</style></head>""", 1)
+# Versions 4 and 5: no ••• menu on the player; the Export menu above the script has its two items instead (Download, Export to Vyond Studio · Beta)
+_a = 'title="Full screen">${FULL}</button>${vsMenu(v)}'
+assert s.count(_a)==1
+s = s.replace(_a, 'title="Full screen">${FULL}</button>')
+_a = """      + `<button type="button" role="menuitem" data-vvexpnow ${why ? `aria-disabled="true" title="${why}"` : ''}>${VV_EXP}<span>Export to Vyond Studio (Beta)</span></button>`
+      + `<button type="button" role="menuitem" data-vvscript>${VV_GRID}<span>Export storyboard</span></button></div></div>`;"""
+assert s.count(_a)==1, 'vsExp items'
+s = s.replace(_a, """      + `<button type="button" role="menuitem" data-vsdl ${!has ? `aria-disabled="true" title="${st?.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download'}"` : ''}>Download</button>`
+      + `<button type="button" role="menuitem" data-vsexp ${why ? `aria-disabled="true" title="${why === 'Generate the video first' ? 'Generate the video to enable export' : why}"` : ''}>Export to Vyond Studio<span class="vm-beta">Beta</span></button></div></div>`;""")
+_a = "const it = e.target.closest?.('#vp .vp-menu [data-vsdl], #vp .vp-menu [data-vsexp]'); if (!it) return;"
+assert s.count(_a)==1
+s = s.replace(_a, "const it = e.target.closest?.('#vp .vp-menu [data-vsdl], #vp .vp-menu [data-vsexp], #vCard .vs-exp [data-vsdl], #vCard .vs-exp [data-vsexp]'); if (!it) return;")
+s = s.replace('aria-label="Export storyboard" data-tip="Export storyboard">${VV_EXP}</button>`\n      + `<div class="vv-dlmenu" role="menu" aria-label="Export" ${v.vsExpOpen', 'aria-label="Download and export" data-tip="Download and export">${VV_EXP}</button>`\n      + `<div class="vv-dlmenu" role="menu" aria-label="Download and export" ${v.vsExpOpen', 1)
+s = s.replace('</style></head>', """#vCard .vs-exp .vv-dlmenu { min-width: 240px; padding: 4px 0; }
+#vCard .vs-exp .vv-dlmenu [role="menuitem"] { height: 44px; padding: 0 16px; border-radius: 0; }
+#vCard .vs-exp .vv-dlmenu [role="menuitem"] + [role="menuitem"] { border-top: 1px solid var(--color-border-subtle); }
+#vCard .vs-exp .vm-beta { display: inline-flex; align-items: center; height: 20px; margin-left: auto; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-heading); font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+#vCard .vs-exp [aria-disabled="true"] .vm-beta { opacity: .6; }
+</style></head>""", 1)
+# Versions 4 and 5: the storyboard's result card is called Video, like its tab
+assert s.count("pResult({ img: pThumb(v), title: 'Storyboard'")==2
+s = s.replace("pResult({ img: pThumb(v), title: 'Storyboard'", "pResult({ img: pThumb(v), title: 'Video'")
+# Versions 4 and 5: the plan card (Needs your attention, Plan, Confirm) on one spacing: 12px between sections, 4px title to list, one list indent, buttons on the left
+s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body { gap: 12px; }
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-sec { display: grid; gap: 4px; }
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list { margin: 0; padding-left: 16px; gap: 4px; }
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title { gap: 6px; }
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }   /* row-reverse: Cancel, Confirm, from the left */
+</style></head>""", 1)
+# Versions 4 and 5: the chat's two Generate questions talk about clips, then the full video
+for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate video clips</p>'),
+               ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+# Versions 4 and 5: once a video exists, an edit asks "Regenerate video"
+_a = "or keep editing the script first.', 'Generate video', 'data-vsgen'];"
+assert s.count(_a)==1, _a
+s = s.replace(_a, _a + "\n      if (Q[3] === 'data-vsgen' && ((v.vids || []).length || v.finalReady)) { Q[0] = 'Regenerate video'; Q[1] = 'Your edits aren’t in the video yet. Regenerate it to include them, or keep editing.'; Q[2] = 'Regenerate video'; }")
+_a = "pUser('Generate video');stopVideo();v.finalizing=true;"
+assert s.count(_a)==1
+s = s.replace(_a, "pUser((v.vids || []).length || v.finalReady ? 'Regenerate video' : 'Generate video');stopVideo();v.finalizing=true;")
+# Versions 4 and 5: the plan's bullets are one weight (no bold verb or scenes)
+s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
+</style></head>""", 1)
+# Versions 4 and 5: one step from edit to video. Confirming the plan applies the edits and regenerates the video right away
+# (no "Regenerate the storyboard?" or "Regenerate video" question in between); the plan lists that last step.
+import re as _re
+_m = _re.search(r"    if \(!alive\(v\) \|\| edits\.length < 2\) return;\n.*?\n  \};\n", s, _re.S)
+assert _m and s.count("if (!alive(v) || edits.length < 2) return;")==1
+_b = "    const before = edits.map((e) => [e.i, v.scenes[e.i].cur, v.scenes[e.i].assetReady]);\n"
+assert s.count(_b)==1
+s = s.replace(_b, '')   # no Undo message any more, so nothing to put back
+_m = _re.search(r"    if \(!alive\(v\) \|\| edits\.length < 2\) return;\n.*?\n  \};\n", s, _re.S)
+s = s[:_m.start()] + "    if (!alive(v)) return;\n    v._sbSig = genSig(v); generateVideo({ auto: true });   // Versions 4 and 5: straight on to the video\n  };\n" + s[_m.end():]
+_a = "const generateVideo = async () => {"
+assert s.count(_a)==1
+s = s.replace(_a, "const generateVideo = async (o = {}) => {")
+_a = "pUser((v.vids || []).length || v.finalReady ? 'Regenerate video' : 'Generate video');stopVideo();"
+assert s.count(_a)==1
+s = s.replace(_a, "if (!o.auto) " + _a)
+_a = "bullets.map(li).join('') + notes.map"
+assert s.count(_a)==1
+s = s.replace(_a, "bullets.map(li).join('') + '<li>Regenerate the video</li>' + notes.map")
+_a = "Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it."
+assert s.count(_a)==1
+s = s.replace(_a, "Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here and the video is regenerated.")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
@@ -756,7 +882,7 @@ s5 = s5.replace('</body>', """<script>(() => {
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
       const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => { const vk = b.dataset.sbview, son = b.classList.contains('on');
-        return `<span class="h-view-i${son ? ' on' : ''}"><button type="button" class="h-view-b${son ? ' on' : ''}" data-hview="${vk}" aria-pressed="${son}" aria-label="${NAME[vk]}">${vk === 'video' ? VIDEO_VIEW : vk === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[vk]}</span>${vk === 'video' && !window.TURBO_V5?.hasVideo?.() ? '<span class="h-pv">Preview clips</span>' : ''}</button>${son ? `<button type="button" class="h-more" data-hmore="${vk}" aria-haspopup="menu" aria-expanded="${menuFor === vk}" aria-label="${NAME[vk]} options" title="Options">${DOTS}</button>` : ''}</span>`; }).join('')}</span>` : '';
+        return `<span class="h-view-i${son ? ' on' : ''}"><button type="button" class="h-view-b${son ? ' on' : ''}" data-hview="${vk}" aria-pressed="${son}" aria-label="${NAME[vk]}">${vk === 'video' ? VIDEO_VIEW : vk === 'board' ? BOARD_VIEW : b.innerHTML}<span class="h-view-n">${NAME[vk]}</span>${vk === 'video' && !window.TURBO_V5?.hasVideo?.() ? '<span class="h-pv">Previewing clips</span>' : ''}</button>${son ? `<button type="button" class="h-more" data-hmore="${vk}" aria-haspopup="menu" aria-expanded="${menuFor === vk}" aria-label="${NAME[vk]} options" title="Options">${DOTS}</button>` : ''}</span>`; }).join('')}</span>` : '';
       return `<div class="h-tab${sw ? ' has-view' : ''}" role="tab" tabindex="0" aria-selected="${on}" data-htab="${k}">${sw || `${ICON[k] || ICON.video}<span>${label}</span>`}</div>`;
     }).join('');
     if (dst._h !== html) { dst.innerHTML = html; dst._h = html; }   // compare with what was written, not the browser's copy, so the row is only redrawn when it changes (no flicker while the video loads)
@@ -803,33 +929,10 @@ s5 = s5.replace('</body>', """<script>(() => {
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-v5ost]'); if (!b) return; const on = document.body.classList.toggle('v5-ost-on'); document.querySelectorAll('[data-v5ost]').forEach(x => x.setAttribute('aria-checked', on)); });   // also picks up the first video, which changes no tab
 })();</script>
 </body>""", 1)
-# Version 5: the brief's main button says what it makes: a video preview
-_g = '<button type="button" class="btn-sm" data-genboard>Generate storyboard</button>'
-assert s5.count(_g)==1
-s5 = s5.replace(_g, '<button type="button" class="btn-sm" data-genboard>Generate video preview</button>')
-_q5 = '<p class="pa-q">Generate the storyboard?</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p>'
-assert s5.count(_q5)==1
-s5 = s5.replace(_q5, '<p class="pa-q">Generate a video preview?</p><p class="pa-s">Generate a preview from this brief now, or keep editing the brief first.</p>')
-assert s5.count("      pUser('Generate storyboard');")==1
-s5 = s5.replace("      pUser('Generate storyboard');", "      pUser('Generate video preview');")
 # Version 5: the top-row tabs can ask whether a video has been generated yet (for the Preview label on Video)
 _s = '  let S = null; // conversation state'
 assert s5.count(_s)==1
-s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length };")
-# Version 5: no video stage. Generating the video doesn't slide the card down; the player in the storyboard
-# shows the progress and then the finished video, and the fold button goes
-_st = "    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();"
-assert s5.count(_st)==1
-s5 = s5.replace(_st, "    const v = V(); if (!v || vsAnim) return; on = false;   // Version 5: the card never goes down")
-_sl = "function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }"
-assert s5.count(_sl)==1
-s5 = s5.replace(_sl, "function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Version 5: still frames only before the first video; then the player plays it")
-s5 = s5.replace('</style></head>', '#vsFold { display: none !important; }\n</style></head>', 1)
-# Version 5: the storyboard preview keeps the full video controls (play, timeline, audio, full screen); the 1 / 15 stepper goes, the thumbnails below already step through scenes
-for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "#vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}"]:
-    assert s5.count(_x) == 1, _x
-    s5 = s5.replace(_x, '')
-s5 = s5.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
+s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length || !!S?.video?.finalizing };")
 # Version 5: the Video tab is one plain button like Project brief: no inner button look inside it
 s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
 .h-tab.has-view .h-view { margin: 0; }
@@ -839,12 +942,7 @@ s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
 .h-tab:not([aria-selected="true"]) .h-view-i .h-more:not([aria-expanded="true"]) { width: 0; opacity: 0; margin-left: 0; }   /* the ⋯ only shows while Video is selected */
 .h-tab.has-view:not([aria-selected="true"]) { padding-right: 12px; }
 </style></head>""", 1)
-# Version 5: the "Generate the video?" card's main button reads "Generate video preview", and the chat echoes what was clicked
-_r = [("'Your storyboard is ready. Generate the video now, or keep editing the script first.', 'Generate video', 'data-vsgen']", "'Your storyboard is ready. Generate the video now, or keep editing the script first.', 'Generate video preview', 'data-vsgen']"),
-      ("card.querySelector('[data-vsgen]')?.addEventListener('click', close);", "card.querySelector('[data-vsgen]')?.addEventListener('click', () => { window.__v5gen = Q[2]; close(); });"),
-      ("pUser('Generate video');stopVideo();v.finalizing=true;", "pUser(window.__v5gen || 'Generate video'); window.__v5gen = null;stopVideo();v.finalizing=true;")]
-for _a, _b in _r:
-    assert s5.count(_a) == 1, _a
-    s5 = s5.replace(_a, _b)
+assert s5.count('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n')==1
+s5 = s5.replace('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n', '')   # Version 5 keeps its On-screen text switch
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
