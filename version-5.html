@@ -2607,6 +2607,8 @@ body.vs-gen-on #pEditBox{position:relative;}
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
 #paneVideo #vCard .v10-script-head .v10-tabs { display: none !important; }
 .v10-script-head { justify-content: flex-end; }
+#vsFold { display: none !important; }
+#vp .vp-bar.vs-slides .vs-nav { display: none; }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
@@ -2695,8 +2697,6 @@ body:not(.v5-ost-on) #vCard .vs-ost { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .h-view-b, .h-view-n, .h-more { transition: none; } }
 .h-view-b:hover { color: var(--color-text-heading); background: var(--color-background-surface-subtle); }
 .h-tab[aria-selected="true"] .h-view-b.on { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
-#vsFold { display: none !important; }
-#vp .vp-bar.vs-slides .vs-nav { display: none; }
 .h-tab.has-view { padding: 0 4px 0 12px; }
 .h-tab.has-view .h-view { margin: 0; }
 .h-tab .h-view-i, .h-tab[aria-selected="true"] .h-view-i.on { background: none !important; }
@@ -6052,7 +6052,7 @@ ${known || '(nothing yet)'}`;
   };
   let vsAnim = false;
   const vsStageSet = (on) => {
-    const v = V(); if (!v || vsAnim) return; on = false;   // Version 5: the card never goes down
+    const v = V(); if (!v || vsAnim) return; on = false;   // Versions 4 and 5: the card never goes down
     if (on === !!v.vsStage && document.body.classList.contains('vs-stage') === on) return;
     if (on) { v.view = null; showTab('video'); }
     const card = pTabs.closest('.p-card'), stick = () => document.querySelector('#paneVideo .v7-sticky');
@@ -6113,7 +6113,7 @@ ${known || '(nothing yet)'}`;
     const li = (ver?.onscreen || '').split(/\s*[\n|]\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
     return li ? `<ul class="vs-ost" aria-label="On-screen text">${li}</ul>` : '';
   }
-  function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Version 5: still frames only before the first video; then the player plays it   // Version 4: no video yet, or the storyboard view (card up)
+  function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Versions 4 and 5: still frames only before the first video; then the player plays it   // Version 4: no video yet, or the storyboard view (card up)
   function vsNav(v) {
     const n = v.scenes.length, i = Math.max(0, Math.min(n - 1, v.sel || 0));
     const ch = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;

@@ -599,6 +599,20 @@ rep("""      pUser('Proceed');
       addVideoTab(); beginPreview(V());""")
 # Video view: no Script / Characters and audio tabs above the script (the script shows on its own; the Export button stays at the right)
 s = s.replace('</style></head>', '#paneVideo #vCard .v10-script-head .v10-tabs { display: none !important; }\n.v10-script-head { justify-content: flex-end; }\n</style></head>', 1)
+# Versions 4 and 5: no video stage. Generating the video doesn't slide the card down; the player in the storyboard
+# shows the progress and then the finished video, and the fold button goes
+_st = "    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();"
+assert s.count(_st)==1
+s = s.replace(_st, "    const v = V(); if (!v || vsAnim) return; on = false;   // Versions 4 and 5: the card never goes down")
+_sl = "function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }"
+assert s.count(_sl)==1
+s = s.replace(_sl, "function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Versions 4 and 5: still frames only before the first video; then the player plays it")
+s = s.replace('</style></head>', '#vsFold { display: none !important; }\n</style></head>', 1)
+# Versions 4 and 5: the storyboard preview keeps the full video controls (play, timeline, audio, full screen); the 1 / 15 stepper goes, the thumbnails below already step through scenes
+for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "#vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}"]:
+    assert s.count(_x) == 1, _x
+    s = s.replace(_x, '')
+s = s.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
@@ -816,20 +830,6 @@ s5 = s5.replace("      pUser('Generate storyboard');", "      pUser('Generate vi
 _s = '  let S = null; // conversation state'
 assert s5.count(_s)==1
 s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length };")
-# Version 5: no video stage. Generating the video doesn't slide the card down; the player in the storyboard
-# shows the progress and then the finished video, and the fold button goes
-_st = "    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();"
-assert s5.count(_st)==1
-s5 = s5.replace(_st, "    const v = V(); if (!v || vsAnim) return; on = false;   // Version 5: the card never goes down")
-_sl = "function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }"
-assert s5.count(_sl)==1
-s5 = s5.replace(_sl, "function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Version 5: still frames only before the first video; then the player plays it")
-s5 = s5.replace('</style></head>', '#vsFold { display: none !important; }\n</style></head>', 1)
-# Version 5: the storyboard preview keeps the full video controls (play, timeline, audio, full screen); the 1 / 15 stepper goes, the thumbnails below already step through scenes
-for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "#vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}"]:
-    assert s5.count(_x) == 1, _x
-    s5 = s5.replace(_x, '')
-s5 = s5.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
 # Version 5: the Video tab is one plain button like Project brief: no inner button look inside it
 s5 = s5.replace('</style></head>', """.h-tab.has-view { padding: 0 4px 0 12px; }
 .h-tab.has-view .h-view { margin: 0; }
