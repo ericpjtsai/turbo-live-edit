@@ -695,7 +695,10 @@ for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q"
 # Versions 4 and 5: once a video exists, an edit asks "Regenerate video"
 _a = "or keep editing the script first.', 'Generate video', 'data-vsgen'];"
 assert s.count(_a)==1, _a
-s = s.replace(_a, _a + "\n      if (Q[3] === 'data-vsgen' && ((v.vids || []).length || v.finalReady)) { Q[0] = 'Regenerate video'; Q[1] = 'Your edits aren’t in the video yet. Regenerate it to include them, or keep editing.'; }")
+s = s.replace(_a, _a + "\n      if (Q[3] === 'data-vsgen' && ((v.vids || []).length || v.finalReady)) { Q[0] = 'Regenerate video'; Q[1] = 'Your edits aren’t in the video yet. Regenerate it to include them, or keep editing.'; Q[2] = 'Regenerate video'; }")
+_a = "pUser('Generate video');stopVideo();v.finalizing=true;"
+assert s.count(_a)==1
+s = s.replace(_a, "pUser((v.vids || []).length || v.finalReady ? 'Regenerate video' : 'Generate video');stopVideo();v.finalizing=true;")
 # Versions 4 and 5: the plan's bullets are one weight (no bold verb or scenes)
 s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
 </style></head>""", 1)
