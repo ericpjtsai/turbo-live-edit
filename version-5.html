@@ -7754,7 +7754,9 @@ ${known || '(nothing yet)'}`;
   const sync = () => {
     const tabs = [...src.querySelectorAll('.p-tab')];
     dst.hidden = !tabs.length;
-    const seg = [...src.querySelectorAll('.vv-tabview [data-sbview]')];
+    // only the Video view: the Storyboard view is gone, so switch back to Video if the app opens it
+    const boardOn = src.querySelector('.vv-tabview [data-sbview="board"].on'); if (boardOn) src.querySelector('.vv-tabview [data-sbview="video"]')?.click();
+    const seg = [...src.querySelectorAll('.vv-tabview [data-sbview="video"]')];
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
       const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => { const vk = b.dataset.sbview, son = b.classList.contains('on');
