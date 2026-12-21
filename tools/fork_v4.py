@@ -628,7 +628,7 @@ assert s.count(_a) == 1, _a
 s = s.replace(_a, '<span class="p-tab-l">Video<span class="p-draft">Clips preview</span>')
 s = s.replace('</style></head>', """#pTabs .p-tab .p-draft:not([hidden]) { display: inline-flex !important; height: auto; margin-left: 0; padding: 0 6px; border: 0; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 400; }
 </style></head>""", 1)
-_v4fill = '/* Version 4: chat cards (results and action questions) use a light fill instead of a border */\n.p-result, .p-ask { border-color: transparent !important; background: color-mix(in srgb, var(--color-background-surface-subtle) 60%, var(--color-background-surface)) !important; }\n.p-result:hover { background: var(--color-background-surface-subtle) !important; }\n'
+_v4fill = '/* Version 4: result cards (Storyboard, Video) use a light fill instead of a border; action questions stay outlined */\n.p-result { border-color: transparent !important; background: color-mix(in srgb, var(--color-background-surface-subtle) 60%, var(--color-background-surface)) !important; }\n.p-ask { background: transparent !important; }   /* action questions keep the line border, with no fill */\n.p-result:hover { background: var(--color-background-surface-subtle) !important; }\n'
 s = s.replace('</style></head>', _v4fill + '</style></head>', 1)
 # Version 4: the player's Edit button reads Edit scene
 assert s.count('title="Edit scene">${WAND}<span>Edit</span></button>')==1
