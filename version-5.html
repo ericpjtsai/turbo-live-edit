@@ -2722,13 +2722,6 @@ body:not(.v5-ost-on) #vCard .vs-ost { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .h-view-b, .h-view-n, .h-more { transition: none; } }
 .h-view-b:hover { color: var(--color-text-heading); background: var(--color-background-surface-subtle); }
 .h-tab[aria-selected="true"] .h-view-b.on { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
-.h-tab.has-view { padding: 0 4px 0 12px; }
-.h-tab.has-view .h-view { margin: 0; }
-.h-tab .h-view-i, .h-tab[aria-selected="true"] .h-view-i.on { background: none !important; }
-.h-tab .h-view-b, .h-tab .h-view-b:hover, .h-tab[aria-selected="true"] .h-view-b.on, .h-view-i.on .h-view-b.on { background: none !important; padding: 0 !important; color: inherit; }
-.h-tab .h-view-i .h-more { margin-left: 4px; }
-.h-tab:not([aria-selected="true"]) .h-view-i .h-more:not([aria-expanded="true"]) { width: 0; opacity: 0; margin-left: 0; }   /* the ⋯ only shows while Video is selected */
-.h-tab.has-view:not([aria-selected="true"]) { padding-right: 12px; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
@@ -7778,9 +7771,7 @@ ${known || '(nothing yet)'}`;
   const sync = () => {
     const tabs = [...src.querySelectorAll('.p-tab')];
     dst.hidden = !tabs.length;
-    // only the Video view: the Storyboard view is gone, so switch back to Video if the app opens it
-    const boardOn = src.querySelector('.vv-tabview [data-sbview="board"].on'); if (boardOn) src.querySelector('.vv-tabview [data-sbview="video"]')?.click();
-    const seg = [...src.querySelectorAll('.vv-tabview [data-sbview="video"]')];
+    const seg = [...src.querySelectorAll('.vv-tabview [data-sbview]')];   // both views: Video and Storyboard
     const html = tabs.map(t => {
       const k = t.dataset.tab, on = t.getAttribute('aria-selected') === 'true', label = ((t.querySelector('.p-tab-l') || t).firstChild?.textContent || t.textContent).trim();
       const sw = k === 'video' && seg.length ? `<span class="h-view" role="group" aria-label="View">${seg.map(b => { const vk = b.dataset.sbview, son = b.classList.contains('on');
