@@ -630,6 +630,9 @@ s = s.replace('</style></head>', """#pTabs .p-tab .p-draft:not([hidden]) { displ
 </style></head>""", 1)
 _v4fill = '/* Version 4: chat cards (results and action questions) use a light fill instead of a border */\n.p-result, .p-ask { border-color: transparent !important; background: color-mix(in srgb, var(--color-background-surface-subtle) 60%, var(--color-background-surface)) !important; }\n.p-result:hover { background: var(--color-background-surface-subtle) !important; }\n'
 s = s.replace('</style></head>', _v4fill + '</style></head>', 1)
+# Version 4: the player's Edit button reads Edit scene
+assert s.count('title="Edit scene">${WAND}<span>Edit</span></button>')==1
+s = s.replace('title="Edit scene">${WAND}<span>Edit</span></button>', 'title="Edit scene">${WAND}<span>Edit scene</span></button>')
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
@@ -867,5 +870,6 @@ assert s5.count('#vCard .vs-ost { display: none !important; }   /* Version 4: no
 s5 = s5.replace('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n', '')   # Version 5 keeps its On-screen text switch
 assert s5.count(_v4fill)==1
 s5 = s5.replace(_v4fill, '')   # Version 5 keeps its bordered chat cards
+s5 = s5.replace('title="Edit scene">${WAND}<span>Edit scene</span></button>', 'title="Edit scene">${WAND}<span>Edit</span></button>')   # Version 5 keeps Edit
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
