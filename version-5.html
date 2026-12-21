@@ -2653,7 +2653,7 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 .h-tab.has-view { padding: 0 4px; }
 .h-tab.has-view .h-view { margin-left: 0; }
 .h-view { display: inline-flex; gap: 8px; margin-left: 4px; }
-.h-view-b { min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 0; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); white-space: nowrap; transition: gap .18s ease, padding .18s ease; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
+.h-view-b { min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 0; font: inherit; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); white-space: nowrap; transition: gap .35s ease, padding .35s ease; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; padding: 0; }
 .h-view-b svg { width: 16px; height: 16px; }
 .h-view-n { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .18s ease, opacity .18s ease; }
 .h-view-b { gap: 8px; padding: 0 8px 0 4px; }   /* both views always show their names */   /* icon first, then the name */
@@ -2662,8 +2662,8 @@ body:not(.vs-stage) #pTabs { display: none !important; }   /* the tabs and the v
 .h-tab[aria-selected="true"] .h-view-i.on .h-view-b.on { background: none; }
 .h-view-i.on .h-view-b.on { padding-right: 2px; }
 /* the ⋯ shows only while the chosen view is hovered or focused, or its menu is open */
-.h-view-i .h-more { display: none; }
-.h-view-i.on:is(:hover, :focus-within) .h-more, .h-more[aria-expanded="true"] { display: grid; }
+.h-view-i .h-more { width: 0; opacity: 0; overflow: hidden; transition: width .35s ease, opacity .35s ease, background .15s, color .15s; }
+.h-view-i.on:is(:hover, :focus-within) .h-more, .h-view-i .h-more[aria-expanded="true"] { width: 24px; opacity: 1; }
 .h-view-i.on:not(:hover):not(:focus-within) .h-view-b.on { padding-right: 8px; }
 .h-pv { margin-left: -2px; padding: 0 6px; border-radius: 4px; background: var(--color-background-surface-tertiary); font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-subtle); }   /* before the first video */
 .h-more { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-text-subtle); cursor: pointer; }
@@ -2691,7 +2691,7 @@ body:not(.v5-ost-on) #vCard .vs-ost { display: none !important; }
 .h-menu [role="menuitem"][aria-disabled="true"] { color: var(--color-text-disabled); cursor: default; }
 .h-menu [role="menuitem"][aria-disabled="true"]:hover { background: none; }
 .h-view-n { max-width: 80px !important; opacity: 1 !important; }   /* the chosen view always shows its name */
-@media (prefers-reduced-motion: reduce) { .h-view-b, .h-view-n { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .h-view-b, .h-view-n, .h-more { transition: none; } }
 .h-view-b:hover { color: var(--color-text-heading); background: var(--color-background-surface-subtle); }
 .h-tab[aria-selected="true"] .h-view-b.on { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
 #vsFold { display: none !important; }
