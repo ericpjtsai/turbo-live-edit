@@ -680,6 +680,13 @@ s = s.replace('</style></head>', """#vCard .vs-exp .vv-dlmenu { min-width: 240px
 # Versions 4 and 5: the storyboard's result card is called Video, like its tab
 assert s.count("pResult({ img: pThumb(v), title: 'Storyboard'")==2
 s = s.replace("pResult({ img: pThumb(v), title: 'Storyboard'", "pResult({ img: pThumb(v), title: 'Video'")
+# Versions 4 and 5: the plan card (Needs your attention, Plan, Confirm) on one spacing: 12px between sections, 4px title to list, one list indent, buttons on the left
+s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body { gap: 12px; }
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-sec { display: grid; gap: 4px; }
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list { margin: 0; padding-left: 16px; gap: 4px; }
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title { gap: 6px; }
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }   /* row-reverse: Cancel, Confirm, from the left */
+</style></head>""", 1)
 # Versions 4 and 5: the chat's two Generate questions talk about clips, then the full video
 for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate video clips</p>'),
                ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:
