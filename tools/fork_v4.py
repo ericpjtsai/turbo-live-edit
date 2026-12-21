@@ -933,5 +933,29 @@ assert s5.count(_s)==1
 s5 = s5.replace(_s, _s + "\n  window.TURBO_V5 = { hasVideo: () => !!(S?.video?.vids || []).length || !!S?.video?.finalizing };")
 assert s5.count('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n')==1
 s5 = s5.replace('#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n', '')   # Version 5 keeps its On-screen text switch
+# Version 5: the Storyboard view laid out like the Project brief: a "Storyboard" title, then one table of cells
+# (Characters | Music, then one row per scene: picture | Script | On-screen text) with no grey section headers
+s5 = s5.replace('</style></head>', """@media (min-width:901px){ #paneBoard:not([hidden]){ width:100%!important; max-width:1200px!important; } }
+#paneBoard { gap: 0 !important; }
+#paneBoard::before { content: 'Storyboard'; margin-bottom: 24px; font-size: var(--font-size-heading); line-height: var(--line-height-heading); font-weight: 500; color: var(--color-text-heading); }
+#paneBoard .sb-card { padding: 0 !important; border: 1px solid var(--color-border-subtle) !important; background: var(--color-background-surface) !important; overflow: hidden; }
+#paneBoard .sb-cast { border-radius: 12px 12px 0 0 !important; }
+#paneBoard .sb-story { margin-top: -1px !important; border-radius: 0 0 12px 12px !important; }
+#paneBoard .sb-card > .sec-h { display: none !important; }
+/* Characters | Music: two cells, label above the value */
+#paneBoard .sb-cast.fold .sb-rows, #paneBoard .sb-rows { display: flex !important; flex-direction: row; padding: 0; }
+#paneBoard .sb-r { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: stretch; gap: 8px; padding: 16px; border-top: 0; }
+#paneBoard .sb-r + .sb-r { border-left: 1px solid var(--color-border-subtle); }
+#paneBoard .sb-k, #paneBoard .sb-lbl { width: auto !important; margin: 0; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
+/* one row per scene: picture | Script | On-screen text */
+#paneBoard .sb-list { display: flex; flex-direction: column; gap: 0 !important; padding: 0 !important; }
+#paneBoard .sb-list .sec.sb-scene { display: flex; gap: 0; align-items: stretch; margin: 0; padding: 0 !important; border: 0 !important; border-top: 1px solid var(--color-border-subtle) !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; }
+#paneBoard .sb-scene .sb-pic { flex: none; align-self: flex-start; margin: 16px; }
+#paneBoard .sb-body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: row; gap: 0; }
+#paneBoard .sb-grp { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-left: 1px solid var(--color-border-subtle); }
+#paneBoard .sb-scene .sb-v { font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
+#paneBoard .sb-ost-list { margin: 0; padding-left: 20px; }
+@media (max-width: 900px) { #paneBoard .sb-rows, #paneBoard .sec.sb-scene, #paneBoard .sb-body { flex-direction: column; } #paneBoard .sb-r + .sb-r, #paneBoard .sb-grp { border-left: 0; border-top: 1px solid var(--color-border-subtle); } #paneBoard .sb-scene .sb-pic { width: auto; } }
+</style></head>""", 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 
