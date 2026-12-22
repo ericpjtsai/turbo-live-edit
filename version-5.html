@@ -2655,6 +2655,7 @@ body.vs-gen-on #pEditBox{position:relative;}
 #paneVideo #vCard #v10ScriptList .v10-text p.vs-say { padding-left: 0 !important; }
 #credits, #crBtn, #crPop { display: none !important; }
 #vCard .v10-meta .v10-edtag { display: inline-flex; align-items: center; height: 18px; margin-left: 0; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; white-space: nowrap; }
+#paneVideo .vv-note .nt .ntag { display: inline-flex; align-items: center; height: 18px; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; vertical-align: middle; }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
@@ -5711,7 +5712,7 @@ ${known || '(nothing yet)'}`;
       const mediaOut = rvAttr ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${sc.art.img || sc.art.poster || ''}" alt="" data-shown>` : ''}</div>${media.replace('class="vp-media"', `class="${rvAttr}"`)}` : media;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
-        ${mediaOut}${frozenOut}${notice && notice.k === 'lip' ? `<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.t)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${esc(notice.t)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>` : ''}${notice && notice.k !== 'lip'?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status"><span class="vs-ic" aria-hidden="true">${notice.k === 'edited' ? VV_PEN : VS_INFO}</span><span class="vs-t">${notice.t}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
+        ${mediaOut}${frozenOut}${notice && (notice.k === 'lip' || notice.k === 'ed') ? `<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.t)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice.k === 'ed' ? '<span class="ntag">Edited</span>' : ''}${esc(notice.t)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>` : ''}${notice && notice.k !== 'lip'?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status"><span class="vs-ic" aria-hidden="true">${notice.k === 'edited' ? VV_PEN : VS_INFO}</span><span class="vs-t">${notice.t}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
         <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
@@ -6021,6 +6022,8 @@ ${known || '(nothing yet)'}`;
     return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
   const vsNote = (v, i) => {
     if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added in the final video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing
+    if (vsEdited(v).includes(i)) { if (v._noteK !== 'ed') { v._noteK = 'ed'; v.noticeOff = false; } return { k: 'ed', t: 'Your changes will appear when you generate the video.' }; }
+    v._noteK = '';
     return '';   // the Regenerate video button says the video is out of date
   };
   const vsDlTip = (v) => { const n = (v.vids || []).length ? vsEdited(v).length : 0;

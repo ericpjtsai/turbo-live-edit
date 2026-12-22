@@ -830,6 +830,18 @@ assert s.count(_a)==1
 s = s.replace(_a, _a + "${vsEdited(V()).includes(i) ? '<span class=\"v10-edtag\">Edited</span>' : ''}")
 s = s.replace('</style></head>', """#vCard .v10-meta .v10-edtag { display: inline-flex; align-items: center; height: 18px; margin-left: 0; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; white-space: nowrap; }
 </style></head>""", 1)
+# Versions 4 and 5: on an edited scene, the player note says Edited and that the change shows when the video is generated
+_r = [
+    ("    return '';   // the Regenerate video button says the video is out of date",
+     "    if (vsEdited(v).includes(i)) { if (v._noteK !== 'ed') { v._noteK = 'ed'; v.noticeOff = false; } return { k: 'ed', t: 'Your changes will appear when you generate the video.' }; }\n    v._noteK = '';\n    return '';   // the Regenerate video button says the video is out of date"),
+    ("notice && notice.k === 'lip' ?", "notice && (notice.k === 'lip' || notice.k === 'ed') ?"),
+    ('<span class="nt">${esc(notice.t)}</span>', '<span class="nt">${notice.k === \'ed\' ? \'<span class="ntag">Edited</span>\' : \'\'}${esc(notice.t)}</span>'),
+]
+for _a, _b in _r:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+s = s.replace('</style></head>', """#paneVideo .vv-note .nt .ntag { display: inline-flex; align-items: center; height: 18px; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; vertical-align: middle; }
+</style></head>""", 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
