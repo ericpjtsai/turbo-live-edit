@@ -873,6 +873,21 @@ for _a, _b in _r:
     s = s.replace(_a, _b)
 s = s.replace('</style></head>', """#paneVideo .vp-updcover { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 </style></head>""", 1)
+# Versions 4 and 5: Cancel on a plan clears the request (nothing goes back to the list or the box);
+# a scene edited before the first video is tagged Edited in the script too
+_r = [
+    ("if (act.matches('[data-chcancel]')) { putBack(); pBot(`<p>No changes made. ${opts.from === 'queued' ? 'Your edits are back in the list' : 'Your message is back in the box'} if you want to adjust it.</p>`); return; }",
+     "if (act.matches('[data-chcancel]')) { pBot('<p>No changes made.</p>'); return; }"),
+    ("const vsEdited = (v) => { const x = vsLast(v); if (!x) return [];",
+     "const vsEdited = (v) => { const x = vsLast(v); if (!x) return v.scenes.map((sc, i) => sc._ed ? i : -1).filter(i => i >= 0);"),
+    ("    Object.assign(ver, { script: next.script, onscreen: next.onscreen, imagePrompt: next.imagePrompt, look: mergeLook(ver.look, next.looks, false) });\n    row.done(`${sceneName(i)} updated`);",
+     "    Object.assign(ver, { script: next.script, onscreen: next.onscreen, imagePrompt: next.imagePrompt, look: mergeLook(ver.look, next.looks, false) });\n    sc._ed = true;\n    row.done(`${sceneName(i)} updated`);"),
+    ("    sc.cur = sc.versions.length - 1; sc.draft = null; sc.hist = []; sc.assetReady=false; sc.state = 'idle';",
+     "    sc.cur = sc.versions.length - 1; sc.draft = null; sc.hist = []; sc.assetReady=false; sc.state = 'idle'; sc._ed = true;"),
+]
+for _a, _b in _r:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
