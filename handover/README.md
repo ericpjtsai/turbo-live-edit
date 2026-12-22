@@ -11,14 +11,12 @@ This is the spec for two features to add to the production Turbo app. Production
 
 **New: build these.**
 
-1. **Live editor.** The workspace once a preview exists: the player, the scene thumbnails and the script panel, all showing each scene's state as it changes (preparing, updating, edited). It also covers the notes on the player and the rules for Generate video, Download and Export.
+1. **Live editor.** The workspace once a preview exists: the player, the scene thumbnails and the script panel, all showing each scene's state as it changes (preparing, updating, edited). It also covers the notes on the player, the rules for Generate video, Download and Export, and the version history dropdown right of the Preview tab.
 2. **Scene edit requests.** Asking for a change to one scene: start from that scene, describe the change, queue several, send them together. Turbo says the plan back, and nothing changes until **Confirm**.
 
 **Already in production: reuse it, don't rebuild it.** The chat stream (messages, progress rows, result cards, the input), the video player, video generation, the project brief.
 
-**Out of scope.**
-- Version history. `docs/VERSIONS.md` designs it and the code is in `src/versions.js`, but the current page has no button that opens it.
-- The "Characters and audio" tab, the storyboard grid view and music changes.
+**Out of scope.** The "Characters and audio" tab, the storyboard grid view and music changes.
 
 ## Try it in the prototype (2 minutes)
 
@@ -28,6 +26,7 @@ This is the spec for two features to add to the production Turbo app. Production
 4. Press Send. Read the plan, then click **Confirm**. Watch the two scenes update.
 5. Type "Make the presenter in scene 1 a woman" and send it. The plan flags a conflict. Click **Cancel**.
 6. Click **Generate video**. Download and Export turn on. Edit a scene again, and the player shows the "Edited" note.
+7. Open the dropdown right of the **Preview** tab (it now says "Version 2 draft"). Pick **Version 1** to view it, then **Back to current**.
 
 ## States
 
@@ -46,7 +45,9 @@ This is the spec for two features to add to the production Turbo app. Production
 | 11 | Cancelled | `11-cancel` | "No changes made." Both buttons go off. Nothing changes. |
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
-| 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. Player note: **Edited** "Your changes will appear when you generate the video." **Generate video** is on again. |
+| 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. Player note: **Edited** "Your changes will appear when you generate the video." **Generate video** is on again. The version dropdown reads **Version 2 draft**. |
+| 15 | Version history open | `15-version-menu` | Under the dropdown: **Version history**, then **Version 2 draft** ("Not generated yet", **Current**, ticked), then **Version 1** ("Just now"). |
+| 16 | Viewing an older version | `16-viewing-version` | The dropdown reads **Version 1**. A strip under the tabs: "You're viewing **Version 1**. To make changes, restore it. Your edits stay in the version history as a draft." with **Back to current** and **Restore**. Generate video is off. |
 
 On phones the chat and the workspace are one long page, so each phone screenshot is either `-chat` (scrolled to the input) or `-work` (scrolled to the workspace).
 
@@ -153,7 +154,23 @@ Generating runs in phases, each shown on the player and in the progress row:
 
 Then the row reads "Video ready" and Turbo says "Your video is ready. Download it or export it to Vyond Studio. To change it, describe your edit here, then regenerate the video." under a **Preview** card.
 
-### G. Notes on the player
+### G. Version history
+- **The button** is right of the **Preview** tab and names what's on screen:
+  - **Draft** before any video;
+  - **Version 1** for a generated version, or an older one being viewed;
+  - **Version 2 draft** after edits to Version 1 (the version it becomes).
+- **Opening it** shows the menu under it, left-aligned (upward when there's no room).
+- **The rows**, newest first:
+  - the storyboard being worked on, when it isn't generated yet: its name, "Not generated yet" and **Current**;
+  - every generated version, with when it was generated.
+  - A tick marks what's on screen. The pencil renames a version.
+- **Picking an older version** shows it read-only, with the strip in state 16:
+  - **Back to current** returns to the storyboard unchanged;
+  - **Restore** makes that version the storyboard to work on. Edits never generated are kept as a draft row.
+- The full rules (numbering, files, rename, time labels) are in `docs/VERSIONS.md`.
+- On phones the button shows the short name (**V.1**, **V.2 draft**) so it stays next to the tab, and the view switch moves under the tab line. A long renamed version ends in "…".
+
+### H. Notes on the player
 - **Before the first video**, on scenes with a presenter: "Lip-sync will be added after generating video."
 - **After a video**, on an edited scene: an **Edited** tag and "Your changes will appear when you generate the video."
 - The user can close a note with ×. It stays closed until the note changes.
@@ -185,6 +202,9 @@ The prototype fakes all of these. Use production's calls; where there isn't one,
 4. **Hooking it to the backend.**
    - Redoing scenes, Generate video, versions, and the Generate video / Download / Export rules in flow F.
    - Done when states 12 and 13 match and every rule in the table holds.
+5. **Version history.**
+   - The dropdown right of the Preview tab, its menu, viewing and restoring an older version (flow G).
+   - Done when states 14–16 match at both widths.
 
 For each one: run production's lint, type check and tests, and compare with the screenshots at 1440 and 390 wide (including hover and disabled states).
 
