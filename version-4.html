@@ -5927,7 +5927,7 @@ ${known || '(nothing yet)'}`;
     const why = msg ? '' : busy ? 'Generating the video. You can make another after it finishes.'
       : !ready ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.`
       : 'This video is generated. You can generate again after you edit a scene.';
-    const label = busy ? 'Generating…' : (v.vids || []).length || (v.finalReady && !v.legacy) ? 'Regenerate video' : 'Generate video';
+    const label = busy ? 'Generating…' : 'Generate video';
     if (hb.textContent !== label) hb.textContent = label;
     hb.disabled = !!why; if (why) { hb.dataset.tip = why; hb.setAttribute('aria-description', why); } else { delete hb.dataset.tip; hb.removeAttribute('aria-description'); }
     hb.hidden = !head;   // Versions 4 and 5: the button sits at the top of the script
@@ -6913,13 +6913,7 @@ ${known || '(nothing yet)'}`;
     renderThumbs(); renderPlayer(); renderCard(true);
     row.done(`${sceneName(i)} updated`); Credits.refresh('scene-render');   // CREDITS: a re-render spends credits
     if(grouped)return;
-    const m = pBot(`<p>${sceneName(i)} is updated.${next.newTake?' Visual asset changes are simulated using the sample media.':''}</p><div class="p-links">${linkHTML(`Check ${sceneName(i)}`, `data-goto="${i}"`)}<button type="button" class="btn-line" data-undo>Undo</button></div>`);
-    m.querySelector('[data-undo]').addEventListener('click', (e) => {
-      if (!alive(v) || sc.state !== 'idle') return;
-      e.currentTarget.disabled = true; sc.cur = prev; sc.assetReady=prevAssetReady;
-      renderThumbs(); renderPlayer(); renderCard(true);
-      pBot(`<p>${sceneName(i)} is back to v${prev + 1}. The newer version is still under Versions.</p>`);
-    });
+    pBot(pResult({ title: 'Video', attrs: 'data-tabgo="video"' }));   // Versions 4 and 5: just the Video card
   };
 
   // Storyboard edits change the text right away (nothing is rendered yet)
@@ -7263,15 +7257,7 @@ ${known || '(nothing yet)'}`;
     await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
     gRow?.done(n > 1 ? `${n} scenes updated` : `${TurboChat.cap(TurboChat.plain(TurboChat.sc([edits[0].i])))} updated`);
     if (!alive(v) || edits.length < 2) return;
-    const all = n === v.scenes.length;
-    const m = pBot(`<p>${all ? 'All scenes updated.' : `${TurboChat.links(esc(TurboChat.cap(TurboChat.sc(edits.map((e) => e.i)))))} updated. Other scenes are unchanged.`}</p><div class="v2-plan-actions"><button type="button" class="btn-line" data-chundo>Undo these changes</button></div>`);
-    m.querySelector('[data-chundo]').onclick = (e) => {
-      if (!alive(v)) return;
-      // A scene that is updating (or the video generating) can't be put back yet: say so instead of ignoring the click
-      if (before.some(([i]) => v.scenes[i].state !== 'idle')) { toast('Wait until the scenes finish updating, then undo'); return; }
-      e.currentTarget.disabled = true; before.forEach(([i, k, ready]) => { v.scenes[i].cur = k; v.scenes[i].assetReady = ready; });
-      renderThumbs(); renderPlayer(); renderCard(true); pBot('<p>Previous versions restored.</p>');
-    };
+    pBot(pResult({ title: 'Video', attrs: 'data-tabgo="video"' }));   // Versions 4 and 5: just the Video card
   };
   // Scene numbers in chat messages are links: show that scene in the player, paused
   document.addEventListener('click', (e) => {
@@ -7325,7 +7311,7 @@ ${known || '(nothing yet)'}`;
   const generateVideo = async () => {
     if (V()?.pending?.length) { toast('Send your edits first, so they are in the video'); return; }   // queued edits would be left out
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
-    pUser((v.vids || []).length || v.finalReady ? 'Regenerate video' : 'Generate video');stopVideo();v.finalizing=true;{ const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = true; }v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating your video…');row.set('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
+    pUser('Generate video');stopVideo();v.finalizing=true;{ const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = true; }v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating your video…');row.set('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
     v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.note('Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.');row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot(`<p>Your video is ready. Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here, then regenerate the video.</p>${pResult({ img: pThumb(v), title: 'Video', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-goto="video"' })}`);
   };
 
