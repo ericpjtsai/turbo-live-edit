@@ -2646,7 +2646,7 @@ body.vs-gen-on #pEditBox{position:relative;}
 #paneVideo .vv-prev.vv-note{interpolate-size:allow-keywords;width:auto;max-width:min(var(--vv-note-max, 480px), 480px);transition:width .36s cubic-bezier(.3,0,0,1),padding .36s cubic-bezier(.3,0,0,1)!important;}
 #paneVideo .vv-prev.vv-note.off{width:30px;max-width:min(var(--vv-note-max, 480px), 480px);padding:0;}
 #paneVideo .vv-prev.vv-note:not(.off){height:30px;}
-#paneVideo .vv-note .nt,#paneVideo .vv-note:not(.off) .nt{white-space:nowrap;padding:0;text-overflow:clip;transition:opacity .22s .14s ease;}
+#paneVideo .vv-note .nt,#paneVideo .vv-note:not(.off) .nt{white-space:nowrap;padding:0;text-overflow:clip;text-box:normal;line-height:var(--line-height-caption);transition:opacity .22s .14s ease;}   /* full line box: descenders (the p in Lip-sync) aren't clipped */
 #paneVideo .vv-note .nx{transition:opacity .22s .14s ease;}
 #paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .14s ease;}
 @media (prefers-reduced-motion: reduce){#paneVideo .vv-prev.vv-note,#paneVideo .vv-note .nt,#paneVideo .vv-note .nx{transition:none!important;}}
@@ -5879,10 +5879,6 @@ ${known || '(nothing yet)'}`;
     const tip = src.querySelector('.vv-prev-tip')?.textContent || '', h = src.innerHTML.replace(/vvpt\d+/g, 'vvptm').replace(/(<span class="vv-prev-tip"[^>]*>)[^<]*/, '$1');
     { const k = h.replace(/ tabindex="-?\d+"/g, ''); if (m._h !== k) { m.innerHTML = h; m._h = k; } }   // rebuilt only when the tag itself changes; a new tooltip text is swapped in place, so it doesn't blink
     const mt = m.querySelector('.vv-prev-tip'); if (mt && mt.textContent !== tip) mt.textContent = tip;
-    { const v = V(); if (v && m.classList.contains('vv-note') && !v._noteAuto && !v.noticeOff) { v._noteAuto = 1; setTimeout(() => {   // the note folds to its icon on its own after 3s, once per video
-      if (V() !== v || v.noticeOff) return; v.noticeOff = true;
-      document.querySelectorAll('.vv-note').forEach(n => { n.classList.add('off'); n.querySelector('.ni').tabIndex = 0; n.querySelector('.nx').tabIndex = -1; });
-    }, 3000); } }
     vvTagPos();
     if (vvTagW.ro?.el !== vp) { vvTagW.ro?.disconnect(); vvTagW.ro = new ResizeObserver(vvTagPos); vvTagW.ro.el = vp; vvTagW.ro.observe(vp); vvTagW.ro.observe(vp.parentNode); }
   };

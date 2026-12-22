@@ -711,7 +711,7 @@ _a = "Download it or export it to Vyond Studio from the ••• menu in the pl
 assert s.count(_a)==1
 s = s.replace(_a, "Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here, then regenerate the video.")
 # Versions 4 and 5: before the first video, the player says what the clip is missing (e.g. "Lip-sync will be added in the final video.")
-# as the earlier Preview note: info icon, the text and a close button; it folds to its icon after 3 seconds and the icon opens it again
+# as the earlier Preview note: info icon, the text and a close button; it stays open until the user closes it, and the icon opens it again
 _a = "    if (!(v.vids || []).length) return '';   // before the first video, the loading screen says it (still frames first)"
 assert s.count(_a)==1
 s = s.replace(_a, "    if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added in the final video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing")
@@ -723,11 +723,7 @@ assert s.count(_a)==1
 s = s.replace(_a, "{ const w = m.classList.contains('vs-strip') ? vp.offsetWidth - 32 + 'px' : ''; if (m.style.width !== w) m.style.width = w; }")
 _a = "    vvTagPos();\n    if (vvTagW.ro?.el"
 assert s.count(_a)==1
-s = s.replace(_a, """    { const v = V(); if (v && m.classList.contains('vv-note') && !v._noteAuto && !v.noticeOff) { v._noteAuto = 1; setTimeout(() => {   // the note folds to its icon on its own after 3s, once per video
-      if (V() !== v || v.noticeOff) return; v.noticeOff = true;
-      document.querySelectorAll('.vv-note').forEach(n => { n.classList.add('off'); n.querySelector('.ni').tabIndex = 0; n.querySelector('.nx').tabIndex = -1; });
-    }, 3000); } }
-""" + _a)
+s = s.replace(_a, """""" + _a)
 # Versions 4 and 5: no "Previewing clips" label beside the Preview tab
 s = s.replace('</style></head>', '#pTabs .p-tab .p-draft, #pTabs .p-tab .p-draft:not([hidden]) { display: none !important; }\n</style></head>', 1)
 # Versions 4 and 5: Generate video is a button again, at the top of the script beside Download and export; the chat asks nothing
@@ -797,7 +793,7 @@ s = s.replace("title: 'Video'", "title: 'Preview'")
 s = s.replace('</style></head>', """#paneVideo .vv-prev.vv-note{interpolate-size:allow-keywords;width:auto;max-width:min(var(--vv-note-max, 480px), 480px);transition:width .36s cubic-bezier(.3,0,0,1),padding .36s cubic-bezier(.3,0,0,1)!important;}
 #paneVideo .vv-prev.vv-note.off{width:30px;max-width:min(var(--vv-note-max, 480px), 480px);padding:0;}
 #paneVideo .vv-prev.vv-note:not(.off){height:30px;}
-#paneVideo .vv-note .nt,#paneVideo .vv-note:not(.off) .nt{white-space:nowrap;padding:0;text-overflow:clip;transition:opacity .22s .14s ease;}
+#paneVideo .vv-note .nt,#paneVideo .vv-note:not(.off) .nt{white-space:nowrap;padding:0;text-overflow:clip;text-box:normal;line-height:var(--line-height-caption);transition:opacity .22s .14s ease;}   /* full line box: descenders (the p in Lip-sync) aren't clipped */
 #paneVideo .vv-note .nx{transition:opacity .22s .14s ease;}
 #paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .14s ease;}
 @media (prefers-reduced-motion: reduce){#paneVideo .vv-prev.vv-note,#paneVideo .vv-note .nt,#paneVideo .vv-note .nx{transition:none!important;}}
