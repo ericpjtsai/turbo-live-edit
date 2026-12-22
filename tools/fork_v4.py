@@ -614,8 +614,8 @@ for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "
     s = s.replace(_x, '')
 s = s.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
 s = s.replace('</style></head>', '#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n'+'</style></head>', 1)
-# Version 4: the brief card's main button reads "Generate video clips" (the chat echoes it)
-for _a, _b in [('data-genboard>Generate storyboard</button>', 'data-genboard>Generate video clips</button>'), ("      pUser('Generate storyboard');", "      pUser('Generate video clips');")]:
+# Version 4: the brief card's main button reads "Generate preview" (the chat echoes it)
+for _a, _b in [('data-genboard>Generate storyboard</button>', 'data-genboard>Generate preview</button>'), ("      pUser('Generate storyboard');", "      pUser('Generate preview');")]:
     assert s.count(_a) == 1, _a
     s = s.replace(_a, _b)
 # Version 4: the Storyboard tab is called Video
@@ -689,7 +689,7 @@ s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }   /* row-reverse: Cancel, Confirm, from the left */
 </style></head>""", 1)
 # Versions 4 and 5: the chat's two Generate questions talk about clips, then the full video
-for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate video clips</p>'),
+for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate preview</p>'),
                ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:
     assert s.count(_a)==1, _a
     s = s.replace(_a, _b)
@@ -755,6 +755,16 @@ s = s.replace('</style></head>', """#paneVideo #vCard > .v10-script-head { gap: 
 #vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
 #vCard .v10-script-head > .vs-exp { order: 1; margin-left: 0 !important; }
 </style></head>""", 1)
+# Versions 4 and 5: Download and Export are two buttons, not one menu
+_a = s[s.index("    return `<div class=\"vv-dl vs-exp\"><button type=\"button\" class=\"vv-act\" data-vsexpbtn"):]
+_a = _a[:_a.index("</button></div></div>`;\n") + len("</button></div></div>`;\n")]
+assert s.count(_a)==1
+s = s.replace(_a, """    const dlWhy = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download') : '';
+    const exWhy = why === 'Generate the video first' ? 'Generate the video to enable export' : why;
+    return `<div class="vv-dl vs-exp vs-two"><button type="button" class="vv-act" data-vsdl aria-label="Download" data-tip="${esc(dlWhy || 'Download')}" ${dlWhy ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
+      + `<button type="button" class="vv-act" data-vsexp aria-label="Export to Vyond Studio" data-tip="${esc(exWhy || 'Export to Vyond Studio')}" ${exWhy ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></div>`;
+""")
+s = s.replace('</style></head>', '#vCard .vs-exp.vs-two { display: flex; gap: 4px; }\n#vCard .vs-exp.vs-two .vv-act[aria-disabled="true"] { opacity: .4; cursor: default; }\n</style></head>', 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]

@@ -2639,6 +2639,8 @@ body.vs-gen-on #pEditBox{position:relative;}
 #vCard .v10-script-head > .vs-hgen { order: 0; margin: 0 0 0 auto; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
 #vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
 #vCard .v10-script-head > .vs-exp { order: 1; margin-left: 0 !important; }
+#vCard .vs-exp.vs-two { display: flex; gap: 4px; }
+#vCard .vs-exp.vs-two .vv-act[aria-disabled="true"] { opacity: .4; cursor: default; }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
@@ -6147,10 +6149,10 @@ ${known || '(nothing yet)'}`;
   function vsExpHTML(v) {   // Version 4: the storyboard's Export menu, at the right of the Script / Characters and audio tabs
     const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f));
     const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
-    return `<div class="vv-dl vs-exp"><button type="button" class="vv-act" data-vsexpbtn aria-haspopup="menu" aria-expanded="${!!v.vsExpOpen}" aria-label="Download and export" data-tip="Download and export">${VV_EXP}</button>`
-      + `<div class="vv-dlmenu" role="menu" aria-label="Download and export" ${v.vsExpOpen ? '' : 'hidden'}>`
-      + `<button type="button" role="menuitem" data-vsdl ${!has ? `aria-disabled="true" title="${st?.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download'}"` : ''}>Download</button>`
-      + `<button type="button" role="menuitem" data-vsexp ${why ? `aria-disabled="true" title="${why === 'Generate the video first' ? 'Generate the video to enable export' : why}"` : ''}>Export to Vyond Studio<span class="vm-beta">Beta</span></button></div></div>`;
+    const dlWhy = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download') : '';
+    const exWhy = why === 'Generate the video first' ? 'Generate the video to enable export' : why;
+    return `<div class="vv-dl vs-exp vs-two"><button type="button" class="vv-act" data-vsdl aria-label="Download" data-tip="${esc(dlWhy || 'Download')}" ${dlWhy ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
+      + `<button type="button" class="vv-act" data-vsexp aria-label="Export to Vyond Studio" data-tip="${esc(exWhy || 'Export to Vyond Studio')}" ${exWhy ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></div>`;
   }
   document.addEventListener('click', (e) => {   // opens and closes that menu; its items are handled with the rest of the export buttons
     const v = V(); if (!v) return;
@@ -7592,7 +7594,7 @@ ${known || '(nothing yet)'}`;
     { const r = workRow('Writing the project brief…'); ['Reviewing your request and source video', 'Putting a plan together', 'Writing the brief'].forEach(r.set); r.done('Project brief ready'); }
     pBot(`<p>Here’s a project brief based on your request and source material.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
     pBot('<p>One thing to review before the storyboard: presenter motion is deferred to final generation. The script is reconstructed from the source video’s scene summaries, so it isn’t a verified word-for-word transcript. The original video audio is kept.</p>');
-    const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate video clips</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate video clips</button></div></div>');
+    const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate preview</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate preview</button></div></div>');
     const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); };
     cta.querySelector('[data-briefkeep]').addEventListener('click', () => {
       askOff(true); pUser('Keep editing'); pInput.focus();
@@ -7604,7 +7606,7 @@ ${known || '(nothing yet)'}`;
     cta.querySelector('[data-genboard]').addEventListener('click', (e) => {
       if (!S.demoBrief) return; e.currentTarget.disabled = true; S.demoBrief = false;
       askOff(true); pInput.placeholder = 'What’s next?';
-      pUser('Generate video clips');
+      pUser('Generate preview');
       pBot('<p>Okay, working on the storyboard now.</p>');
       addVideoTab(); beginPreview(V());
     });
