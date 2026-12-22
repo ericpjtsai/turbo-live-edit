@@ -842,6 +842,7 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #vCard .vs-exp.vs-two .vv-act[aria-disabled="true"] { opacity: .4; cursor: default; }
 #vCard .v10-row.is-active::before { display: none !important; }
 #paneVideo #vCard > .v10-script-head { flex-wrap: wrap; row-gap: 16px; }
+#paneVideo #vCard > .v10-script-head::before { content: ''; order: 2; flex: 0 0 100%; height: 1px; background: var(--color-border-subtle); }   /* a line between the buttons and the script (before Script: same order, earlier in the source) */
 #paneVideo #vCard > .v10-script-head::after { content: 'Script'; order: 2; flex: 0 0 100%; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
 #paneVideo .vv-prev.vv-note{interpolate-size:allow-keywords;width:auto;max-width:min(var(--vv-note-max, 480px), 480px);transition:width .36s cubic-bezier(.3,0,0,1),padding .36s cubic-bezier(.3,0,0,1)!important;}
 #paneVideo .vv-prev.vv-note.off{width:30px;max-width:min(var(--vv-note-max, 480px), 480px);padding:0;}
@@ -860,3 +861,16 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #vCard .v10-meta .v10-edtag.v10-updtag { gap: 6px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); }
 #vCard .v10-meta .v10-updtag .spin { width: 10px; height: 10px; flex: none; }
 #paneVideo .vp-updcover { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+
+/* Version history: a dropdown right of the Preview tab, centred on the tab text */
+#pTabs > .vv-tabver{display:flex;align-items:flex-start;margin:-4px 0 0 -12px;}
+#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vv-tabver{display:none;}
+.vv-tabver .vv-ver-b{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 6px 0 10px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;white-space:nowrap;cursor:pointer;}
+.vv-tabver .vv-ver-b:hover,.vv-tabver .vv-ver-b[aria-expanded="true"]{background:var(--color-background-surface-hover);}
+.vv-tabver .vv-ver-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.vv-tabver .vv-ver-l,.vv-tabver .vv-ver-s{max-width:200px;overflow:hidden;text-overflow:ellipsis;}   /* a long renamed version ends in … */
+.vv-tabver .vv-ver-s{display:none;}
+@media (max-width:640px){.vv-tabver .vv-ver-l{display:none;}.vv-tabver .vv-ver-s{display:block;max-width:64px;}}   /* phones: V.2 draft, so it fits next to Preview */
+.vv-tabver .vv-ver-b svg{width:14px;height:14px;color:var(--color-icon-default);transition:transform .2s cubic-bezier(.65,0,.35,1);}
+.vv-tabver .vv-ver-b[aria-expanded="true"] svg{transform:rotate(180deg);}
+@media (max-width:640px){#pTabs::after{top:51.5px;bottom:auto;}}   /* phones: the view switch wraps below the tabs, so the tab line stays under the tabs (16px padding + 36.5px tab − 1px) */

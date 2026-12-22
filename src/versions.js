@@ -195,8 +195,8 @@ const vvTagW = () => {
   if (vvTagW.ro?.el !== vp) { vvTagW.ro?.disconnect(); vvTagW.ro = new ResizeObserver(vvTagPos); vvTagW.ro.el = vp; vvTagW.ro.observe(vp); vvTagW.ro.observe(vp.parentNode); }
 };
 new MutationObserver(vvTagW).observe(paneVideo, { childList: true, subtree: true });
-// The version history menu: one node on the page, opened under the player's tag
-const vvTagBtn = () => [...document.querySelectorAll('#vp .vv-prev-b')].find(b => b.offsetParent);
+// The version history menu: one node on the page, opened under its button right of the Preview tab
+const vvTagBtn = () => [...document.querySelectorAll('#pTabs [data-vvbtn]')].find(b => b.offsetParent);
 let vvMenuNode = null;
 const vvPosMenu = () => {
   const m = vvMenuNode, v = V(); if (!m || !v) return;
@@ -205,7 +205,8 @@ const vvPosMenu = () => {
   if (!b) return;
   const r = b.getBoundingClientRect();
   const mh = m.firstElementChild?.offsetHeight || 0, below = r.bottom + 6 + mh <= innerHeight - 8;   // opens upward when it doesn't fit below
-  m.style.top = (below ? r.bottom + 6 : Math.max(8, r.top - 6 - mh)) + 'px'; m.style.right = Math.max(12, innerWidth - r.right) + 'px';
+  const mw = m.firstElementChild?.offsetWidth || 320;   // left-aligned with its button, kept on screen
+  m.style.top = (below ? r.bottom + 6 : Math.max(8, r.top - 6 - mh)) + 'px'; m.style.left = Math.max(12, Math.min(r.left, innerWidth - 12 - mw)) + 'px'; m.style.right = 'auto';
 };
 addEventListener('resize', vvPosMenu); addEventListener('scroll', vvPosMenu, true);
 const vvMenu = (v) => {
@@ -408,9 +409,18 @@ const vvActs = (v, act, count) => {
   renderBoard();   // the storyboard tab follows edits
   vvPlaceActs(); vvMenu(v); vsGenSync(v, count);
   const h = vvActHTML(v, count), vt = pTabs.querySelector('.p-tab[data-tab="video"]');
+  // Version history: a dropdown right of the Preview tab, named after what's on screen (Draft, Version 1, Version 2 draft)
+  let ver = pTabs.querySelector(':scope > .vv-tabver');
+  if (vt) {
+    if (!ver) { ver = document.createElement('span'); ver.className = 'vv-tabver'; }
+    if (ver.previousElementSibling !== vt) vt.after(ver);
+    const st = vvState(v), on = st?.k === 'view' ? st.x : vvCurrent(v), name = on ? vvName(on) : vvDraftName(v), short = on ? (on.name || `V.${on.n}`) : vvDraftName(v, true);   // phones show the short name
+    const vh = `<button type="button" class="vv-ver-b" data-vvbtn aria-haspopup="menu" aria-expanded="${!!v.vvOpen}" aria-label="${esc(name)}. Version history" title="Version history"><span class="vv-ver-l">${esc(name)}</span><span class="vv-ver-s" aria-hidden="true">${esc(short)}</span>${VV_CHEV}</button>`;
+    if (ver._h !== vh) { ver.innerHTML = vh; ver._h = vh; }
+  } else ver?.remove();
   if (vt && v._vvViewH) {
     let n = pTabs.querySelector(':scope > .vv-tabview'); if (!n) { n = document.createElement('span'); n.className = 'vv-tabview'; }
-    if (n.previousElementSibling !== vt) vt.after(n);
+    if (n.previousElementSibling !== ver) ver.after(n);
     pTabs.querySelector('.p-tab[data-tab="board"]')?.remove();   // one Storyboard tab holds the player and the script
     if (n._h !== v._vvViewH) { n.innerHTML = v._vvViewH; n._h = v._vvViewH; }
   }
