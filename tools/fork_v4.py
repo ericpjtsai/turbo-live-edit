@@ -822,6 +822,8 @@ for _a, _b in [
 ]:
     assert s.count(_a) >= 1, _a
     s = s.replace(_a, _b)
+# Versions 4 and 5: no Turbo credits button in the top bar (the credits code stays, ready to bring back)
+s = s.replace('</style></head>', '#credits, #crBtn, #crPop { display: none !important; }\n</style></head>', 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
