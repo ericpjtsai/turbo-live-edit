@@ -958,4 +958,19 @@ s5 = s5.replace('</style></head>', """@media (min-width:901px){ #paneBoard:not([
 @media (max-width: 900px) { #paneBoard .sb-rows, #paneBoard .sec.sb-scene, #paneBoard .sb-body { flex-direction: column; } #paneBoard .sb-r + .sb-r, #paneBoard .sb-grp { border-left: 0; border-top: 1px solid var(--color-border-subtle); } #paneBoard .sb-scene .sb-pic { width: auto; } }
 </style></head>""", 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
+# Version 6: Version 4 with the video stage back. Generating the video slides the storyboard card down until only its top
+# shows at the bottom of the screen, and the finished video plays on the stage above it; a click on the card slides it back up
+s6 = s
+for _a, _b in [
+    ("    const v = V(); if (!v || vsAnim) return; on = false;   // Versions 4 and 5: the card never goes down",
+     "    const v = V(); if (!v || vsAnim) return; on = !!on && vsWide();"),
+    ("function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // Versions 4 and 5: still frames only before the first video; then the player plays it",
+     "function vsSlides(v) { return !!v && ((!(v.vids || []).length && !(v.finalReady && v.legacy)) || (matchMedia('(min-width:901px)').matches && !v.vsStage && !v.finalizing)); }"),
+    ('#vsFold { display: none !important; }\n', ''),
+    ('#vp .vp-bar.vs-slides .vs-nav { display: none; }\n',
+     '#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}\n#vp .vp-ui:has(.vs-slides) .vp-segs{display:none;}\n'),
+]:
+    assert s6.count(_a) == 1, ('v6 patch not found once', _a[:100], s6.count(_a))
+    s6 = s6.replace(_a, _b)
+open(os.path.join(root,'version-6.html'),'w').write(s6); print('ok v6')
 
