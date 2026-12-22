@@ -703,28 +703,13 @@ s = s.replace(_a, "pUser((v.vids || []).length || v.finalReady ? 'Regenerate vid
 # Versions 4 and 5: the plan's bullets are one weight (no bold verb or scenes)
 s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
 </style></head>""", 1)
-# Versions 4 and 5: one step from edit to video. Confirming the plan applies the edits and regenerates the video right away
-# (no "Regenerate the storyboard?" or "Regenerate video" question in between); the plan lists that last step.
-import re as _re
-_m = _re.search(r"    if \(!alive\(v\) \|\| edits\.length < 2\) return;\n.*?\n  \};\n", s, _re.S)
-assert _m and s.count("if (!alive(v) || edits.length < 2) return;")==1
-_b = "    const before = edits.map((e) => [e.i, v.scenes[e.i].cur, v.scenes[e.i].assetReady]);\n"
-assert s.count(_b)==1
-s = s.replace(_b, '')   # no Undo message any more, so nothing to put back
-_m = _re.search(r"    if \(!alive\(v\) \|\| edits\.length < 2\) return;\n.*?\n  \};\n", s, _re.S)
-s = s[:_m.start()] + "    if (!alive(v)) return;\n    v._sbSig = genSig(v); generateVideo({ auto: true });   // Versions 4 and 5: straight on to the video\n  };\n" + s[_m.end():]
-_a = "const generateVideo = async () => {"
+# Versions 4 and 5: Confirm edits the script first; the video is regenerated only when the user clicks Regenerate video
+_a = "const stage = edited && v._sbSig !== sig ? 'sb' : 'vid', key"
 assert s.count(_a)==1
-s = s.replace(_a, "const generateVideo = async (o = {}) => {")
-_a = "pUser((v.vids || []).length || v.finalReady ? 'Regenerate video' : 'Generate video');stopVideo();"
-assert s.count(_a)==1
-s = s.replace(_a, "if (!o.auto) " + _a)
-_a = "bullets.map(li).join('') + notes.map"
-assert s.count(_a)==1
-s = s.replace(_a, "bullets.map(li).join('') + '<li>Regenerate the video</li>' + notes.map")
+s = s.replace(_a, "const stage = 'vid', key")   # no "Regenerate the storyboard?" step: an edit goes straight to the Regenerate video question
 _a = "Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it."
 assert s.count(_a)==1
-s = s.replace(_a, "Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here and the video is regenerated.")
+s = s.replace(_a, "Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here, then regenerate the video.")
 # Versions 4 and 5: before the first video, the player says what the clip is missing (e.g. "Lip-sync will be added in the final video.")
 # as the earlier Preview note: info icon, the text and a close button; it folds to its icon after 3 seconds and the icon opens it again
 _a = "    if (!(v.vids || []).length) return '';   // before the first video, the loading screen says it (still frames first)"
