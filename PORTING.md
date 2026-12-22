@@ -54,6 +54,10 @@ Where the prototype fakes things (map each to production, never copy them):
 - **Keep production's patterns** for state, effects, events, data fetching, i18n strings, accessibility and tests. Production's lint, type check and tests must pass.
 - **Keep diffs small.** Change only what a feature needs. No drive-by refactors, renames or reformatting.
 
+## Live editing and scene edit requests
+
+If production already has the chat and video generation, start with `handover/README.md`: it is the spec for just these two features, with a screenshot of every state, and `handover/KICKOFF.md` is the prompt to start with.
+
 ## How to read the prototype
 
 - **Run it**: `npm install && npm start`, then open http://localhost:3000. It opens on the sample project's brief. Click **Generate preview** in the chat and wait about 15 seconds for the preview. Edit a scene with the pencil on a script row, send, Confirm, then **Generate video**.

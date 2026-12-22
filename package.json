@@ -7,9 +7,12 @@
     "start": "node server.mjs",
     "build": "node tools/build.mjs",
     "check": "node tools/check.mjs",
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/smoke.mjs",
+    "screens": "node tools/screens.mjs"
   },
-  "engines": { "node": ">=20.12" },
+  "engines": {
+    "node": ">=20.12"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0"
   },

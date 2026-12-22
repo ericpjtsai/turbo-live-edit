@@ -21,6 +21,7 @@ Any static server works too (open `index.html` through it, not as a file: Downlo
 npm run build        # dist/turbo.html: everything, media included, in one file (what gets published as an artifact)
 npm run check        # fast: scripts parse, files exist, the build runs (CI runs this)
 npm test             # smoke test in a browser (Playwright): preview → edit → confirm → generate, desktop and phone
+npm run screens      # rebuild handover/screens after a design change
 ```
 
 ## Layout
@@ -45,8 +46,10 @@ npm test             # smoke test in a browser (Playwright): preview → edit �
 | `scenes/` | The sample's source video and one frame per scene. |
 | `server.mjs` | Local server: serves the files and `/api/ai` (Claude, key from `.env`). |
 | `tools/build.mjs` | Builds `dist/turbo.html`. |
+| `tools/check.mjs`, `tools/screens.mjs` | The fast check (`npm run check`); the handover screenshots (`npm run screens`). |
 | `docs/` | Rules: `VERSIONS.md`, `STYLE.md`, `CHARACTERS.md`, `AI.md`. |
-| `PORTING.md` | For a coding agent rebuilding this in the production app. |
+| `PORTING.md` | For a coding agent rebuilding this in the production app: the rules. |
+| `handover/` | The spec for live editing and scene edit requests (`README.md`), a kickoff prompt for the production agent (`KICKOFF.md`), and a screenshot of every state (`screens/`, rebuilt by `npm run screens`). |
 
 The scripts are plain browser scripts that share one global scope, so the load order in `index.html` matters: each file can use names from the files before it at load time, and any name inside functions that run later.
 
