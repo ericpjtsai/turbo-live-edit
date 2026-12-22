@@ -1,13 +1,12 @@
 // ═════════ CHAT:START — Video chat: understand → plan → check conflicts → confirm → apply ═════════
-// THIS FILE IS THE CHAT. tools/fork_v2.py inlines it into Version 2 (script-right.html), and so into Versions 3 and 4,
-// inside this block's start and end markers. Edit it here, never in the generated pages. Rules: chat/README.md.
+// The chat's logic. Its UI (messages, work rows, the composer and the edit queue) is in chat/chat-stream.js. Rules: chat/README.md.
 //
 // Scope: what the chat does with a scene edit before anything changes. It says back what it understood as a plan,
 // flags requests that contradict each other, and changes nothing until the user presses Confirm.
 // Not in scope: layout, styles and buttons of the page (front end), the version history chat (vvChat in
-// tools/fork_v2.py), music changes (changeMusic), and the brief chat before the storyboard.
+// src/versions.js) and music changes (changeMusic in src/scene-edits.js).
 //
-// It runs inside the page's main script and uses these names from it (keep them stable, or update them here):
+// It shares the page's global scope and uses these names (keep them stable, or update them here):
 //   state   V(), alive(v), S
 //   chat    pBot(html), pUser(text), pInput, pRefresh(), toast(text), wait(ms), esc(text), workRow(label)
 //   scenes  sceneName(i), scenesIn(text, n), globalKind(text), globalScope(kinds), regen(i, opts)
@@ -219,7 +218,7 @@ const chatConfirm = async (items, opts = {}) => {
   m.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-chgo],[data-chcancel]'); if (!act || act.disabled || !alive(v)) return;
     m.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-    if (act.matches('[data-chcancel]')) { putBack(); pBot(`<p>No changes made. ${opts.from === 'queued' ? 'Your edits are back in the list' : 'Your message is back in the box'} if you want to adjust it.</p>`); return; }
+    if (act.matches('[data-chcancel]')) { pBot('<p>No changes made.</p>'); return; }
     await chatApply(v, TurboChat.resolve(reqs, found));
   });
 };
@@ -234,15 +233,7 @@ const chatApply = async (v, edits) => {
   await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
   gRow?.done(n > 1 ? `${n} scenes updated` : `${TurboChat.cap(TurboChat.plain(TurboChat.sc([edits[0].i])))} updated`);
   if (!alive(v) || edits.length < 2) return;
-  const all = n === v.scenes.length;
-  const m = pBot(`<p>${all ? 'All scenes updated.' : `${TurboChat.links(esc(TurboChat.cap(TurboChat.sc(edits.map((e) => e.i)))))} updated. Other scenes are unchanged.`}</p><div class="v2-plan-actions"><button type="button" class="btn-line" data-chundo>Undo these changes</button></div>`);
-  m.querySelector('[data-chundo]').onclick = (e) => {
-    if (!alive(v)) return;
-    // A scene that is updating (or the video generating) can't be put back yet: say so instead of ignoring the click
-    if (before.some(([i]) => v.scenes[i].state !== 'idle')) { toast('Wait until the scenes finish updating, then undo'); return; }
-    e.currentTarget.disabled = true; before.forEach(([i, k, ready]) => { v.scenes[i].cur = k; v.scenes[i].assetReady = ready; });
-    renderThumbs(); renderPlayer(); renderCard(true); pBot('<p>Previous versions restored.</p>');
-  };
+  pBot(pResult({ title: 'Preview', attrs: 'data-tabgo="video"' }));
 };
 // Scene numbers in chat messages are links: show that scene in the player, paused
 document.addEventListener('click', (e) => {

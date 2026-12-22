@@ -1,13 +1,14 @@
 # Video chat
 
-This folder is the chat's logic for edits in the Video tab, kept apart from the front end on purpose.
+This folder is the chat, kept apart from the workspace on purpose.
 
-- **Chat logic** lives in `chat/video-chat.js`, and only there. That covers how a request is read, the plan Turbo says back, conflict checks, confirming, and running the edits.
-- **Front-end work** lives in `index.html` and `tools/fork_v2.py`. That covers layout, styles, buttons, the player and the storyboard.
+| File | What's in it |
+|---|---|
+| `chat-stream.js` | The stream UI: messages (`pUser`, `pBot`), work rows (`workRow`), result cards (`pResult`), the composer (`pInput`, `pSend`, `pSendMsg`) and the edit queue (`openEditPop`, `addPending`, `renderPending`, `pendingSend`). |
+| `chat.css` | Styles for all of the above. |
+| `video-chat.js` | The logic: how a request is read, the plan Turbo says back, conflict checks, Confirm, and running the edits. |
 
-Don't mix the two. A front-end change should not touch this folder. A chat change should not touch anything else, except the hooks listed under "Where it plugs in".
-
-`tools/fork_v2.py` inlines `video-chat.js` into Version 2 (`script-right.html`), and so into Versions 3 and 4, which are built from it, between the `CHAT:START` and `CHAT:END` markers. Edit the file here, then run `python3 tools/fork_v2.py && python3 tools/fork_v3.py && python3 tools/fork_v4.py`. Never edit the chat inside the generated pages. Version 1 (`index.html`) keeps the old chat.
+The workspace (player, script, storyboard, versions) lives in `src/` and `styles/`. Don't mix the two: a workspace change should not touch this folder, and a chat change should not touch anything else, except the hooks listed under "Where it plugs in".
 
 ## What the chat does with an edit
 
@@ -38,8 +39,8 @@ Turbo never changes a scene straight from a message. Every edit goes through fou
 
 3. **No question line.** The Confirm and Cancel buttons come straight after the plan; there are no questions per item and no choices to pick.
 4. **Confirm or Cancel.**
-   - **Confirm** applies the plan as asked and runs one regeneration per scene. When several scenes change, it says which ("Scenes 1, 2 and 4 updated") and offers **Undo these changes**.
-   - **Cancel** changes nothing and hands the request back: the typed message goes back in the box, or the queued edits go back in the list, so the user can adjust it and send again.
+   - **Confirm** applies the plan as asked and runs one regeneration per scene. Each scene being redone shows "Updating scene N" on the player and an "Updating…" tag in the script, then an **Edited** tag. When it's done, the chat posts a **Preview** card.
+   - **Cancel** changes nothing, says "No changes made." and clears the request.
 
 `TurboChat.resolve` can still apply a choice to a conflict (below), but the chat currently confirms the plan as asked.
 
@@ -50,7 +51,7 @@ How the choices are applied:
 
 ## Where it plugs in
 
-The page calls two functions. These are the only hooks, all in `tools/fork_v2.py`:
+The page calls these. They are the only hooks (in `src/scene-edits.js` and `chat/chat-stream.js`):
 
 | Hook | What calls it |
 |---|---|
@@ -68,9 +69,9 @@ The page names the chat uses are listed at the top of `video-chat.js`. If you re
 
 ## Not part of this chat
 
-- The version history chat: "show version 1", "restore version 2" (`vvChat` in `tools/fork_v2.py`).
-- Music changes (`changeMusic`).
-- The brief chat before the storyboard (`pSendMsg` in `index.html`).
+- The version history chat: "show version 1", "restore version 2" (`vvChat` in `src/versions.js`).
+- Music changes (`changeMusic` in `src/scene-edits.js`).
+- Messages sent while the project brief is open, before the preview: noted, nothing changes (`pSendMsg`).
 
 ## For production
 

@@ -5,7 +5,7 @@ This file is for a coding agent working in the **production Turbo repository**, 
 ## What this repo is, and what it isn't
 
 - This repo is a **design prototype**. It shows how the front end should look and behave: layout, components, copy, interactions, motion and states.
-- It is **not production code**. It is one HTML file with inline CSS and one big script, patched by Python scripts. Its data, AI calls, video generation, versions, credits and exports are fakes, timers or stand-ins.
+- It is **not production code**. It is plain HTML, CSS and browser scripts sharing one global scope, with no framework. Its data, AI calls, video generation, versions and exports are fakes, timers or stand-ins.
 - So port **what the user sees and does**, never **how the prototype does it**. Rebuild each change in the production app's own code: its components, its file layout, its state management and its design system.
 
 ## Order of authority (when two things disagree)
@@ -14,7 +14,7 @@ This file is for a coding agent working in the **production Turbo repository**, 
 2. **Production's code style and structure.** Framework, folder layout, component patterns, naming, state management, styling method, lint and test conventions.
 3. **Production's design system.** Its components, tokens and icons.
 4. **This prototype's behaviour and look.** This is what you aim for, within limits 1 to 3.
-5. **This repo's docs** (`tools/github-template/docs/*.md`). Where a doc and the prototype disagree, the prototype (`version-4.html`) is newer: follow it, and mention the difference.
+5. **This repo's docs** (`docs/*.md`, `chat/README.md`). Where a doc and the running prototype disagree, the prototype is newer: follow it, and mention the difference.
 
 ## Don't touch the backend hookup
 
@@ -37,28 +37,28 @@ Where the prototype fakes things (map each to production, never copy them):
 
 | In the prototype | What it stands in for |
 |---|---|
-| `// AI-PROMPTS:START … END`, `aiJSON`, `server.mjs` | production's AI calls |
-| timers in the "Video" section (`beginPreview`, `applyTo`, `regen`, `generateVideo`) | real scene drafting, live preview and rendering |
-| `VERSIONS-API:START … END` in `tools/fork_v2.py`, `window.TURBO_VERSIONS_API` | version storage, download and Vyond Studio export |
-| `// CREDITS:START … END`, `TurboCredits`, `window.TURBO_CREDITS_ENDPOINT` | the credit balance |
+| `src/ai-prompts.js`, `aiJSON` (`src/ai.js`), `server.mjs` | production's AI calls |
+| timers in `beginPreview`, `generateVideo` (`src/generate.js`) and `regen` (`src/scene-edits.js`) | real scene drafting, preview and rendering |
+| keyword rules in `src/scene-edits.js` and `chat/video-chat.js` | production's understanding of an edit request |
+| `VERSIONS-API:START … END` in `src/versions.js`, `window.TURBO_VERSIONS_API` | version storage, download and Vyond Studio export |
 | `window.TURBO_CHARACTERS` | the storyboard's characters |
-| the `#demo` sample (ABC Company payroll), `scenes/`, `presets/` | real projects and media |
+| the sample project (ABC Company payroll, `src/main.js`, `src/video.js`), `scenes/` | real projects and media |
 | `localStorage` | production's own persistence |
 | blob downloads (`storyboard.txt`) | production's export endpoints |
 
 ## Code style: match production, not this repo
 
 - **Reuse before you add.** Use production's existing button, menu, tooltip, tab, tag, modal, toast, input and icon components. Add a component only if production has nothing close, and write it in production's style, next to similar ones.
-- **Tokens.** This prototype uses tokens named after the Turbo Figma library (`--color-text-heading`, `--color-border-subtle`, `--font-size-body`, …; see `tools/github-template/docs/STYLE.md`). Use production's equivalent token for each, not the raw value. Never hard-code a colour, size or shadow that production has a token for.
+- **Tokens.** This prototype uses tokens named after the Turbo Figma library (`--color-text-heading`, `--color-border-subtle`, `--font-size-body`, …; see `docs/STYLE.md`). Use production's equivalent token for each, not the raw value. Never hard-code a colour, size or shadow that production has a token for.
 - **Don't copy** the prototype's class names, IDs, `data-*` hooks, `innerHTML` rendering, global state object (`S`), `!important` overrides, CSS that fights earlier CSS, or comments. They exist because the prototype is patched in layers.
 - **Keep production's patterns** for state, effects, events, data fetching, i18n strings, accessibility and tests. Production's lint, type check and tests must pass.
 - **Keep diffs small.** Change only what a feature needs. No drive-by refactors, renames or reformatting.
 
 ## How to read the prototype
 
-- **The target design is Version 4**: `version-4.html`. Open `version-4.html#demo` in a browser: it opens on the sample project's brief. Click **Proceed** and wait about 15 seconds for the storyboard and the video view. `index.html` is an older base. `script-right.html` (Version 2) currently matches Version 4 byte for byte. `version-3.html` is a different layout: ignore it.
-- **The code**: Version 4's changes are patches in `tools/fork_v2.py`, applied to `index.html`. Each patch has a comment saying what it changes and why. To find where a feature lives, search `tools/fork_v2.py` for its visible text (a label or tooltip), then search the same text in `version-4.html` to see the final code.
-- **Rules already written down**: `tools/github-template/docs/` — `VERSIONS.md` (Generate, Download, Export, version history), `STYLE.md` (tokens, type, spacing), `CHARACTERS.md`, `CREDITS.md`, `ALGORITHMS.md` §7b (live storyboard and editing), `AI.md`.
+- **Run it**: `npm install && npm start`, then open http://localhost:3000. It opens on the sample project's brief. Click **Generate preview** in the chat and wait about 15 seconds for the preview. Edit a scene with the pencil on a script row, send, Confirm, then **Generate video**.
+- **The code**: `README.md` lists every file and what it holds. The chat is in `chat/` (stream UI, styles and logic); the workspace is in `src/` and `styles/`. To find where a feature lives, search for its visible text (a label or tooltip).
+- **Rules already written down**: `docs/VERSIONS.md` (Generate, Download, Export, version history), `docs/STYLE.md` (tokens, type, spacing), `docs/CHARACTERS.md`, `docs/AI.md`, `chat/README.md` (the plan and Confirm).
 - **Check behaviour in the browser, not only in the code**: hover, focus, disabled states, tooltips, loading states, narrow and phone widths, keyboard (Tab, Escape).
 
 ## What changed on the front end (start here, then check the prototype)
@@ -68,15 +68,15 @@ This list is a starting point, not a spec. Open the prototype and confirm each i
 1. **Video view layout.** A player with a scene thumbnail strip, next to a script panel; on narrower screens they stack, with a draggable divider. Thumbnails scale with the player and never go below their minimum size. The thumbnail scrollbar fades in only once the scene count is known.
 2. **Scene number badges.** One badge style everywhere a scene number appears (thumbnails, script, storyboard, tables): a small dark square, text centred.
 3. **Script panel.** Each scene shows its number badge and start time on one line, then the script. No tabs above the script: it takes their place. Generate video on the left and Download and Export on the right, lined up with the script's edges.
-4. **Live editing.** Select words in the script, edit them, and the scene's preview updates live. Edits made while another is running are queued, shown in a box on the chat input, and applied in order.
+4. **Editing a scene.** The pencil on a script row opens a draft for that scene in the chat input. Enter adds it to a queue shown above the input; queued edits can be edited or removed, and Send sends them together. While a scene is redone, the player shows "Updating scene N" and the script row an "Updating…" tag; afterwards the row has an **Edited** tag until the next video is generated.
 5. **Chat input.** Grows and shrinks with its text, quickly (about 180 ms). The "AI can make mistakes, please check responses." line is small and fits on one line.
 6. **Main buttons.**
    - **Generate video**: off until all scenes are ready; says "Generating…" while it runs; off again once the video is generated and nothing has changed. Its tooltip says why it's off.
    - **Download** (icon) and **Export** (icon; Export to Vyond Studio, Beta): one button each, turned on and off together. They work only on a generated video that's on screen. Off, their tooltips say "Generate the video to enable download" and "Generate the video to enable export".
-7. **Draft tag on the player.** While the video is a draft, a rounded **Draft** tag sits at the top left of the player. Hovering it shows the scene's notice (for example "Animation & lip-sync not generated"). It must not blink while scenes load. The player's **Edit** button is white (the highlighted button).
+7. **Notes on the player.** Before the video is generated, a note at the top left of the player says what the preview lacks ("Lip-sync will be added after generating video."); on an edited scene it says "Your changes will appear when you generate the video." with an Edited tag. The note stays open until the user closes it, and must not blink while scenes load. The first preview shows "Preparing preview".
 8. **Storyboard view.** Tabs **Storyboard** / **Characters and music** at the top. Characters and music (the presenter and the music, each playable) moved here from the video view. At the right end of the tab row, an **Export storyboard** icon button opens a menu: Export to Vyond Studio (Beta), Export storyboard.
 9. **Version history** on the player. See `VERSIONS.md`, and check against the prototype: the tag and the Export menu changed since that doc was written.
-10. **Chat: confirm before changing.** Every scene edit, typed or queued, is first said back as a plan (one row per request, in the user's words, with what Turbo understood). Conflicting requests are highlighted with choices, for example a man in scene 1 and a woman in scene 4 when it's the same presenter. Nothing changes until Confirm; Change puts the request back. This is chat logic, kept in `chat/video-chat.js` and described in `chat/README.md`. Port it as its own unit, separate from the front-end changes above. Rebuild the reading and conflict checks with production's AI call and data: the prototype's keyword rules are only stand-ins.
+10. **Chat: confirm before changing.** Every scene edit, typed or queued, is first said back as a plan (one row per request, in the user's words, with what Turbo understood). Conflicting requests are highlighted with choices, for example a man in scene 1 and a woman in scene 4 when it's the same presenter. Nothing changes until Confirm; Cancel changes nothing and clears the request. This is chat logic, kept in `chat/video-chat.js` and described in `chat/README.md`. Port it as its own unit, separate from the front-end changes above. Rebuild the reading and conflict checks with production's AI call and data: the prototype's keyword rules are only stand-ins.
 
 ## How to work
 
@@ -99,7 +99,7 @@ Add this to the production repo's `CLAUDE.md` (or `AGENTS.md`), so every agent t
 
 ```markdown
 ## Porting the Turbo live-edit prototype
-The front-end redesign lives in the prototype repo `ericpjtsai/turbo-live-edit` (target: `version-4.html`).
+The front-end redesign lives in the prototype repo `ericpjtsai/turbo-live-edit` (run it with `npm start`).
 Before porting anything from it, read its `PORTING.md` in full and follow it:
 match this repo's code style, structure and design system; change front-end code only;
 never change API calls, endpoints, data shapes, auth, config, flags or analytics.
