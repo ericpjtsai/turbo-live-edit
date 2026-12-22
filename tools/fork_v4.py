@@ -792,6 +792,20 @@ s = s.replace('</style></head>', """#vCard .v10-row.is-active::before { display:
 # Versions 4 and 5: the chat's result cards that open the Preview tab are called Preview
 assert s.count("title: 'Video'") == 5, s.count("title: 'Video'")
 s = s.replace("title: 'Video'", "title: 'Preview'")
+# Versions 4 and 5: the lip-sync note opens and folds smoothly. The pill animates its real width (not a far-off max-width),
+# the text stays on one line and is clipped by the moving edge, and fades out first when folding, in last when opening
+s = s.replace('</style></head>', """#paneVideo .vv-prev.vv-note{interpolate-size:allow-keywords;width:auto;max-width:min(var(--vv-note-max, 480px), 480px);transition:width .36s cubic-bezier(.3,0,0,1),padding .36s cubic-bezier(.3,0,0,1)!important;}
+#paneVideo .vv-prev.vv-note.off{width:30px;max-width:min(var(--vv-note-max, 480px), 480px);padding:0;}
+#paneVideo .vv-prev.vv-note:not(.off){height:30px;}
+#paneVideo .vv-note .nt,#paneVideo .vv-note:not(.off) .nt{white-space:nowrap;padding:0;text-overflow:clip;transition:opacity .22s .14s ease;}
+#paneVideo .vv-note .nx{transition:opacity .22s .14s ease;}
+#paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .14s ease;}
+@media (prefers-reduced-motion: reduce){#paneVideo .vv-prev.vv-note,#paneVideo .vv-note .nt,#paneVideo .vv-note .nx{transition:none!important;}}
+</style></head>""", 1)
+# the note's open/fold flips tab stops only: don't rebuild the copy beside the player for that, or its text pops in without fading
+_a = "if (m._h !== h) { m.innerHTML = h; m._h = h; }"
+assert s.count(_a)==1
+s = s.replace(_a, "{ const k = h.replace(/ tabindex=\"-?\\d+\"/g, ''); if (m._h !== k) { m.innerHTML = h; m._h = k; } }")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
