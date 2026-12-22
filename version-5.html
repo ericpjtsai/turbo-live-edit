@@ -6004,7 +6004,7 @@ ${known || '(nothing yet)'}`;
   const vsEdited = (v) => { const x = vsLast(v); if (!x) return [];
     return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
   const vsNote = (v, i) => {
-    if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /not generated$/.test(l) ? { k: 'lip', t: vvPreviewTip(l) } : ''; }   // before the first video: what the clip is missing
+    if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added in the final video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing
     return vsEdited(v).includes(i) ? { k: 'edited', t: 'Script edited. Generate the video to see this change.' } : '';
   };
   const vsDlTip = (v) => { const n = (v.vids || []).length ? vsEdited(v).length : 0;
