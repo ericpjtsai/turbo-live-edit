@@ -806,6 +806,9 @@ s = s.replace('</style></head>', """#paneVideo .vv-prev.vv-note{interpolate-size
 _a = "if (m._h !== h) { m.innerHTML = h; m._h = h; }"
 assert s.count(_a)==1
 s = s.replace(_a, "{ const k = h.replace(/ tabindex=\"-?\\d+\"/g, ''); if (m._h !== k) { m.innerHTML = h; m._h = k; } }")
+# Versions 4 and 5: the chat says it is working on the preview, not the storyboard
+assert s.count('Okay, working on the storyboard now.') == 3
+s = s.replace('Okay, working on the storyboard now.', 'Okay, working on the preview now.')
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]

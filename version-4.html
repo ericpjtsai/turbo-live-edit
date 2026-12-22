@@ -7311,7 +7311,7 @@ ${known || '(nothing yet)'}`;
     if(!alive(v))return;row.done('Storyboard ready');pBot(`<p>Your storyboard is ready. Each scene starts as a still preview. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Preview', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);
   };
   const startStoryboard = async () => {
-    pBot('<p>Okay, working on the storyboard now.</p>');
+    pBot('<p>Okay, working on the preview now.</p>');
     const [scenes]=await Promise.all([scenesFromBrief(),runTasks(['Reading the brief...','Splitting it into scenes...','Writing the script...','Completed'],380)]);
     if(S?.mode!=='board')return;S.video=newVideo(scenes);addVideoTab();
     pBot('<p>Here is the scene structure. You can preview the narration and visuals as they become available.</p>');
@@ -7453,7 +7453,7 @@ ${known || '(nothing yet)'}`;
     pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
     pBot(`<p>Here’s the project brief based on your request.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
     pUser('Looks good. Proceed');
-    pBot('<p>Okay, working on the storyboard now. Here’s a storyboard for your video, which should give you a good impression of the overall runtime.</p>');
+    pBot('<p>Okay, working on the preview now. Here’s a storyboard for your video, which should give you a good impression of the overall runtime.</p>');
     pUser('Looks good. Proceed');
     pStream.insertAdjacentHTML('beforeend', `<div class="p-wrow done"><span class="wr-ic">${CHECK}</span><span class="wr-t">Video ready</span></div>`);
     pBot(`<p>The video you requested is done! Please review it and tell me anything you’d like to change. Click “Edit scene” to change one scene; the rest of the video stays as it is.</p>
@@ -7487,7 +7487,7 @@ ${known || '(nothing yet)'}`;
       if (!S.demoBrief) return; e.currentTarget.disabled = true; S.demoBrief = false;
       askOff(true); pInput.placeholder = 'What’s next?';
       pUser('Generate preview');
-      pBot('<p>Okay, working on the storyboard now.</p>');
+      pBot('<p>Okay, working on the preview now.</p>');
       addVideoTab(); beginPreview(V());
     });
     pInput.placeholder = 'Describe all your edits in one go…';   // the tip, where you type
