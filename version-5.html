@@ -2651,6 +2651,8 @@ body.vs-gen-on #pEditBox{position:relative;}
 #paneVideo .vv-note .nx{transition:opacity .22s .14s ease;}
 #paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .14s ease;}
 @media (prefers-reduced-motion: reduce){#paneVideo .vv-prev.vv-note,#paneVideo .vv-note .nt,#paneVideo .vv-note .nx{transition:none!important;}}
+#vCard .vs-say::before, #vCard .vs-say::after { content: none !important; display: none !important; }
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say { padding-left: 0 !important; }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
