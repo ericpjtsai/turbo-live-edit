@@ -6086,7 +6086,7 @@ ${known || '(nothing yet)'}`;
     await wait(1200); if (!alive(v)) return;
     idx.forEach(i => { v.scenes[i].state = 'idle'; }); v._sbSig = genSig(v);
     row.done('Storyboard updated');
-    pBot(`<p>Your storyboard is updated with your edits.</p>${pResult({ img: pThumb(v), title: 'Video', meta: `${idx.length === 1 ? '1 scene' : `${idx.length} scenes`} updated · Just now`, attrs: 'data-tabgo="video"' })}`);
+    pBot(`<p>Your storyboard is updated with your edits.</p>${pResult({ img: pThumb(v), title: 'Preview', meta: `${idx.length === 1 ? '1 scene' : `${idx.length} scenes`} updated · Just now`, attrs: 'data-tabgo="video"' })}`);
     renderThumbs(); renderPlayer(); renderCard(true);
   };
   // ── Video stage: after Generate video, the card folds down to its tab row and the video takes its place.
@@ -7027,7 +7027,7 @@ ${known || '(nothing yet)'}`;
     renderThumbs(); renderPlayer(); renderCard(true);
     row.done(`${sceneName(i)} updated`); Credits.refresh('scene-render');   // CREDITS: a re-render spends credits
     if(grouped)return;
-    pBot(pResult({ title: 'Video', attrs: 'data-tabgo="video"' }));   // Versions 4 and 5: just the Video card
+    pBot(pResult({ title: 'Preview', attrs: 'data-tabgo="video"' }));   // Versions 4 and 5: just the Video card
   };
 
   // Storyboard edits change the text right away (nothing is rendered yet)
@@ -7371,7 +7371,7 @@ ${known || '(nothing yet)'}`;
     await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
     gRow?.done(n > 1 ? `${n} scenes updated` : `${TurboChat.cap(TurboChat.plain(TurboChat.sc([edits[0].i])))} updated`);
     if (!alive(v) || edits.length < 2) return;
-    pBot(pResult({ title: 'Video', attrs: 'data-tabgo="video"' }));   // Versions 4 and 5: just the Video card
+    pBot(pResult({ title: 'Preview', attrs: 'data-tabgo="video"' }));   // Versions 4 and 5: just the Video card
   };
   // Scene numbers in chat messages are links: show that scene in the player, paused
   document.addEventListener('click', (e) => {
@@ -7412,7 +7412,7 @@ ${known || '(nothing yet)'}`;
     await wait(2200);if(!alive(v))return;row.set('Adding narration and visuals…');
     v._scriptAt=performance.now();v.scenes.forEach(sc=>{sc.state='audio';});renderThumbs();renderPlayer();renderCard(true);
     await Promise.all(v.scenes.map(async(sc,i)=>{await wait(1600+i*320);if(!alive(v))return;update(sc,'layout');await wait(1500+i*260);if(!alive(v))return;update(sc,'idle');}));
-    if(!alive(v))return;row.done('Storyboard ready');pBot(`<p>Your storyboard is ready. Each scene starts as a still preview. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Video', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);
+    if(!alive(v))return;row.done('Storyboard ready');pBot(`<p>Your storyboard is ready. Each scene starts as a still preview. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Preview', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);
   };
   const startStoryboard = async () => {
     pBot('<p>Okay, working on the storyboard now.</p>');
@@ -7426,7 +7426,7 @@ ${known || '(nothing yet)'}`;
     if (V()?.pending?.length) { toast('Send your edits first, so they are in the video'); return; }   // queued edits would be left out
     const v=V();if(!v||v.finalizing||v.scenes.some(s=>s.state!=='idle')){if(v)pBot('<p>Some scenes are still preparing. Render is available when all scenes are ready.</p>');return;}
     pUser('Generate video');stopVideo();v.finalizing=true;{ const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = true; }v.finalReady=false;v.solo=null;setEditing(null);v.finalPhase='Generating avatar lip-sync…';renderVideo();const row=workRow('Generating your video…');row.set('Generating avatar lip-sync…');await wait(1800);if(!alive(v))return;v.scenes.forEach(sc=>{if(['avatar','mixed'].includes(sc.kind))sc.lipReady=true;});v.finalPhase='Generating remaining scenes…';row.set(v.finalPhase);renderPlayer();await wait(1400);if(!alive(v))return;v.scenes.forEach(sc=>{sc.assetReady=true;});v.finalPhase='Rendering final video…';row.set(v.finalPhase);renderPlayer();await wait(1500);if(!alive(v))return;
-    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.note('Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.');row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot(`<p>Your video is ready. Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here, then regenerate the video.</p>${pResult({ img: pThumb(v), title: 'Video', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-goto="video"' })}`);
+    v.finalizing=false;v.finalReady=true;v.genSig=genSig(v);const vRec=vvRecord(v);v.status='ready';v.legacy=false;S.mode='video';renderVideo();row.note('Simulated: the original presenter motion and footage are shown; no new lip-sync or MP4 was generated.');row.done('Video ready');Credits.refresh('generate');/* CREDITS: generating spends credits */pBot(`<p>Your video is ready. Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here, then regenerate the video.</p>${pResult({ img: pThumb(v), title: 'Preview', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-goto="video"' })}`);
   };
 
   const EXPORT_MS = 8000, DOWNLOAD_MS = 1500;

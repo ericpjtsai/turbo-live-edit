@@ -789,6 +789,9 @@ s = s.replace('</style></head>', """#vCard .v10-row.is-active::before { display:
 #paneVideo #vCard > .v10-script-head { flex-wrap: wrap; row-gap: 16px; }
 #paneVideo #vCard > .v10-script-head::after { content: 'Script'; order: 2; flex: 0 0 100%; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
 </style></head>""", 1)
+# Versions 4 and 5: the chat's result cards that open the Preview tab are called Preview
+assert s.count("title: 'Video'") == 5, s.count("title: 'Video'")
+s = s.replace("title: 'Video'", "title: 'Preview'")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
