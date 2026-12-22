@@ -614,8 +614,8 @@ for _x in ["#vp .vp-bar.vs-slides > :not(.vs-nav):not(.vp-sp){display:none;}", "
     s = s.replace(_x, '')
 s = s.replace('</style></head>', '#vp .vp-bar.vs-slides .vs-nav { display: none; }\n</style></head>', 1)
 s = s.replace('</style></head>', '#vCard .vs-ost { display: none !important; }   /* Version 4: no on-screen text under the script */\n'+'</style></head>', 1)
-# Version 4: the brief card's main button reads "Generate video clips" (the chat echoes it)
-for _a, _b in [('data-genboard>Generate storyboard</button>', 'data-genboard>Generate video clips</button>'), ("      pUser('Generate storyboard');", "      pUser('Generate video clips');")]:
+# Version 4: the brief card's main button reads "Generate preview" (the chat echoes it)
+for _a, _b in [('data-genboard>Generate storyboard</button>', 'data-genboard>Generate preview</button>'), ("      pUser('Generate storyboard');", "      pUser('Generate preview');")]:
     assert s.count(_a) == 1, _a
     s = s.replace(_a, _b)
 # Version 4: the Storyboard tab is called Video
@@ -625,7 +625,7 @@ s = s.replace(_a, 'data-tab="video"><span class="p-tab-l">Video<span')
 # Version 4: a "Clips" label beside the Video tab until the first video is generated (the old Draft badge, restyled)
 _a = '<span class="p-tab-l">Video<span class="p-draft">Draft</span>'
 assert s.count(_a) == 1, _a
-s = s.replace(_a, '<span class="p-tab-l">Video<span class="p-draft">Previewing clips</span>')
+s = s.replace(_a, '<span class="p-tab-l">Preview<span class="p-draft">Previewing clips</span>')   # the tab is called Preview
 s = s.replace('</style></head>', """#pTabs .p-tab .p-draft:not([hidden]) { display: inline-flex !important; height: auto; margin-left: 0; padding: 0 6px; border: 0; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 400; }
 </style></head>""", 1)
 _v4fill = '/* Version 4: result cards (Storyboard, Video) use a light fill instead of a border; action questions stay outlined */\n.p-result { border-color: transparent !important; background: color-mix(in srgb, var(--color-background-surface-subtle) 60%, var(--color-background-surface)) !important; }\n.p-ask { background: transparent !important; }   /* action questions keep the line border, with no fill */\n.p-result:hover { background: var(--color-background-surface-subtle) !important; }\n'
@@ -689,7 +689,7 @@ s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }   /* row-reverse: Cancel, Confirm, from the left */
 </style></head>""", 1)
 # Versions 4 and 5: the chat's two Generate questions talk about clips, then the full video
-for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate video clips</p>'),
+for _a, _b in [('<p class="pa-q">Generate the storyboard?</p>', '<p class="pa-q">Generate preview</p>'),
                ("'Your storyboard is ready. Generate the video now, or keep editing the script first.'", "'Your video clips are ready. Generate the full video now, or keep editing the script first.'")]:
     assert s.count(_a)==1, _a
     s = s.replace(_a, _b)
@@ -703,28 +703,129 @@ s = s.replace(_a, "pUser((v.vids || []).length || v.finalReady ? 'Regenerate vid
 # Versions 4 and 5: the plan's bullets are one weight (no bold verb or scenes)
 s = s.replace('</style></head>', """#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
 </style></head>""", 1)
-# Versions 4 and 5: one step from edit to video. Confirming the plan applies the edits and regenerates the video right away
-# (no "Regenerate the storyboard?" or "Regenerate video" question in between); the plan lists that last step.
-import re as _re
-_m = _re.search(r"    if \(!alive\(v\) \|\| edits\.length < 2\) return;\n.*?\n  \};\n", s, _re.S)
-assert _m and s.count("if (!alive(v) || edits.length < 2) return;")==1
-_b = "    const before = edits.map((e) => [e.i, v.scenes[e.i].cur, v.scenes[e.i].assetReady]);\n"
-assert s.count(_b)==1
-s = s.replace(_b, '')   # no Undo message any more, so nothing to put back
-_m = _re.search(r"    if \(!alive\(v\) \|\| edits\.length < 2\) return;\n.*?\n  \};\n", s, _re.S)
-s = s[:_m.start()] + "    if (!alive(v)) return;\n    v._sbSig = genSig(v); generateVideo({ auto: true });   // Versions 4 and 5: straight on to the video\n  };\n" + s[_m.end():]
-_a = "const generateVideo = async () => {"
+# Versions 4 and 5: Confirm edits the script first; the video is regenerated only when the user clicks Regenerate video
+_a = "const stage = edited && v._sbSig !== sig ? 'sb' : 'vid', key"
 assert s.count(_a)==1
-s = s.replace(_a, "const generateVideo = async (o = {}) => {")
-_a = "pUser((v.vids || []).length || v.finalReady ? 'Regenerate video' : 'Generate video');stopVideo();"
-assert s.count(_a)==1
-s = s.replace(_a, "if (!o.auto) " + _a)
-_a = "bullets.map(li).join('') + notes.map"
-assert s.count(_a)==1
-s = s.replace(_a, "bullets.map(li).join('') + '<li>Regenerate the video</li>' + notes.map")
+s = s.replace(_a, "const stage = 'vid', key")   # no "Regenerate the storyboard?" step: an edit goes straight to the Regenerate video question
 _a = "Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it."
 assert s.count(_a)==1
-s = s.replace(_a, "Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here and the video is regenerated.")
+s = s.replace(_a, "Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here, then regenerate the video.")
+# Versions 4 and 5: before the first video, the player says what the clip is missing (e.g. "Lip-sync will be added in the final video.")
+# as the earlier Preview note: info icon, the text and a close button; it folds to its icon after 3 seconds and the icon opens it again
+_a = "    if (!(v.vids || []).length) return '';   // before the first video, the loading screen says it (still frames first)"
+assert s.count(_a)==1
+s = s.replace(_a, "    if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added in the final video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing")
+_a = """${notice?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status">"""
+assert s.count(_a)==1
+s = s.replace(_a, """${notice && notice.k === 'lip' ? `<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.t)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${esc(notice.t)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>` : ''}${notice && notice.k !== 'lip'?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status">""")
+_a = "{ const w = vp.offsetWidth - 32 + 'px'; if (m.style.width !== w) m.style.width = w; }"
+assert s.count(_a)==1
+s = s.replace(_a, "{ const w = m.classList.contains('vs-strip') ? vp.offsetWidth - 32 + 'px' : ''; if (m.style.width !== w) m.style.width = w; }")
+_a = "    vvTagPos();\n    if (vvTagW.ro?.el"
+assert s.count(_a)==1
+s = s.replace(_a, """    { const v = V(); if (v && m.classList.contains('vv-note') && !v._noteAuto && !v.noticeOff) { v._noteAuto = 1; setTimeout(() => {   // the note folds to its icon on its own after 3s, once per video
+      if (V() !== v || v.noticeOff) return; v.noticeOff = true;
+      document.querySelectorAll('.vv-note').forEach(n => { n.classList.add('off'); n.querySelector('.ni').tabIndex = 0; n.querySelector('.nx').tabIndex = -1; });
+    }, 3000); } }
+""" + _a)
+# Versions 4 and 5: no "Previewing clips" label beside the Preview tab
+s = s.replace('</style></head>', '#pTabs .p-tab .p-draft, #pTabs .p-tab .p-draft:not([hidden]) { display: none !important; }\n</style></head>', 1)
+# Versions 4 and 5: Generate video is a button again, at the top of the script beside Download and export; the chat asks nothing
+for _a, _b in [
+    ("    if (hb.parentNode !== pTabs) pTabs.appendChild(hb);",
+     "    const head = document.querySelector('#vCard .v10-script-head');\n    if (head) { const ex = head.querySelector('.vs-exp'); if (hb.parentNode !== head || hb.nextElementSibling !== ex) head.insertBefore(hb, ex); } else if (hb.parentNode !== pTabs) pTabs.appendChild(hb);"),
+    ("    const label = busy ? 'Generating…' : 'Generate video';",
+     "    const label = busy ? 'Generating…' : (v.vids || []).length || (v.finalReady && !v.legacy) ? 'Regenerate video' : 'Generate video';"),
+    ("    hb.hidden = true;   // Generate video now lives in an action card in the chat\n    vsAskSync(v, msg);",
+     "    hb.hidden = !head;   // Versions 4 and 5: the button sits at the top of the script\n    vsAskSync(v, '');   // no Generate video question in the chat"),
+]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+# the script redraws its head: keep the button in it (and compare the old head without it, so an unchanged head is kept)
+for _a, _b in [
+    ("    let hb = document.getElementById('vsHGen');", "    let hb = window.__vsHGen || document.getElementById('vsHGen');"),
+    ("hb.className = 'btn-sm vv-gen vs-hgen'; }", "hb.className = 'btn-sm vv-gen vs-hgen'; } window.__vsHGen = hb;"),
+    ("oldHH=oldHead?.outerHTML,", "oldHH=(() => { const hb = window.__vsHGen; if (!oldHead || hb?.parentNode !== oldHead) return oldHead?.outerHTML; const n = hb.nextSibling; hb.remove(); const h = oldHead.outerHTML; oldHead.insertBefore(hb, n); return h; })(),"),
+    ("if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }", "if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); const hb = window.__vsHGen, hd = el.querySelector(':scope > .v10-script-head'); if (hb && hd) { if (hb.parentNode !== hd) hd.insertBefore(hb, hd.querySelector('.vs-exp')); hb.hidden = false; } }"),
+]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+s = s.replace('</style></head>', """#paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-start !important; }
+#vCard .v10-script-head > .vs-hgen { order: 0; margin: 0; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
+#vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
+#vCard .v10-script-head > .vs-exp { order: 1; margin-left: auto !important; }   /* Generate video on the left, Download and Export on the right */
+</style></head>""", 1)
+# Versions 4 and 5: Download and Export are two buttons, not one menu
+_a = s[s.index("    return `<div class=\"vv-dl vs-exp\"><button type=\"button\" class=\"vv-act\" data-vsexpbtn"):]
+_a = _a[:_a.index("</button></div></div>`;\n") + len("</button></div></div>`;\n")]
+assert s.count(_a)==1
+s = s.replace(_a, """    const dlWhy = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download') : '';
+    const exWhy = why === 'Generate the video first' ? 'Generate the video to enable export' : why;
+    return `<div class="vv-dl vs-exp vs-two"><button type="button" class="vv-act" data-vsdl aria-label="Download" data-tip="${esc(dlWhy || 'Download')}" ${dlWhy ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
+      + `<button type="button" class="vv-act" data-vsexp aria-label="Export to Vyond Studio" data-tip="${esc(exWhy || 'Export to Vyond Studio')}" ${exWhy ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></div>`;
+""")
+s = s.replace('</style></head>', '#vCard .vs-exp.vs-two { display: flex; gap: 4px; }\n#vCard .vs-exp.vs-two .vv-act[aria-disabled="true"] { opacity: .4; cursor: default; }\n</style></head>', 1)
+# Versions 4 and 5: no "Script edited" strip on the player
+_a = "    return vsEdited(v).includes(i) ? { k: 'edited', t: 'Script edited. Generate the video to see this change.' } : '';"
+assert s.count(_a)==1
+s = s.replace(_a, "    return '';   // the Regenerate video button says the video is out of date")
+# Versions 4 and 5: after an edit the chat shows only the Video card (no "Scene N is updated", Check link or Undo)
+_i = s.index("    const m = pBot(`<p>${sceneName(i)} is updated.")
+_j = s.index("    });\n  };\n", _i) + len("    });\n")
+s = s[:_i] + "    pBot(pResult({ title: 'Video', attrs: 'data-tabgo=\"video\"' }));   // Versions 4 and 5: just the Video card\n" + s[_j:]
+_i = s.index("    const m = pBot(`<p>${all ? 'All scenes updated.'")
+_j = s.index("    };\n  };\n", _i) + len("    };\n")
+s = s[:_i] + "    pBot(pResult({ title: 'Video', attrs: 'data-tabgo=\"video\"' }));   // Versions 4 and 5: just the Video card\n" + s[_j:]
+_a = "    const all = n === v.scenes.length;\n    pBot(pResult"
+assert s.count(_a)==1
+s = s.replace(_a, "    pBot(pResult")
+# Versions 4 and 5: the button always reads Generate video (Generating… while it runs), and the chat echoes the same
+for _a, _b in [("    const label = busy ? 'Generating…' : (v.vids || []).length || (v.finalReady && !v.legacy) ? 'Regenerate video' : 'Generate video';", "    const label = busy ? 'Generating…' : 'Generate video';"),
+               ("pUser((v.vids || []).length || v.finalReady ? 'Regenerate video' : 'Generate video');", "pUser('Generate video');")]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+# Versions 4 and 5: the selected script row has no orange bar; a small "Script" title sits between the buttons and the script
+s = s.replace('</style></head>', """#vCard .v10-row.is-active::before { display: none !important; }
+#paneVideo #vCard > .v10-script-head { flex-wrap: wrap; row-gap: 16px; }
+#paneVideo #vCard > .v10-script-head::after { content: 'Script'; order: 2; flex: 0 0 100%; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
+</style></head>""", 1)
+# Versions 4 and 5: the chat's result cards that open the Preview tab are called Preview
+assert s.count("title: 'Video'") == 5, s.count("title: 'Video'")
+s = s.replace("title: 'Video'", "title: 'Preview'")
+# Versions 4 and 5: the lip-sync note opens and folds smoothly. The pill animates its real width (not a far-off max-width),
+# the text stays on one line and is clipped by the moving edge, and fades out first when folding, in last when opening
+s = s.replace('</style></head>', """#paneVideo .vv-prev.vv-note{interpolate-size:allow-keywords;width:auto;max-width:min(var(--vv-note-max, 480px), 480px);transition:width .36s cubic-bezier(.3,0,0,1),padding .36s cubic-bezier(.3,0,0,1)!important;}
+#paneVideo .vv-prev.vv-note.off{width:30px;max-width:min(var(--vv-note-max, 480px), 480px);padding:0;}
+#paneVideo .vv-prev.vv-note:not(.off){height:30px;}
+#paneVideo .vv-note .nt,#paneVideo .vv-note:not(.off) .nt{white-space:nowrap;padding:0;text-overflow:clip;transition:opacity .22s .14s ease;}
+#paneVideo .vv-note .nx{transition:opacity .22s .14s ease;}
+#paneVideo .vv-note.off .nt,#paneVideo .vv-note.off .nx{opacity:0;transition:opacity .14s ease;}
+@media (prefers-reduced-motion: reduce){#paneVideo .vv-prev.vv-note,#paneVideo .vv-note .nt,#paneVideo .vv-note .nx{transition:none!important;}}
+</style></head>""", 1)
+# the note's open/fold flips tab stops only: don't rebuild the copy beside the player for that, or its text pops in without fading
+_a = "if (m._h !== h) { m.innerHTML = h; m._h = h; }"
+assert s.count(_a)==1
+s = s.replace(_a, "{ const k = h.replace(/ tabindex=\"-?\\d+\"/g, ''); if (m._h !== k) { m.innerHTML = h; m._h = k; } }")
+# Versions 4 and 5: the chat says it is working on the preview, not the storyboard
+assert s.count('Okay, working on the storyboard now.') == 3
+s = s.replace('Okay, working on the storyboard now.', 'Okay, working on the preview now.')
+# Versions 4 and 5: the script reads as plain text, without quotation marks
+s = s.replace('</style></head>', '#vCard .vs-say::before, #vCard .vs-say::after { content: none !important; display: none !important; }\n#paneVideo #vCard #v10ScriptList .v10-text p.vs-say { padding-left: 0 !important; }\n</style></head>', 1)
+# Versions 4 and 5: the chat never says "storyboard"; it talks about the preview
+for _a, _b in [
+    ("Noted. I’ll use this when I write the storyboard. Click “Proceed” when you’re ready for the storyboard.", "Noted. I’ll use this when I make the preview. Click “Proceed” when you’re ready for the preview."),
+    ("Okay, working on the preview now. Here’s a storyboard for your video, which should give you a good impression of the overall runtime.", "Okay, working on the preview now. It should give you a good impression of the overall runtime."),
+    ("<p>Your storyboard is ready. Each scene starts as a still preview.", "<p>Your preview is ready. Each scene starts as a still frame."),
+    ("<p>Your storyboard is updated with your edits.</p>", "<p>Your preview is updated with your edits.</p>"),
+    ("pUser('Regenerate storyboard')", "pUser('Regenerate preview')"),
+    ("row.done('Storyboard ready')", "row.done('Preview ready')"),
+    ("row.done('Storyboard updated')", "row.done('Preview updated')"),
+    ("row.done(`${sceneName(i)} updated in the storyboard`)", "row.done(`${sceneName(i)} updated`)"),
+    ("workRow('Building your storyboard…')", "workRow('Building your preview…')"),
+    ("workRow('Regenerating your storyboard…')", "workRow('Regenerating your preview…')"),
+]:
+    assert s.count(_a) >= 1, _a
+    s = s.replace(_a, _b)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
