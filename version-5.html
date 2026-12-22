@@ -2661,6 +2661,7 @@ body.vs-gen-on #pEditBox{position:relative;}
 #paneVideo .vp-l.gen .vp-genlbl { display: none !important; }
 #vCard .v10-meta .v10-edtag.v10-updtag { gap: 6px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); }
 #vCard .v10-meta .v10-updtag .spin { width: 10px; height: 10px; flex: none; }
+#paneVideo .vp-updcover { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
@@ -5719,14 +5720,14 @@ ${known || '(nothing yet)'}`;
       const frozenOut = rvAttr && frozen ? frozen.replace('class="v8-frozen-avatar"', `class="v8-frozen-avatar vt-reveal load" style="animation-delay:-${rv.age}ms"`) : frozen;
       return `<div class="vp-l${sc.state !== 'idle' ? ' '+sc.state : ''}" data-l="${i}" style="--ox:${F.x}%;--oy:${F.y}%">
         ${mediaOut}${frozenOut}${notice && (notice.k === 'lip' || notice.k === 'ed') ? `<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.t)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${notice.k === 'ed' ? '<span class="ntag">Edited</span>' : ''}${esc(notice.t)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>` : ''}${notice && notice.k !== 'lip'?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status"><span class="vs-ic" aria-hidden="true">${notice.k === 'edited' ? VV_PEN : VS_INFO}</span><span class="vs-t">${notice.t}</span></span>`:''}<div class="vp-tint" style="background:${tintOf(ver.look)}"></div>
-        <div class="vp-ost"></div><span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span></div>`;
+        <div class="vp-ost"></div>${sc.state === 'gen' ? `<div class="vp-updcover" role="status"><div class="aurora-content"><svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg><span class="aurora-message">Updating scene ${i + 1}</span></div></div>` : ''}</div>`;
     };
     // One loader covers the player while Turbo makes the scenes, and again while it generates the final video.
     // The thumbnails still show each scene's progress.
     const building = !v.finalizing && v.scenes.some(sc => ['first','audio','layout'].includes(sc.state));
     let cover = '';
-    const AURORA_MSG = { first: 'Creating your storyboard', audio: 'Generating voice and visuals', layout: 'Preparing your preview' };
-    const auroraHTML = (msg, outAge) => `<div class="vp-cover aurora-loading${outAge != null ? ' aurora-out' : ''}" role="status" aria-live="polite"${outAge != null ? ` style="animation-delay:-${outAge}ms"` : ''}><div class="aurora-glow aurora-warm" aria-hidden="true"></div><div class="aurora-glow aurora-cool" aria-hidden="true"></div><div class="aurora-glow aurora-soft" aria-hidden="true"></div><div class="aurora-content"><svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg><span class="aurora-message">${esc(msg)}</span>${(v.vids || []).length || v.finalizing ? '' : '<span class="aurora-sub">You’ll see still frames first. Generate the video to add motion and voice.</span>'}</div></div>`;
+    const AURORA_MSG = { first: 'Preparing preview', audio: 'Preparing preview', layout: 'Preparing preview' };
+    const auroraHTML = (msg, outAge) => `<div class="vp-cover aurora-loading${outAge != null ? ' aurora-out' : ''}" role="status" aria-live="polite"${outAge != null ? ` style="animation-delay:-${outAge}ms"` : ''}><div class="aurora-glow aurora-warm" aria-hidden="true"></div><div class="aurora-glow aurora-cool" aria-hidden="true"></div><div class="aurora-glow aurora-soft" aria-hidden="true"></div><div class="aurora-content"><svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg><span class="aurora-message">${esc(msg)}</span></div></div>`;
     if (building || v.finalizing) {
       v._auroraMsg = v.finalizing ? (v.finalPhase || 'Generating your video') : AURORA_MSG[['first', 'audio', 'layout'].find(st => v.scenes.some(sc => sc.state === st))]; v._auroraOut = null;
       cover = auroraHTML(v._auroraMsg);

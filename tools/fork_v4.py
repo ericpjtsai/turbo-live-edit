@@ -859,6 +859,20 @@ s = s.replace('</style></head>', """#paneVideo .vp-l.gen .vp-genlbl { display: n
 #vCard .v10-meta .v10-edtag.v10-updtag { gap: 6px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); }
 #vCard .v10-meta .v10-updtag .spin { width: 10px; height: 10px; flex: none; }
 </style></head>""", 1)
+# Versions 4 and 5: the preview loader says only "Preparing preview"; a regenerating scene says "Updating scene N" on the same loader
+_STAR = '<svg class="aurora-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q21 18 37 20Q21 22 20 37Q18 22 3 20Q18 18 20 3Z" fill="currentColor"/></svg>'
+_r = [
+    ("const AURORA_MSG = { first: 'Creating your storyboard', audio: 'Generating voice and visuals', layout: 'Preparing your preview' };",
+     "const AURORA_MSG = { first: 'Preparing preview', audio: 'Preparing preview', layout: 'Preparing preview' };"),
+    ("${(v.vids || []).length || v.finalizing ? '' : '<span class=\"aurora-sub\">You’ll see still frames first. Generate the video to add motion and voice.</span>'}", ""),
+    ('<span class="vp-genlbl"><span class="spin"></span>Generating ${sceneName(i)}…</span>',
+     '${sc.state === \'gen\' ? `<div class="vp-updcover" role="status"><div class="aurora-content">' + _STAR + '<span class="aurora-message">Updating scene ${i + 1}</span></div></div>` : \'\'}'),
+]
+for _a, _b in _r:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+s = s.replace('</style></head>', """#paneVideo .vp-updcover { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+</style></head>""", 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
