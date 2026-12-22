@@ -2656,6 +2656,8 @@ body.vs-gen-on #pEditBox{position:relative;}
 #credits, #crBtn, #crPop { display: none !important; }
 #vCard .v10-meta .v10-edtag { display: inline-flex; align-items: center; height: 18px; margin-left: 0; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; white-space: nowrap; }
 #paneVideo .vv-note .nt .ntag { display: inline-flex; align-items: center; height: 18px; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; vertical-align: middle; }
+#paneBoard .sb-list .sb-scene + .sb-scene { position: relative; }
+#paneBoard .sb-list .sb-scene + .sb-scene::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--color-border-subtle); pointer-events: none; }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
@@ -2765,6 +2767,7 @@ body:not(.v5-ost-on) #vCard .vs-ost { display: none !important; }
 #paneBoard .sb-scene .sb-v { font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
 #paneBoard .sb-ost-list { margin: 0; padding-left: 20px; }
 @media (max-width: 900px) { #paneBoard .sb-rows, #paneBoard .sec.sb-scene, #paneBoard .sb-body { flex-direction: column; } #paneBoard .sb-r + .sb-r, #paneBoard .sb-grp { border-left: 0; border-top: 1px solid var(--color-border-subtle); } #paneBoard .sb-scene .sb-pic { width: auto; } }
+#paneBoard .sb-list .sb-scene + .sb-scene::before { display: none; }   /* Version 5: the table already has its borders */
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>

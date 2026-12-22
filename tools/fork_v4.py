@@ -842,6 +842,8 @@ for _a, _b in _r:
     s = s.replace(_a, _b)
 s = s.replace('</style></head>', """#paneVideo .vv-note .nt .ntag { display: inline-flex; align-items: center; height: 18px; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; vertical-align: middle; }
 </style></head>""", 1)
+# Version 4: a divider line between scenes in the storyboard view, as in the script
+s = s.replace('</style></head>', '#paneBoard .sb-list .sb-scene + .sb-scene { position: relative; }\n#paneBoard .sb-list .sb-scene + .sb-scene::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--color-border-subtle); pointer-events: none; }\n</style></head>', 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
@@ -1074,5 +1076,6 @@ s5 = s5.replace('</style></head>', """@media (min-width:901px){ #paneBoard:not([
 #paneBoard .sb-ost-list { margin: 0; padding-left: 20px; }
 @media (max-width: 900px) { #paneBoard .sb-rows, #paneBoard .sec.sb-scene, #paneBoard .sb-body { flex-direction: column; } #paneBoard .sb-r + .sb-r, #paneBoard .sb-grp { border-left: 0; border-top: 1px solid var(--color-border-subtle); } #paneBoard .sb-scene .sb-pic { width: auto; } }
 </style></head>""", 1)
+s5 = s5.replace('</style></head>', '#paneBoard .sb-list .sb-scene + .sb-scene::before { display: none; }   /* Version 5: the table already has its borders */\n</style></head>', 1)
 open(os.path.join(root,'version-5.html'),'w').write(s5); print('ok v5')
 

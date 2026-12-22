@@ -2655,6 +2655,8 @@ body.vs-gen-on #pEditBox{position:relative;}
 #credits, #crBtn, #crPop { display: none !important; }
 #vCard .v10-meta .v10-edtag { display: inline-flex; align-items: center; height: 18px; margin-left: 0; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; white-space: nowrap; }
 #paneVideo .vv-note .nt .ntag { display: inline-flex; align-items: center; height: 18px; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; vertical-align: middle; }
+#paneBoard .sb-list .sb-scene + .sb-scene { position: relative; }
+#paneBoard .sb-list .sb-scene + .sb-scene::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--color-border-subtle); pointer-events: none; }
 </style></head>
 <body>
 <noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
