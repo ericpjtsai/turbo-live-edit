@@ -730,6 +730,31 @@ s = s.replace(_a, """    { const v = V(); if (v && m.classList.contains('vv-note
 """ + _a)
 # Versions 4 and 5: no "Previewing clips" label beside the Preview tab
 s = s.replace('</style></head>', '#pTabs .p-tab .p-draft, #pTabs .p-tab .p-draft:not([hidden]) { display: none !important; }\n</style></head>', 1)
+# Versions 4 and 5: Generate video is a button again, at the top of the script beside Download and export; the chat asks nothing
+for _a, _b in [
+    ("    if (hb.parentNode !== pTabs) pTabs.appendChild(hb);",
+     "    const head = document.querySelector('#vCard .v10-script-head');\n    if (head) { const ex = head.querySelector('.vs-exp'); if (hb.parentNode !== head || hb.nextElementSibling !== ex) head.insertBefore(hb, ex); } else if (hb.parentNode !== pTabs) pTabs.appendChild(hb);"),
+    ("    const label = busy ? 'Generating…' : 'Generate video';",
+     "    const label = busy ? 'Generating…' : (v.vids || []).length || (v.finalReady && !v.legacy) ? 'Regenerate video' : 'Generate video';"),
+    ("    hb.hidden = true;   // Generate video now lives in an action card in the chat\n    vsAskSync(v, msg);",
+     "    hb.hidden = !head;   // Versions 4 and 5: the button sits at the top of the script\n    vsAskSync(v, '');   // no Generate video question in the chat"),
+]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+# the script redraws its head: keep the button in it (and compare the old head without it, so an unchanged head is kept)
+for _a, _b in [
+    ("    let hb = document.getElementById('vsHGen');", "    let hb = window.__vsHGen || document.getElementById('vsHGen');"),
+    ("hb.className = 'btn-sm vv-gen vs-hgen'; }", "hb.className = 'btn-sm vv-gen vs-hgen'; } window.__vsHGen = hb;"),
+    ("oldHH=oldHead?.outerHTML,", "oldHH=(() => { const hb = window.__vsHGen; if (!oldHead || hb?.parentNode !== oldHead) return oldHead?.outerHTML; const n = hb.nextSibling; hb.remove(); const h = oldHead.outerHTML; oldHead.insertBefore(hb, n); return h; })(),"),
+    ("if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }", "if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); const hb = window.__vsHGen, hd = el.querySelector(':scope > .v10-script-head'); if (hb && hd) { if (hb.parentNode !== hd) hd.insertBefore(hb, hd.querySelector('.vs-exp')); hb.hidden = false; } }"),
+]:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+s = s.replace('</style></head>', """#paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-end !important; }
+#vCard .v10-script-head > .vs-hgen { order: 0; margin: 0 0 0 auto; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
+#vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
+#vCard .v10-script-head > .vs-exp { order: 1; margin-left: 0 !important; }
+</style></head>""", 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]

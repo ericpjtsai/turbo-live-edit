@@ -2635,6 +2635,10 @@ body.vs-gen-on #pEditBox{position:relative;}
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }   /* row-reverse: Cancel, Confirm, from the left */
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
 #pTabs .p-tab .p-draft, #pTabs .p-tab .p-draft:not([hidden]) { display: none !important; }
+#paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-end !important; }
+#vCard .v10-script-head > .vs-hgen { order: 0; margin: 0 0 0 auto; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
+#vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
+#vCard .v10-script-head > .vs-exp { order: 1; margin-left: 0 !important; }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
@@ -6024,18 +6028,19 @@ ${known || '(nothing yet)'}`;
     if (el._h !== h) { if (h) el.innerHTML = h; el._h = h; }
     el.hidden = true; document.body.classList.remove('vs-gen-on');   // the strip above the chat input is off for now: Generate video is in the tab row
     // the same action at the right end of the tab row, always there on the Storyboard tab (off with a reason when there is nothing to generate)
-    let hb = document.getElementById('vsHGen');
-    if (!hb) { hb = document.createElement('button'); hb.type = 'button'; hb.id = 'vsHGen'; hb.className = 'btn-sm vv-gen vs-hgen'; }
-    if (hb.parentNode !== pTabs) pTabs.appendChild(hb);
+    let hb = window.__vsHGen || document.getElementById('vsHGen');
+    if (!hb) { hb = document.createElement('button'); hb.type = 'button'; hb.id = 'vsHGen'; hb.className = 'btn-sm vv-gen vs-hgen'; } window.__vsHGen = hb;
+    const head = document.querySelector('#vCard .v10-script-head');
+    if (head) { const ex = head.querySelector('.vs-exp'); if (hb.parentNode !== head || hb.nextElementSibling !== ex) head.insertBefore(hb, ex); } else if (hb.parentNode !== pTabs) pTabs.appendChild(hb);
     const busy = st?.k === 'busy' || !!v.finalizing;
     const why = msg ? '' : busy ? 'Generating the video. You can make another after it finishes.'
       : !ready ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.`
       : 'This video is generated. You can generate again after you edit a scene.';
-    const label = busy ? 'Generating…' : 'Generate video';
+    const label = busy ? 'Generating…' : (v.vids || []).length || (v.finalReady && !v.legacy) ? 'Regenerate video' : 'Generate video';
     if (hb.textContent !== label) hb.textContent = label;
     hb.disabled = !!why; if (why) { hb.dataset.tip = why; hb.setAttribute('aria-description', why); } else { delete hb.dataset.tip; hb.removeAttribute('aria-description'); }
-    hb.hidden = true;   // Generate video now lives in an action card in the chat
-    vsAskSync(v, msg);
+    hb.hidden = !head;   // Versions 4 and 5: the button sits at the top of the script
+    vsAskSync(v, '');   // no Generate video question in the chat
     vsFoldSync(v);
   };
   // Generate video as a question in the chat. Asked when the storyboard is first ready, and again after each script edit;
@@ -6614,10 +6619,10 @@ ${known || '(nothing yet)'}`;
   readingScroll?.addEventListener('pointerdown',e=>{if(e.clientX>=readingScroll.getBoundingClientRect().right-16)suspendReadingSync();});
   const renderCard = (force = false) => {
     const v=V(), el=$('#vCard'); if(!v||!el)return;
-    const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=oldHead?.outerHTML, oldAct=el.querySelector(':scope > .p-tabact');
+    const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=(() => { const hb = window.__vsHGen; if (!oldHead || hb?.parentNode !== oldHead) return oldHead?.outerHTML; const n = hb.nextSibling; hb.remove(); const h = oldHead.outerHTML; oldHead.insertBefore(hb, n); return h; })(), oldAct=el.querySelector(':scope > .p-tabact');
     const tab=v.cardTab==='music'?'music':'script';
     el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script, characters and audio"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and audio</button></div>${vsExpHTML(v)}</div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Characters and audio" ${tab==='music'?'':'hidden'}></div>`;
-    { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); }
+    { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); if (oldAct && !oldAct.isConnected) el.appendChild(oldAct); const hb = window.__vsHGen, hd = el.querySelector(':scope > .v10-script-head'); if (hb && hd) { if (hb.parentNode !== hd) hd.insertBefore(hb, hd.querySelector('.vs-exp')); hb.hidden = false; } }
     renderMusic();
     const list=$('#v10ScriptList');
     const suspend=()=>{v.scriptSync=false;};
