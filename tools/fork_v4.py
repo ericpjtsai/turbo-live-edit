@@ -625,7 +625,7 @@ s = s.replace(_a, 'data-tab="video"><span class="p-tab-l">Video<span')
 # Version 4: a "Clips" label beside the Video tab until the first video is generated (the old Draft badge, restyled)
 _a = '<span class="p-tab-l">Video<span class="p-draft">Draft</span>'
 assert s.count(_a) == 1, _a
-s = s.replace(_a, '<span class="p-tab-l">Video<span class="p-draft">Previewing clips</span>')
+s = s.replace(_a, '<span class="p-tab-l">Live editor<span class="p-draft">Previewing clips</span>')   # the tab is called Live editor
 s = s.replace('</style></head>', """#pTabs .p-tab .p-draft:not([hidden]) { display: inline-flex !important; height: auto; margin-left: 0; padding: 0 6px; border: 0; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 400; }
 </style></head>""", 1)
 _v4fill = '/* Version 4: result cards (Storyboard, Video) use a light fill instead of a border; action questions stay outlined */\n.p-result { border-color: transparent !important; background: color-mix(in srgb, var(--color-background-surface-subtle) 60%, var(--color-background-surface)) !important; }\n.p-ask { background: transparent !important; }   /* action questions keep the line border, with no fill */\n.p-result:hover { background: var(--color-background-surface-subtle) !important; }\n'
