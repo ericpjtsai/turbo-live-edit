@@ -2635,10 +2635,10 @@ body.vs-gen-on #pEditBox{position:relative;}
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }   /* row-reverse: Cancel, Confirm, from the left */
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
 #pTabs .p-tab .p-draft, #pTabs .p-tab .p-draft:not([hidden]) { display: none !important; }
-#paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-end !important; }
-#vCard .v10-script-head > .vs-hgen { order: 0; margin: 0 0 0 auto; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
+#paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-start !important; }
+#vCard .v10-script-head > .vs-hgen { order: 0; margin: 0; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
 #vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
-#vCard .v10-script-head > .vs-exp { order: 1; margin-left: 0 !important; }
+#vCard .v10-script-head > .vs-exp { order: 1; margin-left: auto !important; }   /* Generate video on the left, Download and Export on the right */
 #vCard .vs-exp.vs-two { display: flex; gap: 4px; }
 #vCard .vs-exp.vs-two .vv-act[aria-disabled="true"] { opacity: .4; cursor: default; }
 /* Version 5: the brief as one wide table of cells */

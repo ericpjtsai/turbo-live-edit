@@ -750,10 +750,10 @@ for _a, _b in [
 ]:
     assert s.count(_a)==1, _a
     s = s.replace(_a, _b)
-s = s.replace('</style></head>', """#paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-end !important; }
-#vCard .v10-script-head > .vs-hgen { order: 0; margin: 0 0 0 auto; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
+s = s.replace('</style></head>', """#paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-start !important; }
+#vCard .v10-script-head > .vs-hgen { order: 0; margin: 0; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
 #vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
-#vCard .v10-script-head > .vs-exp { order: 1; margin-left: 0 !important; }
+#vCard .v10-script-head > .vs-exp { order: 1; margin-left: auto !important; }   /* Generate video on the left, Download and Export on the right */
 </style></head>""", 1)
 # Versions 4 and 5: Download and Export are two buttons, not one menu
 _a = s[s.index("    return `<div class=\"vv-dl vs-exp\"><button type=\"button\" class=\"vv-act\" data-vsexpbtn"):]
