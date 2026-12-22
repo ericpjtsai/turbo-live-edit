@@ -710,11 +710,11 @@ s = s.replace(_a, "const stage = 'vid', key")   # no "Regenerate the storyboard?
 _a = "Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it."
 assert s.count(_a)==1
 s = s.replace(_a, "Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here, then regenerate the video.")
-# Versions 4 and 5: before the first video, the player says what the clip is missing (e.g. "Lip-sync will be added in the final video.")
+# Versions 4 and 5: before the first video, the player says what the clip is missing (e.g. "Lip-sync will be added after generating video.")
 # as the earlier Preview note: info icon, the text and a close button; it stays open until the user closes it, and the icon opens it again
 _a = "    if (!(v.vids || []).length) return '';   // before the first video, the loading screen says it (still frames first)"
 assert s.count(_a)==1
-s = s.replace(_a, "    if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added in the final video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing")
+s = s.replace(_a, "    if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added after generating video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing")
 _a = """${notice?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status">"""
 assert s.count(_a)==1
 s = s.replace(_a, """${notice && notice.k === 'lip' ? `<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.t)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${esc(notice.t)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>` : ''}${notice && notice.k !== 'lip'?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status">""")
