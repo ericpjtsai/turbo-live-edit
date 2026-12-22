@@ -826,7 +826,70 @@ for _a, _b in [
 ]:
     assert s.count(_a) >= 1, _a
     s = s.replace(_a, _b)
+# ── Iris's Figma UI (Turbo live player, Dec 17), Version 4 only: Eric's interaction flow stays as it is ──
+_s_eric_v4 = s
+def _irep(a, b):
+    global s
+    assert s.count(a) == 1, ('iris ui patch not found once', a[:100], s.count(a))
+    s = s.replace(a, b)
+# Script rows: scene number, then the scene's start–end time; "Editing in chat" instead of "Editing"
+_irep("""<span class="v10-no">${i+1}</span></button>""",
+      """<span class="v10-no">${i+1}</span>${['first','audio'].includes(sc.state)?'':`<span class="v10-range">${fmtT(startOf(v,i))} – ${fmtT(startOf(v,i)+(sc.dur||0))}</span>`}</button>""")
+_irep("""'<span class="lbl-tag lbl-editing">Editing</span>'""", """'<span class="lbl-tag lbl-editing">Editing in chat</span>'""")
+# Thumbnails: a "more scenes" button at the right end of the strip
+_irep("""<div class="v7-scenes"><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div></div>""",
+      """<div class="v7-scenes"><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div><button type="button" class="vt-next" aria-label="Show more scenes" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>""")
+# The tab reads just "Video"; the player says "Storyboard preview" until the first video is generated
+_irep("""<span class="p-tab-l">Preview<span class="p-draft">Previewing clips</span>""", """<span class="p-tab-l">Video<span class="p-draft">Storyboard preview</span>""")
+s = s.replace('</style></head>', """/* ── Iris's Figma UI (Dec 17) ── */
+/* Script rows: number and start–end time in Label M, no number chip, no quote marks */
+#paneVideo #vCard #v10ScriptList .v10-time{display:inline-flex;align-items:center;gap:10px;padding:0;border:0;background:none;}
+#paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{min-width:0!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;font-size:var(--font-size-para-sm)!important;line-height:var(--line-height-para-sm)!important;font-weight:400!important;}
+#paneVideo #vCard #v10ScriptList .v10-range{font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-subtle);font-variant-numeric:tabular-nums;}
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say{padding-left:0!important;}
+#paneVideo #vCard #v10ScriptList .v10-text p.vs-say::before,#paneVideo #vCard #v10ScriptList .v10-text p.vs-say::after{content:none!important;display:none!important;}
+/* Editing: a quiet grey note after the time; orange stays for the selected scene only */
+#paneVideo #vCard #v10ScriptList .v10-meta .lbl-editing{margin-left:0!important;height:auto!important;padding:0!important;border-radius:0!important;background:none!important;color:var(--color-text-subtle)!important;font-size:var(--font-size-para-sm)!important;line-height:var(--line-height-para-sm)!important;}
+#paneVideo #vCard #v10ScriptList .v10-meta .v10-actions{margin-left:auto!important;}
+#paneVideo #vCard #v10ScriptList .v10-editic,#paneVideo #vCard #v10ScriptList .v10-editic.on{color:var(--color-text-subtle)!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row:not(.is-active):not(.v10-row-skel):hover{background:var(--color-background-surface-subtle)!important;}
+/* Thumbnails: the selected scene's number is orange, like its script row */
+#paneVideo .vthumb.sel .vt-num{background:var(--color-brand)!important;color:var(--color-text-inverse,#fff)!important;}
+/* Thumbnail strip: fades out on the right with a round "more" button while there are more scenes */
+#paneVideo .v7-scenes{position:relative;}
+#paneVideo .v7-scenes:has(.vt-next:not([hidden]))::after{content:"";position:absolute;top:8px;right:-6px;bottom:0;width:64px;pointer-events:none;background:linear-gradient(to right,color-mix(in srgb,var(--color-background-surface) 0%,transparent),var(--color-background-surface) 70%);}
+#paneVideo .vt-next{position:absolute;right:4px;top:calc(50% + 4px);transform:translateY(-50%);z-index:2;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--color-border-subtle);border-radius:50%;background:var(--color-background-surface);color:var(--color-text-body);box-shadow:0 2px 6px rgba(43,54,59,.08);cursor:pointer;}
+#paneVideo .vt-next[hidden]{display:none;}
+#paneVideo .v7-scenes:not(:has(.vthumb img)) .vt-next,#paneVideo .v7-scenes:not(:has(.vthumb img))::after{display:none!important;}   /* not while the thumbnails are still loading */
+#paneVideo .vt-next:hover{background:var(--color-background-surface-hover);}
+/* The tab is just "Video"; "Storyboard preview" sits on the player instead */
+#pTabs .p-tab .p-draft,#pTabs .p-tab .p-draft:not([hidden]):not(.iris){display:none!important;}
+body.is-preview #vp::before{content:"Storyboard preview";position:absolute;left:16px;top:21px;z-index:7;padding:2px 8px;border-radius:4px;background:rgba(43,54,59,.8);color:var(--color-text-inverse,#fff);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);pointer-events:none;}
+/* Selected script row keeps its orange bar on the left; no "Script" heading above the rows */
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active{box-shadow:inset 2px 0 0 var(--color-brand)!important;}
+#paneVideo #vCard > .v10-script-head::after{content:none!important;display:none!important;}
+/* The lip-sync note sits to the right of the "Storyboard preview" label instead of on top of it */
+body.is-preview #paneVideo .vv-prev.vv-note{margin-left:132px!important;}
+/* Your messages: grey bubbles on the right, never wider than 240px */
+.p-user .p-bubble{max-width:min(240px,85%)!important;border-radius:12px!important;background:var(--color-background-surface-subtle)!important;color:var(--color-text-body)!important;}
+/* Wide screens: the script column is 360–480px wide; the player takes the rest (up to 1600px) */
+@media (min-width:901px){ @container (min-width:961px){
+  #paneVideo:not([hidden]){grid-template-columns:minmax(0,1fr) clamp(360px,21vw,480px)!important;}
+  #paneVideo .v7-sticky .vp,#paneVideo .v7-scenes{width:max(320px, min(100%, calc((100dvh - 250px) * 16 / 9), 1600px))!important;}
+} }
+</style></head>""", 1)
+s = s.replace('</body>', """<script>(() => {   // Iris's Figma UI: the strip's "more" button and the player's Storyboard preview label
+  const strip = () => document.getElementById('vThumbs'), btn = () => document.querySelector('#paneVideo .vt-next');
+  const sync = () => { const t = strip(), b = btn(); if (!t || !b) return; const end = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4; if (b.hidden !== end) b.hidden = end; };
+  document.addEventListener('click', e => { const b = e.target.closest('#paneVideo .vt-next'); if (!b) return; const t = strip(); t?.scrollBy({ left: Math.max(160, t.clientWidth * 0.8), behavior: 'smooth' }); });
+  document.addEventListener('scroll', e => { if (e.target?.id === 'vThumbs') sync(); }, true);
+  const preview = () => { const d = document.querySelector('#pTabs .p-draft'); document.body.classList.toggle('is-preview', !!d && !d.hidden && !!document.querySelector('#pTabs [data-tab="video"]')); };
+  new MutationObserver(() => { sync(); preview(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', sync); sync(); preview();
+})();</script>
+</body>""", 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
+s = _s_eric_v4   # Version 5 is built from Eric's Version 4, without Iris's Figma UI
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
 v5css = """/* Version 5: the page, top row and left nav are grey; only the chat is a white card, and the editing area sits flat on the grey */
