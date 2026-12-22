@@ -5399,7 +5399,7 @@ ${known || '(nothing yet)'}`;
   const pSendMsg = async (fileList = []) => {
     const text = pInput.value.trim();
     if (!text && !fileList.length && !(S.video && V()?.pending?.length && V()?.pendDraft == null && V()?.pendEdit == null)) return;   // Send with only edits queued
-    if (S.demoBrief) { pInput.value = ''; pRefresh(); pUser(text, fileList); await wait(400); pBot('<p>Noted. I’ll use this when I write the storyboard. Click “Proceed” when you’re ready for the storyboard.</p>'); return; }
+    if (S.demoBrief) { pInput.value = ''; pRefresh(); pUser(text, fileList); await wait(400); pBot('<p>Noted. I’ll use this when I make the preview. Click “Proceed” when you’re ready for the preview.</p>'); return; }
     if (S.storyBusy) { toast('Turbo is still writing. Your message is kept; send it when it finishes.'); return; }   // typed while Turbo works: kept in the box
     if (S.mode === 'generating' || (S.mode === 'board' && !S.video)) { toast('Turbo is still working. Try again in a moment.'); return; }
     if (S.paneEditing) return;   // the chat is locked while an item is edited on the right
@@ -5977,14 +5977,14 @@ ${known || '(nothing yet)'}`;
   };
   // Regenerate the storyboard: the edited scenes rebuild (simulated), then the video question follows
   const vsRegenBoard = async (v) => {
-    const idx = vsEdited(v); pUser('Regenerate storyboard'); stopVideo();
-    const row = workRow('Regenerating your storyboard…'); row.set('Rewriting the edited scenes…');
+    const idx = vsEdited(v); pUser('Regenerate preview'); stopVideo();
+    const row = workRow('Regenerating your preview…'); row.set('Rewriting the edited scenes…');
     idx.forEach(i => { v.scenes[i].state = 'layout'; v.scenes[i]._layAt = performance.now(); }); renderThumbs(); renderPlayer(); renderCard(true);
     await wait(1400); if (!alive(v)) return; row.set('Laying out the scenes…');
     await wait(1200); if (!alive(v)) return;
     idx.forEach(i => { v.scenes[i].state = 'idle'; }); v._sbSig = genSig(v);
-    row.done('Storyboard updated');
-    pBot(`<p>Your storyboard is updated with your edits.</p>${pResult({ img: pThumb(v), title: 'Preview', meta: `${idx.length === 1 ? '1 scene' : `${idx.length} scenes`} updated · Just now`, attrs: 'data-tabgo="video"' })}`);
+    row.done('Preview updated');
+    pBot(`<p>Your preview is updated with your edits.</p>${pResult({ img: pThumb(v), title: 'Preview', meta: `${idx.length === 1 ? '1 scene' : `${idx.length} scenes`} updated · Just now`, attrs: 'data-tabgo="video"' })}`);
     renderThumbs(); renderPlayer(); renderCard(true);
   };
   // ── Video stage: after Generate video, the card folds down to its tab row and the video takes its place.
@@ -6936,7 +6936,7 @@ ${known || '(nothing yet)'}`;
     if (!alive(v)) return;
     const next = ai || fallbackEdit(sc, text, i), ver = verOf(sc);
     Object.assign(ver, { script: next.script, onscreen: next.onscreen, imagePrompt: next.imagePrompt, look: mergeLook(ver.look, next.looks, false) });
-    row.done(`${sceneName(i)} updated in the storyboard`);
+    row.done(`${sceneName(i)} updated`);
     if (v.sel !== i) v.sel = i;
     renderThumbs(); renderCard(true); flashCard();
     pBot(`<p>${esc(next.reply)}</p><div class="p-links">${linkHTML(`Check ${sceneName(i)}`, `data-goto="${i}"`)}</div>`);
@@ -7303,14 +7303,14 @@ ${known || '(nothing yet)'}`;
   const beginPreview = async (v) => {
     v.status='preview'; v.finalReady=false; S.mode='video'; v.scenes.forEach(sc=>sc.state='first');
     renderVideo(); showTab('video'); seekTo(0);
-    const row=workRow('Building your storyboard…');row.set('Writing the script…');
+    const row=workRow('Building your preview…');row.set('Writing the script…');
     // Same order as the backend: 1 storyboard JSON + script (skeleton UI meanwhile) → 2 TTS with word timestamps and the image/video/avatar
     // per scene (then its time, duration and picture show) → 3 Remotion layout code per scene (then the composed scene shows)
     const update=(sc,state)=>{if(!alive(v))return;sc.state=state;if(state==='layout'){sc._layAt=performance.now();if(v.at===v.scenes.indexOf(sc))v.restartNarration=true;}renderThumbs();renderPlayer();renderCard(true);};
     await wait(2200);if(!alive(v))return;row.set('Adding narration and visuals…');
     v._scriptAt=performance.now();v.scenes.forEach(sc=>{sc.state='audio';});renderThumbs();renderPlayer();renderCard(true);
     await Promise.all(v.scenes.map(async(sc,i)=>{await wait(1600+i*320);if(!alive(v))return;update(sc,'layout');await wait(1500+i*260);if(!alive(v))return;update(sc,'idle');}));
-    if(!alive(v))return;row.done('Storyboard ready');pBot(`<p>Your storyboard is ready. Each scene starts as a still preview. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Preview', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);
+    if(!alive(v))return;row.done('Preview ready');pBot(`<p>Your preview is ready. Each scene starts as a still frame. Edit any scene, then generate the video when you’re happy with it.</p>${pResult({ img: pThumb(v), title: 'Preview', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' })}`);
   };
   const startStoryboard = async () => {
     pBot('<p>Okay, working on the preview now.</p>');
@@ -7455,7 +7455,7 @@ ${known || '(nothing yet)'}`;
     pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
     pBot(`<p>Here’s the project brief based on your request.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
     pUser('Looks good. Proceed');
-    pBot('<p>Okay, working on the preview now. Here’s a storyboard for your video, which should give you a good impression of the overall runtime.</p>');
+    pBot('<p>Okay, working on the preview now. It should give you a good impression of the overall runtime.</p>');
     pUser('Looks good. Proceed');
     pStream.insertAdjacentHTML('beforeend', `<div class="p-wrow done"><span class="wr-ic">${CHECK}</span><span class="wr-t">Video ready</span></div>`);
     pBot(`<p>The video you requested is done! Please review it and tell me anything you’d like to change. Click “Edit scene” to change one scene; the rest of the video stays as it is.</p>

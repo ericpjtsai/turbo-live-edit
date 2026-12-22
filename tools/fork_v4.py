@@ -811,6 +811,21 @@ assert s.count('Okay, working on the storyboard now.') == 3
 s = s.replace('Okay, working on the storyboard now.', 'Okay, working on the preview now.')
 # Versions 4 and 5: the script reads as plain text, without quotation marks
 s = s.replace('</style></head>', '#vCard .vs-say::before, #vCard .vs-say::after { content: none !important; display: none !important; }\n#paneVideo #vCard #v10ScriptList .v10-text p.vs-say { padding-left: 0 !important; }\n</style></head>', 1)
+# Versions 4 and 5: the chat never says "storyboard"; it talks about the preview
+for _a, _b in [
+    ("Noted. I’ll use this when I write the storyboard. Click “Proceed” when you’re ready for the storyboard.", "Noted. I’ll use this when I make the preview. Click “Proceed” when you’re ready for the preview."),
+    ("Okay, working on the preview now. Here’s a storyboard for your video, which should give you a good impression of the overall runtime.", "Okay, working on the preview now. It should give you a good impression of the overall runtime."),
+    ("<p>Your storyboard is ready. Each scene starts as a still preview.", "<p>Your preview is ready. Each scene starts as a still frame."),
+    ("<p>Your storyboard is updated with your edits.</p>", "<p>Your preview is updated with your edits.</p>"),
+    ("pUser('Regenerate storyboard')", "pUser('Regenerate preview')"),
+    ("row.done('Storyboard ready')", "row.done('Preview ready')"),
+    ("row.done('Storyboard updated')", "row.done('Preview updated')"),
+    ("row.done(`${sceneName(i)} updated in the storyboard`)", "row.done(`${sceneName(i)} updated`)"),
+    ("workRow('Building your storyboard…')", "workRow('Building your preview…')"),
+    ("workRow('Regenerating your storyboard…')", "workRow('Regenerating your preview…')"),
+]:
+    assert s.count(_a) >= 1, _a
+    s = s.replace(_a, _b)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
