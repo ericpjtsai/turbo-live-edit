@@ -743,6 +743,8 @@ s = s.replace(_a, """    { const v = V(); if (v && m.classList.contains('vv-note
       document.querySelectorAll('.vv-note').forEach(n => { n.classList.add('off'); n.querySelector('.ni').tabIndex = 0; n.querySelector('.nx').tabIndex = -1; });
     }, 3000); } }
 """ + _a)
+# Versions 4 and 5: no "Previewing clips" label beside the Preview tab
+s = s.replace('</style></head>', '#pTabs .p-tab .p-draft, #pTabs .p-tab .p-draft:not([hidden]) { display: none !important; }\n</style></head>', 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
