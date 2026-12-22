@@ -8,7 +8,7 @@ This folder is the chat, kept apart from the workspace on purpose.
 | `chat.css` | Styles for all of the above. |
 | `video-chat.js` | The logic: how a request is read, the plan Turbo says back, conflict checks, Confirm, and running the edits. |
 
-The workspace (player, script, storyboard, versions) lives in `src/` and `styles/`. Don't mix the two: a workspace change should not touch this folder, and a chat change should not touch anything else, except the hooks listed under "Where it plugs in".
+The workspace (player, script, storyboard) lives in `src/` and `styles/`. Don't mix the two: a workspace change should not touch this folder, and a chat change should not touch anything else, except the hooks listed under "Where it plugs in".
 
 ## What the chat does with an edit
 
@@ -42,37 +42,29 @@ Turbo never changes a scene straight from a message. Every edit goes through fou
    - **Confirm** applies the plan as asked and runs one regeneration per scene. Each scene being redone shows "Updating scene N" on the player and an "Updating…" tag in the script, then an **Edited** tag. When it's done, the chat posts a **Preview** card.
    - **Cancel** changes nothing, says "No changes made." and clears the request.
 
-`TurboChat.resolve` can still apply a choice to a conflict (below), but the chat currently confirms the plan as asked.
-
-How the choices are applied:
-- Picking a gender rewrites the gender words in the requests ("woman" → "man"), so nothing else in them is lost.
-- Picking one of two opposite looks removes the other look's word.
-- Picking one of two texts drops the request with the other text.
-
 ## Where it plugs in
 
 The page calls these. They are the only hooks (in `src/scene-edits.js` and `chat/chat-stream.js`):
 
 | Hook | What calls it |
 |---|---|
-| `applyTo(list, text)` | A typed scene edit, and a scene picked after "Which scene should I change?". It calls `chatConfirm(chatItems(list, text), { from: 'typed', text })`. |
+| `applyTo(list, text)` | A typed scene edit, and a scene picked after "Which scene should I change?". It calls `chatConfirm(chatItems(list, text), { text })`. |
 | `confirmGlobal(text, kind, list)` | A whole-video change (colours, fonts, the character…). It lists every scene the change reaches. |
 | `pendingSend()` | Sending the queued edits. Presenter edits stay on their scenes, so the plan can flag the others. Other whole-video edits reach every scene they touch. |
 
 `chatConfirm(items, opts)`:
 - `items`: `[{ i, text }]`, the scene index and the request.
-- `opts`: `{ from: 'typed' | 'queued', text, queued, kind, only }`.
+- `opts`: `{ text, kind }`: the typed message, and the whole-video change it is (`'the colours'`, `'the character'`…), if any.
 
-The pure part is `TurboChat`, with `read`, `say`, `conflicts` and `resolve`, plus `sc`, `plain` and `links` for scene numbers (`sc` writes each number as a marker, `links` turns markers into scene links, `plain` into text). It has no DOM and no page state, so you can test it alone.
+The pure part is `TurboChat`, with `read`, `conflicts` and `perScene` (the edits to run after Confirm: one per scene, its requests joined), plus `cap`, and `sc`, `plain` and `links` for scene numbers (`sc` writes each number as a marker, `links` turns markers into scene links, `plain` into text). It has no DOM and no page state, so you can test it alone.
 
 The page names the chat uses are listed at the top of `video-chat.js`. If you rename one of them in the page, update it there too.
 
 ## Not part of this chat
 
-- The version history chat: "show version 1", "restore version 2" (`vvChat` in `src/versions.js`).
 - Music changes (`changeMusic` in `src/scene-edits.js`).
 - Messages sent while the project brief is open, before the preview: noted, nothing changes (`pSendMsg`).
 
 ## For production
 
-The reading and the conflict checks here are keyword rules, a stand-in for the real thing. In the app, the same steps (read, say back, flag conflicts, confirm) should use the app's own AI call and data. The presenter's current look, for example, should come from the storyboard, not from `v.demo`. Keep the four steps and the rules in the table above. Replace how the request is read.
+The reading and the conflict checks here are keyword rules, a stand-in for the real thing. In the app, the same steps (read, say back, flag conflicts, confirm) should use the app's own AI call and data. The presenter's current look, for example, should come from the storyboard, not from the fixed `current: 'male'` in `chatConfirm`. Keep the four steps and the rules in the table above. Replace how the request is read.

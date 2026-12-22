@@ -3,15 +3,15 @@
 //
 // Scope: what the chat does with a scene edit before anything changes. It says back what it understood as a plan,
 // flags requests that contradict each other, and changes nothing until the user presses Confirm.
-// Not in scope: layout, styles and buttons of the page (front end), the version history chat (vvChat in
-// src/versions.js) and music changes (changeMusic in src/scene-edits.js).
+// Not in scope: layout, styles and buttons of the page (front end) and music changes (changeMusic in src/scene-edits.js).
 //
 // It shares the page's global scope and uses these names (keep them stable, or update them here):
 //   state   V(), alive(v), S
-//   chat    pBot(html), pUser(text), pInput, pRefresh(), toast(text), wait(ms), esc(text), workRow(label)
+//   chat    pBot(html), wait(ms), esc(text), workRow(label)
 //   scenes  sceneName(i), scenesIn(text, n), globalKind(text), globalScope(kinds), regen(i, opts)
 //   looks   LOOK_WORDS, OPPOSITE
-//   redraw  renderPending(), renderThumbs(), renderCard(true), renderPlayer()
+//   kinds   v.scenes[i].kind ('mixed' and 'avatar' scenes show the presenter)
+//   redraw  renderThumbs(), renderPlayer(), pResult(card)
 //   go to   selectScene(i, { still: true }), setPlaying(false)   (a scene number in a chat message is a link)
 // The page calls only chatConfirm(items, opts) and chatItems(list, text). Everything else here is internal.
 
@@ -52,21 +52,8 @@ const TurboChat = (() => {
     if (len && !q) f.length = len;
     return f;
   };
-  // The plan in words: what the chat says back for one request
-  const say = (f) => [
-    f.presenter && `Presenter: ${WORD[f.presenter]}`,
-    f.age && `Presenter: ${f.age}`,
-    f.voice && `Voice: ${f.voice}`,
-    f.looks && `Picture: ${f.looks.join(', ')}`,
-    f.script && `Script: “${f.script}”`,
-    f.onscreen && `On-screen text: “${f.onscreen}”`,
-    f.text && `Text: “${f.text}”`,
-    f.length && `Length: ${f.length}`,
-  ].filter(Boolean);
-
   // Requests that contradict each other. ctx = { presenter: [scenes with the presenter on screen], current: 'male' | null }
-  // Each conflict: { key, title, detail, scenes, options: [{ id, label }], pick (default option or null) }.
-  // A conflict with pick null blocks Confirm until the user picks.
+  // Each conflict: { key, short (the line under "Needs your attention"), detail, scenes }; note: true is information only.
   const conflicts = (items, ctx) => {
     const out = [], by = new Map();
     items.forEach((it) => { if (!by.has(it.i)) by.set(it.i, []); by.get(it.i).push(it); });
@@ -77,76 +64,50 @@ const TurboChat = (() => {
     const pg = per('presenter');
     if (pg.size > 1) {
       const [a, b] = [...pg.keys()], shared = [...pg.values()].every((s) => [...s].every((i) => ctx.presenter.includes(i)));
-      out.push({ key: 'presenter', short: 'The presenter would switch between a man and a woman.', title: 'The presenter is asked to be two different people',
+      out.push({ key: 'presenter', short: 'The presenter would switch between a man and a woman.',
         detail: `${list(pg.get(a))}: ${WORD[a]}. ${list(pg.get(b))}: ${WORD[b]}.${shared ? ' It’s the same presenter in these scenes, so the video would switch from one person to another.' : ''}`,
-        scenes: [...new Set([...pg.values()].flatMap((s) => [...s]))],
-        options: [{ id: a, label: `${cap(WORD[a])} in all of them` }, { id: b, label: `${cap(WORD[b])} in all of them` }, { id: 'keep', label: 'Keep as asked' }], pick: null });
+        scenes: [...new Set([...pg.values()].flatMap((s) => [...s]))] });
     }
     // A presenter change that leaves the presenter as before in other scenes
     if (pg.size) {
       const asked = new Set([...pg.values()].flatMap((x) => [...x])), same = pg.size === 1 && ctx.current && [...pg.keys()][0] === ctx.current, rest = same ? [] : ctx.presenter.filter((i) => !asked.has(i));
-      if (rest.length) out.push({ key: 'presenterRest', short: `The presenter would stay as before in ${sc(rest)}.`, title: 'The presenter also appears in other scenes',
+      if (rest.length) out.push({ key: 'presenterRest', short: `The presenter would stay as before in ${sc(rest)}.`,
         detail: `${pg.size === 1 ? `You asked for ${WORD[[...pg.keys()][0]]} in ${list(asked)}.` : `You named ${list(asked)}.`} The presenter also appears in ${list(new Set(rest))}, which would stay as they are.`,
-        scenes: [...asked, ...rest], rest, options: [{ id: 'all', label: 'Change all of them' }, { id: 'only', label: 'Only the scenes I named' }], pick: null });
-      if (same) out.push({ key: 'same', title: 'Nothing to change', note: true,
-        detail: `The presenter is already ${WORD[ctx.current]} in this video.`, scenes: [...asked], options: [], pick: 'ok' });
+        scenes: [...asked, ...rest] });
+      if (same) out.push({ key: 'same', note: true, detail: `The presenter is already ${WORD[ctx.current]} in this video.`, scenes: [...asked] });
     }
     // Voices that differ between scenes, or don't match the presenter asked for in the same scene
     const vg = per('voice');
     if (vg.size > 1) {
       const [a, b] = [...vg.keys()];
-      out.push({ key: 'voice', short: `The voice would switch between ${a} and ${b}.`, title: 'The voice is asked to be two different voices', detail: `${list(vg.get(a))}: ${a} voice. ${list(vg.get(b))}: ${b} voice.`,
-        scenes: [...new Set([...vg.values()].flatMap((s) => [...s]))], options: [{ id: a, label: `${cap(a)} voice everywhere` }, { id: b, label: `${cap(b)} voice everywhere` }, { id: 'keep', label: 'Keep as asked' }], pick: null });
+      out.push({ key: 'voice', short: `The voice would switch between ${a} and ${b}.`, detail: `${list(vg.get(a))}: ${a} voice. ${list(vg.get(b))}: ${b} voice.`,
+        scenes: [...new Set([...vg.values()].flatMap((s) => [...s]))] });
     }
     by.forEach((its, i) => {
       const p = its.map((x) => x.f.presenter).find(Boolean), vo = its.map((x) => x.f.voice).find(Boolean);
-      if (p && vo && p !== vo) out.push({ key: `match${i}`, kind: 'match', i, gender: p, short: `The voice wouldn’t match the presenter in ${sc([i])}.`, title: 'The voice doesn’t match the presenter',
-        detail: `${cap(sc([i]))}: the presenter is ${WORD[p]}, the voice is ${vo}.`, scenes: [i], options: [{ id: 'match', label: `Use a ${p} voice` }, { id: 'keep', label: 'Keep as asked' }], pick: null });
+      if (p && vo && p !== vo) out.push({ key: `match${i}`, short: `The voice wouldn’t match the presenter in ${sc([i])}.`,
+        detail: `${cap(sc([i]))}: the presenter is ${WORD[p]}, the voice is ${vo}.`, scenes: [i] });
       // Opposite looks in one scene (darker and brighter…)
       const looks = new Set(its.flatMap((x) => x.f.looks || []));
-      [...looks].forEach((k) => { const o = OPPOSITE[k]; if (o && looks.has(o) && k < o) out.push({ key: `look${i}${k}`, kind: 'look', i, a: k, b: o, short: `${cap(k)} and ${o} cancel each other out in ${sc([i])}.`, title: 'Opposite changes to one picture',
-        detail: `${cap(sc([i]))} is asked to be both ${k} and ${o}.`, scenes: [i], options: [{ id: k, label: cap(k) }, { id: o, label: cap(o) }], pick: null }); });
+      [...looks].forEach((k) => { const o = OPPOSITE[k]; if (o && looks.has(o) && k < o) out.push({ key: `look${i}${k}`, short: `${cap(k)} and ${o} cancel each other out in ${sc([i])}.`,
+        detail: `${cap(sc([i]))} is asked to be both ${k} and ${o}.`, scenes: [i] }); });
       // Two different new texts for the same field
       ['script', 'onscreen', 'text'].forEach((field) => {
         const quotes = [...new Set(its.map((x) => x.f[field]).filter(Boolean))];
-        if (quotes.length > 1) out.push({ key: `q${i}${field}`, kind: 'quote', i, field, short: `${cap(sc([i]))} would get two different ${field === 'onscreen' ? 'on-screen texts' : field === 'script' ? 'scripts' : 'texts'}.`, title: `Two different ${field === 'onscreen' ? 'on-screen texts' : field === 'script' ? 'scripts' : 'texts'}`,
-          detail: `${cap(sc([i]))} is given two new ${field === 'onscreen' ? 'on-screen texts' : 'texts'}.`, scenes: [i], options: quotes.map((q, k) => ({ id: String(k), label: `“${q}”`, quote: q })), pick: null });
+        if (quotes.length > 1) out.push({ key: `q${i}${field}`, short: `${cap(sc([i]))} would get two different ${field === 'onscreen' ? 'on-screen texts' : field === 'script' ? 'scripts' : 'texts'}.`,
+          detail: `${cap(sc([i]))} is given two new ${field === 'onscreen' ? 'on-screen texts' : 'texts'}.`, scenes: [i] });
       });
       // Shorter and longer at once
       const lens = new Set(its.map((x) => x.f.length).filter(Boolean));
-      if (lens.size > 1) out.push({ key: `len${i}`, kind: 'len', i, short: `${cap(sc([i]))} would be both shorter and longer.`, title: 'Shorter and longer at once', detail: `${cap(sc([i]))} is asked to be both shorter and longer.`,
-        scenes: [i], options: [{ id: 'shorter', label: 'Shorter' }, { id: 'longer', label: 'Longer' }], pick: null });
+      if (lens.size > 1) out.push({ key: `len${i}`, short: `${cap(sc([i]))} would be both shorter and longer.`, detail: `${cap(sc([i]))} is asked to be both shorter and longer.`, scenes: [i] });
     });
     return out;
   };
 
-  // Swaps the gender words of a request, so "make her a woman" can become "make him a man" without losing the rest
-  const SWAP = { female: 'male', woman: 'man', women: 'men', lady: 'gentleman', ladies: 'gentlemen', girl: 'boy', actress: 'actor', she: 'he', her: 'his',
-    male: 'female', man: 'woman', men: 'women', gentleman: 'lady', guy: 'woman', boy: 'girl', he: 'she', him: 'her', his: 'her' };
-  const toGender = (text, g) => text.replace(/\b(female|woman|women|lady|ladies|girl|actress|she|her|male|man|men|gentleman|guy|boy|he|him|his)\b/gi, (w) => {
-    const lw = w.toLowerCase(), isF = ['female', 'woman', 'women', 'lady', 'ladies', 'girl', 'actress', 'she', 'her'].includes(lw);
-    if ((g === 'female') === isF) return w;
-    const r = SWAP[lw] || w; return w[0] === w[0].toUpperCase() ? cap(r) : r;
-  });
-  const dropLook = (text, k) => { const re = LOOK_WORDS.find(([key]) => key === k)?.[1]; return re ? text.replace(new RegExp(re.source, 'gi'), '').replace(/\s+(and|,)\s+(and|,)\s+/gi, ' and ').replace(/\s{2,}/g, ' ').replace(/\s+(and|,)\s*$/i, '').trim() : text; };
-  const dropLen = (text, k) => text.replace(new RegExp((LENGTH.find(([key]) => key === k) || [])[1]?.source || '$^', 'gi'), '').replace(/\s{2,}/g, ' ').trim();
-
-  // Applies the user's picks; returns the edits to run, one per scene: [{ i, text }]
-  const resolve = (items, found) => {
-    let out = items.map((it) => ({ ...it }));
-    found.forEach((c) => {
-      const p = c.pick; if (!p || p === 'keep' || p === 'ok') return;
-      if (c.key === 'presenter' && (p === 'male' || p === 'female')) out.forEach((it) => { if (it.f.presenter && it.f.presenter !== p) { it.text = toGender(it.text, p); it.f = { ...it.f, presenter: p }; } });
-      if (c.key === 'voice') out.forEach((it) => { if (it.f.voice && it.f.voice !== p) { it.text = toGender(it.text, p); it.f = { ...it.f, voice: p }; } });
-      if (c.kind === 'match') out.forEach((it) => { if (it.i === c.i && it.f.voice) it.text = toGender(it.text, c.gender); });
-      if (c.key === 'presenterRest' && p === 'all') { const src = out.find((it) => it.f.presenter); c.rest.forEach((i) => out.push({ i, text: src.text, f: src.f, added: true })); }
-      if (c.kind === 'look') { const lose = p === c.a ? c.b : c.a; out.forEach((it) => { if (it.i === c.i && it.f.looks?.includes(lose)) it.text = dropLook(it.text, lose); }); }
-      if (c.kind === 'quote') { const keep = c.options[+p].quote; out = out.filter((it) => !(it.i === c.i && it.f[c.field] && it.f[c.field] !== keep)); }
-      if (c.kind === 'len') { const lose = p === 'shorter' ? 'longer' : 'shorter'; out.forEach((it) => { if (it.i === c.i && it.f.length === lose) it.text = dropLen(it.text, lose); }); }
-    });
-    // One edit per scene: requests for the same scene run together
+  // The edits to run once the plan is confirmed, as asked: one per scene, requests for the same scene joined. [{ i, text }]
+  const perScene = (items) => {
     const per = new Map();
-    out.filter((it) => it.text.trim()).forEach((it) => { const t = per.get(it.i); per.set(it.i, t ? (t.includes(it.text) ? t : `${t}. ${it.text}`) : it.text); });
+    items.filter((it) => it.text.trim()).forEach((it) => { const t = per.get(it.i); per.set(it.i, t ? (t.includes(it.text) ? t : `${t}. ${it.text}`) : it.text); });
     return [...per].sort((a, b) => a[0] - b[0]).map(([i, text]) => ({ i, text }));
   };
   const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -156,7 +117,7 @@ const TurboChat = (() => {
   const plain = (t) => String(t).replace(/⟦(\d+)⟧/g, (_, i) => String(+i + 1));
   const link = (i, text) => `<a href="#" class="ch-scn" data-chscene="${i}" title="Go to scene ${+i + 1}">${text}</a>`;
   const links = (html) => String(html).replace(/\b([Ss]cene) ⟦(\d+)⟧/g, (_, w, i) => link(i, `${w} ${+i + 1}`)).replace(/⟦(\d+)⟧/g, (_, i) => link(i, String(+i + 1)));
-  return { read, say, conflicts, resolve, sc, cap, plain, links };
+  return { read, conflicts, perScene, sc, cap, plain, links };
 })();
 
 // ── 2. From a typed message to requests: one per scene. "Make scene 1 darker and scene 2 brighter" is two. ──
@@ -172,16 +133,15 @@ const chatItems = (list, text) => {
 };
 
 // ── 3. Say the plan back, flag conflicts, wait for Confirm. Then run the edits. ──
-// items: [{ i, text }]. opts: { from: 'typed' | 'queued', text (the typed message), queued (the queued edits, to put back) }
+// items: [{ i, text }]. opts: { text (the typed message), kind (a whole-video change: 'the colours', 'the character'…) }
 const chatConfirm = async (items, opts = {}) => {
   const v = V(); if (!v || !items.length) return;
-  const ctx = { presenter: [...v.scenes.keys()].filter((i) => ['avatar', 'mixed'].includes(v.scenes[i].kind)), current: v.demo ? 'male' : null };
+  const ctx = { presenter: [...v.scenes.keys()].filter((i) => ['avatar', 'mixed'].includes(v.scenes[i].kind)), current: 'male' };   // the sample's presenter is a man
   const whole = opts.text || items.map((x) => x.text).join(' ');
   const reqs = items.map((it) => ({ ...it, f: TurboChat.read(it.text, whole) }));
   const found = TurboChat.conflicts(reqs, ctx);
   // The plan: one bullet per change, in Turbo's words (not the user's), changes shared by several scenes on one line.
-  // Conflicting changes are highlighted in place. One question below it, with Confirm or Cancel; nothing to answer per item.
-  const hot = new Set(found.filter((c) => !c.note).flatMap((c) => c.scenes));
+  // Conflicts are listed above it under "Needs your attention". Then Confirm or Cancel; nothing to answer per item.
   const where = (s) => (new Set(s).size === v.scenes.length && s.length > 2 ? 'in all scenes' : `in ${TurboChat.sc(s)}`);
   // Each change starts with its verb: [verb, the rest]. The verb and the scenes are shown in bold.
   const phrase = (f) => {
@@ -203,7 +163,6 @@ const chatConfirm = async (items, opts = {}) => {
   const flags = found.filter((c) => !c.note).map((c) => c.short || c.detail), notes = found.filter((c) => c.note).map((c) => c.detail);
   const li = (b) => `<li><b>${esc(b.verb)}</b> ${esc(b.rest)} <b>${TurboChat.links(esc(where(b.scenes)))}</b></li>`;
   await wait(300); if (!alive(v)) return;
-  // Order: what needs attention first (conflicts, highlighted), then the plan itself as information, then notes
   // Three parts, in this order: Needs your attention (title + conflicts, only when there are any), Plan (title + the
   // changes as bullets), then Confirm / Cancel. No question line: the buttons are the question.
   const sec = (cls, title, items) => `<div class="ch-sec ${cls}"><p class="ch-title">${title}</p><ul class="ch-list">${items}</ul></div>`;
@@ -215,15 +174,13 @@ const chatConfirm = async (items, opts = {}) => {
     const act = e.target.closest('[data-chgo],[data-chcancel]'); if (!act || act.disabled || !alive(v)) return;
     m.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     if (act.matches('[data-chcancel]')) { pBot('<p>No changes made.</p>'); return; }
-    await chatApply(v, TurboChat.resolve(reqs, found));
+    await chatApply(v, TurboChat.perScene(reqs));
   });
 };
 
-// Runs the confirmed edits, one regeneration per scene, and offers Undo
+// Runs the confirmed edits, one regeneration per scene
 const chatApply = async (v, edits) => {
-  if (!edits.length) { pBot('<p>Nothing left to change after your choices.</p>'); return; }
   if (edits.some((e) => v.scenes[e.i].state !== 'idle')) { pBot('<p>One or more of these scenes are still generating. Try again when they’re ready.</p>'); return; }
-  const before = edits.map((e) => [e.i, v.scenes[e.i].cur, v.scenes[e.i].assetReady]);
   // Several scenes: one "working on it" row for the whole update (regen with grouped shows none of its own)
   const n = new Set(edits.map((e) => e.i)).size, gRow = edits.length > 1 ? workRow('Ok, working on it…') : null;
   await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
@@ -235,6 +192,6 @@ const chatApply = async (v, edits) => {
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[data-chscene]'); if (!a) return;
   e.preventDefault(); const v = V(); if (!v) return;
-  setPlaying(false); v.solo = null; selectScene(+a.dataset.chscene, { still: true }); renderPlayer();
+  setPlaying(false); selectScene(+a.dataset.chscene, { still: true }); renderPlayer();
 });
 // ═════════ CHAT:END ═════════
