@@ -888,6 +888,10 @@ _r = [
 for _a, _b in _r:
     assert s.count(_a)==1, _a
     s = s.replace(_a, _b)
+# Versions 4 and 5: the other lip-sync note says the same thing
+_a = "'Lip-sync not generated': 'Lip-sync will be added in the final video.',"
+assert s.count(_a)==1
+s = s.replace(_a, "'Lip-sync not generated': 'Lip-sync will be added after generating video.',")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
