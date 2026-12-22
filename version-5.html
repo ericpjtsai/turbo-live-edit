@@ -2641,6 +2641,9 @@ body.vs-gen-on #pEditBox{position:relative;}
 #vCard .v10-script-head > .vs-exp { order: 1; margin-left: auto !important; }   /* Generate video on the left, Download and Export on the right */
 #vCard .vs-exp.vs-two { display: flex; gap: 4px; }
 #vCard .vs-exp.vs-two .vv-act[aria-disabled="true"] { opacity: .4; cursor: default; }
+#vCard .v10-row.is-active::before { display: none !important; }
+#paneVideo #vCard > .v10-script-head { flex-wrap: wrap; row-gap: 16px; }
+#paneVideo #vCard > .v10-script-head::after { content: 'Script'; order: 2; flex: 0 0 100%; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; color: var(--color-text-subtle); }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
