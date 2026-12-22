@@ -1,4 +1,3 @@
-.v5-asset-notice{position:absolute;top:12px;right:12px;background:#253139e8;color:white;border-radius:5px;padding:6px 9px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);z-index:4}.v5-solo{display:flex;justify-content:space-between;align-items:center;color:white;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);padding:4px 8px}.v5-solo button{background:transparent;border:0;color:white;text-decoration:underline;cursor:pointer}.vp-l.on .vp-media[src*="graphic"]{animation:v5graphic 6s ease-in-out infinite alternate;animation-play-state:paused}.vp:has([data-play][aria-label="Pause"]) .vp-l.on .vp-media[src*="graphic"]{animation-play-state:running}@keyframes v5graphic{from{opacity:.75}to{opacity:1}}
 
 /* Player section: scrolls with the page (not pinned) and its background runs the full width of the panel */
 .p-scroll:has(> #paneVideo:not([hidden])){container-type:inline-size;overflow-x:clip;}
@@ -22,14 +21,10 @@
 #paneVideo .vthumb.sel.editing .vt-img{box-shadow:0 0 0 2px var(--color-brand);}
 /* Main action in the tab bar */
 .p-tabact{margin-left:auto;align-self:flex-start;margin-top:-6px;}
-.p-tabact .btn-sm{height:32px;padding:0 16px;font-size:var(--font-size-body);line-height:var(--line-height-body);white-space:nowrap;}
-.p-tabact .btn-sm:disabled{opacity:.45;cursor:default;}
 /* Scene rail: snap thumbnails 2px in from the edge so the selected ring isn't clipped */
 #paneVideo .vthumbs{scroll-padding-inline:2px;}
 
 /* Three-step scene edit: popover → pending list → submit */
-.ep-pop{position:fixed;z-index:60;width:380px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--color-border-subtle);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:16px;display:grid;gap:16px;}
-.ep-pop[hidden]{display:none;}
 #paneVideo .vt-editbtn{position:absolute;z-index:3;right:6px;bottom:6px;width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
 #paneVideo .vt-editbtn svg{width:16px;height:16px;}
 #paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
@@ -39,31 +34,14 @@
 #paneVideo .v10-editic{width:32px;height:32px;border-radius:999px;border:1px solid var(--color-border-subtle);background:var(--color-background-surface-hover);color:var(--color-icon-default);display:grid;place-items:center;transition:opacity .15s,background .15s;}
 #paneVideo .v10-editic svg{width:16px;height:16px;}
 #paneVideo .v10-editic:hover{background:var(--color-background-surface-subtle);}
-#paneVideo .v10-editic:disabled{opacity:.4;cursor:default;}
 #paneVideo .v10-editic.on{color:var(--color-brand);border-color:currentColor;background:#fff;}
 #paneVideo #vCard .v10-row .v10-editic:not(.on){opacity:0;}
 #paneVideo #vCard .v10-row:hover .v10-editic:not(.on),#paneVideo #vCard .v10-row:focus-within .v10-editic:not(.on){opacity:1;}
-#paneVideo #vCard .v10-row:hover .v10-editic:disabled{opacity:.4;}
 .p-tab-l{display:inline-flex;align-items:center;gap:8px;}
-.p-draft{display:inline-flex;align-items:center;height:20px;padding:1px 8px 0;border:1px solid var(--color-brand);color:var(--color-brand);border-radius:999px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;}
 /* Figtree sets 11px capitals ~1px high in a centred line: nudge them down; the 12px phone size sits centred as is */
-@media (max-width: 640px), (max-width: 900px) and (pointer: coarse){.p-draft{padding-top:0;}}
-.p-draft[hidden]{display:none;}
 /* One continuous background: the bands are transparent; the Scenes band only gets the page colour while pinned */
 #paneVideo .v7-sticky::before{display:none;}
 #paneVideo .v7-scenes:not(.stuck)::before{background:none;}
-#paneVideo .v5-asset-notice{left:12px;right:auto;top:12px;height:30px;padding:0 4px 0 0;border-radius:15px;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;line-height:30px;max-width:420px;transition:max-width .32s cubic-bezier(.2,.7,.2,1),padding .32s cubic-bezier(.2,.7,.2,1),background .2s;}
-#paneVideo .v5-asset-notice .ni{width:30px;height:30px;flex:none;display:grid;place-items:center;color:#fff;border-radius:50%;cursor:default;}
-#paneVideo .v5-asset-notice .ni svg{width:15px;height:15px;}
-#paneVideo .v5-asset-notice .nt{transition:opacity .22s .08s;}
-#paneVideo .v5-asset-notice .nx{width:22px;height:22px;margin-left:4px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:.75;transition:opacity .2s;}
-#paneVideo .v5-asset-notice .nx:hover{opacity:1;background:rgba(255,255,255,.15);}
-#paneVideo .v5-asset-notice .nx svg{width:8px;height:8px;}
-#paneVideo .v5-asset-notice.off{max-width:30px;padding:0;}
-#paneVideo .v5-asset-notice.off .nt,#paneVideo .v5-asset-notice.off .nx{opacity:0;transition:opacity .12s;}
-#paneVideo .v5-asset-notice.off .nx{pointer-events:none;}
-#paneVideo .v5-asset-notice.off .ni{cursor:pointer;}
-#paneVideo .v5-asset-notice.off:hover{background:rgba(20,28,33,.6);}
 /* Loading state: a slow-moving warm gradient instead of status text */
 .vt-load{position:absolute;inset:0;display:block;overflow:hidden;background:#fcf6f0;}
 .vt-load::before{content:'';position:absolute;top:0;bottom:0;left:0;width:200%;will-change:transform;
@@ -91,8 +69,7 @@
 .v10-skel i{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--color-background-surface-subtle) 0%,var(--color-border-subtle) 50%,var(--color-background-surface-subtle) 100%);background-size:200% 100%;animation:v10Skel 2.5s linear infinite;animation-delay:var(--ld,0s);}
 .v10-skel i:last-child{width:60%;}
 @keyframes v10Skel{from{background-position:100% 0}to{background-position:-100% 0}}
-.v10-in{animation:vtReveal .5s ease-out both;}
-@media (prefers-reduced-motion:reduce){.vt-raw,.v10-skel i,.v10-in{animation:none;}}   /* too small to read: the gradient alone */
+@media (prefers-reduced-motion:reduce){.vt-raw,.v10-skel i{animation:none;}}   /* too small to read: the gradient alone */
 /* Loading → ready: the result fades in over the shimmer; re-renders resume the same fade (negative delay) */
 .vt-reveal{animation:vtReveal 1.4s cubic-bezier(.4,0,.2,1) both;}
 .vt-reveal.soft{animation:vtRevealSoft 1.8s cubic-bezier(.4,0,.2,1) both;}
@@ -110,12 +87,11 @@
 #vCard .v10-row{cursor:pointer;border-left:0;border-radius:12px;padding-left:16px;}
 #vCard .v10-row.is-active{border-left:0;border-bottom-color:transparent;}
 #vCard .v10-row:has(+ .v10-row.is-active){border-bottom-color:transparent;}
-#paneVideo .v5-asset-notice{background:rgba(20,28,33,.38);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);text-shadow:0 1px 2px rgba(0,0,0,.25);}
 #vCard .v10-row{grid-template-columns:minmax(0,1fr);}
 #vCard .v10-meta .v10-time{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;font-variant-numeric:tabular-nums;color:var(--color-text-subtle);padding:0;min-width:0;}
 #vCard .v10-row.is-active .v10-meta .v10-time{color:var(--color-brand);}
 /* Script card: no bold anywhere */
-#vCard .v10-row .v10-time,#vCard .v10-row .v10-meta b,#vCard .v10-row .v10-meta span,#vCard .v10-row .v10-text p,#vCard .v10-row.is-active .v10-text p{font-weight:400;}
+#vCard .v10-row .v10-time,#vCard .v10-row .v10-meta span,#vCard .v10-row .v10-text p,#vCard .v10-row.is-active .v10-text p{font-weight:400;}
 /* Storyboard content lines up with the tab bar's left and right edges (both inset 20px) */
 @media (min-width:901px){
   .p-scroll:has(> #paneVideo:not([hidden])){padding-left:20px;padding-right:20px;}
@@ -125,11 +101,9 @@
 /* Script: no card around it; heading matches the "Scenes" title */
 #paneVideo #vCard{background:none;border:0;border-radius:0;box-shadow:none;}
 #paneVideo #vCard .v10-script-head{position:static;background:none;border:0;border-radius:0;padding:0 0 10px;font-size:var(--font-size-body);line-height:var(--line-height-body);min-height:0;}
-#paneVideo #vCard .v10-script-head strong{font-weight:500;}
 #paneVideo #vCard .v10-script-list{padding:0 0 12px;}
 /* Script row edit icon: no fade (rows re-render while scenes load, which made it blink); hidden while its scene is loading */
 #vCard .v10-actions,#paneVideo .v10-editic{transition:none;}
-#paneVideo #vCard .v10-editic:disabled{visibility:hidden;}
 /* Script rows: time sits right above its text; clear gaps between rows */
 #paneVideo #vCard .v10-row{position:relative;padding:12px 56px 12px 16px;border-bottom:0;}
 #paneVideo #vCard .v10-row+.v10-row{margin-top:8px!important;}
@@ -141,7 +115,7 @@
 #paneVideo #vCard .v10-row.is-active,#paneVideo #vCard .v10-row.is-active:hover{background:var(--color-brand-tint);box-shadow:inset 0 0 0 2px var(--color-brand)!important;}
 /* Player: full width (timeline spans it), height capped so the Scenes row always fits on screen; video letterboxed inside */
 #paneVideo .v7-sticky .vp{aspect-ratio:16/9;height:auto;width:max(320px, min(100%, calc((100dvh - 240px) * 16 / 9)));margin-inline:auto;max-height:none;}
-#paneVideo .vp .vp-media,#paneVideo .vp .v8-frozen-avatar{object-fit:contain!important;}
+#paneVideo .vp .vp-media{object-fit:contain!important;}
 /* Scene row: no header; an always-visible slim scrollbar with a gap below the thumbnails */
 #paneVideo .vthumbs{padding:2px 2px 12px;overflow-x:scroll;}
 #paneVideo .vthumbs::-webkit-scrollbar{height:6px;}
@@ -167,20 +141,16 @@
 #paneVideo .v7-scenes{margin-top:-16px;padding:6px 0 4px;}
 #paneVideo #vCard .v10-script-head{padding:0 0 8px;}
 /* Edit popover v2: compact header (thumb · "Edit Scene N" · close), plain textarea, action row; page font weights (400/500) */
-.ep-pop{width:360px;padding:12px;gap:10px;border-radius:16px;}
 /* Edit icon only on hover or keyboard focus. Mouse focus left on the button (e.g. after closing the popover) no longer pins it. */
 #vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-actions{opacity:0;pointer-events:none;}
 #paneVideo #vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-editic:not(.on){opacity:0;}
 /* Notice: optical centring — the brand font sits its glyphs high in the line box */
-#paneVideo .v5-asset-notice .nt{display:block;line-height:16px;padding-top:1px;}
-@supports (text-box: trim-both cap alphabetic){#paneVideo .v5-asset-notice .nt{padding-top:0;text-box:trim-both cap alphabetic;}}
 /* Pending edits card: page type scale and weights (400/500), no monospace, no heavy bold */
 /* Submit = round arrow button */
 /* Duration label: always on top of the thumbnail, including while it loads and fades in; no transition */
 #paneVideo .vt-dur{z-index:3;transition:none;animation:none;}
 #paneVideo .vt-num{display:block;z-index:3;left:3px;top:3px;min-width:0;height:auto;padding:0 4px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}
 #paneVideo .vthumb.sel .vt-num{background:rgba(43,54,59,.72);}
-#paneVideo .vthumb.board .vt-num{background:var(--color-background-surface-subtle);color:var(--color-text-subtle);}
 #vCard .v10-meta .v10-time{display:inline-flex;align-items:center;}
 /* Player controls (Turbo spec): 2px progress line, 48px bar, 32px play, 24px icon buttons, 68px volume */
 #vp .vp-segs{gap:2px;}
@@ -199,11 +169,6 @@
 #vp .vp-vol::-moz-range-progress{height:2px;background:var(--color-brand);}
 #vp .vp-vol::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:#fff;border:0;}
 #vp .vp-vol:focus-visible{outline:2px solid #fff;outline-offset:3px;}
-#vp .vp-menu{width:auto;min-width:160px;max-width:480px;padding:8px 0;border-radius:8px;bottom:40px;right:-4px;background:#fff;box-shadow:var(--shadow-popover);overflow:visible;}
-#vp .vp-menu > button{height:auto;min-height:40px;padding:8px 16px;gap:16px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-body);border-radius:0!important;white-space:nowrap;}
-#vp .vp-menu > button + button{border-top:0;margin-top:16px;}
-#vp .vp-menu > button + button::before{content:'';position:absolute;left:0;right:0;top:-9px;height:1px;background:var(--color-border-subtle);}
-#vp .vp-menu > button[aria-disabled="true"]{color:var(--color-text-disabled);}
 #paneVideo #vCard .v10-script-head{display:flex;align-items:center;justify-content:space-between;}   /* opens leftwards, so it never runs past the panel's right edge */
 #paneVideo #vCard .v10-tabs{display:flex;gap:4px;}
 #paneVideo #vCard .v10-tab{height:28px;padding:0 10px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-subtle);cursor:pointer;}
@@ -267,9 +232,9 @@
 /* Characters and music tab */
 #paneVideo #vCard .v10-music{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
 @media (min-width:901px){#paneVideo #vCard .v10-music:not([hidden]){flex:1;min-height:0;}}
-#paneVideo .cm-sec,#paneBoard .cm-sec{display:flex;flex-direction:column;gap:8px;}
-#paneVideo .cm-sec + .cm-sec,#paneBoard .cm-sec + .cm-sec{padding-top:16px;border-top:1px solid var(--color-border-subtle);}   /* a line, not a heading, between characters and music */
-#paneVideo .cm-list,#paneBoard .cm-list{display:flex;flex-direction:column;gap:8px;}
+#paneVideo .cm-sec{display:flex;flex-direction:column;gap:8px;}
+#paneVideo .cm-sec + .cm-sec{padding-top:16px;border-top:1px solid var(--color-border-subtle);}   /* a line, not a heading, between characters and music */
+#paneVideo .cm-list{display:flex;flex-direction:column;gap:8px;}
 #paneVideo .cm-card,#paneBoard .cm-card{display:flex;align-items:center;gap:16px;padding:4px 16px 4px 4px;border-radius:12px;background:var(--color-background-layer);box-shadow:inset 0 0 0 1px var(--color-border-subtle);}
 #paneVideo .cm-music,#paneBoard .cm-music{min-height:56px;padding:12px 16px;box-sizing:border-box;}
 #paneVideo .cm-pic,#paneBoard .cm-pic{flex:none;position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-subtle);color:var(--color-border-subtle);}
@@ -286,45 +251,16 @@
 #paneVideo .cm-play.is-playing,#paneBoard .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
 #paneVideo .cm-play:focus-visible,#paneBoard .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 /* Strip under the tabs while an older version is on screen: what you're viewing, Back to current, Restore */
-.vv-banner{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:8px 12px 8px 20px;box-sizing:border-box;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);background:var(--color-background-surface-subtle);position:relative;z-index:9;}
-.p-card:has(#paneVideo[hidden]) .vv-banner{display:none;}
 /* appear and disappear: the strip opens and closes smoothly while it fades */
-.vv-banner{max-height:120px;overflow:visible;transition:max-height .35s cubic-bezier(.4,0,.2,1),min-height .35s cubic-bezier(.4,0,.2,1),padding .35s cubic-bezier(.4,0,.2,1),margin .35s cubic-bezier(.4,0,.2,1),opacity .25s ease;}
-.vv-banner.vv-off{overflow:hidden;max-height:0;min-height:0;padding-top:0;padding-bottom:0;margin-top:0!important;opacity:0;pointer-events:none;}
-.vv-banner.nudge{animation:vvnudge .45s ease;}   /* a press on an edit button while viewing points here */
-@keyframes vvnudge{20%{transform:translateX(-4px);}40%{transform:translateX(4px);}60%{transform:translateX(-2px);}80%{transform:translateX(2px);}}
-@media (prefers-reduced-motion:reduce){.vv-banner{transition:none;}.vv-banner.nudge{animation:none;}}
-.vv-banner strong{font-weight:500;color:var(--color-text-heading);}
 
-.vv-bt{display:block;min-width:0;}
-.vv-bbtns{flex:none;display:flex;align-items:center;gap:4px;}
-.vv-back,.vv-restore{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-body);white-space:nowrap;cursor:pointer;}   /* the same type as the banner text */
-.vv-back:hover{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
-.vv-restore{background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-text-heading);}
-.vv-restore:hover{background:var(--color-background-surface-hover);}
-.vv-restore svg{width:16px;height:16px;}
-.vv-back:focus-visible,.vv-restore:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 /* read-only while viewing: no edit buttons on the player, the thumbnails or the script */
-#paneVideo.vv-viewing .vp-editbtn,#paneVideo.vv-viewing .vt-editbtn,#paneVideo.vv-viewing .v10-editic{display:none!important;}
-.p-tab .p-draft{display:none!important;}   /* the player's Preview tag says it */
 /* Player tag: Preview until the video is generated; the tooltip says what the final video adds */
-#paneVideo .v5-asset-notice{display:none;}
 #paneVideo .vv-prev{position:absolute;top:12px;right:12px;z-index:8;}
 #vp:has(.vp-cover) > .vv-prev{z-index:9;}
 #vp:has(> .vv-prev) .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the player's tag */
-#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}   /* same size and spacing as Edit scene */
-#paneVideo .vv-prev-b > *{display:flex;align-items:center;}
-#paneVideo .vv-prev-b{cursor:pointer;}
-#paneVideo .vv-prev-b:hover{background:var(--color-background-surface-hover);}
-#paneVideo .vv-prev-b[aria-expanded="true"] + .vv-prev-tip{opacity:0!important;}
-#paneVideo .vv-prev-b svg{display:block;width:14px;height:14px;color:var(--color-icon-default);}
-#paneVideo .vv-prev-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-#paneVideo .vv-prev-tip{position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
-#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}   /* only the info icon shows the tooltip */
 #vp .vp-l .vv-prev{display:none;}   /* the player's single tag shows instead */
 /* Right end of the tab bar: version history (clock), then the main button */
 .p-tabact{display:flex;align-items:center;gap:8px;}
-.p-tabs > .p-tabact{margin-left:auto;gap:8px;}
 .vv-act{position:relative;}
 .vv-act[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;text-align:left;white-space:normal;pointer-events:none;opacity:0;}
 .vv-act[data-tip]:hover::after,.vv-act[data-tip]:focus-visible::after{opacity:1;}
@@ -334,34 +270,21 @@
 .p-tabact .vv-act:hover,.p-tabact .vv-act[aria-expanded="true"]{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
 .p-tabact .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 .p-card > .p-tabs{z-index:10;}   /* above the strip: the menus stay on top */
-#paneVideo #vCard [data-boardexport]{display:none!important;}   /* Download script lives in Export */
-#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .p-tabact{display:none!important;}   /* the video's buttons show only on the Video tab */
 /* On wide screens the video's buttons sit at the top of the script panel (Versions 2 and 4) */
-#paneVideo #vCard:has(> .p-tabact){overflow:visible;}
-#vCard > .p-tabact{flex:none;align-self:stretch;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;gap:8px;padding:0 0 16px;margin:12px 0 16px;border-bottom:1px solid var(--color-border-subtle);}   /* Generate video lines up with the player tag; even space around the line */
 /* Download and Export: two icon buttons */
 .vv-tabview{display:flex;align-items:flex-start;margin:-6px 0 0 auto;}   /* video / storyboard view: a segmented control at the right end of the tab row, centred on the tab text */
 @media (max-width:640px){.vv-tabview{margin-top:-4px;}}
-@media (min-width:641px){#pTabs:has(> .p-tabact):not(:has(.vv-tabview [data-sbview="board"].on)) > .vv-tabview{order:5;margin-left:16px;}}   /* with the buttons in the tab row, the control goes after them, at the far right */
 .vv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:9999px;background:var(--color-background-surface-subtle);}
 .vv-tabview .vv-seg-b{display:grid;place-items:center;width:36px;height:28px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--color-icon-default);cursor:pointer;position:relative;transition:background .15s,box-shadow .15s,color .15s;}
 .vv-tabview .vv-seg-b svg{width:16px;height:16px;}
 .vv-tabview .vv-seg-b:hover{color:var(--color-text-heading);}
 .vv-tabview .vv-seg-b.on{background:var(--color-background-surface);color:var(--color-text-heading);box-shadow:var(--shadow-4);cursor:default;}
 .vv-tabview .vv-seg-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-#pTabs:has(.vv-tabview [data-sbview="board"].on) .p-tabact{display:none!important;}   /* storyboard view: no Download, Export or Generate */
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .vv-tabview{display:none;}
-.p-tabact .vv-act[aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
-.p-tabact .vv-act[aria-disabled="true"]:hover{background:transparent;}
 .p-tabact .vv-dl{flex:none!important;}
 @keyframes vvFadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 .vv-fade{animation:vvFadeIn .24s ease-out;}
 @media (prefers-reduced-motion:reduce){.vv-fade{animation:none;}}
-.p-tabact .vv-gen{order:-1;margin-right:auto;}
-.p-tabact .vv-gen[data-tip]{position:relative;overflow:visible;}
-.p-tabact .vv-gen:disabled{opacity:1;background:var(--color-background-surface-subtle);color:var(--color-text-disabled);}   /* the same look as before, without fading the tooltip */
-.p-tabact .vv-gen[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;left:0;top:calc(100% + 6px);width:max-content;max-width:260px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:var(--color-icon-inverse);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;text-align:left;white-space:normal;pointer-events:none;opacity:0;transition:opacity .15s;}
-.p-tabact .vv-gen[data-tip]:hover::after,.p-tabact .vv-gen[data-tip]:focus-visible::after{opacity:1;}   /* says why it's off, or what it does */   /* Generate video on the left, Download and Export on the right */
 /* Export: one button, two ways out */
 .vv-dl{position:relative;display:flex;}
 .vv-dlmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;width:max-content;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);box-sizing:border-box;}
@@ -371,61 +294,15 @@
 .vv-dlmenu [role="menuitem"] svg{flex:none;width:16px;height:16px;color:var(--color-icon-default);}
 .vv-dlmenu [aria-disabled="true"]{color:var(--color-text-disabled);cursor:not-allowed;}
 /* Version history menu, under the clock */
-.p-tabact .vv{position:relative;display:flex;}
-.vv-pm{position:fixed;z-index:60;}
-.vv-pm .vv-menu{position:relative;z-index:30;width:320px;max-height:min(420px,60vh);overflow:auto;padding:4px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);box-shadow:var(--shadow-4);box-sizing:border-box;}
-.vv-pm .vv-menu[hidden]{display:none;}
-.vv-menu .vv-mhd{padding:8px 8px 4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;color:var(--color-text-subtle);}
-.vv-menu .vv-row{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 4px 8px 8px;border-radius:4px;box-sizing:border-box;}
-.vv-menu .vv-row:hover,.vv-menu .vv-row:focus-within{background:var(--color-background-surface-hover);}
-.vv-menu .vv-item{position:absolute;inset:0;z-index:0;width:100%;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;}
-.vv-menu .vv-row > :not(.vv-item){position:relative;z-index:1;pointer-events:none;}   /* clicks fall through to the row's button */
-.vv-menu .vv-row .vv-ic,.vv-menu .vv-row .vv-ren{pointer-events:auto;}
-.vv-menu .vv-item:focus-visible,.vv-menu .vv-ic:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
-.vv-menu .vv-tick{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--color-brand-hover);}
-.vv-menu .vv-tick svg{width:16px;height:16px;}
-.vv-menu .vv-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
-.vv-menu .vv-line{display:flex;align-items:center;gap:6px;min-width:0;}
-.vv-menu .vv-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
-.vv-menu .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.vv-menu .vv-row.on .vv-nm{font-weight:500;}
-.vv-menu .vv-name[data-vvpick]{max-width:100%;pointer-events:auto;cursor:pointer;}   /* hovering the name (not the whole row) shows the pencil; a click still picks */
-.vv-menu .vv-badge{flex:none;margin:0 4px 0 auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;font-weight:400;}
-.vv-menu .vv-pen{width:20px!important;height:20px!important;border-radius:4px!important;opacity:0;transition:opacity .12s;}
-.vv-menu .vv-pen svg{width:14px!important;height:14px!important;}
-.vv-menu .vv-name:hover .vv-pen,.vv-menu .vv-pen:focus-visible{opacity:1;}
-@media (hover:none){.vv-menu .vv-pen{opacity:1;}}
-.vv-menu .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.vv-menu .vv-ic{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
-.vv-menu .vv-ic svg{width:16px;height:16px;}
-.vv-menu .vv-ic:hover{background:var(--color-background-surface);color:var(--color-text-heading);}
-.vv-menu .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-brand);border-radius:6px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
-.vv-menu .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-brand-border);}
 /* phones and tablets: the tabs and the buttons share one row */
-@media (max-width:900px){.p-tabs:has(> .p-tabact){flex-wrap:nowrap;}.p-tabs > .p-tabact{order:0;flex-basis:auto;margin:-6px 0 0 auto;align-self:flex-start;}.p-tabs > .p-tabact .btn-sm{width:auto;height:32px;}}
-@media (max-width:640px){.vv-banner{flex-wrap:wrap;row-gap:4px;padding:8px 8px 8px 16px;}.vv-banner .vv-bt{flex:1 1 220px;}.vv-bbtns{margin-left:auto;}
+@media (max-width:640px){
   /* phones: the buttons get their own full-width row above the tabs, as in the original layout */
-  .p-tabs:has(> .p-tabact){flex-wrap:wrap;row-gap:12px;}
-  .p-tabs > .p-tabact{gap:4px;}
-  .p-tabs > .p-tabact .vv-act{width:36px!important;}
-  .p-tabs > .p-tabact .vv-gen{min-width:0;padding:0 8px;overflow:hidden;text-overflow:ellipsis;}
-  .p-tabs > .p-tabact{order:-1;flex-basis:100%;margin:0;align-self:stretch;}
-  .p-tabs > .p-tabact > .btn-sm,.p-tabs > .p-tabact > .vv-dl{flex:1;}
-  .p-tabs > .p-tabact .btn-sm{width:100%;height:40px;}
   .p-tabact .vv-act{width:40px;height:40px;}
-  .vv-pm .vv-menu{width:min(320px,calc(100vw - 24px));}}
+  }
 /* Storyboard tab: the static storyboard, laid out like the project brief */
 #paneBoard{gap:24px;}
 @media (min-width:901px){#paneBoard:not([hidden]){width:75%;max-width:75%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;}}
 #paneBoard .sec{padding-bottom:16px;}
-.sb-fold{margin-left:auto;width:24px;height:24px;padding:4px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:var(--color-icon-default);cursor:pointer;}
-.sb-fold svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s;}
-.sb-cast.fold .sb-fold svg{transform:none;}
-.sb-cast.fold{padding-bottom:0!important;}
-.sb-cast.fold .sec-h{border-bottom:0;}
-.sb-cast.fold .sb-rows{display:none;}
-.sb-fold:hover{background:var(--color-background-surface-hover);}
-.sb-fold:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 .sb-rows{display:flex;flex-direction:column;padding:0 16px;}
 .sb-r{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--color-border-subtle);}
 .sb-r:first-child{border-top:0;}
@@ -433,7 +310,6 @@
 .sb-k{flex:none;width:80px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
 .sb-cast .sb-k{color:var(--color-text-body);}
 .sb-v{flex:1;min-width:0;margin:0;font-size:var(--font-size-para);line-height:var(--line-height-para);color:var(--color-text-heading);}
-.sb-v b{font-weight:700;}
 .sb-chars{display:flex;flex-wrap:wrap;gap:8px;}
 #paneBoard .cm-card{width:260px;max-width:100%;box-sizing:border-box;}
 .sb-tag{height:20px;padding:0 4px;display:inline-flex;align-items:center;border-radius:4px;background:var(--color-background-surface-subtle);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;color:var(--color-text-heading);}
@@ -468,7 +344,6 @@
 .navbar.expanded .nav-recent { flex: 1 1 auto; min-height: 0; overflow-y: auto; gap: 0; margin: 0 -4px; padding: 0 4px; }
 .navbar.expanded .nr-h { padding: 8px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
 .navbar.expanded .nr-i { display: block; flex: none; width: 100%; height: 40px; padding: 10px 8px; border-radius: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.navbar.expanded .nr-i small { display: none; }
 .nr-i[hidden] { display: none !important; }
 .nav-profile .avatar { overflow: hidden; }
 .navbar.expanded .nav-profile { width: 100%; border-radius: 8px; }
@@ -491,7 +366,6 @@
   --color-border-prompt: #93A3BA;                         /* prompt box outline, Autopilot off (prototype extension) */
   --shadow-prompt-on: 0 0 24px rgba(242, 140, 82, .28);   /* orange glow, Autopilot on */
 }
-#prompt { max-height: 240px; }
 
 /* ── Player loading: thumbnail placeholders, Initial loading skeletons, and the Mist Aurora layer ── */
 :root {
@@ -522,7 +396,6 @@
 
 /* ── Edit-video components, aligned with the Web Design Library ──
    Button: Medium is 36px. Icon button: 24 (small) or 32 (medium) only. Label: small, 18px. */
-.p-tabact .vv-gen { height: 36px; }
 #paneVideo .vthumb .vt-editbtn { width: 24px; height: 24px; }
 #paneVideo .vthumb .vt-editbtn svg { width: 14px; height: 14px; }
 /* Edits list: when the item's buttons show, the text ends with an ellipsis before them instead of being cut */
@@ -561,8 +434,6 @@
   #paneVideo #vCard{grid-column:1;grid-row:4;margin-top:0;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;}
   /* the Script tabs and the Generate / Download / Export buttons share one line, so the script gets the room */
   #paneVideo #vCard > .v10-script-head{grid-column:1;grid-row:1;padding:0;}
-  #paneVideo #vCard > .p-tabact{grid-column:2;grid-row:1;width:auto;margin:0;padding:0;border:0;}
-  #paneVideo #vCard > .p-tabact .vv-gen{order:0;margin-right:8px;}
   #paneVideo #vCard > .v10-script-list{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
   #paneVideo #vCard > .v10-music{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
   /* scene number and time sit left of the script, so each scene saves a line */
@@ -593,17 +464,11 @@
 /* one scene number badge everywhere: 4px around the digit, line height 1, trimmed to the digit */
 #paneVideo .vt-num{display:inline-block;min-width:16px;height:auto;box-sizing:border-box;padding:4px;border-radius:4px;background:rgba(43,54,59,.72);color:#fff;font-size:var(--font-size-caption);line-height:1;text-box:trim-both cap alphabetic;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}
 #paneVideo .vt-num{display:block;}
-#paneVideo .vthumb.board .vt-num{background:var(--color-background-surface-subtle);color:var(--color-text-subtle);}
 #paneVideo #vCard .v10-meta{margin-bottom:8px;}   /* space between the scene number and the script */
-#paneVideo .vv-prev-only .vv-prev-b{cursor:default;}
-#paneVideo .vv-prev-only .vv-prev-b:hover{background:var(--color-background-surface);}
-#paneVideo .vv-prev:has(.vv-prev-b:hover) .vv-prev-tip{opacity:1;}   /* the Preview tag (no menu): hovering it shows what the final video adds */   /* smaller than the type scale on purpose, so the note fits on one line beside the chat box */
 #paneVideo .vv-prev.vv-prev-out{position:absolute;z-index:9;}
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the tag */
 #vp:fullscreen ~ .vv-prev-out{display:none;}
 /* Preview tag: smaller */
-#paneVideo .vv-prev-only .vv-prev-b{height:24px;padding:0 8px;gap:4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
-#paneVideo .vv-prev-only .vv-prev-b svg{width:12px;height:12px;}
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:44px;}
 /* Editing: a pencil; beside the script it goes on the line under the scene number */
 
@@ -614,16 +479,11 @@
 #paneVideo #vCard .v10-tab[aria-selected="true"] { background: var(--color-icon-default); border-color: transparent; color: var(--color-icon-inverse); font-weight: 400; }
 #paneVideo #vCard .v10-tab[aria-selected="true"]:hover { background: var(--color-text-body); }
 #paneVideo .vt-num, #pPending .pe-n, #paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-dur { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; line-height: 1; }
-#paneVideo .vv-prev-b { height: 24px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
 
 #pScroll.p-scroll, .p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
 #paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
 
-.p-tabact .vv-gen { border-radius: 8px; padding: 0 12px; margin-left: 8px; }   /* 16px from the icon buttons (8px row gap + 8px) */
-.p-tabact .vv-gen:disabled, body.edits-queued .p-tabact .vv-gen:not(:disabled) { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
 .p-tabact .vv-act svg { width: 24px; height: 24px; }
-.p-tabact .vv-act[aria-disabled="true"] { color: var(--color-icon-default); }
-.p-tabact .vv-act[aria-disabled="true"] svg { opacity: .3; }
 
 #paneVideo #vCard .v10-row.is-active, #paneVideo #vCard .v10-row.is-active:hover, #paneVideo #vCard .v10-row.is-active.sel-in, #paneVideo #vCard .v10-row.is-active.sel-in:hover {
   animation: none !important; background: var(--color-brand-tint) !important; box-shadow: none !important; border-radius: 8px !important; }
@@ -641,21 +501,16 @@
 @media (prefers-reduced-motion: reduce) { #vp .vt-load::before, #vp .vt-load::after { animation: none; } }
 #paneVideo #vCard .v10-tabs{display:none;}
 #paneVideo #vCard > .v10-script-head{display:none;}   /* no tabs left: the script moves up into their place */
-#paneVideo #vCard > .p-tabact .vv-gen{margin-left:0;}   /* the buttons line up with the script's left and right edges */
-@media (min-width:901px){ @container (max-width:960px){ #paneVideo #vCard > .p-tabact .vv-gen{margin:0 0 0 8px;} } }
 /* Edit is the highlighted button (white); the Preview tag is a quiet dark-glass label */
 #vp .vp-editbtn,#paneVideo .vt-editbtn{background:var(--color-background-surface);border-color:transparent;color:var(--color-text-heading);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-4);}
 #vp .vp-editbtn:hover,#paneVideo .vt-editbtn:hover{background:var(--color-background-surface-hover);}
 #vp .vp-editbtn:focus-visible{outline-color:var(--color-brand);}
-#paneVideo .vv-prev-only .vv-prev-b,#paneVideo .vv-prev-only .vv-prev-b:hover{background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;}
-#paneVideo .vv-prev-only .vv-prev-b svg{color:#fff;}
 /* Preview note, top left: the full text, and a close button that folds it to its info icon (as the earlier notice did) */
 #paneVideo .vv-prev.vv-note{display:inline-flex;align-items:center;height:30px;padding:0 4px 0 0;border-radius:15px;background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;white-space:nowrap;overflow:hidden;box-sizing:border-box;max-width:min(var(--vv-note-max, 480px), 480px);transition:max-width .32s cubic-bezier(.2,0,0,1),padding .32s cubic-bezier(.2,0,0,1);font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
 #paneVideo .vv-note .ni{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;padding:0;background:none;color:#fff;border-radius:50%;cursor:default;}
 #paneVideo .vv-note.off .ni{cursor:pointer;}
 #paneVideo .vv-note .ni svg{width:14px;height:14px;}
 #paneVideo .vv-note .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;transition:opacity .22s .08s;}
-#paneVideo .vv-note .nt b{font-weight:500;}
 #paneVideo .vv-note .nx{width:22px;height:22px;margin-left:6px;flex:none;border:0;padding:0;background:none;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:.75;cursor:pointer;transition:opacity .2s;}
 #paneVideo .vv-note .nx:hover{opacity:1;background:rgba(255,255,255,.15);}
 #paneVideo .vv-note .nx svg{width:8px;height:8px;}
@@ -667,13 +522,7 @@
 #paneVideo .vv-prev.vv-note:not(.off){height:auto;min-height:30px;align-items:center;}
 #paneVideo .vv-note:not(.off) .nt{white-space:normal;padding:8px 0;text-overflow:clip;text-box:trim-both cap alphabetic;}   /* trimmed to the letters, so one line sits in the middle; wrapped lines keep their spacing */   /* a narrow player wraps the note instead of cutting it */   /* each scene's own copy stays hidden; the one beside the player shows */   /* the note is on the left now: Edit goes back to the top right */
 /* Draft tag, top left: hovering it explains what the final video adds */   /* trimmed to the letters, so they sit in the exact middle */   /* a pill, like the Edit button */   /* one line */
-#paneBoard .sb-tabs{display:flex;align-items:center;gap:8px;margin:0 0 4px;}   /* the cards keep their own 12px top margin: 16px in all */
 #paneBoard .sb-act{margin-left:auto;}   /* Export at the right end of the tab row */
-#paneBoard .sb-tab{height:28px;padding:0 8px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-full);background:var(--color-background-surface);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-para-sm);font-weight:400;color:var(--color-text-subtle);cursor:pointer;transition:background-color .18s ease,color .18s ease;}   /* the same filter chips the Video tab used */
-#paneBoard .sb-tab:hover{background:var(--color-background-surface-subtle);border-color:var(--color-border-default);color:var(--color-text-body);}
-#paneBoard .sb-tab[aria-selected="true"]{background:var(--color-icon-default);border-color:transparent;color:var(--color-icon-inverse);}
-#paneBoard .sb-tab[aria-selected="true"]:hover{background:var(--color-text-body);}
-#paneBoard .sb-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 
 /* Figma alignment (Iris's components): chat column 320px wide on desktop */
 /* chat box (Figma "chat composer"): 20px padding, 16px between the text and the tools row, 14/22.4 text, the note centred below */   /* the library icon button is 32px, so the tools row is 32px high */
@@ -703,10 +552,6 @@
 #paneBoard .sec.sb-card { margin-top: 0; padding-bottom: 16px; }
 #paneBoard .sec.sb-card + .sec.sb-card { margin-top: 24px; }
 #paneBoard .sb-card .sb-r:last-child { padding-bottom: 0; }
-#paneBoard .sb-card.fold { padding-bottom: 0 !important; }
-#paneBoard .sb-card.fold .sec-h { border-bottom: 0; }
-#paneBoard .sb-card.fold .sb-rows, #paneBoard .sb-card.fold .sb-list { display: none; }
-#paneBoard .sb-card.fold .sb-fold svg { transform: none; }
 #paneBoard .sb-list { display: flex; flex-direction: column; gap: 8px; }
 #paneBoard .sb-list .sec.sb-scene { margin: 0 !important; border: 0 !important; box-shadow: none !important; border-radius: 12px; }
 
@@ -733,47 +578,17 @@
 /* Chat plan (chat/video-chat.js): the plan as bullets in the message itself (no inner box), conflicts highlighted, one question */   /* the two sections sit closer than separate messages */   /* Plan: a step below Needs your attention */
 
 /* the player strip (still frames / script edited) and the Generate strip on top of the chat input */
-#paneVideo .vv-prev.vs-strip.vv-prev-out{display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:6px 12px;border-radius:8px;background:var(--color-background-surface);box-shadow:0 1px 4px rgba(0,0,0,.18);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);pointer-events:none;}
-#paneVideo .vs-strip .vs-ic{flex:none;display:grid;width:16px;height:16px;color:var(--color-icon-default);}
-#paneVideo .vs-strip .vs-ic svg{width:16px;height:16px;}
-#paneVideo .vs-strip .vs-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-.v7-sticky:has(> .vs-strip) #vp .vp-editbtn{top:56px;}
-.vs-gen{display:flex;align-items:center;gap:12px;margin:0;padding:12px 12px 12px 16px;border:1px solid var(--color-border-subtle);border-bottom:0;border-radius:16px 16px 0 0;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);box-shadow:0 0 4px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.12);clip-path:inset(-8px -8px 0 -8px);}   /* one card with the chat input, like a notice on top of it */   /* no gap: the line between them is the input's top border */
-.vs-gen[hidden]{display:none;}
-.p-tabact:not(.sb-act){display:none!important;}   /* Download and Export are in the player; the storyboard keeps its Export */
 #pTabs > .vv-tabview{order:8!important;margin:-8px 0 0 auto!important;height:36px;align-items:center;}
 #pTabs > .vv-tabview .vv-seg-b{width:32px;height:20px;}   /* a compact 24px switch, centred on Generate video */
 #pTabs > .vv-tabview .vv-seg-b svg{width:14px;height:14px;}
 #pTabs > .vv-tabview::after{content:none;}   /* a short divider before Generate video */   /* the view switch: right end of the tab row, then a divider, then Generate */
-#pTabs > .vs-hgen{order:9;margin:-8px 0 0 -12px;align-self:flex-start;height:36px;padding:0 12px;border-radius:8px;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;}   /* the main action, at the size of the earlier versions */
-#pTabs > .vs-hgen:disabled{opacity:1;border:0;background:color-mix(in srgb, var(--color-brand) 30%, transparent);color:var(--color-icon-inverse);cursor:default;}
-#pTabs:not(:has(> .vv-tabview:not([hidden]))) > .vs-hgen{margin-left:auto;}
-#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-hgen{display:none;}
-@media (max-width:640px){#pTabs > .vs-hgen{margin-top:-4px;}}
-#pTabs > .vs-fold{order:10;margin:-6px 0 0 -12px;align-self:flex-start;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;}   /* move the card down (video only) and up again */
 #vp:has(> .aurora-loading:not(.aurora-out)) :is(.vp-ui,.vp-editbtn,.vv-prev){visibility:hidden!important;}   /* no controls until the video has loaded */
-body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the card going down shows only its tabs */
-#pTabs > .vs-fold svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .3s ease;}
-#pTabs > .vs-fold.up svg{transform:none;}
-#pTabs > .vs-fold[hidden],#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vs-fold{display:none;}
 @media (min-width:901px){
-  body.vs-stage .p-card{background:transparent;border-color:transparent;box-shadow:none;overflow:visible;}   /* the card folds to its tab row, at the bottom */
-  body.vs-stage .p-card > #pScroll{order:1;background:transparent;padding:0 0 16px;overflow:hidden;container-type:size;}
-  body.vs-stage .p-card > .vv-banner{display:none;}
   .p-work:has(.p-card){overflow:hidden;}   /* the card can slide below the screen edge */
-  body.vs-stage .p-card > #pTabs{order:2;flex:none;height:72px;margin:0 0 -17px;cursor:pointer;background:var(--color-background-surface);border:1px solid var(--color-border-subtle);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:var(--shadow-4);}   /* the card, moved down: only its top shows */
-  body.vs-stage #pTabs > .vv-tabview,body.vs-stage #pTabs > .vs-hgen{display:none!important;}   /* no view switch or Generate while it is down */
-  body.vs-stage #pTabs > .vs-fold{margin-left:auto;}
-  body.vs-stage #paneVideo{display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;}
-  body.vs-stage #paneVideo > :not(.v7-sticky){display:none!important;}
-  body.vs-stage #vp .vp-editbtn{display:none!important;}   /* no Edit on the generated video */   /* no scene strip, no script: the video only */
-  body.vs-stage #paneVideo .v7-sticky{position:relative;display:block;width:min(100cqw,calc(100cqh * 16 / 9));height:auto;padding:0;}   /* as large as fits, at 16:9 */
-  body.vs-stage #paneVideo .v7-sticky .vp{max-height:none!important;min-height:0;width:100%!important;height:auto!important;aspect-ratio:16/9;}
 }
 #paneVideo #vCard .v10-tabs{display:flex!important;}
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;justify-content:space-between;}
 #vCard .vs-exp{position:relative;margin-left:auto;}
-#vCard .vs-exp .vv-dlmenu{right:0;left:auto;}
 #paneVideo #vCard #v10ScriptList{display:flex;flex-direction:column;gap:0!important;padding:0 4px 0 0!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row{position:relative;display:flex;flex-direction:column;gap:6px;margin:0!important;padding:16px 12px 16px 16px!important;border:0!important;border-bottom:1px solid var(--color-border-subtle)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row > div{display:flex;flex-direction:column;gap:6px;}
@@ -802,7 +617,7 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #vCard .vs-ost{margin:12px 0 0;padding:0 0 0 20px;list-style:disc;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}   /* on-screen text, no title */
 #vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 #vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
-#vCard .vs-exp > .vv-act:hover,#vCard .vs-exp > .vv-act[aria-expanded="true"]{background:var(--color-background-surface-subtle);}
+#vCard .vs-exp > .vv-act:hover{background:var(--color-background-surface-subtle);}
 #vCard .vs-exp > .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
    /* no full screen or ••• menu before the first video */   /* still frames: step through scenes like slides */
 
@@ -810,30 +625,20 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #vp .vs-nav{display:flex;align-items:center;gap:4px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}   /* centred in the bar, like slides */
 #vp .vs-nav .vp-btn:disabled{opacity:.4;cursor:default;}
 #vp .vs-count{min-width:56px;text-align:center;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-variant-numeric:tabular-nums;}   /* Download and Export are in the player's ••• menu */
-.vs-gen-t{flex:1;min-width:0;}
-.vs-gen .vs-gen-b{flex:none;}
-.vs-gen-b:hover{background:var(--color-brand-hover);}
 
    /* the same type as the step line and the done line */   /* an action card: question, one line of context, the button at the bottom right */
 /* Only the Project brief / Storyboard card is a card: the header, left nav, chat and page around it are all white */
 @media (min-width:901px){
   .p-main,.p-top,.navbar,.navbar .nav-main,.p-chat{background:var(--color-background-surface)!important;}
   body:not(.vs-stage) .p-work .p-card{border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;overflow:hidden;background:var(--color-background-surface)!important;}
-  body.vs-stage .p-work .p-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--color-background-surface)!important;}   /* the stage keeps its own folded card */
 }
 /* the chat uses two sizes: messages and titles at the message size, everything secondary at the small label size */   /* labels stay on one line */   /* a narrow chat wraps the buttons instead of squeezing them */
 /* the chat's plan and scope questions use the same action card: title, details, buttons at the bottom right (primary last) */
 #paneVideo #vCard .v10-script-head .v10-tabs { display: none !important; }
 .v10-script-head { justify-content: flex-end; }
-#vsFold { display: none !important; }
 #vp .vp-bar.vs-slides .vs-nav { display: none; }
 #vCard .vs-ost { display: none !important; }   /* no on-screen text under the script */
-#pTabs .p-tab .p-draft:not([hidden]) { display: inline-flex !important; height: auto; margin-left: 0; padding: 0 6px; border: 0; border-radius: 4px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: 400; }
 /* result cards (Storyboard, Video) use a light fill instead of a border; action questions stay outlined */   /* action questions keep the line border, with no fill */   /* action buttons sit on the left */   /* price hidden for now: delete this line to show it */
-#vCard .vs-exp .vv-dlmenu { min-width: 240px; padding: 4px 0; }
-#vCard .vs-exp .vv-dlmenu [role="menuitem"] { height: 44px; padding: 0 16px; border-radius: 0; }
-#vCard .vs-exp .vv-dlmenu [role="menuitem"] + [role="menuitem"] { border-top: 1px solid var(--color-border-subtle); }   /* row-reverse: Cancel, Confirm, from the left */
-#pTabs .p-tab .p-draft, #pTabs .p-tab .p-draft:not([hidden]) { display: none !important; }
 #paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-start !important; }
 #vCard .v10-script-head > .vs-hgen { order: 0; margin: 0; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
 #vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
@@ -853,7 +658,6 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 @media (prefers-reduced-motion: reduce){#paneVideo .vv-prev.vv-note,#paneVideo .vv-note .nt,#paneVideo .vv-note .nx{transition:none!important;}}
 #vCard .vs-say::before, #vCard .vs-say::after { content: none !important; display: none !important; }
 #paneVideo #vCard #v10ScriptList .v10-text p.vs-say { padding-left: 0 !important; }
-#credits { display: none !important; }
 #vCard .v10-meta .v10-edtag { display: inline-flex; align-items: center; height: 18px; margin-left: 0; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; white-space: nowrap; }
 #paneVideo .vv-note .nt .ntag { display: inline-flex; align-items: center; height: 18px; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; vertical-align: middle; }
 #paneBoard .sb-list .sb-scene + .sb-scene { position: relative; }
@@ -863,14 +667,4 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #paneVideo .vp-updcover { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 
 /* Version history: a dropdown right of the Preview tab, centred on the tab text */
-#pTabs > .vv-tabver{display:flex;align-items:flex-start;margin:-4px 0 0 -12px;}
-#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vv-tabver{display:none;}
-.vv-tabver .vv-ver-b{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 6px 0 10px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;white-space:nowrap;cursor:pointer;}
-.vv-tabver .vv-ver-b:hover,.vv-tabver .vv-ver-b[aria-expanded="true"]{background:var(--color-background-surface-hover);}
-.vv-tabver .vv-ver-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-.vv-tabver .vv-ver-l,.vv-tabver .vv-ver-s{max-width:200px;overflow:hidden;text-overflow:ellipsis;}   /* a long renamed version ends in … */
-.vv-tabver .vv-ver-s{display:none;}
-@media (max-width:640px){.vv-tabver .vv-ver-l{display:none;}.vv-tabver .vv-ver-s{display:block;max-width:64px;}}   /* phones: V.2 draft, so it fits next to Preview */
-.vv-tabver .vv-ver-b svg{width:14px;height:14px;color:var(--color-icon-default);transition:transform .2s cubic-bezier(.65,0,.35,1);}
-.vv-tabver .vv-ver-b[aria-expanded="true"] svg{transform:rotate(180deg);}
 @media (max-width:640px){#pTabs::after{top:51.5px;bottom:auto;}}   /* phones: the view switch wraps below the tabs, so the tab line stays under the tabs (16px padding + 36.5px tab − 1px) */
