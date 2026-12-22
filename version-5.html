@@ -2658,6 +2658,9 @@ body.vs-gen-on #pEditBox{position:relative;}
 #paneVideo .vv-note .nt .ntag { display: inline-flex; align-items: center; height: 18px; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: var(--color-brand-tint-strong); color: var(--color-brand-hover); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 500; vertical-align: middle; }
 #paneBoard .sb-list .sb-scene + .sb-scene { position: relative; }
 #paneBoard .sb-list .sb-scene + .sb-scene::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--color-border-subtle); pointer-events: none; }
+#paneVideo .vp-l.gen .vp-genlbl { display: none !important; }
+#vCard .v10-meta .v10-edtag.v10-updtag { gap: 6px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); }
+#vCard .v10-meta .v10-updtag .spin { width: 10px; height: 10px; flex: none; }
 /* Version 5: the brief as one wide table of cells */
 /* the table fills the panel up to a max width */
 @media (min-width:901px){ #paneBrief:not([hidden]){ width:100%!important; max-width:none!important; } }
@@ -5706,7 +5709,7 @@ ${known || '(nothing yet)'}`;
     vp.classList.add('no-cap');
     const layer = (sc, i) => {
       const ver = verOf(sc), F = FRAMES[ver.look.frame] || FRAMES[0];
-      const early=['first','audio','layout'].includes(sc.state);
+      const early=['first','audio','layout','gen'].includes(sc.state);
       const kind=sc.kind||'clip';
       const media = !early && vsSlides(v) && ((v.vids || []).length || (v.finalReady && v.legacy)) ? `<img class="vp-media" src="${sc.art.img || sc.art.poster || ''}" alt="">` : v.demo && !early && (v.finalReady||sc.assetReady) ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted playsinline preload="metadata"></video>` : early ? `<div class="vp-media vt-load" style="--ld:${ldPhase()}" aria-label="Loading scene">${sc.state==='layout'?rawHTML(sc,kind):''}</div>` : sc.kind==='clip' && sc.assetReady ? `<video class="vp-media" src="${ABC_SOURCE}" poster="${sc.art.img}" muted loop playsinline preload="metadata"></video>` : sc.art.video ? `<video class="vp-media" src="${sc.art.video}" poster="${sc.art.poster||''}" muted loop playsinline preload="metadata"></video>` : `<img class="vp-media" src="${sc.art.img}" alt="">`;
       const frozen = v.demo && !early && sc.assetReady && !sc.lipReady && ['avatar','mixed'].includes(kind) && !v.finalReady ? `<img class="v8-frozen-avatar" src="${sc.art.img}" alt="Static presenter" aria-hidden="true">` : '';
@@ -6653,7 +6656,7 @@ ${known || '(nothing yet)'}`;
     if(initialLoad(v)) list.innerHTML=skelRows(); else list.innerHTML=v.scenes.map((sc,i)=>{
       const rowIn=scriptAge<700+i*60?` class="vs-in" style="animation-delay:${Math.round(i*60-scriptAge)}ms"`:'';
       const active=v.sel===i, gen=sc.state!=='idle', busy=!!v.finalizing, target=isMarked(v,i), shown=sc.draft?{...verOf(sc),...sc.draft}:verOf(sc);
-      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div${rowIn}><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span></button>${vsEdited(V()).includes(i) ? '<span class="v10-edtag">Edited</span>' : ''}${target?'<span class="lbl-tag lbl-editing">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p class="vs-say">${esc(spokenOf(shown.script))}</p>${vsOst(shown)}`}</div></div></div>`;
+      return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div${rowIn}><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no">${i+1}</span></button>${sc.state === 'gen' ? '<span class="v10-edtag v10-updtag"><span class="spin"></span>Updating…</span>' : vsEdited(V()).includes(i) ? '<span class="v10-edtag">Edited</span>' : ''}${target?'<span class="lbl-tag lbl-editing">Editing</span>':''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" title="${target?'Edit pending change':'Edit scene'}">${WAND}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p class="vs-say">${esc(spokenOf(shown.script))}</p>${vsOst(shown)}`}</div></div></div>`;
     }).join('');
     list.scrollTop=top;
     const selAge = performance.now() - (v._selAt || -1e9);

@@ -844,6 +844,21 @@ s = s.replace('</style></head>', """#paneVideo .vv-note .nt .ntag { display: inl
 </style></head>""", 1)
 # Version 4: a divider line between scenes in the storyboard view, as in the script
 s = s.replace('</style></head>', '#paneBoard .sb-list .sb-scene + .sb-scene { position: relative; }\n#paneBoard .sb-list .sb-scene + .sb-scene::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--color-border-subtle); pointer-events: none; }\n</style></head>', 1)
+# Versions 4 and 5: an edited scene that is regenerating shows the first-load screen, not a pill over the old frame,
+# and its script row says Updating beside the number
+_r = [
+    ("      const early=['first','audio','layout'].includes(sc.state);\n      const kind=sc.kind||'clip';\n      const media = ",
+     "      const early=['first','audio','layout','gen'].includes(sc.state);\n      const kind=sc.kind||'clip';\n      const media = "),
+    ("${vsEdited(V()).includes(i) ? '<span class=\"v10-edtag\">Edited</span>' : ''}",
+     "${sc.state === 'gen' ? '<span class=\"v10-edtag v10-updtag\"><span class=\"spin\"></span>Updating…</span>' : vsEdited(V()).includes(i) ? '<span class=\"v10-edtag\">Edited</span>' : ''}"),
+]
+for _a, _b in _r:
+    assert s.count(_a)==1, _a
+    s = s.replace(_a, _b)
+s = s.replace('</style></head>', """#paneVideo .vp-l.gen .vp-genlbl { display: none !important; }
+#vCard .v10-meta .v10-edtag.v10-updtag { gap: 6px; background: var(--color-background-surface-tertiary); color: var(--color-text-subtle); }
+#vCard .v10-meta .v10-updtag .spin { width: 10px; height: 10px; flex: none; }
+</style></head>""", 1)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
