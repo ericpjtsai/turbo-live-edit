@@ -9,7 +9,7 @@ const replyFor = (text, i) => {
   const parts = clean.replace(/^please\s+/i, '').split(/(\s+and\s+)/);
   let ok = true;
   const out = parts.map((x, k) => { if (k % 2) return x; const m = x.match(/^(\w+)\b(.*)$/), g = m && GERUND[m[1].toLowerCase()]; if (k === 0 && !g) ok = false; return g ? g + m[2] : x; }).join('');
-  return ok ? `Got it — ${out} in ${sceneName(i).toLowerCase()}.` : `Got it — updating ${sceneName(i).toLowerCase()}: “${clean}”.`;
+  return ok ? `Got it — ${out} in scene ${i + 1}.` : `Got it — updating scene ${i + 1}: “${clean}”.`;
 };
 const looksIn = (text) => LOOK_WORDS.filter(([, re]) => re.test(text)).map(([k]) => k);
 const fallbackEdit = (sc, text, i) => {
@@ -67,7 +67,7 @@ const regen = async (i, { text = '', take = false, fromDraft = false, grouped = 
   sc.cur = sc.versions.length - 1; sc.draft = null; sc.hist = []; sc.assetReady=false; sc.state = 'idle'; sc._ed = true; if (v.sugg?.i === i) v.sugg = null;
   if (v.inline && v.sel === i) v.inline = null;
   renderThumbs(); renderPlayer(); renderCard(true);
-  row.done(`${sceneName(i)} updated`);
+  row.done(`Scene ${i + 1} updated`);
   if(grouped)return;
   pBot(pResult({ title: 'Preview', attrs: 'data-tabgo="video"' }));
 };
@@ -101,27 +101,8 @@ const askWhich = (text) => {
     applyTo(list, text);
   });
 };
-const applyTo = (list, text, sure) => {
-  if (!sure) { chatConfirm(chatItems(list, text), { from: 'typed', text }); return; }   // CHAT: say the plan back first
-  const v=V(); if(!v||v.finalizing)return;
-  const selected=[...new Set(list)], explicit=scenesIn(text,v.scenes.length);
-  // Local prototype heuristic: character consistency in sample story, not AI analysis.
-  const cross=/\b(character|elf|person)\b/i.test(text)&&/\b(male|female|gender|same|replace|swap)\b/i.test(text);
-  const proposed=[...new Set([...selected,...explicit,...(cross&&v.demo?[0,3].filter(i=>i<v.scenes.length):[])])].sort((a,b)=>a-b);
-  const execute=async(indices)=>{
-    if(!alive(v))return;
-    if(indices.some(i=>v.scenes[i].state!=='idle')){pBot('<p>One or more affected scenes are still generating. Please try again when they are ready.</p>');return;}
-    const previous=indices.map(i=>[i,v.scenes[i].cur,v.scenes[i].assetReady]);
-    const gRow=indices.length>1?workRow('Ok, working on it…'):null;await Promise.all(indices.map(i=>regen(i,{text,grouped:indices.length>1})));gRow?.done(`${indices.length} scenes updated`);
-    if(!alive(v)||indices.length===1)return;
-    const m=pBot(`<p>${indices.map(sceneName).join(', ')} updated. Other scenes remain unchanged. Visual asset changes use sample media in this prototype.</p><button class="btn-line" data-v2undo>Undo changes</button>`);
-    m.querySelector('[data-v2undo]').onclick=e=>{if(!alive(v)||previous.some(([i])=>v.scenes[i].state!=='idle'))return;e.currentTarget.disabled=true;previous.forEach(([i,k,ready])=>{v.scenes[i].cur=k;v.scenes[i].assetReady=ready;});renderThumbs();renderPlayer();renderCard(true);pBot('<p>Previous versions restored.</p>');};
-  };
-  if(sure||(proposed.length===1&&selected.length===1)){execute(sure?selected:proposed);return;}
-  const added=proposed.some(i=>!selected.includes(i));
-  const m=pBot(`<p>${added?'This request may affect more scenes than you selected.':'Please confirm the scope before I make changes.'}</p><div class="v2-plan">${proposed.map(i=>`<div class="v2-plan-row"><b>${sceneName(i)}</b><span>${esc(text)}</span></div>`).join('')}<div class="v2-plan-actions"><button class="btn-sm" data-scope="all">Confirm changes</button>${added?'<button class="btn-line" data-scope="selected">Selected scenes only</button>':''}<button class="btn-line" data-scope="cancel">Cancel</button></div></div>`);
-  m.addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(!b||!alive(v)||b.disabled)return;m.querySelectorAll('[data-scope]').forEach(x=>x.disabled=true);if(b.dataset.scope==='cancel'){pBot('<p>No changes made.</p>');return;}execute(b.dataset.scope==='all'?proposed:selected);});
-};
+// Every typed scene edit is said back as a plan first; nothing changes until Confirm (chat/video-chat.js)
+const applyTo = (list, text) => chatConfirm(chatItems(list, text), { from: 'typed', text });
 // A change that reaches every scene (anything the Project brief sets, colours, fonts, the character…) is confirmed first:
 // all scenes, only the scenes you selected, or cancel. Local prototype heuristic, not AI analysis.
 const GLOBAL_KINDS = [

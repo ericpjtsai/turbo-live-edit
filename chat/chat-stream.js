@@ -85,7 +85,7 @@ $('#pLockCancel').addEventListener('click', () => S.cancelPaneEdit?.());
 const pSendMsg = async (fileList = []) => {
   const text = pInput.value.trim();
   if (!text && !fileList.length && !(S.video && V()?.pending?.length && V()?.pendDraft == null && V()?.pendEdit == null)) return;   // Send with only edits queued
-  if (S.demoBrief) { pInput.value = ''; pRefresh(); pUser(text, fileList); await wait(400); pBot('<p>Noted. I’ll use this when I make the preview. Click “Proceed” when you’re ready for the preview.</p>'); return; }
+  if (S.demoBrief) { pInput.value = ''; pRefresh(); pUser(text, fileList); await wait(400); pBot('<p>Noted. I’ll use this when I make the preview. Click “Generate preview” when you’re ready.</p>'); return; }
                                                                                                                                                               
   if (S.mode === 'generating' || (S.mode === 'board' && !S.video)) { toast('Turbo is still working. Try again in a moment.'); return; }
   if (S.paneEditing) return;   // the chat is locked while an item is edited on the right
