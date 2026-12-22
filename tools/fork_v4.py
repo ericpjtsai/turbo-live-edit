@@ -725,6 +725,24 @@ s = s.replace(_a, "bullets.map(li).join('') + '<li>Regenerate the video</li>' + 
 _a = "Download it or export it to Vyond Studio from the ••• menu in the player. If you edit a scene, generate the video again to update it."
 assert s.count(_a)==1
 s = s.replace(_a, "Download it or export it to Vyond Studio from the Export menu. To change it, describe your edit here and the video is regenerated.")
+# Versions 4 and 5: before the first video, the player says what the clip is missing (e.g. "Lip-sync will be added in the final video.")
+# as the earlier Preview note: info icon, the text and a close button; it folds to its icon after 3 seconds and the icon opens it again
+_a = "    if (!(v.vids || []).length) return '';   // before the first video, the loading screen says it (still frames first)"
+assert s.count(_a)==1
+s = s.replace(_a, "    if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /not generated$/.test(l) ? { k: 'lip', t: vvPreviewTip(l) } : ''; }   // before the first video: what the clip is missing")
+_a = """${notice?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status">"""
+assert s.count(_a)==1
+s = s.replace(_a, """${notice && notice.k === 'lip' ? `<span class="vv-prev vv-prev-only vv-note${v.noticeOff?' off':''}" role="note"><button type="button" class="ni" data-opennotice aria-label="${esc(notice.t)}" ${v.noticeOff?'':'tabindex="-1"'}>${INFO_IC}</button><span class="nt">${esc(notice.t)}</span><button type="button" class="nx" data-closenotice aria-label="Collapse" ${v.noticeOff?'tabindex="-1"':''}>${XS}</button></span>` : ''}${notice && notice.k !== 'lip'?`<span class="vv-prev vv-prev-only vs-strip vs-${notice.k}" role="status">""")
+_a = "{ const w = vp.offsetWidth - 32 + 'px'; if (m.style.width !== w) m.style.width = w; }"
+assert s.count(_a)==1
+s = s.replace(_a, "{ const w = m.classList.contains('vs-strip') ? vp.offsetWidth - 32 + 'px' : ''; if (m.style.width !== w) m.style.width = w; }")
+_a = "    vvTagPos();\n    if (vvTagW.ro?.el"
+assert s.count(_a)==1
+s = s.replace(_a, """    { const v = V(); if (v && m.classList.contains('vv-note') && !v._noteAuto && !v.noticeOff) { v._noteAuto = 1; setTimeout(() => {   // the note folds to its icon on its own after 3s, once per video
+      if (V() !== v || v.noticeOff) return; v.noticeOff = true;
+      document.querySelectorAll('.vv-note').forEach(n => { n.classList.add('off'); n.querySelector('.ni').tabIndex = 0; n.querySelector('.nx').tabIndex = -1; });
+    }, 3000); } }
+""" + _a)
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
