@@ -765,6 +765,10 @@ s = s.replace(_a, """    const dlWhy = !has ? (st?.k === 'busy' ? 'The video is 
       + `<button type="button" class="vv-act" data-vsexp aria-label="Export to Vyond Studio" data-tip="${esc(exWhy || 'Export to Vyond Studio')}" ${exWhy ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></div>`;
 """)
 s = s.replace('</style></head>', '#vCard .vs-exp.vs-two { display: flex; gap: 4px; }\n#vCard .vs-exp.vs-two .vv-act[aria-disabled="true"] { opacity: .4; cursor: default; }\n</style></head>', 1)
+# Versions 4 and 5: no "Script edited" strip on the player
+_a = "    return vsEdited(v).includes(i) ? { k: 'edited', t: 'Script edited. Generate the video to see this change.' } : '';"
+assert s.count(_a)==1
+s = s.replace(_a, "    return '';   // the Regenerate video button says the video is out of date")
 open(os.path.join(root,'version-4.html'),'w').write(s); print('ok v4')
 # Version 5: Version 4 with the other page layout: a grey page, top row and left nav, and the chat as the only white card (the editing area sits flat on the grey)
 v4css = s[s.index('/* Only the Project brief / Storyboard card is a card'):s.index('/* the chat uses two sizes')]
