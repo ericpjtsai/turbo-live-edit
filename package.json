@@ -1,0 +1,22 @@
+{
+  "name": "turbo-live-edit",
+  "private": true,
+  "type": "module",
+  "description": "Vyond Turbo prototype: the chat page from the project brief to an edited, generated video.",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node tools/build.mjs",
+    "check": "node tools/check.mjs",
+    "test": "node tests/smoke.mjs",
+    "screens": "node tools/screens.mjs"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

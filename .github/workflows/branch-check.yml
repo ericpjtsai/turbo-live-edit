@@ -1,4 +1,4 @@
-# A fast check (seconds, no tests) that the "Protect main" ruleset requires on every pull request.
+# A fast check (seconds, no browser) that the "Protect main" ruleset requires on every pull request.
 # Because it is a required check with "require branches to be up to date", GitHub also blocks
 # merging a branch that is behind main.
 name: branch-check
@@ -17,22 +17,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-
-      - name: Versions 2 and 3 match index.html
-        run: |
-          python3 tools/fork_v2.py
-          python3 tools/fork_v3.py
-          python3 tools/fork_v4.py
-          if ! git diff --quiet -- script-right.html version-3.html version-4.html version-5.html; then
-            echo "::error::script-right.html, version-3.html, version-4.html or version-5.html does not match index.html. Don't edit them by hand: run 'python3 tools/fork_v2.py && python3 tools/fork_v3.py && python3 tools/fork_v4.py' and commit the result."
-            exit 1
-          fi
-
-      - name: No secrets or build output committed
-        run: |
-          bad=$(git ls-files | grep -E '(^|/)\.env$|^export/|^dist/|(^|/)node_modules/' || true)
-          if [ -n "$bad" ]; then
-            echo "::error::These files should not be in the repo:"
-            echo "$bad"
-            exit 1
-          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scripts parse, every file index.html loads exists, the one-file build runs
+        run: node tools/check.mjs

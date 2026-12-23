@@ -1,5 +1,5 @@
 ## What changed
-<!-- One or two sentences. Name the version(s) affected: index.html (Version 1), Version 2, Version 3. -->
+<!-- One or two sentences. Say whether it touches the chat (chat/) or the workspace (src/, styles/). -->
 
 ## Why
 
@@ -7,9 +7,9 @@
 <!-- Did main change while you worked? List what you rebased onto, and how any conflicts were settled (and who decided). Write "None" if main hadn't moved. -->
 
 ## How to see it
-<!-- Which file to open, and any URL hash (e.g. #start). Add a screenshot or short recording for visual changes. -->
+<!-- What to click after npm start. Add a screenshot or short recording for visual changes. -->
 
 ## Checklist
 - [ ] The branch is up to date with `main`
-- [ ] `script-right.html` and `version-3.html` were regenerated, not edited by hand (if `index.html` changed)
+- [ ] `npm run check` passes (and `npm test` for behaviour changes)
 - [ ] No `.env`, keys, `export/`, `dist/` or `node_modules/` committed

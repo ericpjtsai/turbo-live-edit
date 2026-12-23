@@ -1,0 +1,121 @@
+/* Scene edits: how a request changes a scene (Claude's editScene answer, or keyword rules without Claude),
+   regeneration of one scene, whole-video changes and music. Called by the chat (chat/video-chat.js). */
+
+// ── Edits: Claude rewrites the scene; without Claude, a keyword pass handles the common asks ──
+const GERUND = { add: 'adding', make: 'making', change: 'changing', remove: 'removing', use: 'using', shorten: 'shortening', put: 'putting', swap: 'swapping', replace: 'replacing', show: 'showing', zoom: 'zooming', turn: 'turning', give: 'giving', move: 'moving', rewrite: 'rewriting', set: 'setting', cut: 'cutting', drop: 'dropping', try: 'trying', keep: 'keeping', fix: 'fixing', lengthen: 'lengthening', include: 'including', mention: 'mentioning', say: 'saying', write: 'writing', delete: 'deleting', update: 'updating' };
+const replyFor = (text, i) => {
+  const clean = text.trim().replace(/[.!]+$/, '').replace(/\s+(?:in|to|for|on)\s+scenes?\s*0?\d+\b/gi, '').replace(/^(?:in\s+)?scenes?\s*0?\d+\s*[:,-]?\s*/i, '').replace(/\bscenes?\s*0?\d+\b/gi, 'it');
+  // "make it darker and change the text" → "making it darker and changing the text"
+  const parts = clean.replace(/^please\s+/i, '').split(/(\s+and\s+)/);
+  let ok = true;
+  const out = parts.map((x, k) => { if (k % 2) return x; const m = x.match(/^(\w+)\b(.*)$/), g = m && GERUND[m[1].toLowerCase()]; if (k === 0 && !g) ok = false; return g ? g + m[2] : x; }).join('');
+  return ok ? `Got it — ${out} in scene ${i + 1}.` : `Got it — updating scene ${i + 1}: “${clean}”.`;
+};
+const looksIn = (text) => LOOK_WORDS.filter(([, re]) => re.test(text)).map(([k]) => k);
+const fallbackEdit = (sc, text, i) => {
+  let { script, onscreen, imagePrompt } = sc.take;
+  const quoted = (text.match(/[“"]([^”"]+)[”"]/) || [])[1];
+  const to = (text.match(/\b(?:to|say|says|reads?)\s*[:]?\s*(.+)$/i) || [])[1];
+  const aboutText = /\b(on[- ]screen|title|caption|headline|text)\b/i.test(text), aboutScript = /\b(script|line|voice ?over|narrat\w*|says?|said|words?)\b/i.test(text);
+  let textChanged = false;
+  if ((quoted || to) && aboutText && !aboutScript) { onscreen = (quoted || to).trim(); textChanged = true; }
+  else if ((quoted || to) && aboutScript) { script = `“${(quoted || to).trim().replace(/^[“"]|[”"]$/g, '')}”`; textChanged = true; }
+  else if (/\b(shorten|shorter|trim|tighten|cut (?:it )?down|fewer words)\b/i.test(text)) {
+    const plain = script.replace(/^[“"]|[”"]$/g, ''), parts = plain.match(/[^.!?]+[.!?]+/g) || [plain];
+    const keep = parts.length > 1 ? parts.slice(0, Math.max(1, Math.ceil(parts.length / 2))).join('').trim() : plain.split(/\s+/).slice(0, Math.max(4, Math.ceil(plain.split(/\s+/).length * .6))).join(' ');
+    script = `“${keep.trim()}”`; textChanged = true;
+  }
+  const looks = looksIn(text);
+  if (!textChanged || looks.length) imagePrompt = `${imagePrompt.replace(/\s*Change: .*$/s, '')} Change: ${text.trim().replace(/[.]+$/, '')}.`;
+  return { reply: replyFor(text, i), script, onscreen, imagePrompt, looks };
+};
+const otherScenes = (v, i) => v.scenes.map((s, k) => k === i ? null : `${k + 1}: ${s.take.script}`).filter(Boolean).join('\n');
+const videoBrief = () => `Video request: "${S.prompt}"`;
+const aiEdit = async (v, i, text) => {
+  const sc = v.scenes[i], take = sc.take;
+  const r = await aiJSON('editScene', { n: two(i + 1), total: v.scenes.length, dur: sc.dur, script: take.script, onscreen: take.onscreen, imagePrompt: take.imagePrompt, others: otherScenes(v, i), instruction: text, brief: videoBrief() }, 9000);
+  if (!r || typeof r.script !== 'string' || typeof r.imagePrompt !== 'string') return null;
+  const looks = (Array.isArray(r.looks) ? r.looks : []).filter(k => LOOKS.includes(k));
+  return { reply: String(r.reply || replyFor(text, i)), script: r.script.trim() || take.script, onscreen: typeof r.onscreen === 'string' ? r.onscreen.trim() : take.onscreen,
+    imagePrompt: r.imagePrompt.trim() || take.imagePrompt, looks: [...new Set([...looks, ...looksIn(text)])] };
+};
+
+// Re-render one scene with an edit. The rest of the video stays playable; the result replaces the scene's take.
+const regen = async (i, { text, grouped = false }) => {
+  const v = V(), sc = v?.scenes[i]; if (!sc || sc.state !== 'idle') return;
+  if(['avatar','mixed'].includes(sc.kind))sc.lipReady=false; sc.state = 'gen'; const t0 = Date.now();
+  renderThumbs(); renderPlayer(); renderCard();
+  const row = grouped ? { done() {} } : workRow('Ok, working on it…');   // grouped: the caller shows one row for all scenes
+  const [ai] = await Promise.all([aiEdit(v, i, text), wait(700)]);
+  if (!alive(v)) return;
+  const next = ai || fallbackEdit(sc, text, i);
+  if(!grouped)pBot(`<p>${esc(next.reply)}</p>`);
+  await wait(Math.max(0, (/\b(title|text|caption|headline|script)\b/i.test(text)?1000:GEN_MS) - (Date.now() - t0)));
+  if (!alive(v)) return;
+  sc.take = { script: next.script, onscreen: next.onscreen, imagePrompt: next.imagePrompt, look: mergeLook(sc.take.look, next.looks) };
+  sc.edits++; sc.assetReady=false; sc.state = 'idle';
+  renderThumbs(); renderPlayer(); renderCard();
+  row.done(`Scene ${i + 1} updated`);
+  if(grouped)return;
+  pBot(pResult({ title: 'Preview', attrs: 'data-tabgo="video"' }));
+};
+
+// Which scenes does a message talk about? "scene 3", "scenes 2 and 4", "all scenes"
+const scenesIn = (text, n) => {
+  if (/\b(all|every|each)\s+(?:the\s+)?scenes?\b|\b(whole|entire)\s+video\b/i.test(text)) return [...Array(n).keys()];
+  const out = new Set();
+  for (const m of text.matchAll(/\bscenes?\s*((?:0?\d+(?:\s*(?:,|and|&|to|-)\s*)?)+)/gi)) {
+    const nums = m[1].match(/\d+/g).map(Number), range = /\bto\b|-/.test(m[1]) && nums.length === 2;
+    (range ? Array.from({ length: Math.max(0, nums[1] - nums[0] + 1) }, (_, k) => nums[0] + k) : nums).forEach(x => { if (x >= 1 && x <= n) out.add(x - 1); });
+  }
+  return [...out];
+};
+const MUSIC_PICK = [[/\b(no|without|remove|drop|turn off)\b.*\bmusic\b|\bmusic\b.*\b(off|out)\b/i, 'No music'], [/\b(calm|quiet|soft|gentle|relax\w*|slow\w*)\b/i, 'Calm focus'],
+  [/\b(energetic|energy|pop|fast\w*|hype|exciting)\b/i, 'Energetic pop'], [/\b(upbeat|corporate|happy|positive)\b/i, 'Upbeat corporate']];
+const changeMusic = async (text) => {
+  const keys = Object.keys(MUSIC_INFO), now = S.answers.music;
+  const pick = MUSIC_PICK.find(([re]) => re.test(text))?.[1] || keys[(keys.indexOf(now) + 1) % keys.length];
+  S.answers.music = pick; V().musicName = null; renderPlayer(); renderMusic();
+  await wait(400);
+  pBot(pick === 'No music' ? '<p>Music removed. The video is voiceover only now.</p>' : `<p>Music changed to ${esc(MUSIC_INFO[pick][0])}. It plays under every scene, so no scene needs to be re-rendered.</p>`);
+};
+const askWhich = (text) => {
+  const v = V();
+  const m = pBot(`<p>Which scene should I change?</p><div class="p-chips">${v.scenes.map((s, i) => `<button type="button" class="p-chip" data-pick="${i}">${sceneName(i)}</button>`).join('')}<button type="button" class="p-chip" data-pick="all">All scenes</button></div>`);
+  m.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pick]'); if (!b || !alive(v)) return;
+    m.querySelectorAll('[data-pick]').forEach(x => { x.disabled = true; });
+    const list = b.dataset.pick === 'all' ? [...v.scenes.keys()] : [+b.dataset.pick];
+    applyTo(list, text);
+  });
+};
+// Every typed scene edit is said back as a plan first; nothing changes until Confirm (chat/video-chat.js)
+const applyTo = (list, text) => chatConfirm(chatItems(list, text), { text });
+// A change that reaches every scene (anything the Project brief sets, colours, fonts, the character…) is confirmed first:
+// all scenes, only the scenes you selected, or cancel. Local prototype heuristic, not AI analysis.
+const GLOBAL_KINDS = [
+  [/\b(characters?|presenters?|avatars?|spokesperson|host|actor)\b/i, 'the character'],
+  [/\bbrand(?:\s*kit|ing)?\b|\blogo\b/i, 'the brand kit'],
+  [/\b(colou?rs?|palette|colou?r\s*scheme|theme)\b/i, 'the colours'],
+  [/\b(fonts?|typefaces?|typography)\b/i, 'the fonts'],
+  [/\bnarrative\b|\bstory\s*(?:line|flow|arc)?\b|\b(?:re-?order|order of (?:the )?scenes|flow|pacing|structure)\b/i, 'the narrative flow'],
+  [/\b(tone|mood|overall (?:style|look))\b/i, 'the tone'],
+  [/\b(narrator|voice\s*-?over|voice)\b/i, 'the narrator voice'],
+  [/\b(language|translate|translation)\b/i, 'the language'],
+  // Anything else the Project brief sets is a whole-video change too
+  [/\b(audience|viewers?)\b|\bfor (?:new |our |the )?(?:managers|employees|staff|customers|clients|executives|students|beginners|hires|leaders|team)\b/i, 'the audience'],
+  [/\b(video length|length of the video|duration|running time)\b|\b\d+\s*(?:min(?:ute)?s?|sec(?:ond)?s?)\s+(?:long|video)\b/i, 'the length'],
+  [/\b(format|video type|template|preset)\b/i, 'the format'],
+  [/\b(goal|objective|purpose|call to action|cta|success measure|key message)\b/i, 'the goal'],
+  [/\b(visual style|art style|illustrat\w*|cartoon|realistic|photo-?real\w*|3d|flat style)\b/i, 'the visual style'],
+  [/\b(subtitles?|captions?)\b/i, 'the subtitles'],
+  [/\bmust include\b|\b(project )?brief\b/i, 'the project brief'],
+  [/\baspect ratio\b|\b(16:9|9:16|1:1|vertical|square|landscape)\b/i, 'the aspect ratio'],
+];
+const globalKind = (text) => GLOBAL_KINDS.find(([re]) => re.test(text))?.[1] || null;
+// The scenes a whole-video change reaches: the character only where the presenter is on screen; anything else every scene
+const globalScope = (kinds) => { const v = V(), all = [...v.scenes.keys()]; if (kinds.every(k => k === 'the character')) { const on = all.filter(i => ['avatar', 'mixed'].includes(v.scenes[i].kind)); if (on.length) return on; } return all; };
+const confirmGlobal = async (text, kind, list) => {   // CHAT: the plan covers every scene the change reaches
+  const v = V(), scope = globalScope([kind]), sel = [...new Set(list)].filter(i => i < v.scenes.length);
+  chatConfirm([...new Set([...scope, ...sel])].sort((a, b) => a - b).map(i => ({ i, text })), { text, kind });
+};
