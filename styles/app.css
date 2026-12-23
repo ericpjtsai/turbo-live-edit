@@ -541,9 +541,7 @@
 #paneVideo #vCard .v10-row.is-active .v10-meta .v10-time { color: var(--color-brand); }
 #paneVideo #vCard .v10-row.is-active .v10-time .v10-no { background: var(--color-brand); }
 #paneVideo #vCard .v10-row.is-active, #paneVideo #vCard .v10-row.is-active:hover, #paneVideo #vCard .v10-row.is-active.sel-in, #paneVideo #vCard .v10-row.is-active.sel-in:hover { background: color-mix(in srgb, var(--color-brand) 10%, var(--color-background-surface)) !important; }   /* #FAEDE8 in Figma */
-#paneVideo #vCard .v10-meta .lbl-editing { margin-left: auto; height: 18px; background: color-mix(in srgb, var(--color-text-heading) 50%, transparent); color: var(--color-text-inverse, #fff); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); }
 #paneVideo #vCard .v10-row .v10-actions { position: static; margin: -3px -4px -3px auto; }
-#paneVideo #vCard .v10-meta .lbl-editing + .v10-actions { margin-left: 0; }
 #paneVideo #vCard .v10-row .v10-editic { width: 24px; height: 24px; }
 #paneVideo #vCard .v10-row .v10-editic svg { width: 14px; height: 14px; }
 
@@ -668,3 +666,9 @@
 
 /* Version history: a dropdown right of the Preview tab, centred on the tab text */
 @media (max-width:640px){#pTabs::after{top:51.5px;bottom:auto;}}   /* phones: the view switch wraps below the tabs, so the tab line stays under the tabs (16px padding + 36.5px tab − 1px) */
+/* Script row: the scene number, its tag (Editing, Updating…, Edited) and the edit button share one 24px height; the tag sits right after the number */
+#paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{min-width:24px;height:24px;}
+#vCard .v10-meta .v10-edtag{height:24px;}
+#vCard .v10-meta .v10-edtag.v10-edittag{background:color-mix(in srgb, var(--color-text-heading) 50%, transparent);color:var(--color-text-inverse, #fff);}
+#paneVideo #vCard .v10-row .v10-editic{width:24px;height:24px;}
+#paneVideo #vCard .v10-row .v10-actions{margin-top:0;margin-bottom:0;}
