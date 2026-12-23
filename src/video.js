@@ -151,7 +151,7 @@ const renderPlayer = () => {
   vp.classList.toggle('prep', !uiReady);
   vp.innerHTML = `
     <div class="vp-stage">${v.scenes.map(layer).join('')}</div>
-    ${uiReady ? `<button type="button" class="vp-editbtn" data-vpedit aria-label="Edit the scene on screen" title="Edit scene">${WAND}<span>Edit scene</span></button>` : ''}
+    ${uiReady ? `<button type="button" class="vp-editbtn" data-vpedit aria-label="Edit the scene on screen">${PENCIL}<span>Edit scene</span></button>` : ''}
     <div class="vp-ui${uiCls}"${uiSty} ${uiReady ? '' : 'aria-hidden="true" inert'}>
       <div class="vp-segs">${v.scenes.map((sc, i) => `<button type="button" class="vp-seg${sc.state === 'gen' ? ' gen' : ''}" data-seek="${i}" aria-label="Play from ${sceneName(i)}" ${ready ? '' : 'disabled'}><i></i></button>`).join('')}</div>
       <div class="vp-bar${vidSlides(v) ? ' vs-slides' : ''}">${vidSlides(v) ? vidNav(v) : ''}

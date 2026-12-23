@@ -717,3 +717,9 @@
 @media (max-width:640px){#paneBrief .cm-card{width:100%;}}
 #paneBrief .demo-brief-meta span,#paneBrief .demo-brief-chip{height:24px;padding:0 8px;border-radius:4px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}
 #paneBrief .demo-brief-chip.has-icon{height:28px;padding:4px 8px 4px 4px;border-radius:8px;}
+
+/* Edit scene on the player is the Nemo Action chip (leading icon): 28px, padding 0 8, gap 4, full radius,
+   surface background, 1px border-subtle, Label M 12/19.2 in text-subtle; hover: surface-subtle and border-default */
+#vp .vp-editbtn{height:28px;padding:0 8px;gap:4px;border:1px solid var(--color-border-subtle);border-radius:9999px;background:var(--color-background-surface);box-shadow:none;color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
+#vp .vp-editbtn svg{width:16px;height:16px;color:var(--color-icon-default);}
+#vp .vp-editbtn:hover{background:var(--color-background-surface-subtle);border-color:var(--color-border-default);}

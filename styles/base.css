@@ -23,6 +23,7 @@
     --color-text-disabled: #8A979E;
     --color-text-link-hover: #2F4E7E;
     --color-border-hover: #B8C3C9;
+    --color-border-default: #BCC3C8;   /* Nemo color/border-default (action chip hover) */
     --color-border-tertiary: #CFDBED;
     --color-background-surface-hover: #F7F8F9;
     --color-background-inverse: #2B363B;
