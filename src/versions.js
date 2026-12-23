@@ -442,11 +442,15 @@ function vvBanner(v) {
   else if (vvInputWas != null) { pInput.placeholder = vvInputWas; vvInputWas = null; }
   if (!vvSnackNode) { vvSnackNode = document.createElement('div'); vvSnackNode.className = 'vv-snack'; vvSnackNode.setAttribute('role', 'status'); vvSnackNode.hidden = true; document.body.appendChild(vvSnackNode); }
   const el = vvSnackNode;
-  if (!on) { el.hidden = true; return; }
-  const x = st.x, html = `<span class="vv-snack-ic">${VV_INFO}</span><span class="vv-snack-t">You’re viewing <strong>${esc(vvName(x))}</strong>. It’s view only, so it can’t be edited.</span>`;
+  if (!on) { el.hidden = true; el._for = null; clearTimeout(el._t); return; }
+  const x = st.x, html = `<span class="vv-snack-ic">${VV_INFO}</span><span class="vv-snack-t">Viewing <strong>${esc(vvName(x))}</strong>. View only.</span>`;
   if (el._h !== html) { el.innerHTML = html; el._h = html; }
-  el.hidden = false; vvSnackPos();
+  if (el._for !== x.n) { el._for = x.n; vvSnackShow(); }   // shown once per version picked, then it goes after 2 seconds
 }
+// The snackbar shows for 2 seconds: when an older version opens, and again when a hidden edit control is pressed
+const vvSnackShow = () => { const el = vvSnackNode; if (!el) return; clearTimeout(el._t);
+  el.classList.remove('out'); el.hidden = false; vvSnackPos();
+  el._t = setTimeout(() => { el.classList.add('out'); el._t = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 200); }, 2000); };
 const vvPick = (v, key) => {   // a row in the history: show that version, or go back to the current storyboard
   if (v.finalizing) { toast('The video is still generating'); return false; }
   if (key === 'current') { vvBack(v); return true; }
@@ -476,7 +480,7 @@ document.addEventListener('click', (e) => {
   if (v.vvView && t.closest?.('[data-genvideo]')) { e.preventDefault(); e.stopPropagation(); return; }   // view only: nothing to generate
   if (!v.vvView || !t.closest?.('[data-vpedit],[data-editthumb],[data-editscene],[data-v2edit],[data-unpin]')) return;
   e.preventDefault(); e.stopPropagation();
-  const el = vvSnackNode && !vvSnackNode.hidden ? vvSnackNode : null; if (el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
+  const el = vvSnackNode; if (el) { const was = !el.hidden; vvSnackShow(); if (was) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); } }
 }, true);
 // Chat: "show version 1", "back to current", "show versions". Older versions are view only.
 const vvChat = (text) => {

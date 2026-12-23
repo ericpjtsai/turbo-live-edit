@@ -957,4 +957,4 @@ body.vv-legacy #pEditBox{opacity:.5;pointer-events:none;}
 .vv-menu .vv-name{font-size:var(--font-size-para)!important;line-height:var(--line-height-para)!important;font-weight:400!important;color:var(--color-text-body)!important;}
 .vv-menu .vv-gen .vv-name{gap:8px;}
 .vv-menu .vv-gen .spin{display:block;}
-
+.vv-snack.out{opacity:0;transition:opacity .2s ease;}   /* leaves after 2 seconds */

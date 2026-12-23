@@ -18,7 +18,7 @@ Every generated video is saved as a version. Users can look back at earlier vers
 6. **An older version is view only.** Picking it shows it in the player and the script. There's no strip over the page; instead:
    - the card is outlined in information blue and the clock button stays highlighted;
    - everything that edits is off: the chat input (placeholder "View only") and its upload, and the edit buttons on the player, the thumbnails and the script are hidden. Edited tags don't show;
-   - a snackbar at the bottom of the card says "You're viewing **Sent to legal**. It's view only, so it can't be edited." It has no button. A press on a hidden edit control nudges it;
+   - a snackbar at the bottom of the card says "Viewing **Sent to legal**. View only." for 2 seconds, then it fades. It has no button. A press on a hidden edit control shows it again;
    - Generate video is off, and Download and Export are greyed out (only the latest version has a file);
    - it can't be restored or edited, only renamed.
 7. **Picking the top row** in the menu returns to the version you work on as you left it, edits included.
