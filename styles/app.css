@@ -312,15 +312,7 @@
 #paneVideo .vv-prev{position:absolute;top:12px;right:12px;z-index:8;}
 #vp:has(.vp-cover) > .vv-prev{z-index:9;}
 #vp:has(> .vv-prev) .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the player's tag */
-#paneVideo .vv-prev-b{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;cursor:pointer;box-shadow:var(--shadow-4);}   /* same size and spacing as Edit scene */
-#paneVideo .vv-prev-b > *{display:flex;align-items:center;}
-#paneVideo .vv-prev-b{cursor:pointer;}
-#paneVideo .vv-prev-b:hover{background:var(--color-background-surface-hover);}
-#paneVideo .vv-prev-b[aria-expanded="true"] + .vv-prev-tip{opacity:0!important;}
-#paneVideo .vv-prev-b svg{display:block;width:14px;height:14px;color:var(--color-icon-default);}
-#paneVideo .vv-prev-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 #paneVideo .vv-prev-tip{position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;pointer-events:none;opacity:0;transition:opacity .12s;}
-#paneVideo .vv-prev-b:focus-visible + .vv-prev-tip{opacity:1;}   /* only the info icon shows the tooltip */
 #vp .vp-l .vv-prev{display:none;}   /* the player's single tag shows instead */
 /* Right end of the tab bar: version history (clock), then the main button */
 .p-tabact{display:flex;align-items:center;gap:8px;}
@@ -595,15 +587,10 @@
 #paneVideo .vt-num{display:block;}
 #paneVideo .vthumb.board .vt-num{background:var(--color-background-surface-subtle);color:var(--color-text-subtle);}
 #paneVideo #vCard .v10-meta{margin-bottom:8px;}   /* space between the scene number and the script */
-#paneVideo .vv-prev-only .vv-prev-b{cursor:default;}
-#paneVideo .vv-prev-only .vv-prev-b:hover{background:var(--color-background-surface);}
-#paneVideo .vv-prev:has(.vv-prev-b:hover) .vv-prev-tip{opacity:1;}   /* the Preview tag (no menu): hovering it shows what the final video adds */   /* smaller than the type scale on purpose, so the note fits on one line beside the chat box */
 #paneVideo .vv-prev.vv-prev-out{position:absolute;z-index:9;}
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:52px;right:12px;}   /* Edit scene sits under the tag */
 #vp:fullscreen ~ .vv-prev-out{display:none;}
 /* Preview tag: smaller */
-#paneVideo .vv-prev-only .vv-prev-b{height:24px;padding:0 8px;gap:4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
-#paneVideo .vv-prev-only .vv-prev-b svg{width:12px;height:12px;}
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:44px;}
 /* Editing: a pencil; beside the script it goes on the line under the scene number */
 
@@ -614,7 +601,6 @@
 #paneVideo #vCard .v10-tab[aria-selected="true"] { background: var(--color-icon-default); border-color: transparent; color: var(--color-icon-inverse); font-weight: 400; }
 #paneVideo #vCard .v10-tab[aria-selected="true"]:hover { background: var(--color-text-body); }
 #paneVideo .vt-num, #pPending .pe-n, #paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-dur { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; line-height: 1; }
-#paneVideo .vv-prev-b { height: 24px; border-radius: 4px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); }
 
 #pScroll.p-scroll, .p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
 #paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
@@ -647,8 +633,6 @@
 #vp .vp-editbtn,#paneVideo .vt-editbtn{background:var(--color-background-surface);border-color:transparent;color:var(--color-text-heading);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-4);}
 #vp .vp-editbtn:hover,#paneVideo .vt-editbtn:hover{background:var(--color-background-surface-hover);}
 #vp .vp-editbtn:focus-visible{outline-color:var(--color-brand);}
-#paneVideo .vv-prev-only .vv-prev-b,#paneVideo .vv-prev-only .vv-prev-b:hover{background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;}
-#paneVideo .vv-prev-only .vv-prev-b svg{color:#fff;}
 /* Preview note, top left: the full text, and a close button that folds it to its info icon (as the earlier notice did) */
 #paneVideo .vv-prev.vv-note{display:inline-flex;align-items:center;height:30px;padding:0 4px 0 0;border-radius:15px;background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;white-space:nowrap;overflow:hidden;box-sizing:border-box;max-width:min(var(--vv-note-max, 480px), 480px);transition:max-width .32s cubic-bezier(.2,0,0,1),padding .32s cubic-bezier(.2,0,0,1);font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
 #paneVideo .vv-note .ni{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;padding:0;background:none;color:#fff;border-radius:50%;cursor:default;}
