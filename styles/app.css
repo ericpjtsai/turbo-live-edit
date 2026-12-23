@@ -737,3 +737,9 @@
 #paneVideo .vthumb .vt-img{box-shadow:0 0 0 1px rgba(0,0,0,.04);}
 #paneVideo .vthumb.editing .vt-img{box-shadow:0 0 0 1.5px var(--color-border-primary-subtle);}
 #paneVideo .vthumb.sel .vt-img,#paneVideo .vthumb.sel.editing .vt-img{box-shadow:0 0 0 1.5px var(--color-border-primary);}
+/* View switch, as Figma vv-seg: 2px track, 2px apart; segments 16px icon with 4/8 padding, full radius;
+   off icon-default, on icon-emphasize on surface with Shadow 4 */
+#pTabs > .vv-tabview .vv-seg{gap:2px;padding:2px;}
+#pTabs > .vv-tabview .vv-seg-b{width:auto;height:auto;padding:4px 8px;color:var(--color-icon-default);}
+#pTabs > .vv-tabview .vv-seg-b svg{width:16px;height:16px;}
+#pTabs > .vv-tabview .vv-seg-b.on{color:var(--color-icon-emphasize);}
