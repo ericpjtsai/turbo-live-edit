@@ -2,6 +2,7 @@
    "Generate preview" in the chat builds the preview, and the user edits from there. */
 
 // ── Sample project ──
+const BRIEF_TRAIN = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="9" height="6" rx="1"/><path d="M6 8v2M4 10.5h4M4 5.5l1.5-1.2L7 5.5l1-1"/></svg>';
 const openDemo = () => {
   const legacy = false;                 
                                                                                                                                                                                                   
@@ -13,23 +14,16 @@ const openDemo = () => {
   pTabs.innerHTML = '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="brief">Project brief</button>';
   addVideoTab();
   paneBrief.classList.add('readonly');
+  // The brief follows the Turbo project brief: Overview, Content requirements, Characters and audio
+  const chip = (t, icon) => `<span class="demo-brief-chip${icon ? ' has-icon' : ''}">${icon ? `<span class="bf-ic" aria-hidden="true">${icon}</span>` : ''}${t}</span>`;
+  const pres = `<div class="cm-card cm-char"><span class="cm-pic bf-face"><img src="${SCENE_ART(DEMO.scenes[0].art)}" alt=""></span><span class="cm-txt"><span class="cm-name">Presenter</span><span class="cm-role">Narrator, on screen</span></span><button type="button" class="cm-play" data-charvoice="Presenter" data-role="Narrator, on screen" aria-label="Hear Presenter’s voice">${PLAY_ICON}</button></div>`;
+  const song = `<div class="cm-card cm-music"><span class="cm-txt"><span class="cm-name">${esc(DEMO.music)}</span></span><button type="button" class="cm-play" data-music aria-label="Listen to ${esc(DEMO.music)}">${PLAY_ICON}</button></div>`;
   paneBrief.innerHTML = `
-    <div class="demo-brief-meta"><span>16:9 aspect ratio</span><span>2 min 15 sec</span><span>English</span></div>
-    ${section('Video overview',row('Objective','<p>Explain ABC Company payroll, worker classifications, compensation, benefits, leave and recordkeeping to employees.</p><span class="demo-brief-chip">Employee training</span>')+row('Scenario','<p>A presenter explains payroll and total rewards, intercut with animated charts and workplace footage.</p><span class="demo-brief-chip">On-screen presenter</span>')+row('Style','<img class="demo-brief-style" src="'+SCENE_ART(DEMO.scenes[0].art)+'" alt="Presenter and graphics style"><p>Dark navy backgrounds, white typography, orange accents, presenter and office footage.</p>'))}
-    ${section('Content requirements',row('Narrative flow',`<ul class="beats">${DEMO.scenes.map(sc=>`<li><b>${esc(sc.title)}</b><small>${esc(sc.script)}</small></li>`).join('')}</ul>`)+row('References','<p>ABC Company Payroll and Total Rewards Explainer (1).mp4 · source video</p>')+row('Branding','<p>ABC Company · visual palette sampled from the source video</p>')+row('Palette',`<div class="palette">${['#0B2635','#254455','#E65916','#F5F7F8'].map(c=>`<span style="background:${c}"></span>`).join('')}</div>`)+row('Voiceover','<p>Original English soundtrack; presenter motion appears only after final generation.</p>')+row('Background music',`<p>${esc(DEMO.music)} · separate music stem unavailable</p>`))}
-    <div class="sec demo-brief-review"><div class="sec-h"><span class="demo-info">i</span><span class="t">Things to review before storyboard generation</span><small>1 item</small></div><div class="demo-review-body"><p>Presenter motion is deferred to final generation. The prototype script is reconstructed from the source-video scene summaries and is not a verified verbatim transcript. Original video audio is retained.</p></div></div>`;
-  pUser(DEMO.prompt);
-  pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
-  pBot(`<p>Here’s the project brief based on your request.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
-  pUser('Looks good. Proceed');
-  pBot('<p>Okay, working on the preview now. It should give you a good impression of the overall runtime.</p>');
-  pUser('Looks good. Proceed');
-  pStream.insertAdjacentHTML('beforeend', `<div class="p-wrow done"><span class="wr-ic">${CHECK}</span><span class="wr-t">Video ready</span></div>`);
-  pBot(`<p>The video you requested is done! Please review it and tell me anything you’d like to change. Click “Edit scene” to change one scene; the rest of the video stays as it is.</p>
-    <div class="p-links">${linkHTML('Check the finished video', 'data-goto="video"')}</div>`);
-  S.video.status = 'ready'; S.video.finalReady=true;
-  renderVideo(); showTab('video'); seekTo(0);
-  startAtBrief();                                                      
+    <div class="demo-brief-meta"><span>16:9 aspect ratio</span><span>Medium, 2-3 min</span><span>English</span></div>
+    ${section('Overview',row('Objective','<p>A roughly two-minute explainer that walks ABC Company employees through payroll and total rewards: how they are classified, how they are paid, the benefits they get, the leave they can take and how long records are kept. It is meant to inform first, and judged by whether employees know where their pay and benefits come from. It follows the source video and keeps its presenter, in English and 16:9.</p>'+chip('Employee training',BRIEF_TRAIN))+row('Scenario','<p>A presenter in the office explains payroll and total rewards, moving in fifteen short scenes from the company’s pay approach to the final notes, with animated charts beside him.</p>'+chip('On-screen presenter'))+row('Style','<img class="demo-brief-style" src="'+SCENE_ART(DEMO.scenes[0].art)+'" alt="Presenter and graphics style">'))}
+    ${section('Content requirements',row('Narrative flow',`<ul class="beats">${DEMO.scenes.map(sc=>`<li><b>${esc(sc.title)}</b><small>${esc(sc.script)}</small></li>`).join('')}</ul>`)+row('Palette',`<div class="palette">${['#0B2635','#254455','#E65916','#F5F7F8'].map(c=>`<span style="background:${c}"></span>`).join('')}</div>`))}
+    ${section('Characters and audio',row('Characters',pres)+row('Music',song))}`;
+  startAtBrief();
 };
 // The sample starts at the confirmed project brief; "Generate storyboard" in the chat runs the whole storyboard loading flow
 const startAtBrief = () => {
@@ -41,10 +35,10 @@ const startAtBrief = () => {
   pUser(DEMO.prompt, [{ name: 'ABC Payroll and Total Rewards Explainer.mp4' }]);
   pBot('<p>Great, let me get on that right away! It will just be a minute for the project brief.</p>');
   { const r = workRow('Writing the project brief…'); ['Reviewing your request and source video', 'Putting a plan together', 'Writing the brief'].forEach(r.set); r.done('Project brief ready'); }
-  pBot(`<p>Here’s a project brief based on your request and source material.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
+  pBot(`<p>Here’s a project brief based on your request and source material.</p>${pResult({ title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
   pBot('<p>There were a few things we would like to clarify with you before proceeding, please review and make the necessary changes before proceeding.</p>');
   const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate preview</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate preview</button></div></div>');
-  const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); };
+  const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); a.querySelector('.pa-act').hidden = off; };   // an answered question keeps its words, not its buttons
   cta.querySelector('[data-briefkeep]').addEventListener('click', () => {
     askOff(true); pUser('Keep editing'); pInput.focus();
     // once they've sent an edit to the brief, the same question comes back at the bottom
@@ -54,12 +48,12 @@ const startAtBrief = () => {
   });
   cta.querySelector('[data-genboard]').addEventListener('click', (e) => {
     if (!S.demoBrief) return; e.currentTarget.disabled = true; S.demoBrief = false;
-    askOff(true); pInput.placeholder = 'What’s next?';
+    askOff(true); pInput.placeholder = 'What would you like to do next?';
     pUser('Generate preview');
     pBot('<p>Okay, working on the preview now.</p>');
     addVideoTab(); beginPreview(V());
   });
-  pInput.placeholder = 'Describe all your edits in one go…';   // the tip, where you type
+  pInput.placeholder = 'What would you like to do next?';   // the tip, where you type
 };
 pStream.addEventListener('click', (e) => { const b = e.target.closest('[data-tabgo]'); if (b) showTab(b.dataset.tabgo); });
 

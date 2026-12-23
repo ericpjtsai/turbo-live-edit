@@ -10,8 +10,11 @@
     --color-icon-emphasize: #3D4A52;
     --color-icon-secondary: #41669F;
     --color-icon-inverse: #FFFFFF;
+    --color-text-inverse: #FFFFFF;   /* Nemo color/text-inverse */
+    --color-decor-pink: #DF5F7E;   /* use-case icon tile (Figma "use case chip", decor colours) */
     --color-border-subtle: #DDE1E3;
     --color-border-primary: #CB4D16;
+    --color-border-primary-subtle: #EAB8A2;   /* Nemo color/border-primary-subtle */
     --color-background-surface: #FFFFFF;
     --color-background-surface-subtle: #EEF0F1;
     --color-background-surface-tertiary: #EBF0F6;
@@ -22,6 +25,7 @@
     --color-text-disabled: #8A979E;
     --color-text-link-hover: #2F4E7E;
     --color-border-hover: #B8C3C9;
+    --color-border-default: #BCC3C8;   /* Nemo color/border-default (action chip hover) */
     --color-border-tertiary: #CFDBED;
     --color-background-surface-hover: #F7F8F9;
     --color-background-inverse: #2B363B;
@@ -40,6 +44,8 @@
     --color-success: #1E7A46;
     --color-success-tint: #E7F3EC;
     --color-warning: #8A5A00;
+    --color-text-warning: #B25F00;   /* Nemo color/text-warning */
+    --color-text-primary: #CB4D16;   /* Nemo color/text-primary */
     --color-warning-tint: #FFF4E0;
     --crown-a: #FFBC48;                  /* Turbo crown / credit coin gradient */
     --crown-b: #DF5F27;
@@ -55,6 +61,7 @@
     --font-size-para: 14px;         --line-height-para: 22.4px;         /* Paragraph: chat messages, the script, briefs */
     --font-size-input: 14px;        --line-height-input: 20px;          /* Text fields (Body on desktop) */
     --font-size-message: 14px;      --line-height-message: 20px;        /* Chat messages (Body on desktop) */
+    --font-size-body-s: 14px;       --line-height-body-s: 22.4px;       /* Library Body S: chat replies and card lines (not remapped in the chat) */
     --font-size-heading-sm: 16px;   --line-height-heading-sm: 24px;     /* Heading small: card and popover titles */
     --font-size-heading: 20px;      --line-height-heading: 28px;        /* Heading: question titles */
     --font-size-heading-lg: 24px;   --line-height-heading-lg: 32px;     /* Heading large: modal titles */
@@ -81,6 +88,7 @@
       --font-size-para: 16px;         --line-height-para: 24px;
       --font-size-input: 16px;        --line-height-input: 24px;
       --font-size-message: 16px;      --line-height-message: 24px;
+      --font-size-body-s: 16px;       --line-height-body-s: 24px;
       --font-size-heading-sm: 17px;   --line-height-heading-sm: 24px;
       --font-size-heading: 20px;      --line-height-heading: 28px;
       --font-size-heading-lg: 22px;   --line-height-heading-lg: 28px;

@@ -45,7 +45,7 @@ const renderBoard = () => {
 };
 document.addEventListener('click', (e) => {
   const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video, want = sw.dataset.sbview ? (sw.dataset.sbview === 'board' ? 'board' : null) : (v.view === 'board' ? null : 'board'); if ((v.view || null) === want) return; v.view = want; showTab('video'); renderThumbs(); vvFade(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('.vv-seg-b.on')?.focus(); return; }
-  const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
+  const el = e.target.closest?.('#paneBoard [data-sbfold],#paneBoard [data-charvoice],#paneBoard [data-music],#paneBrief [data-charvoice],#paneBrief [data-music]'); if (!el) return;
   const v = S?.video; if (!v) return;
   if (el.matches('[data-sbfold]')) { v.sbFold = v.sbFold === false; renderBoard(); document.querySelector('#paneBoard [data-sbfold]')?.focus(); return; }
   if (el.matches('[data-charvoice]')) { setPlaying(false); toggleVoice(el.dataset.charvoice, el.dataset.role.split(',')[0], el); return; }
