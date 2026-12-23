@@ -865,7 +865,7 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #paneVideo #vCard .v10-row .v10-actions{margin-top:0;margin-bottom:0;}
 
 /* ── Script rows from the Figma script component (Iris, Dec 23) ──
-   Number and time range in Label M, a plain status after them (Editing in chat, Edited, Updating…),
+   Number and time range in Label M, a plain status after them (Edited, Updating…),
    rows divided by a line; the selected row is grey with a 2px brand bar on the left; a plain pencil on hover. */
 #paneVideo #vCard #v10ScriptList > .v10-row,#paneVideo #vCard #v10ScriptList > .v10-row:hover{border-radius:0!important;padding:16px 48px 16px 16px;border-bottom:1px solid var(--color-border-subtle);box-shadow:none!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row+.v10-row{margin-top:0!important;}
@@ -937,3 +937,5 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 /* Loading cover, as Figma (232:8019): the Icon Library sparkle in its orange gradient, 32px; the words in Label M (12/19.2) text-body, 16 below */
 .aurora-content{gap:16px;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-body);}
 .aurora-icon{color:inherit;}
+/* Script row number: the same dark square as the thumbnail number and the edit list (.vt-num, .pe-n); no Editing label */
+#paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{display:inline-block;min-width:16px;height:auto;box-sizing:border-box;padding:4px;border-radius:4px;background:rgba(43,54,59,.72)!important;color:#fff!important;font-size:var(--font-size-caption);line-height:1;text-box:trim-both cap alphabetic;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}
