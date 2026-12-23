@@ -376,3 +376,5 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-task .pt-steps[hidden]{display:none;}
 #pStream .p-task .pt-steps li{display:block;padding:0;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
 #pStream .p-task .pt-steps li::before{content:none;}
+/* text colours follow the Nemo text tokens: the warning title is color/text-warning */
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-text-warning);}

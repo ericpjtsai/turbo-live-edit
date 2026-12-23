@@ -685,7 +685,7 @@
 #paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{min-width:0;height:auto;padding:0;background:none!important;border-radius:0;color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-weight:400;}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no,#paneVideo #vCard #v10ScriptList .v10-row:has(.v10-edittag) .v10-no{color:var(--color-brand);}
 #paneVideo #vCard #v10ScriptList .v10-range{color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-variant-numeric:tabular-nums;white-space:nowrap;}
-#vCard #v10ScriptList .v10-meta .v10-edtag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{height:auto;padding:0;background:none;border-radius:0;font-weight:400;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-brand);}
+#vCard #v10ScriptList .v10-meta .v10-edtag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{height:auto;padding:0;background:none;border-radius:0;font-weight:400;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-primary);}
 #vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{color:var(--color-text-subtle);}
 #vCard #v10ScriptList .v10-meta .v10-updtag .spin{color:var(--color-brand);}
 #paneVideo #vCard #v10ScriptList .v10-actions{position:absolute;top:14px;right:12px;margin:0;}
