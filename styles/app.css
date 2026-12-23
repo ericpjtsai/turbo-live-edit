@@ -695,3 +695,25 @@
 #paneVideo #vCard #v10ScriptList .v10-text p{color:var(--color-text-body);}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{color:var(--color-text-heading);}
 #vCard #v10ScriptList .v10-meta .v10-edtag{margin:0;align-self:center;}
+
+/* Project brief, in the Turbo brief format: Overview, Content requirements, Characters and audio */
+#paneBrief .demo-brief-chip.has-icon{height:28px;padding:4px 8px 4px 4px;gap:8px;border-radius:8px;display:inline-flex;align-items:center;}
+#paneBrief .bf-ic{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:4px;background:var(--color-decor-pink);color:var(--color-icon-inverse);}
+#paneBrief .bf-ic svg{width:12px;height:12px;}
+#paneBrief .cm-card{display:flex;align-items:center;gap:16px;width:260px;max-width:100%;box-sizing:border-box;padding:4px 16px 4px 4px;border-radius:12px;background:var(--color-background-layer);box-shadow:inset 0 0 0 1px var(--color-border-subtle);}
+#paneBrief .cm-music{min-height:56px;padding:12px 16px;}
+#paneBrief .cm-pic{flex:none;position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-subtle);}
+#paneBrief .bf-face img{position:absolute;top:0;left:-10px;height:150%;width:auto;max-width:none;}   /* the presenter's head and shoulders from the first scene */
+#paneBrief .cm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+#paneBrief .cm-char .cm-txt{margin-left:-8px;}
+#paneBrief .cm-name,#paneBrief .cm-role{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--font-size-body);line-height:var(--line-height-body);}
+#paneBrief .cm-name{color:var(--color-text-heading);}
+#paneBrief .cm-role{color:var(--color-text-subtle);}
+#paneBrief .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:9999px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-emphasize);cursor:pointer;}
+#paneBrief .cm-play svg{width:16px;height:16px;}
+#paneBrief .cm-play:hover{background:var(--color-background-surface-hover);}
+#paneBrief .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
+#paneBrief .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+@media (max-width:640px){#paneBrief .cm-card{width:100%;}}
+#paneBrief .demo-brief-meta span,#paneBrief .demo-brief-chip{height:24px;padding:0 8px;border-radius:4px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}
+#paneBrief .demo-brief-chip.has-icon{height:28px;padding:4px 8px 4px 4px;border-radius:8px;}

@@ -2,17 +2,22 @@
    "Generate preview" in the chat builds the preview, and the user edits from there. */
 
 // ── Sample project ──
+const BRIEF_TRAIN = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="9" height="6" rx="1"/><path d="M6 8v2M4 10.5h4M4 5.5l1.5-1.2L7 5.5l1-1"/></svg>';
 const openDemo = () => {
   S = { prompt: DEMO.prompt, files: [], title: DEMO.prompt, answers: { music: 'Calm focus', language: 'English', length: '135 sec' } };
   S.video = newVideo(DEMO.scenes.map(s => makeScene({ ...s, art: { img: SCENE_ART(s.art) } })), { musicName: DEMO.music });
   main.classList.add('in-project'); project.hidden = false;
   const pt = $('#pTitle'); pt.textContent = "ABC Company Payroll and Total Rewards Explainer"; pt.title = pt.textContent;
   paneBrief.classList.add('readonly');
+  // The brief follows the Turbo project brief: Overview, Content requirements, Characters and audio
+  const chip = (t, icon) => `<span class="demo-brief-chip${icon ? ' has-icon' : ''}">${icon ? `<span class="bf-ic" aria-hidden="true">${icon}</span>` : ''}${t}</span>`;
+  const pres = `<div class="cm-card cm-char"><span class="cm-pic bf-face"><img src="${SCENE_ART(DEMO.scenes[0].art)}" alt=""></span><span class="cm-txt"><span class="cm-name">Presenter</span><span class="cm-role">Narrator, on screen</span></span><button type="button" class="cm-play" data-charvoice="Presenter" data-role="Narrator, on screen" aria-label="Hear Presenter’s voice">${PLAY_ICON}</button></div>`;
+  const song = `<div class="cm-card cm-music"><span class="cm-txt"><span class="cm-name">${esc(DEMO.music)}</span></span><button type="button" class="cm-play" data-music aria-label="Listen to ${esc(DEMO.music)}">${PLAY_ICON}</button></div>`;
   paneBrief.innerHTML = `
-    <div class="demo-brief-meta"><span>16:9 aspect ratio</span><span>2 min 15 sec</span><span>English</span></div>
-    ${section('Video overview',row('Objective','<p>Explain ABC Company payroll, worker classifications, compensation, benefits, leave and recordkeeping to employees.</p><span class="demo-brief-chip">Employee training</span>')+row('Scenario','<p>A presenter explains payroll and total rewards, intercut with animated charts and workplace footage.</p><span class="demo-brief-chip">On-screen presenter</span>')+row('Style','<img class="demo-brief-style" src="'+SCENE_ART(DEMO.scenes[0].art)+'" alt="Presenter and graphics style"><p>Dark navy backgrounds, white typography, orange accents, presenter and office footage.</p>'))}
-    ${section('Content requirements',row('Narrative flow',`<ul class="beats">${DEMO.scenes.map(sc=>`<li><b>${esc(sc.title)}</b><small>${esc(sc.script)}</small></li>`).join('')}</ul>`)+row('References','<p>ABC Company Payroll and Total Rewards Explainer (1).mp4 · source video</p>')+row('Branding','<p>ABC Company · visual palette sampled from the source video</p>')+row('Palette',`<div class="palette">${['#0B2635','#254455','#E65916','#F5F7F8'].map(c=>`<span style="background:${c}"></span>`).join('')}</div>`)+row('Voiceover','<p>Original English soundtrack; presenter motion appears only after final generation.</p>')+row('Background music',`<p>${esc(DEMO.music)} · separate music stem unavailable</p>`))}
-    <div class="sec demo-brief-review"><div class="sec-h"><span class="demo-info">i</span><span class="t">Things to review before storyboard generation</span><small>1 item</small></div><div class="demo-review-body"><p>Presenter motion is deferred to final generation. The prototype script is reconstructed from the source-video scene summaries and is not a verified verbatim transcript. Original video audio is retained.</p></div></div>`;
+    <div class="demo-brief-meta"><span>16:9 aspect ratio</span><span>Medium, 2-3 min</span><span>English</span></div>
+    ${section('Overview',row('Objective','<p>A roughly two-minute explainer that walks ABC Company employees through payroll and total rewards: how they are classified, how they are paid, the benefits they get, the leave they can take and how long records are kept. It is meant to inform first, and judged by whether employees know where their pay and benefits come from. It follows the source video and keeps its presenter, in English and 16:9.</p>'+chip('Employee training',BRIEF_TRAIN))+row('Scenario','<p>A presenter in the office explains payroll and total rewards, moving in fifteen short scenes from the company’s pay approach to the final notes, with animated charts beside him.</p>'+chip('On-screen presenter'))+row('Style','<img class="demo-brief-style" src="'+SCENE_ART(DEMO.scenes[0].art)+'" alt="Presenter and graphics style">'))}
+    ${section('Content requirements',row('Narrative flow',`<ul class="beats">${DEMO.scenes.map(sc=>`<li><b>${esc(sc.title)}</b><small>${esc(sc.script)}</small></li>`).join('')}</ul>`)+row('Palette',`<div class="palette">${['#0B2635','#254455','#E65916','#F5F7F8'].map(c=>`<span style="background:${c}"></span>`).join('')}</div>`))}
+    ${section('Characters and audio',row('Characters',pres)+row('Music',song))}`;
   startAtBrief();
 };
 // The sample starts at its project brief; "Generate preview" in the chat builds the preview
