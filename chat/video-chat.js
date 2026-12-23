@@ -187,7 +187,7 @@ const chatApply = async (v, edits) => {
   await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
   gRow?.done(n > 1 ? `${n} scenes updated` : `${TurboChat.cap(TurboChat.plain(TurboChat.sc([edits[0].i])))} updated`);
   if (!alive(v) || edits.length < 2) return;
-  pBot(pResult({ title: 'Preview', attrs: 'data-tabgo="video"' }));
+  pBot(pResult({ icon: VV_PLAYSQ, title: 'Preview', attrs: 'data-tabgo="video"' }));
 };
 // Scene numbers in chat messages are links: show that scene in the player, paused
 document.addEventListener('click', (e) => {
