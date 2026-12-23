@@ -20,7 +20,7 @@ const renderBoard = () => {
     const ver = sc.versions[sc.cur], src = sc.art?.img || sc.art?.poster || '';
     const on = (ver.onscreen || '').split(/\s*[\n|]\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');   // one bullet per line
     const busyS = ['first','audio'].includes(sc.state);
-    return `<div class="sec sb-scene"><span class="sb-pic">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" loading="lazy" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="sb-img" aria-hidden="true"></span>'}<span class="sb-tag sb-tag-no">${i + 1}</span>${busyS ? '' : `<span class="sb-tag sb-tag-dur">${((x) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`)(Math.max(0, Math.round(sc.dur || 0)))}</span>`}</span>`
+    return `<div class="sec sb-scene"><span class="sb-pic">${src ? `<img class="sb-img" src="${src}" alt="Scene ${i + 1}" loading="lazy" style="filter:${filterOf(ver.look)};transform:${ver.look?.flip ? 'scaleX(-1)' : 'none'}">` : '<span class="sb-img" aria-hidden="true"></span>'}<span class="sb-tag sb-tag-no sc-no on-media">${i + 1}</span>${busyS ? '' : `<span class="sb-tag sb-tag-dur">${((x) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`)(Math.max(0, Math.round(sc.dur || 0)))}</span>`}</span>`
       + `<div class="sb-body"><div class="sb-grp"><div class="sb-lbl">Script</div>`
       + `<p class="sb-v">${esc(spokenOf(ver.script || ''))}</p>`
       + `</div>` + (on ? `<div class="sb-grp"><div class="sb-lbl">On-screen text</div><ul class="sb-v sb-ost-list">${on}</ul></div>` : '') + `</div></div>`;
