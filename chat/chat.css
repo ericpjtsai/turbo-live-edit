@@ -393,3 +393,6 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-bot.p-plan :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);}
 #pStream .p-ask .pa-s{color:var(--color-text-subtle);}
 #pStream .p-ask .pa-act[hidden]{display:none;}
+/* Turns, as in Figma: a user turn and an agent turn are 24 apart (spacing/gap-section-md); messages inside one turn 16 (gap-group-md) */
+#pStream > .p-user + :not(.p-user),#pStream > :not(.p-user) + .p-user{margin-top:8px;}
+#pStream .p-user{gap:16px;}

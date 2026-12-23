@@ -743,3 +743,6 @@
 #pTabs > .vv-tabview .vv-seg-b{width:auto;height:auto;padding:4px 8px;color:var(--color-icon-default);}
 #pTabs > .vv-tabview .vv-seg-b svg{width:16px;height:16px;}
 #pTabs > .vv-tabview .vv-seg-b.on{color:var(--color-icon-emphasize);}
+/* Loading cover, as Figma (232:8019): the Icon Library sparkle in its orange gradient, 32px; the words in Label M (12/19.2) text-body, 16 below */
+.aurora-content{gap:16px;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-body);}
+.aurora-icon{color:inherit;}
