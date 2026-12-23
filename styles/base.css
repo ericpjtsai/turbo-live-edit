@@ -59,6 +59,7 @@
     --font-size-para: 14px;         --line-height-para: 22.4px;         /* Paragraph: chat messages, the script, briefs */
     --font-size-input: 14px;        --line-height-input: 20px;          /* Text fields (Body on desktop) */
     --font-size-message: 14px;      --line-height-message: 20px;        /* Chat messages (Body on desktop) */
+    --font-size-body-s: 14px;       --line-height-body-s: 22.4px;       /* Library Body S: chat replies and card lines (not remapped in the chat) */
     --font-size-heading-sm: 16px;   --line-height-heading-sm: 24px;     /* Heading small: card and popover titles */
     --font-size-heading: 20px;      --line-height-heading: 28px;        /* Heading: question titles */
     --font-size-heading-lg: 24px;   --line-height-heading-lg: 32px;     /* Heading large: modal titles */
@@ -85,6 +86,7 @@
       --font-size-para: 16px;         --line-height-para: 24px;
       --font-size-input: 16px;        --line-height-input: 24px;
       --font-size-message: 16px;      --line-height-message: 24px;
+      --font-size-body-s: 16px;       --line-height-body-s: 24px;
       --font-size-heading-sm: 17px;   --line-height-heading-sm: 24px;
       --font-size-heading: 20px;      --line-height-heading: 28px;
       --font-size-heading-lg: 22px;   --line-height-heading-lg: 28px;

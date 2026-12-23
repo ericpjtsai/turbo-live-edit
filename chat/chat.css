@@ -378,3 +378,17 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-task .pt-steps li::before{content:none;}
 /* text colours follow the Nemo text tokens: the warning title is color/text-warning */
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-text-warning);}
+
+/* Chat text and spacing from Iris's Figma chat stream (Turbo-live-player 231:8173):
+   Turbo's replies and the user's bubbles are Body S (14/22.4) in text-body; card titles are Title XS (14/20, 500)
+   in text-heading; card lines are Body S, ask lines in text-subtle; messages 16 apart (spacing/gap-group-md),
+   card parts 16 apart, a title and its lines 4 apart (spacing/padding-component-xs) */
+#pStream.p-stream{gap:16px;}
+#pStream .p-bot,#pStream .p-bot p,#pStream .p-bubble{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);color:var(--color-text-body);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm),#pStream .p-ask{gap:16px;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body{gap:16px;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-sec,#pStream .p-ask .pa-tx{gap:4px;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-text-warning);}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);}
+#pStream .p-ask .pa-s{color:var(--color-text-subtle);}
