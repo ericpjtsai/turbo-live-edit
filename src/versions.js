@@ -89,20 +89,22 @@ const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 const VV_HIST = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.68222 11.8241C5.77553 7.67478 9.16832 4.33984 13.34 4.33984C17.5704 4.33984 20.9998 7.76924 20.9998 11.9996C20.9998 16.23 17.5704 19.6594 13.34 19.6594C10.9905 19.6594 8.88855 18.6025 7.48229 16.9354C7.21521 16.6188 6.74204 16.5786 6.42543 16.8457C6.10882 17.1128 6.06867 17.586 6.33575 17.9026C8.01482 19.893 10.5299 21.1594 13.34 21.1594C18.3988 21.1594 22.4998 17.0584 22.4998 11.9996C22.4998 6.94081 18.3988 2.83984 13.34 2.83984C8.36337 2.83984 4.31369 6.8087 4.18348 11.7539L2.73211 10.5361C2.4148 10.2698 1.94174 10.3112 1.67548 10.6285C1.40923 10.9458 1.45062 11.4189 1.76793 11.6852L4.70786 14.1521C4.86024 14.2799 5.05716 14.342 5.25532 14.3247C5.45347 14.3073 5.63663 14.212 5.76449 14.0596L8.23138 11.1197C8.49763 10.8024 8.45625 10.3293 8.13894 10.0631C7.82163 9.79681 7.34857 9.83819 7.08232 10.1555L5.68222 11.8241ZM14.09 8.15512C14.09 7.74091 13.7542 7.40512 13.34 7.40512C12.9258 7.40512 12.59 7.74091 12.59 8.15512V12.2257C12.59 12.4246 12.669 12.6154 12.8097 12.7561L15.5234 15.4698C15.8163 15.7627 16.2912 15.7627 16.5841 15.4698C16.877 15.1769 16.877 14.702 16.5841 14.4091L14.09 11.9151V8.15512Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>';
 const vvLatest = (v) => (v.vids || []).slice(-1)[0] || null;
 const vvMenuHTML = (v) => {
-  const vids = v.vids || [], last = vvLatest(v), onN = v.vvView || last?.n || null;
+  // While a video is generating, the version it will become sits on top (loader, Generating…, Current) and the rows can't be picked
+  const gen = !!v.finalizing, vids = v.vids || [], last = gen ? null : vvLatest(v), onN = gen ? null : (v.vvView || last?.n || null);
   const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
   const badge = '<span class="vv-badge">Current</span>';
   const row = (x) => {
     const on = onN === x.n, isCur = x === last, ren = v.vvRenaming === x.n;
     const sub = isCur ? '' : 'View only';   // rows show only the name: the timestamp, or the user's own
     return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}" title="Generated ${esc(vvFull(x.renderedAt || x.at))}">`
-      + (ren ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${isCur ? ', current' : ', view only'}"></button>`)
+      + (ren || gen ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${isCur ? ', current' : ', view only'}"></button>`)
       + tick(on)
       + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Version name"><span class="vv-sub">Enter to save · Esc to cancel</span>`
           : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span>${sub ? `<span class="vv-sub" aria-hidden="true">${esc(sub)}</span>` : ''}`}</span></div>`;
   };
   // Before the first video the storyboard being worked on is the only row: Draft, current, not generated yet
-  const draft = vids.length ? '' : `<div class="vv-row on"><button type="button" class="vv-item" role="menuitemradio" aria-checked="true" data-vvpick="current" aria-label="Draft, current, not generated yet"></button>${tick(true)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
+  const draft = gen ? `<div class="vv-row on vv-gen" role="menuitem" aria-disabled="true" aria-label="Generating, current"><span class="vv-tick" aria-hidden="true"><span class="spin"></span></span><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Generating…</span></span>${badge}</span></span></div>`
+    : vids.length ? '' : `<div class="vv-row on"><button type="button" class="vv-item" role="menuitemradio" aria-checked="true" data-vvpick="current" aria-label="Draft, current, not generated yet"></button>${tick(true)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
   return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${draft}${vids.slice().reverse().map(row).join('')}</div>`;
 };
 // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)

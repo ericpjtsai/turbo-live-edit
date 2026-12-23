@@ -954,3 +954,8 @@ body.vv-legacy #pEditBox{opacity:.5;pointer-events:none;}
 .vv-snack.nudge{animation:vvsnudge .45s ease;}
 @keyframes vvsnudge{20%{transform:translate(calc(-50% - 4px),-100%);}40%{transform:translate(calc(-50% + 4px),-100%);}60%{transform:translate(calc(-50% - 2px),-100%);}80%{transform:translate(calc(-50% + 2px),-100%);}}
 @media (prefers-reduced-motion:reduce){.vv-snack,.vv-snack.nudge{animation:none;}}
+/* Version names read like the chat stream's text; the generating row shows the loader in the tick's place */
+.vv-menu .vv-name{font-size:var(--font-size-para)!important;line-height:var(--line-height-para)!important;font-weight:400!important;color:var(--color-text-body)!important;}
+.vv-menu .vv-gen .vv-tick{display:inline-flex;align-items:center;justify-content:center;}
+.vv-menu .vv-gen .spin{display:block;}
+

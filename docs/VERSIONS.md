@@ -10,7 +10,8 @@ Every generated video is saved as a version. Users can look back at earlier vers
    - Clearing the name brings the timestamp back.
 3. **The latest version is the current one.** You edit it, and the next Generate video makes the next version from it. Scenes changed since that video show **Edited** in the script.
 4. **Version history is a clock button between Generate video and Download.** It's always on. Before the first video its menu has one row, **Draft** ("Not generated yet", **Current**): the storyboard being worked on.
-5. **The menu** lists every version by name, newest first. The latest has a **Current** badge; older ones say "View only" under the name. A tick marks what's on screen.
+5. **The menu** lists every version by name, newest first. The latest has a **Current** badge; older ones say "View only" under the name. A tick marks what's on screen. Names use the chat stream's text style (14/22.4, regular).
+   - While a video is generating, it sits on top as **Generating…** with a loader and the Current badge. Rows can't be picked until it's done; then it takes its timestamp name.
 6. **An older version is view only.** Picking it shows it in the player and the script. There's no strip over the page; instead:
    - the card is outlined in information blue and the clock button stays highlighted;
    - everything that edits is off: the chat input (placeholder "View only") and its upload, and the edit buttons on the player, the thumbnails and the script are hidden. Edited tags don't show;

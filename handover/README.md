@@ -157,7 +157,7 @@ Then the row reads "Video ready" and Turbo says "Your video is ready. Download i
 ### G. Version history
 - **The button** is a clock icon between **Generate video** and Download. Before the first video its menu shows one row, **Draft** ("Not generated yet", **Current**).
 - **Opening it** shows the menu under it, right-aligned (upward when there's no room).
-- **The rows**: every generated version, newest first. Each is named for when it was generated (Dec 23, 7:42 AM); there are no "Version N" labels. The latest is **Current**; older ones say "View only". A tick marks what's on screen.
+- **The rows**: every generated version, newest first. Each is named for when it was generated (Dec 23, 7:42 AM); there are no "Version N" labels. The latest is **Current**; older ones say "View only". A tick marks what's on screen. While generating, the new version sits on top as **Generating…** with a loader.
 - **Renaming**: the pencil on a row (on hover) turns the name into a field. Enter saves, Esc cancels; an empty name brings back the timestamp.
 - **Picking an older version** shows it view only (state 16): the card and the clock button are highlighted, the chat input and every edit control are off, and a snackbar names the version. Picking the Current row returns, edits included.
 - The full rules are in `docs/VERSIONS.md`.
