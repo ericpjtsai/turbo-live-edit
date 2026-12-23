@@ -32,7 +32,7 @@ const startAtBrief = () => {
   pBot(`<p>Here’s a project brief based on your request and source material.</p>${pResult({ icon: DOC, title: 'Project brief', meta: 'Ready to review', attrs: 'data-tabgo="brief"' })}`);
   pBot('<p>There were a few things we would like to clarify with you before proceeding, please review and make the necessary changes before proceeding.</p>');
   const cta = pBot('<div class="p-ask"><div class="pa-tx"><p class="pa-q">Generate preview</p><p class="pa-s">Generate it from this brief now, or keep editing the brief first.</p></div><div class="pa-act"><button type="button" class="btn-line" data-briefkeep>Keep editing</button><button type="button" class="btn-sm" data-genboard>Generate preview</button></div></div>');
-  const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); };
+  const askOff = (off) => { const a = cta.querySelector('.p-ask'); a.classList.toggle('is-done', off); a.querySelectorAll('button').forEach(x => { x.disabled = off; }); a.querySelector('.pa-act').hidden = off; };   // an answered question keeps its words, not its buttons
   cta.querySelector('[data-briefkeep]').addEventListener('click', () => {
     askOff(true); pUser('Keep editing'); pInput.focus();
     // once they've sent an edit to the brief, the same question comes back at the bottom

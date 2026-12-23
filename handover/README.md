@@ -40,7 +40,7 @@ This is the spec for two features to add to the production Turbo app. Production
 | 7 | Plan | `07-plan` | The user's message lists the edits ("Scene 2: Make it shorter"). Turbo answers with **Plan**, then **Cancel** and **Confirm**. |
 | 8 | Scenes updating | `08-updating` | Each scene being redone shows **Updating…** with a spinner on its script row and "Updating scene N" on the player. **Generate video** is off until they finish. |
 | 9 | Scenes edited | `09-edited` | The rows show an **Edited** tag. Progress row: "2 scenes updated", then a **Preview** card. |
-| 10 | Plan with a conflict | `10-plan-conflict` | **Needs your attention** sits above the Plan, in the warning colour. |
+| 10 | Plan with a conflict | `10-plan-conflict` | The conflict line sits above the Plan, with a warning-coloured bullet and no title. Once the plan is confirmed or cancelled its buttons go away. |
 | 11 | Cancelled | `11-cancel` | "No changes made." Both buttons go off. Nothing changes. |
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
@@ -108,7 +108,7 @@ Every edit goes through this, whether queued or typed in the chat ("make scene 2
    - split the request into one change per scene;
    - a change to the whole video (presenter, colours, fonts, voice, language…) reaches every scene it touches.
 2. **Say it back.** One message with up to three parts:
-   - **Needs your attention** (only when there is a conflict): one short line per conflict.
+   - the conflicts (only when there is one, no title): one short line per conflict.
    - **Plan**: one line per change, in Turbo's words, never quoting the user. The verb and the scenes are bold: "**Make** it shorter **in scene 2**". The same change in several scenes is one line ("in scenes 1 and 4", "in all scenes"). Every scene number is a link that shows that scene in the player, paused.
    - **Cancel** and **Confirm**. No question line.
 3. **Conflicts**, flagged but not blocking (the full table is in `chat/README.md`):

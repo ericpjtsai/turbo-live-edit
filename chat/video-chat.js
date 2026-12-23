@@ -53,7 +53,7 @@ const TurboChat = (() => {
     return f;
   };
   // Requests that contradict each other. ctx = { presenter: [scenes with the presenter on screen], current: 'male' | null }
-  // Each conflict: { key, short (the line under "Needs your attention"), detail, scenes }; note: true is information only.
+  // Each conflict: { key, short (the warning line above the plan), detail, scenes }; note: true is information only.
   const conflicts = (items, ctx) => {
     const out = [], by = new Map();
     items.forEach((it) => { if (!by.has(it.i)) by.set(it.i, []); by.get(it.i).push(it); });
@@ -141,7 +141,7 @@ const chatConfirm = async (items, opts = {}) => {
   const reqs = items.map((it) => ({ ...it, f: TurboChat.read(it.text, whole) }));
   const found = TurboChat.conflicts(reqs, ctx);
   // The plan: one bullet per change, in Turbo's words (not the user's), changes shared by several scenes on one line.
-  // Conflicts are listed above it under "Needs your attention". Then Confirm or Cancel; nothing to answer per item.
+  // Conflicts are listed above it as warning lines, with no title. Then Confirm or Cancel; nothing to answer per item.
   const where = (s) => (new Set(s).size === v.scenes.length && s.length > 2 ? 'in all scenes' : `in ${TurboChat.sc(s)}`);
   // Each change starts with its verb: [verb, the rest]. The verb and the scenes are shown in bold.
   const phrase = (f) => {
@@ -163,16 +163,17 @@ const chatConfirm = async (items, opts = {}) => {
   const flags = found.filter((c) => !c.note).map((c) => c.short || c.detail), notes = found.filter((c) => c.note).map((c) => c.detail);
   const li = (b) => `<li><b>${esc(b.verb)}</b> ${esc(b.rest)} <b>${TurboChat.links(esc(where(b.scenes)))}</b></li>`;
   await wait(300); if (!alive(v)) return;
-  // Three parts, in this order: Needs your attention (title + conflicts, only when there are any), Plan (title + the
+  // Three parts, in this order: the conflicts (warning lines, no title, only when there are any), Plan (title + the
   // changes as bullets), then Confirm / Cancel. No question line: the buttons are the question.
-  const sec = (cls, title, items) => `<div class="ch-sec ${cls}"><p class="ch-title">${title}</p><ul class="ch-list">${items}</ul></div>`;
-  const top = flags.length ? sec('ch-hot', 'Needs your attention', flags.map((x) => `<li>${TurboChat.links(esc(x))}</li>`).join('')) : '';
+  const sec = (cls, title, items) => `<div class="ch-sec ${cls}">${title ? `<p class="ch-title">${title}</p>` : ''}<ul class="ch-list">${items}</ul></div>`;
+  const top = flags.length ? sec('ch-hot', '', flags.map((x) => `<li>${TurboChat.links(esc(x))}</li>`).join('')) : '';
   const m = pBot(`<div class="ch-body">${top}${sec('ch-info', 'Plan', bullets.map(li).join('') + notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join(''))}</div>`
     + `<div class="v2-plan-actions ch-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`);
+  m.classList.add('p-plan');   // the plan card keeps its look after its buttons are removed
   // Cancel changes nothing and clears the request
   m.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-chgo],[data-chcancel]'); if (!act || act.disabled || !alive(v)) return;
-    m.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    m.querySelectorAll('button').forEach((b) => { b.disabled = true; }); m.querySelector('.ch-actions')?.remove();   // once answered, the buttons go; the plan stays
     if (act.matches('[data-chcancel]')) { pBot('<p>No changes made.</p>'); return; }
     await chatApply(v, TurboChat.perScene(reqs));
   });

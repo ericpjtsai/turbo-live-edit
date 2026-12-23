@@ -306,15 +306,15 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-ask .pa-s,#pStream .p-result .pr-tx small,#pStream .p-task,#pStream .p-task *,#pStream .btn-sm,#pStream .btn-line,#pStream .tile small,#pStream .tile b{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 #pStream .p-ask .pa-act :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
 #pStream .p-ask .pa-act{flex-wrap:wrap;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm){gap:12px;padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body{gap:2px;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-bot:has(.v2-plan-actions .btn-sm) > p:first-child{margin:0;font-size:var(--font-size-message);line-height:var(--line-height-message);font-weight:500;color:var(--color-text-heading);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-warning);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,> p:not(:first-child)){font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list{margin:0;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b{font-weight:500;color:var(--color-text-body);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions{flex-direction:row-reverse;justify-content:flex-start;margin-top:0;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
+#pStream .p-bot.p-plan{gap:12px;padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
+#pStream .p-bot.p-plan .ch-body{gap:2px;}
+#pStream .p-bot.p-plan .ch-title,#pStream .p-bot.p-plan > p:first-child{margin:0;font-size:var(--font-size-message);line-height:var(--line-height-message);font-weight:500;color:var(--color-text-heading);}
+#pStream .p-bot.p-plan .ch-hot .ch-title{color:var(--color-warning);}
+#pStream .p-bot.p-plan :is(.ch-list,.ch-list li,> p:not(:first-child)){font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+#pStream .p-bot.p-plan .ch-list{margin:0;}
+#pStream .p-bot.p-plan .ch-list b{font-weight:500;color:var(--color-text-body);}
+#pStream .p-bot.p-plan .v2-plan-actions{flex-direction:row-reverse;justify-content:flex-start;margin-top:0;}
+#pStream .p-bot.p-plan .v2-plan-actions :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
 .p-result { border-color: transparent !important; background: color-mix(in srgb, var(--color-background-surface-subtle) 60%, var(--color-background-surface)) !important; }
 .p-ask { background: transparent !important; }
 .p-result:hover { background: var(--color-background-surface-subtle) !important; }
@@ -323,12 +323,12 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 .p-result .pr-th svg { width: 16px; height: 16px; }
 .p-result .pr-tx b { font-weight: 400; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
 #pStream .p-ask .pa-act { justify-content: flex-start; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body { gap: 12px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-sec { display: grid; gap: 4px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list { margin: 0; padding-left: 16px; gap: 4px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title { gap: 6px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
+#pStream .p-bot.p-plan .ch-body { gap: 12px; }
+#pStream .p-bot.p-plan .ch-sec { display: grid; gap: 4px; }
+#pStream .p-bot.p-plan .ch-list { margin: 0; padding-left: 16px; gap: 4px; }
+#pStream .p-bot.p-plan .ch-hot .ch-title { gap: 6px; }
+#pStream .p-bot.p-plan .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }
+#pStream .p-bot.p-plan .ch-list b { font-weight: 400; color: inherit; }
 
 /* ── Work rows from the Figma agent activity component (Iris, Dec 23) ──
    Working: spark + title + "• 23s" + chevron, one line. Done: the title and a chevron, no tick; it opens to the steps. */
@@ -357,8 +357,8 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 
 /* Plan / ask cards use the Web Design Library text styles: titles Body S Bold (14/22.4, 700),
    lines Label M (12/19.2), scene links Inline link XS (12/19.2, underlined) */
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-para);line-height:var(--line-height-para);font-weight:700;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
+#pStream .p-bot.p-plan .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-para);line-height:var(--line-height-para);font-weight:700;}
+#pStream .p-bot.p-plan :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
 
 /* Agent activity row, as the Figma "agent activity" component: [spinner 20] 8 [Title • 12s ⌄], Label S 11/16 in text-subtle;
    the steps sit 4px below it, 8px apart, in the same text */
@@ -377,7 +377,7 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-task .pt-steps li{display:block;padding:0;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
 #pStream .p-task .pt-steps li::before{content:none;}
 /* text colours follow the Nemo text tokens: the warning title is color/text-warning */
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-text-warning);}
+#pStream .p-bot.p-plan .ch-hot .ch-title{color:var(--color-text-warning);}
 
 /* Chat text and spacing from Iris's Figma chat stream (Turbo-live-player 231:8173):
    Turbo's replies and the user's bubbles are Body S (14/22.4) in text-body; card titles are Title XS (14/20, 500)
@@ -385,10 +385,11 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
    card parts 16 apart, a title and its lines 4 apart (spacing/padding-component-xs) */
 #pStream.p-stream{gap:16px;}
 #pStream .p-bot,#pStream .p-bot p,#pStream .p-bubble{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);color:var(--color-text-body);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm),#pStream .p-ask{gap:16px;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body{gap:16px;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-sec,#pStream .p-ask .pa-tx{gap:4px;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-text-warning);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);}
+#pStream .p-bot.p-plan,#pStream .p-ask{gap:16px;}
+#pStream .p-bot.p-plan .ch-body{gap:16px;}
+#pStream .p-bot.p-plan .ch-sec,#pStream .p-ask .pa-tx{gap:4px;}
+#pStream .p-bot.p-plan .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
+#pStream .p-bot.p-plan .ch-hot .ch-title{color:var(--color-text-warning);}
+#pStream .p-bot.p-plan :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);}
 #pStream .p-ask .pa-s{color:var(--color-text-subtle);}
+#pStream .p-ask .pa-act[hidden]{display:none;}
