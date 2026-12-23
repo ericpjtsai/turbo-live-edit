@@ -954,3 +954,6 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #paneVideo #vCard #v10ScriptList .v10-editic[data-tip]{position:relative;overflow:visible;}
 #paneVideo #vCard #v10ScriptList .v10-editic[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:var(--color-text-inverse);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);pointer-events:none;opacity:0;transition:opacity .12s;}
 #paneVideo #vCard #v10ScriptList .v10-editic[data-tip]:hover::after,#paneVideo #vCard #v10ScriptList .v10-editic[data-tip]:focus-visible::after{opacity:1;}
+/* the number and time in a script row are not links: no underline or colour change on hover */
+#paneVideo #vCard #v10ScriptList .v10-time,#paneVideo #vCard #v10ScriptList .v10-time:hover,#paneVideo #vCard #v10ScriptList .v10-time:hover *{text-decoration:none;}
+#paneVideo #vCard #v10ScriptList .v10-time:hover{color:inherit;}
