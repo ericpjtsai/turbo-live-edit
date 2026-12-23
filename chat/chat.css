@@ -396,3 +396,7 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 /* Turns, as in Figma: a user turn and an agent turn are 24 apart (spacing/gap-section-md); messages inside one turn 16 (gap-group-md) */
 #pStream > .p-user + :not(.p-user),#pStream > :not(.p-user) + .p-user{margin-top:8px;}
 #pStream .p-user{gap:16px;}
+/* Result card (Project brief / Preview): an outlined card so it does not read as the user's grey bubble;
+   surface with a 1px border-subtle, grey (surface-subtle) only on hover */
+#pStream .p-result{background:var(--color-background-surface) !important;border:1px solid var(--color-border-subtle) !important;}
+#pStream .p-result:hover{background:var(--color-background-surface-subtle) !important;}
