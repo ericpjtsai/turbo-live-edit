@@ -359,3 +359,20 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
    lines Label M (12/19.2), scene links Inline link XS (12/19.2, underlined) */
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-para);line-height:var(--line-height-para);font-weight:700;}
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
+
+/* Agent activity row, as the Figma "agent activity" component: [spinner 20] 8 [Title • 12s ⌄], Label S 11/16 in text-subtle;
+   the steps sit 4px below it, 8px apart, in the same text */
+#pStream .p-task{gap:0;}
+#pStream .p-task .pt-live{display:flex;align-items:center;gap:8px;min-height:28px;}
+#pStream .p-task .pt-ld{width:20px;height:20px;}
+#pStream .p-task .pt-ld img{display:block;width:20px;height:20px;}
+#pStream .p-task .pt-head,#pStream .p-task .pt-head *{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+#pStream .p-task .pt-head{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0;border:0;background:none;font-weight:400;}
+#pStream .p-task.busy .pt-head{min-height:28px;}
+#pStream .p-task .pt-head .pt-chev{width:12px;height:12px;margin-left:4px;color:var(--color-text-subtle);transition:transform .15s;}
+#pStream .p-task .pt-head[aria-expanded="true"] .pt-chev{transform:rotate(180deg);}
+#pStream .p-task .pt-head:hover,#pStream .p-task .pt-head:hover *{color:var(--color-text-body);}
+#pStream .p-task .pt-steps{display:grid;gap:8px;margin:0;padding:4px 0 0;border:0;list-style:none;}
+#pStream .p-task .pt-steps[hidden]{display:none;}
+#pStream .p-task .pt-steps li{display:block;padding:0;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+#pStream .p-task .pt-steps li::before{content:none;}

@@ -32,7 +32,7 @@ This is the spec for two features to add to the production Turbo app. Production
 | # | State | Screenshot | What's on screen |
 |---|---|---|---|
 | 1 | Brief, before the preview | `01-brief` | The chat asks to **Generate preview** (or Keep editing). Download and Export are off. |
-| 2 | Preview: writing the script | `02-preparing-script` | Player: "Preparing preview". Thumbnails and script rows are skeletons. Progress row: "Building your preview… • 2s" (seconds so far). The input says "Generating..." with a stop square while Turbo works. |
+| 2 | Preview: writing the script | `02-preparing-script` | Player: "Preparing preview". Thumbnails and script rows are skeletons. Progress row (the Figma "agent activity" component): spinner, "Building your preview… • 2s" (seconds so far) and a chevron that shows the steps. When done it reads, for example, "Preview ready • 14s". The input says "Generating..." with a stop square while Turbo works. |
 | 3 | Preview: narration and visuals | `03-preparing-visuals` | The script text appears. Each thumbnail fills in as its scene is ready, one after another. Progress: "Adding narration and visuals…". |
 | 4 | Preview ready | `04-preview-ready` | Every scene playable. Player note on presenter scenes: "Lip-sync will be added after generating video." **Generate video** is on. |
 | 5 | Starting an edit | `05-edit-draft` | The scene is selected and paused. Its script row shows **Editing in chat** after the time range. The input shows a **Scene 2 ×** chip and the hint "Describe what to change in this scene…". |
