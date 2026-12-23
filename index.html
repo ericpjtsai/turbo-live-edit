@@ -47,7 +47,7 @@
         </label>
         <div class="nav-recent" id="navRecent" aria-label="Previous chats">
           <span class="nr-h">Previous chats</span>
-          <button type="button" class="nr-i">ABC Company · Payroll and total rewards</button>
+          <button type="button" class="nr-i" data-recent="latest">ABC Company · Payroll and total rewards</button>
         </div>
       </div>
       <div class="nav-items">
@@ -76,10 +76,14 @@
         <aside class="p-chat" aria-label="Conversation">
           <div class="p-stream" id="pStream" aria-live="polite"></div>
           <div class="p-composer-wrap">
+            <div class="p-answering" id="pAnswering" role="status" hidden></div>
+            <div class="p-lock" id="pLock" role="status"><span id="pLockText">Finish your edit on the right first.</span><button type="button" id="pLockCancel">Cancel edit</button></div>
+            <div class="p-quick" id="pQuick" hidden></div>
             <div class="p-editbox" id="pEditBox">
             <div class="p-pending" id="pPending" hidden></div>
             <div class="pd-head" id="pDraft" hidden></div>
             <div class="p-composer">
+              <div class="p-ctx" id="pCtx" hidden></div>
               <button type="button" class="up" id="pUpload" aria-label="Upload a file" title="Upload a file">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 1.17a.5.5 0 0 1 .35.14l2.82 2.82a.5.5 0 0 1-.71.7L8.5 2.88v8.65a.5.5 0 0 1-1 0V2.87L5.54 4.84a.5.5 0 1 1-.71-.71l2.82-2.82A.5.5 0 0 1 8 1.17zM1.67 10.31a.5.5 0 0 1 .5.5v2.11c0 .5.4.91.9.91h9.86c.5 0 .9-.4.9-.9v-2.12a.5.5 0 0 1 1 0v2.12c0 1.05-.85 1.9-1.9 1.9H3.07c-1.05 0-1.9-.85-1.9-1.9v-2.12a.5.5 0 0 1 .5-.5z"/></svg>
               </button>
@@ -117,8 +121,8 @@
 <script src="src/ai-prompts.js"></script>
 <script src="src/ai.js"></script>
 <script src="src/video.js"></script>
-<script src="src/video-actions.js"></script>
-<script src="src/script-panel.js"></script>
+<script src="src/versions.js"></script>
+<script src="src/script-editor.js"></script>
 <script src="src/scene-edits.js"></script>
 <script src="chat/chat-stream.js"></script>
 <script src="chat/video-chat.js"></script>

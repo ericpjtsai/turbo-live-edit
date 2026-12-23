@@ -4,9 +4,9 @@ A prototype of the Vyond Turbo chat page, from the project brief to an edited, g
 
 1. **Generate preview** in the chat builds the preview, scene by scene ("Preparing preview").
 2. **Edit**: the pencil on a script row starts an edit for that scene in the chat; edits queue above the input and go together. Turbo says each change back as a plan and changes nothing until **Confirm**. Edited scenes show "Updating scene N", then an **Edited** tag in the script.
-3. **Generate video** at the top of the script turns the preview into a video; then **Download** and **Export** work. Edit again and the edited scenes say so until you generate the video again.
+3. **Generate video** at the top of the script turns the preview into a video; then **Download** and **Export** work. Edit again and the next version starts.
 
-It's a design prototype. Rendering, download and export are simulated; Claude rewrites scenes when it's available and keyword rules stand in when it isn't.
+It's a design prototype. Rendering, versions and exports are simulated; Claude rewrites scenes when it's available and keyword rules stand in when it isn't.
 
 ## Run it
 
@@ -30,14 +30,14 @@ npm run screens      # rebuild handover/screens after a design change
 |---|---|
 | `index.html` | Markup only: the sidebar, the chat column and the workspace. Loads the files below, in order. |
 | `styles/base.css` | Design tokens (`:root`), type scale, the page shell and shared components. |
-| `styles/app.css` | The workspace: project brief, player, thumbnails, script, storyboard, the player's notes and the Export menu. |
+| `styles/app.css` | The workspace: project brief, player, thumbnails, script, storyboard, version tags and menus. |
 | `chat/chat.css` | The chat stream: messages, work rows, result cards, plan cards, the composer and the edit queue. |
-| `src/core.js` | Shell and helpers: sidebar, profile menu, toast, voice and music previews, the `S` state. |
+| `src/core.js` | Shell and helpers: sidebar, profile menu, toast, uploads, voices and audio previews, the `S` state. |
 | `src/workspace.js` | Project brief sections, storyboard view, tabs. |
 | `src/ai-prompts.js`, `src/ai.js` | Claude prompts and answer schemas; how a request reaches Claude. |
 | `src/video.js` | The video model, the sample project's data, and rendering of the player and thumbnails. |
-| `src/video-actions.js` | Generate video, Download and Export; the last generated video and which scenes are Edited; the player's note; the view switch. |
-| `src/script-panel.js` | The script panel, characters and music, playback. |
+| `src/versions.js` | Versions: Generate video / Download / Export, the player's tag and notes, version history, Edited tracking. |
+| `src/script-editor.js` | The script panel, characters and music, playback. |
 | `src/scene-edits.js` | What an edit does to a scene, regeneration, whole-video changes, music. |
 | `chat/chat-stream.js` | The chat stream UI: messages, work rows, the composer, the edit queue. |
 | `chat/video-chat.js` | The chat's logic: read a request, say the plan back, flag conflicts, Confirm. See `chat/README.md`. |
@@ -47,7 +47,7 @@ npm run screens      # rebuild handover/screens after a design change
 | `server.mjs` | Local server: serves the files and `/api/ai` (Claude, key from `.env`). |
 | `tools/build.mjs` | Builds `dist/turbo.html`. |
 | `tools/check.mjs`, `tools/screens.mjs` | The fast check (`npm run check`); the handover screenshots (`npm run screens`). |
-| `docs/` | Rules: `VIDEO-ACTIONS.md`, `STYLE.md`, `CHARACTERS.md`, `AI.md`. |
+| `docs/` | Rules: `VERSIONS.md`, `STYLE.md`, `CHARACTERS.md`, `AI.md`. |
 | `PORTING.md` | For a coding agent rebuilding this in the production app: the rules. |
 | `handover/` | The spec for live editing and scene edit requests (`README.md`), a kickoff prompt for the production agent (`KICKOFF.md`), and a screenshot of every state (`screens/`, rebuilt by `npm run screens`). |
 
