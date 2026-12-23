@@ -939,3 +939,8 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 .aurora-icon{color:inherit;}
 /* Script row number: the same dark square as the thumbnail number and the edit list (.vt-num, .pe-n); no Editing label */
 #paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{display:inline-block;min-width:16px;height:auto;box-sizing:border-box;padding:4px;border-radius:4px;background:rgba(43,54,59,.72)!important;color:#fff!important;font-size:var(--font-size-caption);line-height:1;text-box:trim-both cap alphabetic;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}
+/* Script row: number, time, tag and pencil share one centre line. The row is 20px tall, centred on the pencil (top 14 + 12);
+   the time and the tag are trimmed to their capitals so they centre on their glyphs, as the number square does */
+#paneVideo #vCard #v10ScriptList .v10-meta{height:20px;min-height:20px;align-items:center;}
+#paneVideo #vCard #v10ScriptList .v10-time{height:20px;align-items:center;padding:0;}
+#paneVideo #vCard #v10ScriptList .v10-range,#vCard #v10ScriptList .v10-meta .v10-edtag{text-box:trim-both cap alphabetic;}
