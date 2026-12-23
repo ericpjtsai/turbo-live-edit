@@ -73,9 +73,10 @@ const showTab = (name) => {
 };
 pTabs.addEventListener('click', (e) => {
   const t = e.target.closest('.p-tab'); if (t) {
-    const k = t.dataset.tab, v = S?.video;
-    if (v && (k === 'video' || k === 'board')) { const want = k === 'board' ? 'board' : null, ch = (v.view || null) !== want; v.view = want; showTab('video'); if (ch) { renderThumbs(); vvFade(want ? sbPane() : paneVideo); } return; }
-    showTab(k); return; }
+    const k = t.dataset.tab, v = S?.video, was = pTabs.querySelector('.p-tab[aria-selected="true"]')?.dataset.tab;
+    // switching tabs fades the new pane in, like switching between the storyboard and video views
+    if (v && (k === 'video' || k === 'board')) { const want = k === 'board' ? 'board' : null, ch = (v.view || null) !== want; v.view = want; showTab('video'); if (ch) renderThumbs(); if (ch || was !== k) vvFade(want ? sbPane() : paneVideo); return; }
+    showTab(k); if (was !== k) vvFade(k === 'brief' ? paneBrief : null); return; }
   const v = V(); if (!v) return;
   if (e.target.closest('[data-genvideo]')) { v.view = null; showTab('video'); generateVideo(); }   // the player shows the progress
   else if (e.target.closest('[data-download]') && v.finalReady) downloadVideo();
