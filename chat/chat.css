@@ -354,3 +354,8 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 
 /* ── User messages from the Figma chat stream: a grey bubble, 12px corners, at most 240px wide, on the right ── */
 .p-user .p-bubble{max-width:min(240px,85%);padding:16px;border-radius:12px;background:var(--color-background-surface-subtle);color:var(--color-text-body);}
+
+/* Plan / ask cards use the Web Design Library text styles: titles Body S Bold (14/22.4, 700),
+   lines Label M (12/19.2), scene links Inline link XS (12/19.2, underlined) */
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-para);line-height:var(--line-height-para);font-weight:700;}
+#pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
