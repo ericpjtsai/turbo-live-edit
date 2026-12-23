@@ -46,7 +46,7 @@ This is the spec for two features to add to the production Turbo app. Production
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
 | 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. No note on the player. **Generate video** is on again. |
-| 15 | Version history open | `15-version-menu` | After generating again: under the clock button: **Version history**, then the newest version, named by its timestamp (**Current**, ticked), then the older one ("View only"). |
+| 15 | Version history open | `15-version-menu` | After generating again: under the clock button, **Version history**, then the newest version named by its timestamp (**Current**, no tick), then the older one ("View only"). |
 | 16 | Viewing an older version | `16-viewing-version` | The card is outlined in blue and the clock button is highlighted. The chat input is off. A green snackbar at the bottom of the card, with no button: "You're viewing **Dec 23, 7:42 AM**. It's view only, so it can't be edited." No edit buttons, no Edited tags. Generate video, Download and Export are off. |
 
 On phones the chat and the workspace are one long page, so each phone screenshot is either `-chat` (scrolled to the input) or `-work` (scrolled to the workspace).
@@ -157,7 +157,7 @@ Then the row reads "Video ready" and Turbo says "Your video is ready. Download i
 ### G. Version history
 - **The button** is a clock icon between **Generate video** and Download. Before the first video its menu shows one row, **Draft** ("Not generated yet", **Current**).
 - **Opening it** shows the menu under it, right-aligned (upward when there's no room).
-- **The rows**: every generated version, newest first. Each is named for when it was generated (Dec 23, 7:42 AM); there are no "Version N" labels. The latest is **Current**; older ones say "View only". A tick marks what's on screen. While generating, the new version sits on top as **Generating…** with a loader.
+- **The rows**: every generated version, newest first. Each is named for when it was generated (Dec 23, 7:42 AM); there are no "Version N" labels. The latest is **Current**; older ones say "View only". While generating, the new version sits on top as **Generating…** with a loader. After edits to the latest video, a **Draft** row (Current, "Not generated yet") sits on top and the latest video turns view only. The tick only marks a view-only version on screen.
 - **Renaming**: the pencil on a row (on hover) turns the name into a field. Enter saves, Esc cancels; an empty name brings back the timestamp.
 - **Picking an older version** shows it view only (state 16): the card and the clock button are highlighted, the chat input and every edit control are off, and a snackbar names the version. Picking the Current row returns, edits included.
 - The full rules are in `docs/VERSIONS.md`.

@@ -90,7 +90,11 @@ const VV_HIST = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d
 const vvLatest = (v) => (v.vids || []).slice(-1)[0] || null;
 const vvMenuHTML = (v) => {
   // While a video is generating, the version it will become sits on top (loader, Generating…, Current) and the rows can't be picked
-  const gen = !!v.finalizing, vids = v.vids || [], last = gen ? null : vvLatest(v), onN = gen ? null : (v.vvView || last?.n || null);
+  // Edits since the latest video make a Draft row on top (Current); the latest video then becomes view only like the rest.
+  // The tick marks only a view-only version on screen: Current already says where you are.
+  const gen = !!v.finalizing, vids = v.vids || [];
+  const dirty = !gen && vids.length > 0 && (v.vvView ? !!v.vvCur?.dirty : !vvShown(v));
+  const last = gen || dirty ? null : vvLatest(v), onN = v.vvView || null;
   const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
   const badge = '<span class="vv-badge">Current</span>';
   const row = (x) => {
@@ -103,8 +107,9 @@ const vvMenuHTML = (v) => {
           : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span>${sub ? `<span class="vv-sub" aria-hidden="true">${esc(sub)}</span>` : ''}`}</span></div>`;
   };
   // Before the first video the storyboard being worked on is the only row: Draft, current, not generated yet
+  const draftRow = `<div class="vv-row"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="Draft, current, not generated yet"></button>${tick(false)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
   const draft = gen ? `<div class="vv-row on vv-gen" role="menuitem" aria-disabled="true" aria-label="Generating, current"><span class="vv-tick" aria-hidden="true"><span class="spin"></span></span><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Generating…</span></span>${badge}</span></span></div>`
-    : vids.length ? '' : `<div class="vv-row on"><button type="button" class="vv-item" role="menuitemradio" aria-checked="true" data-vvpick="current" aria-label="Draft, current, not generated yet"></button>${tick(true)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
+    : !vids.length || dirty ? draftRow : '';
   return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${draft}${vids.slice().reverse().map(row).join('')}</div>`;
 };
 // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)
@@ -448,7 +453,7 @@ const vvPick = (v, key) => {   // a row in the history: show that version, or go
   if (v.finalizing) { toast('The video is still generating'); return false; }
   if (key === 'current') { vvBack(v); return true; }
   const x = (v.vids || []).find(y => String(y.n) === String(key)); if (!x || v.vvView === x.n) return false;
-  if (!v.vvView) v.vvCur = { snap: vvSnap(v), base: v.vvBase };
+  if (!v.vvView) v.vvCur = { snap: vvSnap(v), base: v.vvBase, dirty: !vvShown(v) };
   vvLoad(v, x.snap); v.vvView = x.n;
   setPlaying(false); setEditing(null); v.solo = null; vvSync(v); renderVideo(); return true;
 };

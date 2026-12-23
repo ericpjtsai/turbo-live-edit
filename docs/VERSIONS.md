@@ -8,9 +8,9 @@ Every generated video is saved as a version. Users can look back at earlier vers
 2. **A version is named for when it was generated**, for example **Dec 23, 7:42 AM**. That name is all the page shows: no "Version 1" labels.
    - The pencil on a row (shown on hover) renames it, in place: Enter saves, Esc cancels, clicking elsewhere saves. Any version can be renamed, even a view-only one, because the name isn't part of the video.
    - Clearing the name brings the timestamp back.
-3. **The latest version is the current one.** You edit it, and the next Generate video makes the next version from it. Scenes changed since that video show **Edited** in the script.
+3. **What you edit is Current.** Right after a video, that's the latest version. Once you change anything, a **Draft** row ("Not generated yet", **Current**) appears on top, and the latest video becomes view only like the older ones. Scenes changed since that video show **Edited** in the script. The next Generate video turns the draft into the next version.
 4. **Version history is a clock button between Generate video and Download.** It's always on. Before the first video its menu has one row, **Draft** ("Not generated yet", **Current**): the storyboard being worked on.
-5. **The menu** lists every version by name, newest first. The latest has a **Current** badge; older ones say "View only" under the name. A tick marks what's on screen. Names use the chat stream's text style (14/22.4, regular).
+5. **The menu** lists every version by name, newest first. The latest has a **Current** badge; older ones say "View only" under the name. Names use the chat stream's text style (14/22.4, regular). The tick marks only a view-only version you're looking at; Current already marks where you are, so there's no tick on it.
    - While a video is generating, it sits on top as **Generating…** with a loader and the Current badge. Rows can't be picked until it's done; then it takes its timestamp name.
 6. **An older version is view only.** Picking it shows it in the player and the script. There's no strip over the page; instead:
    - the card is outlined in information blue and the clock button stays highlighted;
