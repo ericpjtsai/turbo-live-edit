@@ -221,9 +221,7 @@ const vsEdited = (v) => { const x = vsLast(v); if (!x) return v.scenes.map((sc, 
   return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
 const vsNote = (v, i) => {
   if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added after generating video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing
-  if (vsEdited(v).includes(i)) { if (v._noteK !== 'ed') { v._noteK = 'ed'; v.noticeOff = false; } return { k: 'ed', t: 'Your changes will appear when you generate the video.' }; }
-  v._noteK = '';
-  return '';   // the Regenerate video button says the video is out of date
+  return '';   // after a video, edited scenes show only their Edited tag in the script
 };
 const vsDlTip = (v) => { const n = (v.vids || []).length ? vsEdited(v).length : 0;
   return n ? `Downloads your current video, without your ${n === 1 ? 'edit' : `${n} edits`}` : 'Download video'; };

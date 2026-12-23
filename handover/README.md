@@ -25,7 +25,7 @@ This is the spec for two features to add to the production Turbo app. Production
 3. Hover a script row and click its pencil, type "Make it shorter" and press Enter. Do the same on another scene with "Make it darker".
 4. Press Send. Read the plan, then click **Confirm**. Watch the two scenes update.
 5. Type "Make the presenter in scene 1 a woman" and send it. The plan flags a conflict. Click **Cancel**.
-6. Click **Generate video**. Download and Export turn on. Edit a scene again, and the player shows the "Edited" note.
+6. Click **Generate video**. Download and Export turn on. Edit a scene again, and its script row shows **Edited**.
 7. Open the dropdown right of the **Preview** tab (it now says "Version 2 draft"). Pick **Version 1** to view it, then **Back to current**.
 
 ## States
@@ -45,7 +45,7 @@ This is the spec for two features to add to the production Turbo app. Production
 | 11 | Cancelled | `11-cancel` | "No changes made." Both buttons go off. Nothing changes. |
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
-| 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. Player note: **Edited** "Your changes will appear when you generate the video." **Generate video** is on again. The version dropdown reads **Version 2 draft**. |
+| 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. No note on the player. **Generate video** is on again. The version dropdown reads **Version 2 draft**. |
 | 15 | Version history open | `15-version-menu` | Under the dropdown: **Version history**, then **Version 2 draft** ("Not generated yet", **Current**, ticked), then **Version 1** ("Just now"). |
 | 16 | Viewing an older version | `16-viewing-version` | The dropdown reads **Version 1**. A strip under the tabs: "You're viewing **Version 1**. To make changes, restore it. Your edits stay in the version history as a draft." with **Back to current** and **Restore**. Generate video is off. |
 
@@ -172,7 +172,7 @@ Then the row reads "Video ready" and Turbo says "Your video is ready. Download i
 
 ### H. Notes on the player
 - **Before the first video**, on scenes with a presenter: "Lip-sync will be added after generating video."
-- **After a video**, on an edited scene: an **Edited** tag and "Your changes will appear when you generate the video."
+- **After a video**, no note: an edited scene shows only its **Edited** tag in the script.
 - The user can close a note with ×. It stays closed until the note changes.
 
 ## Backend seams

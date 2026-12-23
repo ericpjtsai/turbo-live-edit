@@ -276,7 +276,7 @@ const paint = () => {
     v.at = i;
     vp.querySelectorAll('.vp-l').forEach(l => { const on = +l.dataset.l === i; l.classList.toggle('on', on); const vid = l.querySelector('video'); if (vid && !on) vid.pause(); });
     const l = vp.querySelector(`.vp-l[data-l="${i}"]`);
-    if (l) { l.querySelector('.vp-ost').textContent = v.demo && sc.cur===0 ? '' : (ver.onscreen || '').split('\n')[0];   /* the player shows the heading line only */ l.querySelector('.vp-media').style.filter = filterOf(ver.look); }
+    if (l) { l.querySelector('.vp-ost').textContent = v.demo ? '' : (ver.onscreen || '').split('\n')[0];   /* the sample's frames already show their text; other videos show the heading line only */ l.querySelector('.vp-media').style.filter = filterOf(ver.look); }
     vp.querySelector('.vp-cap').textContent = v.demo ? '' : spokenOf(ver.script);
     const same = v.quiet === i && !v.restartNarration; v.restartNarration=false; v.quiet = null;
     if (v.playing) { if(sc.state==='idle') l?.querySelector('video')?.play().catch(() => {}); if (!same) narrate(i); if (v.sel !== i && !v.inline) selectScene(i, { seek: false }); }
