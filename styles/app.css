@@ -938,9 +938,8 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 @media (hover:none){.vv-menu .vv-pen{opacity:1;}}
 .vv-menu .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-brand);border-radius:6px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
 .vv-menu .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-brand-border);}
-/* Viewing an older version (view only): the card and the clock button are outlined in the information blue,
+/* Viewing an older version (view only): the clock button is outlined in the information blue,
    the chat input is off, and a snackbar at the bottom of the card names the version with Go to latest */
-body.vv-legacy .p-card:has(> .p-tabs){box-shadow:0 0 0 2px var(--color-icon-secondary);}
 body.vv-legacy #vCard .v10-script-head > .vs-hist{background:color-mix(in srgb, var(--color-icon-secondary) 12%, transparent);color:var(--color-icon-secondary);box-shadow:inset 0 0 0 1px var(--color-icon-secondary);}
 body.vv-legacy #pEditBox{opacity:.5;pointer-events:none;}
 .vv-snack{position:fixed;z-index:60;transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:8px;width:max-content;min-width:240px;max-width:600px;box-sizing:border-box;padding:12px 16px;border-radius:8px;background:var(--color-background-secondary-surface);animation:vvsnack .25s ease-out;}
@@ -957,4 +956,4 @@ body.vv-legacy #pEditBox{opacity:.5;pointer-events:none;}
 .vv-menu .vv-name{font-size:var(--font-size-para)!important;line-height:var(--line-height-para)!important;font-weight:400!important;color:var(--color-text-body)!important;}
 .vv-menu .vv-gen .vv-name{gap:8px;}
 .vv-menu .vv-gen .spin{display:block;}
-.vv-snack.out{opacity:0;transition:opacity .2s ease;}   /* leaves after 2 seconds */
+.vv-snack.out{opacity:0;transition:opacity .5s ease;}   /* leaves after 5 seconds, fading over 500ms */

@@ -425,7 +425,7 @@ const vvActs = (v, act, count) => {
   document.getElementById('paneVideo')?.classList.toggle('vv-viewing', !!v.vvView);
 };
 ;
-// ── While an older version is on screen (view only): the card and the clock button are highlighted, everything that edits is off
+// ── While an older version is on screen (view only): the clock button is highlighted, everything that edits is off
 //    (the chat input, the upload, the edit buttons), and a snackbar at the bottom of the card names it. The Current row in the menu goes back.
 const VV_INFO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.54" fill="currentColor"/><rect x="8.88" y="8.4" width="2.4" height="6.6" rx="1.2" fill="#fff"/><circle cx="10.08" cy="6" r="1.35" fill="#fff"/></svg>';
 let vvSnackNode = null, vvInputWas = null;
@@ -443,14 +443,14 @@ function vvBanner(v) {
   if (!vvSnackNode) { vvSnackNode = document.createElement('div'); vvSnackNode.className = 'vv-snack'; vvSnackNode.setAttribute('role', 'status'); vvSnackNode.hidden = true; document.body.appendChild(vvSnackNode); }
   const el = vvSnackNode;
   if (!on) { el.hidden = true; el._for = null; clearTimeout(el._t); return; }
-  const x = st.x, html = `<span class="vv-snack-ic">${VV_INFO}</span><span class="vv-snack-t">Viewing <strong>${esc(vvName(x))}</strong>. View only.</span>`;
+  const x = st.x, html = `<span class="vv-snack-ic">${VV_INFO}</span><span class="vv-snack-t">Viewing <strong>${esc(vvName(x))}</strong>. Past versions can’t be edited.</span>`;
   if (el._h !== html) { el.innerHTML = html; el._h = html; }
-  if (el._for !== x.n) { el._for = x.n; vvSnackShow(); }   // shown once per version picked, then it goes after 2 seconds
+  if (el._for !== x.n) { el._for = x.n; vvSnackShow(); }   // shown once per version picked, then it goes after 5 seconds
 }
-// The snackbar shows for 2 seconds: when an older version opens, and again when a hidden edit control is pressed
+// The snackbar shows for 5 seconds, then fades out over 500ms: when an older version opens, and again when a hidden edit control is pressed
 const vvSnackShow = () => { const el = vvSnackNode; if (!el) return; clearTimeout(el._t);
   el.classList.remove('out'); el.hidden = false; vvSnackPos();
-  el._t = setTimeout(() => { el.classList.add('out'); el._t = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 200); }, 2000); };
+  el._t = setTimeout(() => { el.classList.add('out'); el._t = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 500); }, 5000); };
 const vvPick = (v, key) => {   // a row in the history: show that version, or go back to the current storyboard
   if (v.finalizing) { toast('The video is still generating'); return false; }
   if (key === 'current') { vvBack(v); return true; }
