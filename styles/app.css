@@ -354,18 +354,17 @@
 .vv-pm .vv-menu[hidden]{display:none;}
 .vv-menu .vv-mhd{padding:8px 8px 4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;color:var(--color-text-subtle);}
 .vv-menu .vv-row{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 4px 8px 8px;border-radius:4px;box-sizing:border-box;}
-.vv-menu .vv-row:hover,.vv-menu .vv-row:focus-within{background:var(--color-background-surface-hover);}
+.vv-menu .vv-row:hover,.vv-menu .vv-row:has(:focus-visible){background:var(--color-background-surface-hover);}
 .vv-menu .vv-item{position:absolute;inset:0;z-index:0;width:100%;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;}
 .vv-menu .vv-row > :not(.vv-item){position:relative;z-index:1;pointer-events:none;}   /* clicks fall through to the row's button */
 .vv-menu .vv-row .vv-ic,.vv-menu .vv-row .vv-ren{pointer-events:auto;}
 .vv-menu .vv-item:focus-visible,.vv-menu .vv-ic:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
-.vv-menu .vv-tick{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--color-brand-hover);}
-.vv-menu .vv-tick svg{width:16px;height:16px;}
 .vv-menu .vv-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
 .vv-menu .vv-line{display:flex;align-items:center;gap:6px;min-width:0;}
 .vv-menu .vv-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-heading);}
 .vv-menu .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.vv-menu .vv-row.on .vv-nm{font-weight:500;}
+.vv-menu .vv-row.on,.vv-menu .vv-row.on:hover{background:var(--color-background-surface-subtle);}   /* the row on screen: one selected state for Draft, Generating…, the latest and a viewed version */
+.vv-menu .vv-row.on .vv-badge{background:var(--color-background-surface);}
 .vv-menu .vv-name[data-vvpick]{max-width:100%;pointer-events:auto;cursor:pointer;}   /* hovering the name (not the whole row) shows the pencil; a click still picks */
 .vv-menu .vv-badge{flex:none;margin:0 4px 0 auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;font-weight:400;}
 .vv-menu .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

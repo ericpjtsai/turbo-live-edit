@@ -63,7 +63,6 @@ const vvLoad = (v, snap) => v.scenes.forEach((s, i) => {   // puts a saved story
   const k = s.versions.findIndex(t => { const { note, ...r } = t; return JSON.stringify(r) === want; });
   if (k >= 0) s.cur = k; else { s.versions.push({ ...JSON.parse(want), note: 'Restored' }); s.cur = s.versions.length - 1; }
 });
-const VV_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 const VV_DL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M21.75 21.75C21.75 22.1642 21.4142 22.5 21 22.5L3 22.5C2.58579 22.5 2.25 22.1642 2.25 21.75C2.25 21.3358 2.58579 21 3 21L21 21C21.4142 21 21.75 21.3358 21.75 21.75ZM12.5426 18.2637C12.2645 18.4954 11.8605 18.4954 11.5824 18.2637L6.70736 14.2012C6.38916 13.936 6.34616 13.4631 6.61133 13.1449C6.87651 12.8267 7.34943 12.7837 7.66764 13.0488L11.3125 16.0862L11.3125 2.25C11.3125 1.83579 11.6483 1.5 12.0625 1.5C12.4767 1.5 12.8125 1.83579 12.8125 2.25L12.8125 16.0862L16.4574 13.0488C16.7756 12.7837 17.2485 12.8267 17.5137 13.1449C17.7788 13.4631 17.7358 13.936 17.4176 14.2012L12.5426 18.2637Z"/></svg>';   // from the design's icon set
 const VV_EXP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5498 13.633C7.5498 13.2188 7.88559 12.883 8.2998 12.883H13.8839L12.4595 11.4644C12.166 11.1721 12.1651 10.6972 12.4574 10.4038C12.7497 10.1103 13.2245 10.1093 13.518 10.4016L16.2291 13.1016C16.3704 13.2423 16.4498 13.4336 16.4498 13.633C16.4498 13.8324 16.3704 14.0237 16.2291 14.1644L13.518 16.8644C13.2245 17.1567 12.7497 17.1557 12.4574 16.8623C12.1651 16.5688 12.166 16.0939 12.4595 15.8016L13.8839 14.383H8.2998C7.88559 14.383 7.5498 14.0472 7.5498 13.633Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4 4.25C3.58579 4.25 3.25 4.58579 3.25 5V19C3.25 19.4142 3.58579 19.75 4 19.75H20C20.4142 19.75 20.75 19.4142 20.75 19V7.83333C20.75 7.41912 20.4142 7.08333 20 7.08333H11.8502C11.1 7.08333 10.3992 6.7095 9.98144 6.08648L8.97275 4.58229C8.83348 4.37461 8.59988 4.25 8.34984 4.25H4ZM1.75 5C1.75 3.75736 2.75736 2.75 4 2.75H8.34984C9.09997 2.75 9.80077 3.12384 10.2186 3.74686L11.2273 5.25105C11.3665 5.45872 11.6001 5.58333 11.8502 5.58333H20C21.2426 5.58333 22.25 6.59069 22.25 7.83333V19C22.25 20.2426 21.2426 21.25 20 21.25H4C2.75736 21.25 1.75 20.2426 1.75 19V5Z"/></svg>';   // Transferred File (Transferred Folder), from the design: Export to Vyond Studio
  // version history
@@ -89,28 +88,26 @@ const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 const VV_HIST = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.68222 11.8241C5.77553 7.67478 9.16832 4.33984 13.34 4.33984C17.5704 4.33984 20.9998 7.76924 20.9998 11.9996C20.9998 16.23 17.5704 19.6594 13.34 19.6594C10.9905 19.6594 8.88855 18.6025 7.48229 16.9354C7.21521 16.6188 6.74204 16.5786 6.42543 16.8457C6.10882 17.1128 6.06867 17.586 6.33575 17.9026C8.01482 19.893 10.5299 21.1594 13.34 21.1594C18.3988 21.1594 22.4998 17.0584 22.4998 11.9996C22.4998 6.94081 18.3988 2.83984 13.34 2.83984C8.36337 2.83984 4.31369 6.8087 4.18348 11.7539L2.73211 10.5361C2.4148 10.2698 1.94174 10.3112 1.67548 10.6285C1.40923 10.9458 1.45062 11.4189 1.76793 11.6852L4.70786 14.1521C4.86024 14.2799 5.05716 14.342 5.25532 14.3247C5.45347 14.3073 5.63663 14.212 5.76449 14.0596L8.23138 11.1197C8.49763 10.8024 8.45625 10.3293 8.13894 10.0631C7.82163 9.79681 7.34857 9.83819 7.08232 10.1555L5.68222 11.8241ZM14.09 8.15512C14.09 7.74091 13.7542 7.40512 13.34 7.40512C12.9258 7.40512 12.59 7.74091 12.59 8.15512V12.2257C12.59 12.4246 12.669 12.6154 12.8097 12.7561L15.5234 15.4698C15.8163 15.7627 16.2912 15.7627 16.5841 15.4698C16.877 15.1769 16.877 14.702 16.5841 14.4091L14.09 11.9151V8.15512Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>';
 const vvLatest = (v) => (v.vids || []).slice(-1)[0] || null;
 const vvMenuHTML = (v) => {
-  // While a video is generating, the version it will become sits on top (loader, Generating…, Current) and the rows can't be picked
-  // Edits since the latest video make a Draft row on top (Current); the latest video then becomes view only like the rest.
-  // Names sit flush left. The tick (right end) marks only a view-only version on screen: Current already says where you are.
+  // Rows, newest first: the storyboard you work on (Draft, or Generating… while a video renders), then every generated version.
+  // The row on screen is selected (shaded): the one you work on, or the view-only version you're looking at.
+  // Older versions carry a View only tag on the right. A draft that is loading, and a generating video, show the loader after the name.
   const gen = !!v.finalizing, vids = v.vids || [];
-  // A draft is loading while any scene is still being prepared or updated: its row shows the loader too, like Generating…
   const loading = !gen && !v.vvView && (v.scenes || []).some(s => s.state && s.state !== 'idle');
   const dirty = !gen && vids.length > 0 && (loading || (v.vvView ? !!v.vvCur?.dirty : !vvShown(v)));
-  const last = gen || dirty ? null : vvLatest(v), onN = v.vvView || null;
-  const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
-  const badge = '<span class="vv-badge">Current</span>';
+  const last = gen || dirty ? null : vvLatest(v);
+  const sel = (isCur, n) => v.vvView ? v.vvView === n : isCur;
+  const tag = '<span class="vv-badge">View only</span>', spin = '<span class="spin" aria-hidden="true"></span>';
   const row = (x) => {
-    const on = onN === x.n, isCur = x === last, ren = v.vvRenaming === x.n;
-    const sub = isCur ? '' : 'View only';   // rows show only the name: the timestamp, or the user's own
+    const isCur = x === last, on = sel(isCur, x.n), ren = v.vvRenaming === x.n;
     return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}" title="Generated ${esc(vvFull(x.renderedAt || x.at))}">`
-      + (ren || gen ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${isCur ? ', current' : ', view only'}"></button>`)
+      + (ren || gen ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${isCur ? '' : ', view only'}"></button>`)
       + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Version name"><span class="vv-sub">Enter to save · Esc to cancel</span>`
-          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span>${sub ? `<span class="vv-sub" aria-hidden="true">${esc(sub)}</span>` : ''}`}</span>${on ? tick(true) : ''}</div>`;
+          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? '' : tag}</span>`}</span></div>`;
   };
-  // Before the first video the storyboard being worked on is the only row: Draft, current, not generated yet
-  const draftRow = `<div class="vv-row${loading ? ' vv-gen' : ''}"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="Draft, current${loading ? ', updating' : ''}"></button><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span>${loading ? '<span class="spin" aria-hidden="true"></span>' : ''}</span>${badge}</span></span></div>`;   // no subtitle: Draft + Current says it
-  const draft = gen ? `<div class="vv-row on vv-gen" role="menuitem" aria-disabled="true" aria-label="Generating, current"><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Generating…</span><span class="spin" aria-hidden="true"></span></span>${badge}</span></span></div>`
-    : !vids.length || dirty ? draftRow : '';
+  const top = (name, busy, pick) => `<div class="vv-row${sel(true) ? ' on' : ''}${busy ? ' vv-gen' : ''}"${pick ? '' : ' role="menuitem" aria-disabled="true"'}>`
+    + (pick ? `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${sel(true)}" data-vvpick="current" aria-label="${name}${busy ? ', loading' : ''}"></button>` : '')
+    + `<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${name}</span>${busy ? spin : ''}</span></span></span></div>`;
+  const draft = gen ? top('Generating…', true, false) : !vids.length || dirty ? top('Draft', loading, true) : '';
   return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${draft}${vids.slice().reverse().map(row).join('')}</div>`;
 };
 // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)
