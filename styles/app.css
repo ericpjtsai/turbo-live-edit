@@ -298,12 +298,9 @@
 
 .vv-bt{display:block;min-width:0;}
 .vv-bbtns{flex:none;display:flex;align-items:center;gap:4px;}
-.vv-back,.vv-restore{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-body);white-space:nowrap;cursor:pointer;}   /* the same type as the banner text */
+.vv-back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:400;color:var(--color-text-body);white-space:nowrap;cursor:pointer;}   /* the same type as the banner text */
 .vv-back:hover{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
-.vv-restore{background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-text-heading);}
-.vv-restore:hover{background:var(--color-background-surface-hover);}
-.vv-restore svg{width:16px;height:16px;}
-.vv-back:focus-visible,.vv-restore:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.vv-back:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
 /* read-only while viewing: no edit buttons on the player, the thumbnails or the script */
 #paneVideo.vv-viewing .vp-editbtn,#paneVideo.vv-viewing .vt-editbtn,#paneVideo.vv-viewing .v10-editic{display:none!important;}
 .p-tab .p-draft{display:none!important;}   /* the player's Preview tag says it */
@@ -372,7 +369,7 @@
 .vv-menu .vv-row:hover,.vv-menu .vv-row:focus-within{background:var(--color-background-surface-hover);}
 .vv-menu .vv-item{position:absolute;inset:0;z-index:0;width:100%;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;}
 .vv-menu .vv-row > :not(.vv-item){position:relative;z-index:1;pointer-events:none;}   /* clicks fall through to the row's button */
-.vv-menu .vv-row .vv-ic,.vv-menu .vv-row .vv-ren{pointer-events:auto;}
+.vv-menu .vv-row .vv-ic{pointer-events:auto;}
 .vv-menu .vv-item:focus-visible,.vv-menu .vv-ic:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
 .vv-menu .vv-tick{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--color-brand-hover);}
 .vv-menu .vv-tick svg{width:16px;height:16px;}
@@ -383,16 +380,10 @@
 .vv-menu .vv-row.on .vv-nm{font-weight:500;}
 .vv-menu .vv-name[data-vvpick]{max-width:100%;pointer-events:auto;cursor:pointer;}   /* hovering the name (not the whole row) shows the pencil; a click still picks */
 .vv-menu .vv-badge{flex:none;margin:0 4px 0 auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;font-weight:400;}
-.vv-menu .vv-pen{width:20px!important;height:20px!important;border-radius:4px!important;opacity:0;transition:opacity .12s;}
-.vv-menu .vv-pen svg{width:14px!important;height:14px!important;}
-.vv-menu .vv-name:hover .vv-pen,.vv-menu .vv-pen:focus-visible{opacity:1;}
-@media (hover:none){.vv-menu .vv-pen{opacity:1;}}
 .vv-menu .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .vv-menu .vv-ic{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 .vv-menu .vv-ic svg{width:16px;height:16px;}
 .vv-menu .vv-ic:hover{background:var(--color-background-surface);color:var(--color-text-heading);}
-.vv-menu .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-brand);border-radius:6px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
-.vv-menu .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-brand-border);}
 /* phones and tablets: the tabs and the buttons share one row */
 @media (max-width:900px){.p-tabs:has(> .p-tabact){flex-wrap:nowrap;}.p-tabs > .p-tabact{order:0;flex-basis:auto;margin:-6px 0 0 auto;align-self:flex-start;}.p-tabs > .p-tabact .btn-sm{width:auto;height:32px;}}
 @media (max-width:640px){.vv-banner{flex-wrap:wrap;row-gap:4px;padding:8px 8px 8px 16px;}.vv-banner .vv-bt{flex:1 1 220px;}.vv-bbtns{margin-left:auto;}
@@ -845,16 +836,6 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #paneVideo .vp-updcover { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 
 /* Version history: a dropdown right of the Preview tab, centred on the tab text */
-#pTabs > .vv-tabver{display:flex;align-items:flex-start;margin:-4px 0 0 -12px;}
-#pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) > .vv-tabver{display:none;}
-.vv-tabver .vv-ver-b{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 6px 0 10px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-background-surface);color:var(--color-text-heading);font:inherit;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:500;white-space:nowrap;cursor:pointer;}
-.vv-tabver .vv-ver-b:hover,.vv-tabver .vv-ver-b[aria-expanded="true"]{background:var(--color-background-surface-hover);}
-.vv-tabver .vv-ver-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
-.vv-tabver .vv-ver-l,.vv-tabver .vv-ver-s{max-width:200px;overflow:hidden;text-overflow:ellipsis;}   /* a long renamed version ends in … */
-.vv-tabver .vv-ver-s{display:none;}
-@media (max-width:640px){.vv-tabver .vv-ver-l{display:none;}.vv-tabver .vv-ver-s{display:block;max-width:64px;}}   /* phones: V.2 draft, so it fits next to Preview */
-.vv-tabver .vv-ver-b svg{width:14px;height:14px;color:var(--color-icon-default);transition:transform .2s cubic-bezier(.65,0,.35,1);}
-.vv-tabver .vv-ver-b[aria-expanded="true"] svg{transform:rotate(180deg);}
 @media (max-width:640px){#pTabs::after{top:51.5px;bottom:auto;}}   /* phones: the view switch wraps below the tabs, so the tab line stays under the tabs (16px padding + 36.5px tab − 1px) */
 
 /* Script row: the scene number, its tag (Editing, Updating…, Edited) and the edit button share one 24px height; the tag sits right after the number */
@@ -959,3 +940,10 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 #paneVideo #vCard #v10ScriptList .v10-time:hover{color:inherit;}
 /* No "Editing" label on the row: the highlighted row and its orange bar already show it is being edited */
 #paneVideo #vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag{display:none!important;}
+/* Version history: a clock button between Generate video and Download, the same size as Download and Export */
+#vCard .v10-script-head > .vs-hist{order:1;margin-left:auto;flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
+#vCard .v10-script-head > .vs-hist svg{width:20px;height:20px;}
+#vCard .v10-script-head > .vs-hist:hover,#vCard .v10-script-head > .vs-hist[aria-expanded="true"]{background:var(--color-background-surface-subtle);}
+#vCard .v10-script-head > .vs-hist:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+#vCard .v10-script-head > .vs-hist[aria-disabled="true"]{opacity:.4;cursor:default;background:transparent;}
+#vCard .v10-script-head > .vs-hist:not([hidden]) ~ .vs-exp{margin-left:4px!important;}
