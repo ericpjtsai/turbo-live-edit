@@ -101,7 +101,9 @@ const vvMenuHTML = (v) => {
       + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Version name"><span class="vv-sub">Enter to save · Esc to cancel</span>`
           : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span>${sub ? `<span class="vv-sub" aria-hidden="true">${esc(sub)}</span>` : ''}`}</span></div>`;
   };
-  return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${vids.slice().reverse().map(row).join('')}</div>`;
+  // Before the first video the storyboard being worked on is the only row: Draft, current, not generated yet
+  const draft = vids.length ? '' : `<div class="vv-row on"><button type="button" class="vv-item" role="menuitemradio" aria-checked="true" data-vvpick="current" aria-label="Draft, current, not generated yet"></button>${tick(true)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
+  return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${draft}${vids.slice().reverse().map(row).join('')}</div>`;
 };
 // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)
 const vvActHTML = (v, count) => {
@@ -240,9 +242,8 @@ const vsGenSync = (v, count) => {
   let vh = window.__vsHist || document.getElementById('vsHist');
   if (!vh) { vh = document.createElement('button'); vh.type = 'button'; vh.id = 'vsHist'; vh.className = 'vv-act vs-hist'; vh.dataset.vvbtn = ''; vh.setAttribute('aria-haspopup', 'menu'); vh.innerHTML = VV_HIST; } window.__vsHist = vh;
   if (head) { const ex = head.querySelector('.vs-exp'); if (hb.parentNode !== head || hb.nextElementSibling !== vh || vh.nextElementSibling !== ex) { head.insertBefore(hb, ex); head.insertBefore(vh, ex); } } else if (hb.parentNode !== pTabs) pTabs.appendChild(hb);
-  { const none = !(v.vids || []).length, tip = none ? 'Version history. Generate a video to save the first version' : 'Version history';
+  { const tip = 'Version history';   // always on: before the first video it shows the draft
     vh.hidden = !head; vh.setAttribute('aria-expanded', String(!!v.vvOpen)); vh.classList.toggle('on', !!v.vvOpen);
-    if (none) vh.setAttribute('aria-disabled', 'true'); else vh.removeAttribute('aria-disabled');
     if (vh.dataset.tip !== tip) { vh.dataset.tip = tip; vh.setAttribute('aria-label', tip); } }
   const busy = st?.k === 'busy' || !!v.finalizing;
   const why = msg ? '' : st?.k === 'view' ? 'This version is view only. Go back to the current version to edit and generate.'
@@ -519,7 +520,6 @@ const vvDocClick = (e) => {
   if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
   if (t.closest('[data-vvback]')) { vvBack(v); vvFade(paneVideo); return; }
   const btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');
-  if (btn?.getAttribute('aria-disabled') === 'true') { toast('Generate a video to save the first version'); return; }
   if (btn) { v.vvOpen = !v.vvOpen; v.vvDlOpen = false; v.vvRenaming = null; renderThumbs(); if (v.vvOpen) { vvPosMenu(); document.querySelector('.vv-menu .vv-item')?.focus(); } return; }
   if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); vvFade(paneVideo); return; }
   const rn = t.closest('[data-vvrename]'); if (rn) { e.stopPropagation(); v.vvRenaming = +rn.dataset.vvrename; renderThumbs(); const inp = document.querySelector('.vv-ren'); inp?.focus(); inp?.select(); return; }

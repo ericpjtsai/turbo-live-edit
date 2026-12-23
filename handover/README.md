@@ -155,7 +155,7 @@ Generating runs in phases, each shown on the player and in the progress row:
 Then the row reads "Video ready" and Turbo says "Your video is ready. Download it or export it to Vyond Studio. To change it, describe your edit here, then regenerate the video." under a **Preview** card.
 
 ### G. Version history
-- **The button** is a clock icon between **Generate video** and Download. It's greyed out until the first video.
+- **The button** is a clock icon between **Generate video** and Download. Before the first video its menu shows one row, **Draft** ("Not generated yet", **Current**).
 - **Opening it** shows the menu under it, right-aligned (upward when there's no room).
 - **The rows**: every generated version, newest first. Each is named for when it was generated (Dec 23, 7:42 AM); there are no "Version N" labels. The latest is **Current**; older ones say "View only". A tick marks what's on screen.
 - **Renaming**: the pencil on a row (on hover) turns the name into a field. Enter saves, Esc cancels; an empty name brings back the timestamp.

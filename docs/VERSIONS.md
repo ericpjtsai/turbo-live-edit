@@ -9,7 +9,7 @@ Every generated video is saved as a version. Users can look back at earlier vers
    - The pencil on a row (shown on hover) renames it, in place: Enter saves, Esc cancels, clicking elsewhere saves. Any version can be renamed, even a view-only one, because the name isn't part of the video.
    - Clearing the name brings the timestamp back.
 3. **The latest version is the current one.** You edit it, and the next Generate video makes the next version from it. Scenes changed since that video show **Edited** in the script.
-4. **Version history is a clock button between Generate video and Download.** Before the first video it's greyed out ("Generate a video to save the first version").
+4. **Version history is a clock button between Generate video and Download.** It's always on. Before the first video its menu has one row, **Draft** ("Not generated yet", **Current**): the storyboard being worked on.
 5. **The menu** lists every version by name, newest first. The latest has a **Current** badge; older ones say "View only" under the name. A tick marks what's on screen.
 6. **An older version is view only.** Picking it shows it in the player and the script. There's no strip over the page; instead:
    - the card is outlined in information blue and the clock button stays highlighted;
