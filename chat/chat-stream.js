@@ -108,10 +108,10 @@ const renderPending0 = () => {
   const v = V(), list = v?.pending || [], dr = v?.pendDraft ?? (v?.pendEdit != null ? list[v.pendEdit]?.i : null), on = list.length > 0 || dr != null;
   pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pEditBox.classList.toggle('existing', dr != null && v?.pendDraft == null); pPending.hidden = !list.length || dr != null; pSubmit.hidden = dr == null;
   pDraft.hidden = dr == null;   // the scene being written or changed shows as a chip in the text area
-  if (dr != null) pDraft.innerHTML = `<span class="pd-t">${sceneNo(dr)}</span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`;
+  if (dr != null) pDraft.innerHTML = `<span class="pd-t"><span class="sc-no" aria-label="${sceneNo(dr)}">${dr + 1}</span></span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`;
   if (!on) { if (v) v.pendEdit = null; pInput.placeholder = 'What would you like to do next?'; pPending.innerHTML = ''; pRefresh(); return; }
   const ed = v.pendEdit;
-  pPending.innerHTML = `<div class="pe-list">` + list.map((p, k) => `<div class="pe-item" role="listitem"><span class="pe-n" aria-label="${sceneNo(p.i)}">${p.i + 1}</span><p class="pe-t">${esc(p.text)}</p><span class="pe-acts"><button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_PEN}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button></span></div>`).join('') + `</div>`;
+  pPending.innerHTML = `<div class="pe-list">` + list.map((p, k) => `<div class="pe-item" role="listitem"><span class="pe-n sc-no" aria-label="${sceneNo(p.i)}">${p.i + 1}</span><p class="pe-t">${esc(p.text)}</p><span class="pe-acts"><button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_PEN}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button></span></div>`).join('') + `</div>`;
   pSubmit.textContent = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Done' : `Submit ${list.length > 1 ? `${list.length} edits` : 'edit'}`; pSubmit.removeAttribute('aria-label'); pSubmit.removeAttribute('title');
   pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'What would you like to do next?';
   pRefresh();
