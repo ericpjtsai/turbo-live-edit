@@ -91,7 +91,7 @@ const vvLatest = (v) => (v.vids || []).slice(-1)[0] || null;
 const vvMenuHTML = (v) => {
   // While a video is generating, the version it will become sits on top (loader, Generating…, Current) and the rows can't be picked
   // Edits since the latest video make a Draft row on top (Current); the latest video then becomes view only like the rest.
-  // The tick marks only a view-only version on screen: Current already says where you are.
+  // Names sit flush left. The tick (right end) marks only a view-only version on screen: Current already says where you are.
   const gen = !!v.finalizing, vids = v.vids || [];
   const dirty = !gen && vids.length > 0 && (v.vvView ? !!v.vvCur?.dirty : !vvShown(v));
   const last = gen || dirty ? null : vvLatest(v), onN = v.vvView || null;
@@ -102,13 +102,12 @@ const vvMenuHTML = (v) => {
     const sub = isCur ? '' : 'View only';   // rows show only the name: the timestamp, or the user's own
     return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}" title="Generated ${esc(vvFull(x.renderedAt || x.at))}">`
       + (ren || gen ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${isCur ? ', current' : ', view only'}"></button>`)
-      + tick(on)
       + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Version name"><span class="vv-sub">Enter to save · Esc to cancel</span>`
-          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span>${sub ? `<span class="vv-sub" aria-hidden="true">${esc(sub)}</span>` : ''}`}</span></div>`;
+          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span>${sub ? `<span class="vv-sub" aria-hidden="true">${esc(sub)}</span>` : ''}`}</span>${on ? tick(true) : ''}</div>`;
   };
   // Before the first video the storyboard being worked on is the only row: Draft, current, not generated yet
-  const draftRow = `<div class="vv-row"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="Draft, current, not generated yet"></button>${tick(false)}<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
-  const draft = gen ? `<div class="vv-row on vv-gen" role="menuitem" aria-disabled="true" aria-label="Generating, current"><span class="vv-tick" aria-hidden="true"><span class="spin"></span></span><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Generating…</span></span>${badge}</span></span></div>`
+  const draftRow = `<div class="vv-row"><button type="button" class="vv-item" role="menuitemradio" aria-checked="${!v.vvView}" data-vvpick="current" aria-label="Draft, current, not generated yet"></button><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Draft</span></span>${badge}</span><span class="vv-sub" aria-hidden="true">Not generated yet</span></span></div>`;
+  const draft = gen ? `<div class="vv-row on vv-gen" role="menuitem" aria-disabled="true" aria-label="Generating, current"><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">Generating…</span><span class="spin" aria-hidden="true"></span></span>${badge}</span></span></div>`
     : !vids.length || dirty ? draftRow : '';
   return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${draft}${vids.slice().reverse().map(row).join('')}</div>`;
 };
