@@ -54,6 +54,7 @@
     --font: 'Sailec', 'Figtree', system-ui, -apple-system, sans-serif;
     /* Type tokens: every size/line-height pair in the CSS is one of these. Phones swap in larger values (below). */
     --font-size-caption: 11px;      --line-height-caption: 16px;        /* Caption: badges, pills, thumbnail numbers */
+    --font-size-badge: 11px;        --line-height-badge: 16px;          /* Scene number badge (Label S), the same everywhere, not remapped in the chat */
     --font-size-caption-para: 11px; --line-height-caption-para: 17.6px; /* Caption, multi-line; the credit pill */
     --font-size-label-sm: 12px;     --line-height-label-sm: 16px;       /* Label small: labels, meta, chips, hints */
     --font-size-para-sm: 12px;      --line-height-para-sm: 19.2px;      /* Paragraph small */
@@ -592,3 +593,8 @@
 @media(max-width:900px){#paneVideo .v7-sticky{position:relative;top:auto;padding-top:20px;}#paneVideo #vCard .v10-script-head{top:0;}}
 
 /* Pending work: neutral, informational labels; keep thumbnail widths and reserve space for wrapping. */
+
+/* Scene number badge (Figma "scene number"): one shape for every scene label — 18 high, at least 18 wide, number centred,
+   4px radius, Label S (11/16). On surfaces: surface with a 1px border-subtle and text-heading, so it reads on white and grey rows alike. On pictures (.on-media): text-heading at 72% with white. */
+.sc-no{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;min-width:18px;height:18px;padding:0 5px;border-radius:4px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-text-heading);font-size:var(--font-size-badge);line-height:var(--line-height-badge);font-weight:400;font-variant-numeric:tabular-nums;}
+.sc-no.on-media{box-shadow:none;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);color:var(--color-text-inverse);}

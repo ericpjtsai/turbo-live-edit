@@ -505,3 +505,6 @@ body.vs-gen-on #pEditBox{position:relative;}
 /* An answered question is a record, not a card: no outline once its buttons are gone */
 #pStream .p-ask.is-done{border:0;padding:0;background:none;}
 #pStream .p-result .pr-th img{width:100%;height:100%;object-fit:cover;display:block;}
+/* scene labels in the composer use the .sc-no badge: the draft chip shows [7] ×, queued edits [2] text */
+#pPending .pe-n.sc-no{display:inline-flex;padding:0 5px;min-width:18px;height:18px;border-radius:4px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-text-heading);font-size:var(--font-size-badge);line-height:var(--line-height-badge);font-weight:400;}
+#pDraft .pd-t{display:inline-flex;align-items:center;}
