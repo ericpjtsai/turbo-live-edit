@@ -530,7 +530,8 @@ const vvDocClick = (e) => {
   if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); vvFade(paneVideo); return; }
   const rn = t.closest('[data-vvrename]'); if (rn) { e.stopPropagation(); v.vvRenaming = +rn.dataset.vvrename; renderThumbs(); const inp = document.querySelector('.vv-ren'); inp?.focus(); inp?.select(); return; }
   let shut = false;
-  if (v.vvOpen && !t.closest('.vv-menu')) { const ren = document.querySelector('.vv-ren'); if (ren) vvRenameSave(v, +ren.dataset.vvren, ren.value); v.vvOpen = false; shut = true; }
+  if (v.vvOpen && !t.closest('.vv-menu') && !t.closest('#vsHGen')) {   // Generate video keeps the menu open: the Draft turns into Generating… in place
+     const ren = document.querySelector('.vv-ren'); if (ren) vvRenameSave(v, +ren.dataset.vvren, ren.value); v.vvOpen = false; shut = true; }
   if (v.vvDlOpen && !t.closest('.vv-dlmenu')) { v.vvDlOpen = false; shut = true; }
   if (shut) renderThumbs();
 };
