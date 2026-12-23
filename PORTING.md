@@ -5,7 +5,7 @@ This file is for a coding agent working in the **production Turbo repository**, 
 ## What this repo is, and what it isn't
 
 - This repo is a **design prototype**. It shows how the front end should look and behave: layout, components, copy, interactions, motion and states.
-- It is **not production code**. It is plain HTML, CSS and browser scripts sharing one global scope, with no framework. Its data, AI calls, video generation, download and export are fakes, timers or stand-ins.
+- It is **not production code**. It is plain HTML, CSS and browser scripts sharing one global scope, with no framework. Its data, AI calls, video generation, versions and exports are fakes, timers or stand-ins.
 - So port **what the user sees and does**, never **how the prototype does it**. Rebuild each change in the production app's own code: its components, its file layout, its state management and its design system.
 
 ## Order of authority (when two things disagree)
@@ -30,7 +30,7 @@ Front-end changes only. In production, do not change, rename, remove or add:
 The prototype fakes things that production does for real. Each time a prototype feature needs data or an action:
 
 1. **Find the production code that already does it**, and call that, unchanged.
-2. **If production has no equivalent** (for example, which scenes changed since the last generated video, if the backend doesn't track it), don't invent an endpoint or change a contract. Build the UI behind the existing data, or with a clearly marked stub, add `// TODO(backend): …` that says what is missing, and list it in your report.
+2. **If production has no equivalent** (for example, a version history the backend doesn't store yet), don't invent an endpoint or change a contract. Build the UI behind the existing data, or with a clearly marked stub, add `// TODO(backend): …` that says what is missing, and list it in your report.
 3. **If the only way is to change a contract, stop and ask.**
 
 Where the prototype fakes things (map each to production, never copy them):
@@ -40,7 +40,7 @@ Where the prototype fakes things (map each to production, never copy them):
 | `src/ai-prompts.js`, `aiJSON` (`src/ai.js`), `server.mjs` | production's AI calls |
 | timers in `beginPreview`, `generateVideo` (`src/generate.js`) and `regen` (`src/scene-edits.js`) | real scene drafting, preview and rendering |
 | keyword rules in `src/scene-edits.js` and `chat/video-chat.js` | production's understanding of an edit request |
-| `downloadVideo`, `exportVideo` (`src/generate.js`); the last generated video (`v.made`, `src/video-actions.js`) | the video file, its download and Vyond Studio export |
+| `VERSIONS-API:START … END` in `src/versions.js`, `window.TURBO_VERSIONS_API` | version storage, download and Vyond Studio export |
 | `window.TURBO_CHARACTERS` | the storyboard's characters |
 | the sample project (ABC Company payroll, `src/main.js`, `src/video.js`), `scenes/` | real projects and media |
 | `localStorage` | production's own persistence |
@@ -62,7 +62,7 @@ If production already has the chat and video generation, start with `handover/RE
 
 - **Run it**: `npm install && npm start`, then open http://localhost:3000. It opens on the sample project's brief. Click **Generate preview** in the chat and wait about 15 seconds for the preview. Edit a scene with the pencil on a script row, send, Confirm, then **Generate video**.
 - **The code**: `README.md` lists every file and what it holds. The chat is in `chat/` (stream UI, styles and logic); the workspace is in `src/` and `styles/`. To find where a feature lives, search for its visible text (a label or tooltip).
-- **Rules already written down**: `docs/VIDEO-ACTIONS.md` (Generate, Download, Export, the player's notes), `docs/STYLE.md` (tokens, type, spacing), `docs/CHARACTERS.md`, `docs/AI.md`, `chat/README.md` (the plan and Confirm).
+- **Rules already written down**: `docs/VERSIONS.md` (Generate, Download, Export, version history), `docs/STYLE.md` (tokens, type, spacing), `docs/CHARACTERS.md`, `docs/AI.md`, `chat/README.md` (the plan and Confirm).
 - **Check behaviour in the browser, not only in the code**: hover, focus, disabled states, tooltips, loading states, narrow and phone widths, keyboard (Tab, Escape).
 
 ## What changed on the front end (start here, then check the prototype)
@@ -76,10 +76,11 @@ This list is a starting point, not a spec. Open the prototype and confirm each i
 5. **Chat input.** Grows and shrinks with its text, quickly (about 180 ms). The "AI can make mistakes, please check responses." line is small and fits on one line.
 6. **Main buttons.**
    - **Generate video**: off until all scenes are ready; says "Generating…" while it runs; off again once the video is generated and nothing has changed. Its tooltip says why it's off.
-   - **Download** (icon) and **Export** (icon; Export to Vyond Studio, Beta): one button each, turned on and off together. They work once a video has been generated, and after later edits still act on that last video. Off, their tooltips say "Generate the video to enable download" and "Generate the video to enable export".
-7. **Notes on the player.** Before the video is generated, a note at the top left of the player says what the preview lacks ("Lip-sync will be added after generating video."); on an edited scene it says "Your changes will appear when you generate the video." with an Edited tag. The note stays open until the user closes it, and must not blink while scenes load. The first preview shows "Preparing preview".
-8. **Storyboard view.** The view switch right of the Preview tab opens it: **Characters and audio** (the presenter and the music, each playable), then every scene's picture, script and on-screen text. An Export icon at the top right opens a menu: Export to Vyond Studio (Beta), Export storyboard. There is no version history: the project keeps only the last generated video.
-9. **Chat: confirm before changing.** Every scene edit, typed or queued, is first said back as a plan (one row per request, in the user's words, with what Turbo understood). Conflicting requests are highlighted with choices, for example a man in scene 1 and a woman in scene 4 when it's the same presenter. Nothing changes until Confirm; Cancel changes nothing and clears the request. This is chat logic, kept in `chat/video-chat.js` and described in `chat/README.md`. Port it as its own unit, separate from the front-end changes above. Rebuild the reading and conflict checks with production's AI call and data: the prototype's keyword rules are only stand-ins.
+   - **Download** (icon) and **Export** (icon; Export to Vyond Studio, Beta): one button each, turned on and off together. They work only on a generated video that's on screen. Off, their tooltips say "Generate the video to enable download" and "Generate the video to enable export".
+7. **Notes on the player.** Before the video is generated, a note at the top left of the player says what the preview lacks ("Lip-sync will be added after generating video."); after the video, edited scenes get no note, only the **Edited** tag in the script. The note stays open until the user closes it, and must not blink while scenes load. The first preview shows "Preparing preview".
+8. **Storyboard view.** Tabs **Storyboard** / **Characters and music** at the top. Characters and music (the presenter and the music, each playable) moved here from the video view. At the right end of the tab row, an **Export storyboard** icon button opens a menu: Export to Vyond Studio (Beta), Export storyboard.
+9. **Version history** on the player. See `VERSIONS.md`, and check against the prototype: the tag and the Export menu changed since that doc was written.
+10. **Chat: confirm before changing.** Every scene edit, typed or queued, is first said back as a plan (one row per request, in the user's words, with what Turbo understood). Conflicting requests are highlighted with choices, for example a man in scene 1 and a woman in scene 4 when it's the same presenter. Nothing changes until Confirm; Cancel changes nothing and clears the request. This is chat logic, kept in `chat/video-chat.js` and described in `chat/README.md`. Port it as its own unit, separate from the front-end changes above. Rebuild the reading and conflict checks with production's AI call and data: the prototype's keyword rules are only stand-ins.
 
 ## How to work
 

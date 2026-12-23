@@ -4,10 +4,15 @@
 // ── Sample project ──
 const BRIEF_TRAIN = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="9" height="6" rx="1"/><path d="M6 8v2M4 10.5h4M4 5.5l1.5-1.2L7 5.5l1-1"/></svg>';
 const openDemo = () => {
-  S = { prompt: DEMO.prompt, files: [], title: DEMO.prompt, answers: { music: 'Calm focus', language: 'English', length: '135 sec' } };
-  S.video = newVideo(DEMO.scenes.map(s => makeScene({ ...s, art: { img: SCENE_ART(s.art) } })), { musicName: DEMO.music });
+  const legacy = false;                 
+                                                                                                                                                                                                  
+  S = { brandKit: null, prompt: DEMO.prompt, files: [], title: DEMO.prompt, answers: { music: 'Calm focus', language: 'English', length: '135 sec' }, auto: {}, skipped: {}, custom: {}, notes: [], details: {}, story: {}, mode: 'video', demo: true };
+  S.video = newVideo(DEMO.scenes.map(s => Object.assign(makeScene({ ...s, art: { img: SCENE_ART(s.art) } }), {kind:s.kind, assetType:s.kind==='clip'?'clip':null, assetReady:legacy, lipReady:legacy})), { musicName: DEMO.music, legacy, demo:true, captions:false });
   main.classList.add('in-project'); project.hidden = false;
   const pt = $('#pTitle'); pt.textContent = "ABC Company Payroll and Total Rewards Explainer"; pt.title = pt.textContent;
+  pStream.innerHTML = '';
+  pTabs.innerHTML = '<button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="brief">Project brief</button>';
+  addVideoTab();
   paneBrief.classList.add('readonly');
   // The brief follows the Turbo project brief: Overview, Content requirements, Characters and audio
   const chip = (t, icon) => `<span class="demo-brief-chip${icon ? ' has-icon' : ''}">${icon ? `<span class="bf-ic" aria-hidden="true">${icon}</span>` : ''}${t}</span>`;
@@ -20,9 +25,10 @@ const openDemo = () => {
     ${section('Characters and audio',row('Characters',pres)+row('Music',song))}`;
   startAtBrief();
 };
-// The sample starts at its project brief; "Generate preview" in the chat builds the preview
+// The sample starts at the confirmed project brief; "Generate storyboard" in the chat runs the whole storyboard loading flow
 const startAtBrief = () => {
-  S.demoBrief = true;
+  const v = S.video; v.demo = true; v.status = 'preview'; v.finalReady = false; S.demoBrief = true;
+  { const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); }
   pTabs.innerHTML = '<button type="button" class="p-tab" role="tab" aria-selected="true" data-tab="brief">Project brief</button>';
   showTab('brief');
   pStream.innerHTML = '';

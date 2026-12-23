@@ -1,7 +1,7 @@
 # Characters and music tab
 
 The side panel's second tab lists the video's characters, then (below a line) the background music.
-The code is in `src/script-panel.js`, between `// CHARACTERS:START` and `// CHARACTERS:END`.
+The code is in `src/script-editor.js`, between `// CHARACTERS:START` and `// CHARACTERS:END`.
 
 ## Filling the characters
 
