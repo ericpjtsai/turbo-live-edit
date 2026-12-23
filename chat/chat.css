@@ -351,3 +351,6 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pEditBox.is-gen .p-stop{display:grid;}
 #pEditBox.is-gen .send-btn,#pEditBox.is-gen .p-submit{display:none!important;}
 #pEditBox.is-gen .p-stop{margin-left:auto;}
+
+/* ── User messages from the Figma chat stream: a grey bubble, 12px corners, at most 240px wide, on the right ── */
+.p-user .p-bubble{max-width:min(240px,85%);padding:16px;border-radius:12px;background:var(--color-background-surface-subtle);color:var(--color-text-body);}
