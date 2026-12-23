@@ -10,9 +10,11 @@
     --color-icon-emphasize: #3D4A52;
     --color-icon-secondary: #41669F;
     --color-icon-inverse: #FFFFFF;
+    --color-text-inverse: #FFFFFF;   /* Nemo color/text-inverse */
     --color-decor-pink: #DF5F7E;   /* use-case icon tile (Figma "use case chip", decor colours) */
     --color-border-subtle: #DDE1E3;
     --color-border-primary: #CB4D16;
+    --color-border-primary-subtle: #EAB8A2;   /* Nemo color/border-primary-subtle */
     --color-background-surface: #FFFFFF;
     --color-background-surface-subtle: #EEF0F1;
     --color-background-surface-tertiary: #EBF0F6;
