@@ -430,7 +430,7 @@ const vvActs = (v, act, count) => {
 const VV_INFO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.54" fill="currentColor"/><rect x="8.88" y="8.4" width="2.4" height="6.6" rx="1.2" fill="#fff"/><circle cx="10.08" cy="6" r="1.35" fill="#fff"/></svg>';
 let vvSnackNode = null, vvInputWas = null;
 const vvSnackPos = () => { const el = vvSnackNode, card = pTabs.closest('.p-card'); if (!el || !card || el.hidden) return;
-  const r = card.getBoundingClientRect(); el.style.left = r.left + r.width / 2 + 'px'; el.style.top = r.bottom - 24 + 'px'; el.style.maxWidth = Math.max(240, r.width - 48) + 'px'; };
+  const r = card.getBoundingClientRect(); el.style.left = r.left + r.width / 2 + 'px'; el.style.top = r.bottom - 24 + 'px'; el.style.maxWidth = Math.max(240, Math.min(600, r.width - 48)) + 'px'; };
 addEventListener('resize', vvSnackPos);
 function vvBanner(v) {
   const st = vvState(v), on = st?.k === 'view' && !!st.x && !paneVideo.hidden;

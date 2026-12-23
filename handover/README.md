@@ -47,7 +47,7 @@ This is the spec for two features to add to the production Turbo app. Production
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
 | 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. No note on the player. **Generate video** is on again. |
 | 15 | Version history open | `15-version-menu` | After generating again: under the clock button, **Version history**, then the newest version named by its timestamp (selected, grey), then the older one with a **View only** tag. |
-| 16 | Viewing an older version | `16-viewing-version` | The card is outlined in blue and the clock button is highlighted. The chat input is off. A green snackbar at the bottom of the card, with no button: "You're viewing **Dec 23, 7:42 AM**. It's view only, so it can't be edited." No edit buttons, no Edited tags. Generate video, Download and Export are off. |
+| 16 | Viewing an older version | `16-viewing-version` | The card is outlined in blue and the clock button is highlighted. The chat input is off. a blue snackbar at the bottom of the card, with no button: "You're viewing **Dec 23, 7:42 AM**. It's view only, so it can't be edited." No edit buttons, no Edited tags. Generate video, Download and Export are off. |
 
 On phones the chat and the workspace are one long page, so each phone screenshot is either `-chat` (scrolled to the input) or `-work` (scrolled to the workspace).
 
