@@ -37,12 +37,12 @@ const startAtBrief = () => {
   });
   cta.querySelector('[data-genboard]').addEventListener('click', (e) => {
     if (!S.demoBrief) return; e.currentTarget.disabled = true; S.demoBrief = false;
-    askOff(true); pInput.placeholder = 'What’s next?';
+    askOff(true); pInput.placeholder = 'What would you like to do next?';
     pUser('Generate preview');
     pBot('<p>Okay, working on the preview now.</p>');
     addVideoTab(); beginPreview(V());
   });
-  pInput.placeholder = 'Describe all your edits in one go…';   // the tip, where you type
+  pInput.placeholder = 'What would you like to do next?';   // the tip, where you type
 };
 pStream.addEventListener('click', (e) => { const b = e.target.closest('[data-tabgo]'); if (b) showTab(b.dataset.tabgo); });
 

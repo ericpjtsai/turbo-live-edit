@@ -329,3 +329,25 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title { gap: 6px; }
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }
 #pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
+
+/* ── Work rows from the Figma agent activity component (Iris, Dec 23) ──
+   Working: spark + title + "• 23s" + chevron, one line. Done: the title and a chevron, no tick; it opens to the steps. */
+#pStream .p-task .pt-tx{flex-direction:row;align-items:center;gap:0;}
+#pStream .p-task .pt-t{color:var(--color-text-body);}
+#pStream .p-task .pt-sec{color:var(--color-text-body);white-space:pre;}
+#pStream .p-task .pt-live .pt-chev{width:14px;height:14px;margin-left:6px;color:var(--color-text-subtle);}
+#pStream .p-task .pt-s{display:none;}
+#pStream .p-task.done .pt-head{color:var(--color-text-body);gap:6px;}
+#pStream .p-task.done .pt-head > .pt-ic{display:none;}
+#pStream .p-task .pt-head .pt-chev{width:14px;height:14px;color:var(--color-text-subtle);}
+#pStream .p-task .pt-head[aria-expanded="true"] .pt-chev{transform:rotate(180deg);}
+#pStream .p-task .pt-steps{border-left:0;margin-left:0;padding-left:0;}
+#pStream .p-task .pt-steps li::before{content:"•";margin-right:2px;}
+#pStream .p-task .pt-steps li .pt-ic{display:none;}
+
+/* ── Composer from the Figma chat composer: right-arrow send; while Turbo works it says Generating… with a stop square ── */
+.p-stop{display:none;width:28px;height:28px;flex:none;border:0;border-radius:var(--radius-full);background:var(--color-brand-tint-strong);place-items:center;padding:0;cursor:default;}
+.p-stop span{display:block;width:10px;height:10px;border-radius:2px;background:var(--color-brand);}
+#pEditBox.is-gen .p-stop{display:grid;}
+#pEditBox.is-gen .send-btn,#pEditBox.is-gen .p-submit{display:none!important;}
+#pEditBox.is-gen .p-stop{margin-left:auto;}

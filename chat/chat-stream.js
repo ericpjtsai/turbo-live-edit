@@ -109,11 +109,11 @@ const renderPending0 = () => {
   pEditBox.classList.toggle('has-pending', on); pEditBox.classList.toggle('drafting', dr != null); pEditBox.classList.toggle('existing', dr != null && v?.pendDraft == null); pPending.hidden = !list.length || dr != null; pSubmit.hidden = dr == null;
   pDraft.hidden = dr == null;   // the scene being written or changed shows as a chip in the text area
   if (dr != null) pDraft.innerHTML = `<span class="pd-t">${sceneNo(dr)}</span><button type="button" class="pd-x" data-pdclose aria-label="Cancel edit" title="Cancel">${XS}</button>`;
-  if (!on) { if (v) v.pendEdit = null; pInput.placeholder = 'What’s next?'; pPending.innerHTML = ''; pRefresh(); return; }
+  if (!on) { if (v) v.pendEdit = null; pInput.placeholder = 'What would you like to do next?'; pPending.innerHTML = ''; pRefresh(); return; }
   const ed = v.pendEdit;
   pPending.innerHTML = `<div class="pe-list">` + list.map((p, k) => `<div class="pe-item" role="listitem"><span class="pe-n" aria-label="${sceneNo(p.i)}">${p.i + 1}</span><p class="pe-t">${esc(p.text)}</p><span class="pe-acts"><button type="button" data-pedit="${k}" aria-label="Edit ${sceneNo(p.i)} change" title="Edit">${PE_PEN}</button><button type="button" data-pdel="${k}" aria-label="Remove ${sceneNo(p.i)} change" title="Remove">${PE_DEL}</button></span></div>`).join('') + `</div>`;
   pSubmit.textContent = v.pendDraft != null ? 'Add to edits' : ed != null ? 'Done' : `Submit ${list.length > 1 ? `${list.length} edits` : 'edit'}`; pSubmit.removeAttribute('aria-label'); pSubmit.removeAttribute('title');
-  pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'What’s next?';
+  pInput.placeholder = dr != null ? 'Describe what to change in this scene…' : 'What would you like to do next?';
   pRefresh();
 };
 pPending.addEventListener('click', e => {
@@ -134,12 +134,20 @@ pInput.addEventListener('keydown', e => { const v = V(); if (e.key === 'Escape' 
   new MutationObserver(() => { const d = pEditBox.classList.contains('drafting'), l = d ? 'Save edit' : 'Send'; if (pSend.getAttribute('aria-label') !== l) { pSend.setAttribute('aria-label', l); pSend.title = ''; pSend.dataset.tip = l; pSend.innerHTML = d ? ENTER_IC : ARROW_IC; } }).observe(pEditBox, { attributes: true, attributeFilter: ['class'] }); } pPending.setAttribute('aria-label', 'Edits to send');
 pPending.setAttribute('role', 'list');
 pSubmit.addEventListener('click', () => pendingSend());
+// While Turbo is working the composer says Generating… and shows a stop square (Figma chat composer, state=generating).
+// The prototype can't stop a task, so the square is a status, not a button you can press.
+{ const stop = document.createElement('span'); stop.className = 'p-stop'; stop.setAttribute('aria-hidden', 'true'); stop.innerHTML = '<span></span>'; pSend.after(stop);
+  let ph = null;
+  const sync = () => { const on = !!pStream.querySelector('.p-task.busy'); if (on === pEditBox.classList.contains('is-gen')) return; pEditBox.classList.toggle('is-gen', on);
+    if (on) { ph = pInput.placeholder; pInput.placeholder = 'Generating...'; } else { if (pInput.placeholder === 'Generating...') pInput.placeholder = ph || 'What would you like to do next?'; ph = null; } };
+  new MutationObserver(sync).observe(pStream, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }
 
 // ── Chat rows: the live "working on it" row and links back to the pane ──
-const PT_CHEV = '<svg class="pt-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+const PT_CHEV = '<svg class="pt-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>';   // points down; turns up when open
 const workRow = (label) => {   // one task line: orb + title + current step, folding to "✓ Done ›" with the steps inside
   const el = document.createElement('div'); el.className = 'p-task busy'; el.setAttribute('role', 'status');
-  el.innerHTML = `<div class="pt-live"><span class="pt-ld" aria-hidden="true">${SPARK}</span><span class="pt-tx"><b class="pt-t"></b><small class="pt-s"></small></span></div>`;   // the original spinning spark
+  el.innerHTML = `<div class="pt-live"><span class="pt-ld" aria-hidden="true">${SPARK}</span><span class="pt-tx"><b class="pt-t"></b><span class="pt-sec" aria-hidden="true"> • <span class="pt-n">0s</span></span>${PT_CHEV}<small class="pt-s"></small></span></div>`;   // the spinning spark, the title and the seconds so far
+  const t0 = performance.now(), tick = setInterval(() => { if (!el.isConnected || !el.classList.contains('busy')) { clearInterval(tick); return; } el.querySelector('.pt-n').textContent = `${Math.round((performance.now() - t0) / 1000)}s`; }, 1000);
   el.querySelector('.pt-t').textContent = label;
   const steps = [], notes = [], said = [];
   // Turbo's plain replies just before the task ("Okay, working on it…") fold into it once the output is ready
@@ -149,7 +157,7 @@ const workRow = (label) => {   // one task line: orb + title + current step, fol
     set: (text) => { if (el.classList.contains('busy')) { steps.push(text); el.querySelector('.pt-s').textContent = text; } },
     note: (text) => { notes.push(text); },
     done: (text) => {
-      el.classList.remove('busy'); el.classList.add('done'); el.removeAttribute('role');
+      clearInterval(tick); el.classList.remove('busy'); el.classList.add('done'); el.removeAttribute('role');
       const msgs = said.filter(m => m.isConnected).map(m => { const x = m.textContent.trim(); m.remove(); return x; }).filter(Boolean);
       const more = msgs.length + steps.length + notes.length > 0;
       el.innerHTML = (more ? `<button type="button" class="pt-head" aria-expanded="false">` : `<div class="pt-head">`) + `<span class="pt-ic">${CHECK}</span><span class="pt-d"></span>` + (more ? `${PT_CHEV}</button><ul class="pt-steps" hidden>${msgs.map(x => `<li class="pt-note">${esc(x)}</li>`).join('')}${steps.map(x => `<li><span class="pt-ic">${CHECK}</span><span>${esc(x)}</span></li>`).join('')}${notes.map(x => `<li class="pt-note">${esc(x)}</li>`).join('')}</ul>` : `</div>`);

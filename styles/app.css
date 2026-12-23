@@ -672,3 +672,26 @@
 #vCard .v10-meta .v10-edtag.v10-edittag{background:color-mix(in srgb, var(--color-text-heading) 50%, transparent);color:var(--color-text-inverse, #fff);}
 #paneVideo #vCard .v10-row .v10-editic{width:24px;height:24px;}
 #paneVideo #vCard .v10-row .v10-actions{margin-top:0;margin-bottom:0;}
+
+/* ── Script rows from the Figma script component (Iris, Dec 23) ──
+   Number and time range in Label M, a plain status after them (Editing in chat, Edited, Updating…),
+   rows divided by a line; the selected row is grey with a 2px brand bar on the left; a plain pencil on hover. */
+#paneVideo #vCard #v10ScriptList > .v10-row,#paneVideo #vCard #v10ScriptList > .v10-row:hover{border-radius:0!important;padding:16px 48px 16px 16px;border-bottom:1px solid var(--color-border-subtle);box-shadow:none!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row+.v10-row{margin-top:0!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row:hover:not(.is-active){background:var(--color-background-surface-subtle)!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active,#paneVideo #vCard #v10ScriptList > .v10-row.is-active:hover,#paneVideo #vCard #v10ScriptList > .v10-row.is-active.sel-in,#paneVideo #vCard #v10ScriptList > .v10-row.sel-out:not(:hover){background:var(--color-background-surface-subtle)!important;box-shadow:inset 2px 0 0 var(--color-brand)!important;border-bottom-color:var(--color-border-subtle)!important;animation:none!important;}
+#paneVideo #vCard #v10ScriptList .v10-meta{display:flex;align-items:center;gap:8px;min-height:24px;margin-bottom:4px;}
+#paneVideo #vCard #v10ScriptList .v10-time{display:inline-flex;align-items:center;gap:8px;}
+#paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{min-width:0;height:auto;padding:0;background:none!important;border-radius:0;color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-weight:400;}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no,#paneVideo #vCard #v10ScriptList .v10-row:has(.v10-edittag) .v10-no{color:var(--color-brand);}
+#paneVideo #vCard #v10ScriptList .v10-range{color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-variant-numeric:tabular-nums;white-space:nowrap;}
+#vCard #v10ScriptList .v10-meta .v10-edtag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{height:auto;padding:0;background:none;border-radius:0;font-weight:400;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-brand);}
+#vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{color:var(--color-text-subtle);}
+#vCard #v10ScriptList .v10-meta .v10-updtag .spin{color:var(--color-brand);}
+#paneVideo #vCard #v10ScriptList .v10-actions{position:absolute;top:14px;right:12px;margin:0;}
+#paneVideo #vCard #v10ScriptList .v10-editic,#paneVideo #vCard #v10ScriptList .v10-editic.on{width:24px;height:24px;border:0;border-radius:4px;background:none;color:var(--color-text-subtle);}
+#paneVideo #vCard #v10ScriptList .v10-editic:hover{background:var(--color-border-subtle);color:var(--color-text-heading);}
+#paneVideo #vCard #v10ScriptList .v10-editic svg{width:16px;height:16px;}
+#paneVideo #vCard #v10ScriptList .v10-text p{color:var(--color-text-body);}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{color:var(--color-text-heading);}
+#vCard #v10ScriptList .v10-meta .v10-edtag{margin:0;align-self:center;}
