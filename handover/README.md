@@ -26,7 +26,7 @@ This is the spec for two features to add to the production Turbo app. Production
 4. Press Send. Read the plan, then click **Confirm**. Watch the two scenes update.
 5. Type "Make the presenter in scene 1 a woman" and send it. The plan flags a conflict. Click **Cancel**.
 6. Click **Generate video**. Download and Export turn on. Edit a scene again, and its script row shows **Edited**.
-7. Open the dropdown right of the **Preview** tab (it now says "Version 2 draft"). Pick **Version 1** to view it, then **Back to current**.
+7. Click the clock button between **Generate video** and Download. Pick the older version to view it (view only), then pick the top row to come back.
 
 ## States
 
@@ -45,9 +45,9 @@ This is the spec for two features to add to the production Turbo app. Production
 | 11 | Cancelled | `11-cancel` | "No changes made." Both buttons go off. Nothing changes. |
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
-| 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. No note on the player. **Generate video** is on again. The version dropdown reads **Version 2 draft**. |
-| 15 | Version history open | `15-version-menu` | Under the dropdown: **Version history**, then **Version 2 draft** ("Not generated yet", **Current**, ticked), then **Version 1** ("Just now"). |
-| 16 | Viewing an older version | `16-viewing-version` | The dropdown reads **Version 1**. A strip under the tabs: "You're viewing **Version 1**. To make changes, restore it. Your edits stay in the version history as a draft." with **Back to current** and **Restore**. Generate video is off. |
+| 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. No note on the player. **Generate video** is on again. |
+| 15 | Version history open | `15-version-menu` | After generating again: under the clock button, **Version history**, then the newest version named by its timestamp (selected, grey), then the older one with a **View only** tag. |
+| 16 | Viewing an older version | `16-viewing-version` | The clock button is highlighted. The chat input is off. a blue snackbar at the bottom of the card, with no button: "Viewing **Dec 23, 7:42 AM**. Past versions can't be edited." It fades out after 5 seconds. No edit buttons, no Edited tags. Generate video, Download and Export are off. |
 
 On phones the chat and the workspace are one long page, so each phone screenshot is either `-chat` (scrolled to the input) or `-work` (scrolled to the workspace).
 
@@ -155,20 +155,12 @@ Generating runs in phases, each shown on the player and in the progress row:
 Then the row reads "Video ready" and Turbo says "Your video is ready. Download it or export it to Vyond Studio. To change it, describe your edit here, then regenerate the video." under a **Preview** card.
 
 ### G. Version history
-- **The button** is right of the **Preview** tab and names what's on screen:
-  - **Draft** before any video;
-  - **Version 1** for a generated version, or an older one being viewed;
-  - **Version 2 draft** after edits to Version 1 (the version it becomes).
-- **Opening it** shows the menu under it, left-aligned (upward when there's no room).
-- **The rows**, newest first:
-  - the storyboard being worked on, when it isn't generated yet: its name, "Not generated yet" and **Current**;
-  - every generated version, with when it was generated.
-  - A tick marks what's on screen. The pencil renames a version.
-- **Picking an older version** shows it read-only, with the strip in state 16:
-  - **Back to current** returns to the storyboard unchanged;
-  - **Restore** makes that version the storyboard to work on. Edits never generated are kept as a draft row.
-- The full rules (numbering, files, rename, time labels) are in `docs/VERSIONS.md`.
-- On phones the button shows the short name (**V.1**, **V.2 draft**) so it stays next to the tab, and the view switch moves under the tab line. A long renamed version ends in "…".
+- **The button** is a clock icon between **Generate video** and Download. Before the first video its menu shows one row, **Draft**.
+- **Opening it** shows the menu under it, right-aligned (upward when there's no room).
+- **The rows**: the storyboard you work on on top (**Draft**, or **Generating…** while a video renders, each with a loader while loading), then every generated version by its timestamp name, newest first. Older ones have a **View only** tag on the right. The row on screen is selected (grey). No Current badge, no tick.
+- **Renaming**: the pencil on a row (on hover) turns the name into a field. Enter saves, Esc cancels; an empty name brings back the timestamp.
+- **Picking an older version** shows it view only (state 16): the clock button is highlighted, the chat input and every edit control are off, and a snackbar names the version. Picking the top row returns, edits included.
+- The full rules are in `docs/VERSIONS.md`.
 
 ### H. Notes on the player
 - **Before the first video**, on scenes with a presenter: "Lip-sync will be added after generating video."
@@ -203,7 +195,7 @@ The prototype fakes all of these. Use production's calls; where there isn't one,
    - Redoing scenes, Generate video, versions, and the Generate video / Download / Export rules in flow F.
    - Done when states 12 and 13 match and every rule in the table holds.
 5. **Version history.**
-   - The dropdown right of the Preview tab, its menu, viewing and restoring an older version (flow G).
+   - The clock button between Generate video and Download, its menu, and viewing an older version (flow G).
    - Done when states 14–16 match at both widths.
 
 For each one: run production's lint, type check and tests, and compare with the screenshots at 1440 and 390 wide (including hover and disabled states).

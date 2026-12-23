@@ -212,7 +212,7 @@ const thumbHTML = (sc, i) => {
 const genSig = (v) => v.scenes.map(sc => { const ver = verOf(sc); return `${sc.cur}/${sc.versions.length}/${ver.script}/${ver.onscreen}/${sc.draft ? 1 : 0}`; }).join('|');
 const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; vvSync(v); const dr = pTabs.querySelector('.p-draft'); if (dr) dr.hidden = !!(v.finalReady || v.finalizing || v.vids?.length); /* once there are versions, the versions pill replaces Draft */ const left=el.scrollLeft; el.innerHTML = initialLoad(v) ? skelThumbs() : v.scenes.map(thumbHTML).join(''); el.setAttribute('aria-busy', String(initialLoad(v))); el.scrollLeft=left;
   const count = v.scenes.filter(s => s.state === 'idle').length, summary = $('#vSummary'); const counter=$('#v7-count'); if(counter) counter.textContent=initialLoad(v)?'':`${sceneName(v.sel)} of ${v.scenes.length}`;
-  if (S?.demoBrief) { vvActEl().remove(); document.querySelector('.vv-banner')?.classList.add('vv-off'); const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); return; }   // still at the project brief: no storyboard yet
+  if (S?.demoBrief) { vvActEl().remove(); if (vvSnackNode) vvSnackNode.hidden = true; document.body.classList.remove('vv-legacy'); const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); return; }   // still at the project brief: no storyboard yet
   // Main action, at the right end of the tab bar (it never scrolls): Generate video → Rendering… → Download
   const act = vvActEl(); if (!act.isConnected) pTabs.appendChild(act);
   vvActs(v, act, count); vvBanner(v);
