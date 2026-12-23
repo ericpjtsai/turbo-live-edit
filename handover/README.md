@@ -36,8 +36,8 @@ This is the spec for two features to add to the production Turbo app. Production
 | 2 | Preview: writing the script | `02-preparing-script` | Player: "Preparing preview". Thumbnails and script rows are skeletons. Progress row (the Figma "agent activity" component): spinner, "Building your preview… • 2s" (seconds so far) and a chevron that shows the steps. When done it reads, for example, "Preview ready • 14s". The input says "Generating..." with a stop square while Turbo works. |
 | 3 | Preview: narration and visuals | `03-preparing-visuals` | The script text appears. Each thumbnail fills in as its scene is ready, one after another. Progress: "Adding narration and visuals…". |
 | 4 | Preview ready | `04-preview-ready` | Every scene playable. Player note on presenter scenes: "Lip-sync will be added after generating video." **Generate video** is on. |
-| 5 | Starting an edit | `05-edit-draft` | The scene is selected and paused. Its script row shows **Editing in chat** after the time range. The input shows a **Scene 2 ×** chip and the hint "Describe what to change in this scene…". |
-| 6 | Edits queued | `06-queue` | The queue sits above the input. Each item shows the scene number, the request, and Edit and Remove buttons. Every queued scene keeps its **Editing in chat** note. |
+| 5 | Starting an edit | `05-edit-draft` | The scene is selected and paused. Its script row is highlighted with the orange bar (no label). The input shows a **Scene 2 ×** chip and the hint "Describe what to change in this scene…". |
+| 6 | Edits queued | `06-queue` | The queue sits above the input. Each item shows the scene number, the request, and Edit and Remove buttons. |
 | 7 | Plan | `07-plan` | The user's message lists the edits ("Scene 2: Make it shorter"). Turbo answers with **Plan**, then **Cancel** and **Confirm**. |
 | 8 | Scenes updating | `08-updating` | Each scene being redone shows **Updating…** with a spinner on its script row and "Updating scene N" on the player. **Generate video** is off until they finish. |
 | 9 | Scenes edited | `09-edited` | The rows show an **Edited** tag. Progress row: "2 scenes updated", then a **Preview** card. |
@@ -90,7 +90,7 @@ Names are for clarity only; use production's own model.
   - the edit button on a thumbnail.
 - **On start:**
   - the scene is selected and paused;
-  - its row shows **Editing in chat**;
+  - its row is highlighted with the orange bar;
   - the input gets a **Scene N ×** chip and the hint "Describe what to change in this scene…";
   - whatever the user had typed is put aside and comes back afterwards.
 - **Enter** (or **Add to edits**) adds the request to the queue.

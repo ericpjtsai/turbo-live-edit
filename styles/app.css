@@ -957,3 +957,5 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 /* the number and time in a script row are not links: no underline or colour change on hover */
 #paneVideo #vCard #v10ScriptList .v10-time,#paneVideo #vCard #v10ScriptList .v10-time:hover,#paneVideo #vCard #v10ScriptList .v10-time:hover *{text-decoration:none;}
 #paneVideo #vCard #v10ScriptList .v10-time:hover{color:inherit;}
+/* No "Editing" label on the row: the highlighted row and its orange bar already show it is being edited */
+#paneVideo #vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag{display:none!important;}
