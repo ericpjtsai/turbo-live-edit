@@ -5,17 +5,22 @@ Every generated video is saved as a version. Users can look back at earlier vers
 ## Rules
 
 1. **Every Generate video saves a version.** A version stores the whole storyboard: every scene's take, script, on-screen text, voice and look, plus the music. Versions are numbered in order (Version 1, Version 2, …) and are never overwritten or deleted.
-2. **The latest version is the current one.** You edit it, and the next Generate video makes the next version from it. Scenes changed since that video show **Edited** in the script.
-3. **Version history is a clock button between Generate video and Download.** Before the first video it's greyed out ("Generate a video to save the first version").
-4. **The menu** lists every version, newest first, with when it was generated. The latest has a **Current** badge; older ones say "View only". A tick marks what's on screen.
-5. **An older version is view only.** Picking it shows it in the player and the script, with a strip under the tabs: "You're viewing **Version 1**. It's view only." and **Back to current**.
-   - The edit buttons hide, and Edited tags don't show. A press on an edit button nudges the strip.
-   - Generate video is off ("This version is view only. Go back to the current version to edit and generate.").
-   - It can't be restored, renamed or edited. To change something, go back to the current version and edit that.
-   - Download and Export need a rendered file. Only the latest version has one, so they're greyed out while viewing an older version.
-6. **Back to current**, or picking the Current row, returns to the current version as you left it, edits included.
-7. **Time labels** show when each version was generated (Just now, 12 min ago, Today, 11:09 AM, Yesterday, 4:30 PM, Monday, 9:15 AM, Dec 2, 11:09 AM, Dec 2, 2025). The row's tooltip has the full date and time.
+2. **A version is named for when it was generated**, for example **Dec 23, 7:42 AM**. That name is all the page shows: no "Version 1" labels.
+   - The pencil on a row (shown on hover) renames it, in place: Enter saves, Esc cancels, clicking elsewhere saves. Any version can be renamed, even a view-only one, because the name isn't part of the video.
+   - Clearing the name brings the timestamp back.
+3. **The latest version is the current one.** You edit it, and the next Generate video makes the next version from it. Scenes changed since that video show **Edited** in the script.
+4. **Version history is a clock button between Generate video and Download.** Before the first video it's greyed out ("Generate a video to save the first version").
+5. **The menu** lists every version by name, newest first. The latest has a **Current** badge; older ones say "View only" under the name. A tick marks what's on screen.
+6. **An older version is view only.** Picking it shows it in the player and the script. There's no strip over the page; instead:
+   - the card is outlined in information blue and the clock button stays highlighted;
+   - everything that edits is off: the chat input (placeholder "View only") and its upload, and the edit buttons on the player, the thumbnails and the script are hidden. Edited tags don't show;
+   - a snackbar at the bottom of the card says "You're viewing **Sent to legal**. It's view only, so it can't be edited." It has no button. A press on a hidden edit control nudges it;
+   - Generate video is off, and Download and Export are greyed out (only the latest version has a file);
+   - it can't be restored or edited, only renamed.
+7. **Picking the Current row** in the menu returns to the current version as you left it, edits included.
+   The row's tooltip has the full date and time it was generated.
 8. **Chat** understands:
+   - "rename version 2 to Sent to legal"
    - "show version 1" (view it)
    - "back to current"
    - "show versions"
@@ -27,9 +32,10 @@ Set `window.TURBO_VERSIONS_API` to replace the in-memory adapter:
 
 | Method | Endpoint | When |
 |---|---|---|
-| `list(projectId)` | `GET /projects/:id/versions` → `[{ id, n, createdAt, renderedAt, storyboard, fileUrl }]` | Opening a project |
+| `list(projectId)` | `GET /projects/:id/versions` → `[{ id, n, name, createdAt, renderedAt, storyboard, fileUrl }]` | Opening a project |
 | `create(projectId, version)` | `POST /projects/:id/versions` | Generate video |
 | `rerender(projectId, versionId)` | `POST /versions/:id/render` | Generate on a storyboard that matches the latest version |
+| `rename(versionId, name)` | `PATCH /versions/:id` | Rename (`''` goes back to the timestamp) |
 | `download(versionId)` | `GET /versions/:id/file` → signed URL | Download (only versions with a file) |
 | `exportToStudio(versionId)` | `POST /versions/:id/export` | Export (one at a time) |
 

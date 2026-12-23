@@ -9,6 +9,8 @@
     --color-icon-default: #53656F;
     --color-icon-emphasize: #3D4A52;
     --color-icon-secondary: #41669F;
+    --color-background-positive-subtle: #CFE2D2;
+    --color-border-positive-subtle: #A0C5A6;
     --color-icon-inverse: #FFFFFF;
     --color-text-inverse: #FFFFFF;   /* Nemo color/text-inverse */
     --color-decor-pink: #DF5F7E;   /* use-case icon tile (Figma "use case chip", decor colours) */

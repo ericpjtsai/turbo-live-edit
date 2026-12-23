@@ -1,27 +1,30 @@
 // ── Video versions: a Version history button between Generate video and Download ──
 // Rules (docs/VERSIONS.md):
 //  · Every Generate video saves a version: the whole storyboard (every scene's take, script, on-screen text, voice, look) plus music.
-//    Versions are numbered in order and never overwritten or deleted.
+//    Versions are numbered in order and never overwritten or deleted. Each is named for when it was generated; users can rename it.
 //  · The latest version is the current one: you edit it, and Generate video makes the next version from it.
-//  · An older version is view only: pick it in the menu to watch it; Back to current returns. It can't be edited or restored.
+//  · An older version is view only: pick it in the menu to watch it; the Current row in the menu returns. It can't be edited or restored.
 //  · Download and export need a rendered file. Only the latest generated version has one.
 // VERSIONS-API:START — the backend connects here. The UI calls only these; the prototype keeps everything in memory.
 //   list(projectId)                 GET   /projects/:id/versions        → [{ id, n, name, createdAt, renderedAt, from, storyboard, fileUrl }]
 //   create(projectId, version)      POST  /projects/:id/versions        Generate video on a storyboard that matches no version (starts a render)
 //   rerender(projectId, versionId)  POST  /versions/:id/render          Generate video on a storyboard that matches a version
+//   rename(versionId, name)         PATCH /versions/:id { name }         '' goes back to the timestamp name
 //   download(versionId)             GET   /versions/:id/file            → signed URL; only versions with a file
 //   exportToStudio(versionId)       POST  /versions/:id/export          one export at a time
 // Set window.TURBO_VERSIONS_API to an object with these methods to replace the in-memory one.
 const VersionsAPI = window.TURBO_VERSIONS_API || {
   list: async () => V()?.vids || [],
-  create: async () => {}, rerender: async () => {},
+  create: async () => {}, rerender: async () => {}, rename: async () => {},
   download: async () => null, exportToStudio: async () => {},
   keepsOldFiles: false,   // only the latest generated version keeps its file. An older version is generated again to download or export it
 };
 // VERSIONS-API:END
 const vvSnap = (v) => v.scenes.map(s => { const { note, ...t } = verOf(s); return JSON.parse(JSON.stringify(t)); });
 const vvKey = (v, snap = vvSnap(v)) => JSON.stringify([snap, v.musicName || S?.answers?.music || ''])
-const vvName = (x) => x.name || `Version ${x.n}`;
+// A version is named for when it was generated (Dec 23, 7:42 AM) until the user renames it
+const vvStamp = (x) => new Date(x.renderedAt || x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const vvName = (x) => x.name || vvStamp(x);
 const vvShown = (v) => (!v.scenes.some(s => s.draft) && (v.vids || []).find(x => x.key === vvKey(v))) || null;
 // When a version was generated: Just now · 12 min ago · Today, 11:09 AM · Yesterday, 4:30 PM · Monday, 9:15 AM (this week)
 // · Dec 2, 11:09 AM (this year) · Dec 2, 2025 (older). The full date and time is in the row's tooltip.
@@ -81,6 +84,8 @@ const vvState = (v) => {
 };
 // ── Version history: the clock button between Generate video and Download. It lists the generated videos, newest first.
 // The latest is Current (the one you edit); the tick marks what is on screen. Picking an older one shows it view only.
+// Each row is named for when it was generated; the pencil renames it (any version, even a view-only one: the name isn't the video).
+const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';   // from the design's icon set
 const VV_HIST = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.68222 11.8241C5.77553 7.67478 9.16832 4.33984 13.34 4.33984C17.5704 4.33984 20.9998 7.76924 20.9998 11.9996C20.9998 16.23 17.5704 19.6594 13.34 19.6594C10.9905 19.6594 8.88855 18.6025 7.48229 16.9354C7.21521 16.6188 6.74204 16.5786 6.42543 16.8457C6.10882 17.1128 6.06867 17.586 6.33575 17.9026C8.01482 19.893 10.5299 21.1594 13.34 21.1594C18.3988 21.1594 22.4998 17.0584 22.4998 11.9996C22.4998 6.94081 18.3988 2.83984 13.34 2.83984C8.36337 2.83984 4.31369 6.8087 4.18348 11.7539L2.73211 10.5361C2.4148 10.2698 1.94174 10.3112 1.67548 10.6285C1.40923 10.9458 1.45062 11.4189 1.76793 11.6852L4.70786 14.1521C4.86024 14.2799 5.05716 14.342 5.25532 14.3247C5.45347 14.3073 5.63663 14.212 5.76449 14.0596L8.23138 11.1197C8.49763 10.8024 8.45625 10.3293 8.13894 10.0631C7.82163 9.79681 7.34857 9.83819 7.08232 10.1555L5.68222 11.8241ZM14.09 8.15512C14.09 7.74091 13.7542 7.40512 13.34 7.40512C12.9258 7.40512 12.59 7.74091 12.59 8.15512V12.2257C12.59 12.4246 12.669 12.6154 12.8097 12.7561L15.5234 15.4698C15.8163 15.7627 16.2912 15.7627 16.5841 15.4698C16.877 15.1769 16.877 14.702 16.5841 14.4091L14.09 11.9151V8.15512Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>';
 const vvLatest = (v) => (v.vids || []).slice(-1)[0] || null;
 const vvMenuHTML = (v) => {
@@ -88,11 +93,13 @@ const vvMenuHTML = (v) => {
   const tick = (on) => `<span class="vv-tick" aria-hidden="true">${on ? VV_CHECK : ''}</span>`;
   const badge = '<span class="vv-badge">Current</span>';
   const row = (x) => {
-    const on = onN === x.n, isCur = x === last, sub = isCur ? `${vvTime(x.renderedAt || x.at)}` : `View only · ${vvTime(x.renderedAt || x.at)}`;
-    return `<div class="vv-row${on ? ' on' : ''}" title="Generated ${esc(vvFull(x.renderedAt || x.at))}">`
-      + `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${isCur ? ', current' : ', view only'}, ${esc(vvTime(x.renderedAt || x.at))}"></button>`
+    const on = onN === x.n, isCur = x === last, ren = v.vvRenaming === x.n;
+    const sub = isCur ? '' : 'View only';   // rows show only the name: the timestamp, or the user's own
+    return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}" title="Generated ${esc(vvFull(x.renderedAt || x.at))}">`
+      + (ren ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${isCur ? ', current' : ', view only'}"></button>`)
       + tick(on)
-      + `<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span></span>${isCur ? badge : ''}</span><span class="vv-sub" aria-hidden="true">${esc(sub)}</span></span></div>`;
+      + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Version name"><span class="vv-sub">Enter to save · Esc to cancel</span>`
+          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? badge : ''}</span>${sub ? `<span class="vv-sub" aria-hidden="true">${esc(sub)}</span>` : ''}`}</span></div>`;
   };
   return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${vids.slice().reverse().map(row).join('')}</div>`;
 };
@@ -412,18 +419,27 @@ const vvActs = (v, act, count) => {
   document.getElementById('paneVideo')?.classList.toggle('vv-viewing', !!v.vvView);
 };
 ;
-// ── Strip under the tabs while an older version is on screen (view only): Back to current
+// ── While an older version is on screen (view only): the card and the clock button are highlighted, everything that edits is off
+//    (the chat input, the upload, the edit buttons), and a snackbar at the bottom of the card names it. The Current row in the menu goes back.
+const VV_INFO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.54" fill="currentColor"/><rect x="8.88" y="8.4" width="2.4" height="6.6" rx="1.2" fill="#fff"/><circle cx="10.08" cy="6" r="1.35" fill="#fff"/></svg>';
+let vvSnackNode = null, vvInputWas = null;
+const vvSnackPos = () => { const el = vvSnackNode, card = pTabs.closest('.p-card'); if (!el || !card || el.hidden) return;
+  const r = card.getBoundingClientRect(); el.style.left = r.left + r.width / 2 + 'px'; el.style.top = r.bottom - 24 + 'px'; el.style.maxWidth = Math.max(240, r.width - 48) + 'px'; };
+addEventListener('resize', vvSnackPos);
 function vvBanner(v) {
-  let el = document.querySelector('.vv-banner');
-  if (!el) { el = document.createElement('div'); el.className = 'vv-banner vv-off'; el.setAttribute('role', 'status'); document.getElementById('pScroll')?.before(el); }
-  const st = vvState(v);
-  if (st?.k !== 'view' || !st.x) { el.classList.add('vv-off'); el.setAttribute('aria-hidden', 'true'); return; }   // slides and fades away, keeping its last text
-  el.removeAttribute('aria-hidden');
-  const x = st.x;
-  const html = `<span class="vv-bt">You’re viewing <strong>${esc(vvName(x))}</strong>. It’s view only.</span>`
-    + `<span class="vv-bbtns"><button type="button" class="vv-back" data-vvback>Back to current</button></span>`;
-  if (el.className !== 'vv-banner view') el.className = 'vv-banner view';
-  if (el._html !== html) { el.innerHTML = html; el._html = html; }
+  const st = vvState(v), on = st?.k === 'view' && !!st.x && !paneVideo.hidden;
+  document.body.classList.toggle('vv-legacy', on);
+  // the chat can't change a view-only version: the input and the upload are off until the current one is back
+  if (on && vvInputWas == null) { vvInputWas = pInput.placeholder; pInput.blur(); }
+  pInput.disabled = on; const up = document.getElementById('pUpload'); if (up) up.disabled = on;
+  if (on) pInput.placeholder = 'View only';
+  else if (vvInputWas != null) { pInput.placeholder = vvInputWas; vvInputWas = null; }
+  if (!vvSnackNode) { vvSnackNode = document.createElement('div'); vvSnackNode.className = 'vv-snack'; vvSnackNode.setAttribute('role', 'status'); vvSnackNode.hidden = true; document.body.appendChild(vvSnackNode); }
+  const el = vvSnackNode;
+  if (!on) { el.hidden = true; return; }
+  const x = st.x, html = `<span class="vv-snack-ic">${VV_INFO}</span><span class="vv-snack-t">You’re viewing <strong>${esc(vvName(x))}</strong>. It’s view only, so it can’t be edited.</span>`;
+  if (el._h !== html) { el.innerHTML = html; el._h = html; }
+  el.hidden = false; vvSnackPos();
 }
 const vvPick = (v, key) => {   // a row in the history: show that version, or go back to the current storyboard
   if (v.finalizing) { toast('The video is still generating'); return false; }
@@ -439,24 +455,32 @@ const vvBack = (v) => {
   if (c) { vvLoad(v, c.snap); v.vvBase = c.base; }
   v.finalReady = false; v.genSig = null; setPlaying(false); vvSync(v); renderVideo();
 };
+const vvRenameSave = (v, n, name) => {
+  const x = (v.vids || []).find(y => y.n === n); v.vvRenaming = null; if (!x) return;
+  name = name.trim(); if (name === vvStamp(x)) name = '';   // clearing the name, or typing the timestamp, goes back to the timestamp
+  if (name !== (x.name || '')) { x.name = name; VersionsAPI.rename(x.n, name); }
+  renderThumbs();
+};
 const vvDownload = (v, x) => { v.vvDlOpen = false; renderThumbs(); VersionsAPI.download(x.n); downloadVideo(); };
 const vvExport = (v, x) => { if (v.exporting) { toast('Currently exporting video, try again later'); return; } v.vvDlOpen = false; renderThumbs(); if (v.legacy) { offerRegenerate(); return; } VersionsAPI.exportToStudio(x.n); exportVideo(); };
-// While an older version is on screen it is view only: the edit buttons hide, and a press on one points to Back to current
+// While an older version is on screen it is view only: the edit buttons hide, and a press on one nudges the snackbar
 document.addEventListener('click', (e) => {
   const v = V(), t = e.target; if (!v) return;
   if (t.closest?.('.vv-prev')) { e.stopPropagation(); const nx = t.closest('[data-closenotice]'), ni = t.closest('[data-opennotice]'); if (nx || (ni && v.noticeOff)) { v.noticeOff = !!nx; document.querySelectorAll('.vv-note').forEach(n => { n.classList.toggle('off', v.noticeOff); n.querySelector('.ni').tabIndex = v.noticeOff ? 0 : -1; n.querySelector('.nx').tabIndex = v.noticeOff ? -1 : 0; }); (v.noticeOff ? document.querySelector('.vv-prev-out .ni') : document.querySelector('.vv-prev-out .nx'))?.focus(); } return; }   // the Preview note: close it to its icon; the icon opens it again   // the player's tag opens the version history; it doesn't play or pause
   if (v.vvView && t.closest?.('[data-genvideo]')) { e.preventDefault(); e.stopPropagation(); return; }   // view only: nothing to generate
   if (!v.vvView || !t.closest?.('[data-vpedit],[data-editthumb],[data-editscene],[data-v2edit],[data-unpin]')) return;
   e.preventDefault(); e.stopPropagation();
-  const el = document.querySelector('.vv-banner.view'); if (el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
+  const el = vvSnackNode && !vvSnackNode.hidden ? vvSnackNode : null; if (el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
 }, true);
 // Chat: "show version 1", "back to current", "show versions". Older versions are view only.
 const vvChat = (text) => {
   const v = V(), vids = v?.vids || []; if (!vids.length) return false;
   const say = (html) => { pUser(text); setTimeout(() => pBot(html), 300); return true; };
-  const find = (q) => { q = q.trim().replace(/^["“']|["”'.!]$/g, '').toLowerCase(); const m = q.match(/^(?:v|version)\s*(\d+)$/); return m && vids.find(y => y.n === +m[1]); };
+  const find = (q) => { q = q.trim().replace(/^["“']|["”'.!]$/g, '').toLowerCase(); const m = q.match(/^(?:v|version)\s*(\d+)$/); return vids.find(y => m ? y.n === +m[1] : vvName(y).toLowerCase() === q); };
   const last = vvLatest(v);
-  if (/\b(?:list|show|see|what are)\b.*\bversions\b/i.test(text)) return say(`<p>${vids.length} version${vids.length > 1 ? 's' : ''}, newest first:</p><ul>${vids.slice().reverse().map(x => `<li>${esc(vvName(x))} · ${vvTime(x.renderedAt || x.at)}${x === last ? ' (current)' : ''}</li>`).join('')}</ul><p>Open Version history next to Generate video to watch an older one.</p>`);
+  const rn = text.match(/^\s*rename\s+(?:the\s+)?(.+?)\s+(?:to|as)\s+(.+?)\s*$/i);
+  if (rn) { const x = find(rn[1]); if (x) { const old = vvName(x); vvRenameSave(v, x.n, rn[2].replace(/^["“']|["”']$/g, '')); return say(`<p>Renamed ${esc(old)} to <strong>${esc(vvName(x))}</strong>.</p>`); } }
+  if (/\b(?:list|show|see|what are)\b.*\bversions\b/i.test(text)) return say(`<p>${vids.length} version${vids.length > 1 ? 's' : ''}, newest first:</p><ul>${vids.slice().reverse().map(x => `<li>${esc(vvName(x))}${x === last ? ' (current)' : ''}</li>`).join('')}</ul><p>Open Version history next to Generate video to watch an older one.</p>`);
   const m = text.match(/^\s*(?:please\s+)?(restore|revert\s+to|go\s+back\s+to|back\s+to|switch\s+(?:back\s+)?to|open|view|see|show(?:\s+me)?)\s+(?:the\s+)?(.+?)\s*$/i);
   if (m) {
     const what = m[2].replace(/[.!]$/, '');
@@ -494,18 +518,22 @@ const vvDocClick = (e) => {
   if (t.closest('[data-vvdlnow]')) { const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvDownload(v, x); else { v.vvDlOpen = false; renderThumbs(); downloadVideo(); } return; }
   if (t.closest('[data-vvexpnow]')) { v.vvDlOpen = false; const st = vvState(v), x = st?.x?.file ? st.x : st?.f; if (x) vvExport(v, x); else if (v.exporting) toast('Currently exporting video, try again later'); else { v.vvDlOpen = false; renderThumbs(); if (v.legacy) offerRegenerate(); else exportVideo(); } return; }
   if (t.closest('[data-vvback]')) { vvBack(v); vvFade(paneVideo); return; }
-  const btn = t.closest('[data-vvbtn]'), pick = t.closest('[data-vvpick]');
+  const btn = t.closest('[data-vvbtn]'), pick = !t.closest('[data-vvrename]') && t.closest('[data-vvpick]');
   if (btn?.getAttribute('aria-disabled') === 'true') { toast('Generate a video to save the first version'); return; }
-  if (btn) { v.vvOpen = !v.vvOpen; v.vvDlOpen = false; renderThumbs(); if (v.vvOpen) { vvPosMenu(); document.querySelector('.vv-menu .vv-item')?.focus(); } return; }
+  if (btn) { v.vvOpen = !v.vvOpen; v.vvDlOpen = false; v.vvRenaming = null; renderThumbs(); if (v.vvOpen) { vvPosMenu(); document.querySelector('.vv-menu .vv-item')?.focus(); } return; }
   if (pick) { v.vvOpen = false; vvPick(v, pick.dataset.vvpick); renderThumbs(); vvFade(paneVideo); return; }
+  const rn = t.closest('[data-vvrename]'); if (rn) { e.stopPropagation(); v.vvRenaming = +rn.dataset.vvrename; renderThumbs(); const inp = document.querySelector('.vv-ren'); inp?.focus(); inp?.select(); return; }
   let shut = false;
-  if (v.vvOpen && !t.closest('.vv-menu')) { v.vvOpen = false; shut = true; }
+  if (v.vvOpen && !t.closest('.vv-menu')) { const ren = document.querySelector('.vv-ren'); if (ren) vvRenameSave(v, +ren.dataset.vvren, ren.value); v.vvOpen = false; shut = true; }
   if (v.vvDlOpen && !t.closest('.vv-dlmenu')) { v.vvDlOpen = false; shut = true; }
   if (shut) renderThumbs();
 };
 document.addEventListener('click', vvDocClick);
 document.addEventListener('keydown', (e) => {
   const v = V(); if (!v) return;
+  const ren = e.target.closest?.('.vv-ren');
+  if (ren && e.key === 'Enter') { e.preventDefault(); vvRenameSave(v, +ren.dataset.vvren, ren.value); document.querySelector(`.vv-menu [data-vvrename="${ren.dataset.vvren}"]`)?.closest('.vv-row')?.querySelector('.vv-item')?.focus(); return; }
+  if (ren && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); v.vvRenaming = null; renderThumbs(); return; }
   if (e.key === 'Escape' && v.vvOpen) { v.vvOpen = false; renderThumbs(); vvTagBtn()?.focus(); return; }
   if (e.key === 'Escape' && v.sbDlOpen) { v.sbDlOpen = false; renderBoard(); document.querySelector('[data-sbdlbtn]')?.focus(); }
   if (e.key === 'Escape' && v.vvDlOpen) { v.vvDlOpen = false; renderThumbs(); document.querySelector('[data-vvdlbtn]')?.focus(); }
