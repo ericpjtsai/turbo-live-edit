@@ -672,3 +672,77 @@
 #vCard .v10-meta .v10-edtag.v10-edittag{background:color-mix(in srgb, var(--color-text-heading) 50%, transparent);color:var(--color-text-inverse, #fff);}
 #paneVideo #vCard .v10-row .v10-editic{width:24px;height:24px;}
 #paneVideo #vCard .v10-row .v10-actions{margin-top:0;margin-bottom:0;}
+
+/* ── Script rows from the Figma script component (Iris, Dec 23) ──
+   Number and time range in Label M, a plain status after them (Editing in chat, Edited, Updating…),
+   rows divided by a line; the selected row is grey with a 2px brand bar on the left; a plain pencil on hover. */
+#paneVideo #vCard #v10ScriptList > .v10-row,#paneVideo #vCard #v10ScriptList > .v10-row:hover{border-radius:0!important;padding:16px 48px 16px 16px;border-bottom:1px solid var(--color-border-subtle);box-shadow:none!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row+.v10-row{margin-top:0!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row:hover:not(.is-active){background:var(--color-background-surface-subtle)!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active,#paneVideo #vCard #v10ScriptList > .v10-row.is-active:hover,#paneVideo #vCard #v10ScriptList > .v10-row.is-active.sel-in,#paneVideo #vCard #v10ScriptList > .v10-row.sel-out:not(:hover){background:var(--color-background-surface-subtle)!important;box-shadow:inset 2px 0 0 var(--color-brand)!important;border-bottom-color:var(--color-border-subtle)!important;animation:none!important;}
+#paneVideo #vCard #v10ScriptList .v10-meta{display:flex;align-items:center;gap:8px;min-height:24px;margin-bottom:4px;}
+#paneVideo #vCard #v10ScriptList .v10-time{display:inline-flex;align-items:center;gap:8px;}
+#paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{min-width:0;height:auto;padding:0;background:none!important;border-radius:0;color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-weight:400;}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no,#paneVideo #vCard #v10ScriptList .v10-row:has(.v10-edittag) .v10-no{color:var(--color-brand);}
+#paneVideo #vCard #v10ScriptList .v10-range{color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-variant-numeric:tabular-nums;white-space:nowrap;}
+#vCard #v10ScriptList .v10-meta .v10-edtag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{height:auto;padding:0;background:none;border-radius:0;font-weight:400;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-primary);}
+#vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{color:var(--color-text-subtle);}
+#vCard #v10ScriptList .v10-meta .v10-updtag .spin{color:var(--color-brand);}
+#paneVideo #vCard #v10ScriptList .v10-actions{position:absolute;top:14px;right:12px;margin:0;}
+#paneVideo #vCard #v10ScriptList .v10-editic,#paneVideo #vCard #v10ScriptList .v10-editic.on{width:24px;height:24px;border:0;border-radius:4px;background:none;color:var(--color-text-subtle);}
+#paneVideo #vCard #v10ScriptList .v10-editic:hover{background:var(--color-border-subtle);color:var(--color-text-heading);}
+#paneVideo #vCard #v10ScriptList .v10-editic svg{width:16px;height:16px;}
+#paneVideo #vCard #v10ScriptList .v10-text p{color:var(--color-text-body);}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{color:var(--color-text-heading);}
+#vCard #v10ScriptList .v10-meta .v10-edtag{margin:0;align-self:center;}
+
+/* Project brief, in the Turbo brief format: Overview, Content requirements, Characters and audio */
+#paneBrief .demo-brief-chip.has-icon{height:28px;padding:4px 8px 4px 4px;gap:8px;border-radius:8px;display:inline-flex;align-items:center;}
+#paneBrief .bf-ic{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:4px;background:var(--color-decor-pink);color:var(--color-icon-inverse);}
+#paneBrief .bf-ic svg{width:12px;height:12px;}
+#paneBrief .cm-card{display:flex;align-items:center;gap:16px;width:260px;max-width:100%;box-sizing:border-box;padding:4px 16px 4px 4px;border-radius:12px;background:var(--color-background-layer);box-shadow:inset 0 0 0 1px var(--color-border-subtle);}
+#paneBrief .cm-music{min-height:56px;padding:12px 16px;}
+#paneBrief .cm-pic{flex:none;position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-subtle);}
+#paneBrief .bf-face img{position:absolute;top:0;left:-10px;height:150%;width:auto;max-width:none;}   /* the presenter's head and shoulders from the first scene */
+#paneBrief .cm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+#paneBrief .cm-char .cm-txt{margin-left:-8px;}
+#paneBrief .cm-name,#paneBrief .cm-role{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--font-size-body);line-height:var(--line-height-body);}
+#paneBrief .cm-name{color:var(--color-text-heading);}
+#paneBrief .cm-role{color:var(--color-text-subtle);}
+#paneBrief .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:9999px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-emphasize);cursor:pointer;}
+#paneBrief .cm-play svg{width:16px;height:16px;}
+#paneBrief .cm-play:hover{background:var(--color-background-surface-hover);}
+#paneBrief .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
+#paneBrief .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+@media (max-width:640px){#paneBrief .cm-card{width:100%;}}
+#paneBrief .demo-brief-meta span,#paneBrief .demo-brief-chip{height:24px;padding:0 8px;border-radius:4px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}
+#paneBrief .demo-brief-chip.has-icon{height:28px;padding:4px 8px 4px 4px;border-radius:8px;}
+
+/* Edit scene on the player is the Nemo Action chip (leading icon): 28px, padding 0 8, gap 4, full radius,
+   surface background, 1px border-subtle, Label M 12/19.2 in text-subtle; hover: surface-subtle and border-default */
+#vp .vp-editbtn{height:28px;padding:0 8px;gap:4px;border:1px solid var(--color-border-subtle);border-radius:9999px;background:var(--color-background-surface);box-shadow:none;color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
+#vp .vp-editbtn svg{width:16px;height:16px;color:var(--color-icon-default);}
+#vp .vp-editbtn:hover{background:var(--color-background-surface-subtle);border-color:var(--color-border-default);}
+
+/* Nemo tokens, as in Figma: Download and Export sit 8 apart (spacing/gap-group-sm); the Video / Storyboard switch
+   segments are 16px icons with 4/8 padding (padding-component-xs / -sm), full radius, the on one with Shadow 4 */
+#vCard .vs-exp.vs-two{gap:8px;}
+.vv-tabview .vv-seg-b{width:auto;height:auto;padding:4px 8px;}
+/* Scene number badge, as the Figma "scene number" component: 18 high, at least 18 wide, number centred,
+   4 from the thumbnail's corner, 4px radius, text-heading at 72% behind text-inverse Label S */
+#paneVideo .vt-num{display:grid;place-items:center;left:4px;top:4px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);color:var(--color-text-inverse);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;text-align:center;}
+#paneVideo .vthumb.sel .vt-num{background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);}
+/* Thumbnail rings, as the Figma "scene thumbnail" component: idle a 1px 4% line; selected 1.5px border-primary;
+   being edited 1.5px border-primary-subtle (selected wins when both) */
+#paneVideo .vthumb .vt-img{box-shadow:0 0 0 1px rgba(0,0,0,.04);}
+#paneVideo .vthumb.editing .vt-img{box-shadow:0 0 0 1.5px var(--color-border-primary-subtle);}
+#paneVideo .vthumb.sel .vt-img,#paneVideo .vthumb.sel.editing .vt-img{box-shadow:0 0 0 1.5px var(--color-border-primary);}
+/* View switch, as Figma vv-seg: 2px track, 2px apart; segments 16px icon with 4/8 padding, full radius;
+   off icon-default, on icon-emphasize on surface with Shadow 4 */
+#pTabs > .vv-tabview .vv-seg{gap:2px;padding:2px;}
+#pTabs > .vv-tabview .vv-seg-b{width:auto;height:auto;padding:4px 8px;color:var(--color-icon-default);}
+#pTabs > .vv-tabview .vv-seg-b svg{width:16px;height:16px;}
+#pTabs > .vv-tabview .vv-seg-b.on{color:var(--color-icon-emphasize);}
+/* Loading cover, as Figma (232:8019): the Icon Library sparkle in its orange gradient, 32px; the words in Label M (12/19.2) text-body, 16 below */
+.aurora-content{gap:16px;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-body);}
+.aurora-icon{color:inherit;}

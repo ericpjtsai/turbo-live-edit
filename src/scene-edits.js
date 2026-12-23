@@ -57,7 +57,7 @@ const regen = async (i, { text, grouped = false }) => {
   renderThumbs(); renderPlayer(); renderCard();
   row.done(`Scene ${i + 1} updated`);
   if(grouped)return;
-  pBot(pResult({ title: 'Preview', attrs: 'data-tabgo="video"' }));
+  pBot(pResult({ icon: VV_PLAYSQ, title: 'Preview', attrs: 'data-tabgo="video"' }));
 };
 
 // Which scenes does a message talk about? "scene 3", "scenes 2 and 4", "all scenes"

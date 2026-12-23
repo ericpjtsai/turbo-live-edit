@@ -32,15 +32,15 @@ This is the spec for two features to add to the production Turbo app. Production
 | # | State | Screenshot | What's on screen |
 |---|---|---|---|
 | 1 | Brief, before the preview | `01-brief` | The chat asks to **Generate preview** (or Keep editing). Download and Export are off. |
-| 2 | Preview: writing the script | `02-preparing-script` | Player: "Preparing preview". Thumbnails and script rows are skeletons. Progress row: "Building your preview…" / "Writing the script…". |
+| 2 | Preview: writing the script | `02-preparing-script` | Player: "Preparing preview". Thumbnails and script rows are skeletons. Progress row (the Figma "agent activity" component): spinner, "Building your preview… • 2s" (seconds so far) and a chevron that shows the steps. When done it reads, for example, "Preview ready • 14s". The input says "Generating..." with a stop square while Turbo works. |
 | 3 | Preview: narration and visuals | `03-preparing-visuals` | The script text appears. Each thumbnail fills in as its scene is ready, one after another. Progress: "Adding narration and visuals…". |
 | 4 | Preview ready | `04-preview-ready` | Every scene playable. Player note on presenter scenes: "Lip-sync will be added after generating video." **Generate video** is on. |
-| 5 | Starting an edit | `05-edit-draft` | The scene is selected and paused. Its script row shows **Editing**. The input shows a **Scene 2 ×** chip and the hint "Describe what to change in this scene…". |
-| 6 | Edits queued | `06-queue` | The queue sits above the input. Each item shows the scene number, the request, and Edit and Remove buttons. Every queued scene keeps its **Editing** tag. |
+| 5 | Starting an edit | `05-edit-draft` | The scene is selected and paused. Its script row shows **Editing in chat** after the time range. The input shows a **Scene 2 ×** chip and the hint "Describe what to change in this scene…". |
+| 6 | Edits queued | `06-queue` | The queue sits above the input. Each item shows the scene number, the request, and Edit and Remove buttons. Every queued scene keeps its **Editing in chat** note. |
 | 7 | Plan | `07-plan` | The user's message lists the edits ("Scene 2: Make it shorter"). Turbo answers with **Plan**, then **Cancel** and **Confirm**. |
 | 8 | Scenes updating | `08-updating` | Each scene being redone shows **Updating…** with a spinner on its script row and "Updating scene N" on the player. **Generate video** is off until they finish. |
 | 9 | Scenes edited | `09-edited` | The rows show an **Edited** tag. Progress row: "2 scenes updated", then a **Preview** card. |
-| 10 | Plan with a conflict | `10-plan-conflict` | **Needs your attention** sits above the Plan, in the warning colour. |
+| 10 | Plan with a conflict | `10-plan-conflict` | The conflict line sits above the Plan, with a warning-coloured bullet and no title. Once the plan is confirmed or cancelled its buttons go away. |
 | 11 | Cancelled | `11-cancel` | "No changes made." Both buttons go off. Nothing changes. |
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
@@ -87,7 +87,7 @@ Names are for clarity only; use production's own model.
   - the edit button on a thumbnail.
 - **On start:**
   - the scene is selected and paused;
-  - its row shows **Editing**;
+  - its row shows **Editing in chat**;
   - the input gets a **Scene N ×** chip and the hint "Describe what to change in this scene…";
   - whatever the user had typed is put aside and comes back afterwards.
 - **Enter** (or **Add to edits**) adds the request to the queue.
@@ -108,7 +108,7 @@ Every edit goes through this, whether queued or typed in the chat ("make scene 2
    - split the request into one change per scene;
    - a change to the whole video (presenter, colours, fonts, voice, language…) reaches every scene it touches.
 2. **Say it back.** One message with up to three parts:
-   - **Needs your attention** (only when there is a conflict): one short line per conflict.
+   - the conflicts (only when there is one, no title): one short line per conflict.
    - **Plan**: one line per change, in Turbo's words, never quoting the user. The verb and the scenes are bold: "**Make** it shorter **in scene 2**". The same change in several scenes is one line ("in scenes 1 and 4", "in all scenes"). Every scene number is a link that shows that scene in the player, paused.
    - **Cancel** and **Confirm**. No question line.
 3. **Conflicts**, flagged but not blocking (the full table is in `chat/README.md`):

@@ -20,8 +20,8 @@ Turbo never changes a scene straight from a message. Every edit goes through fou
    - picture changes (darker, warmer, closer…);
    - a new script or new on-screen text (quoted);
    - the length (shorter or longer).
-2. **Say it back as a plan.** Turbo posts one message, in its own words (never quoting the user's message back), in three parts: **Needs your attention** (title and content), **Plan** (title and content), then the **Confirm** and **Cancel** buttons.
-   - **Needs your attention** (on top, title in the warning colour, only when there is a conflict): one short bullet per conflict, for example "The presenter would switch between a man and a woman."
+2. **Say it back as a plan.** Turbo posts one message, in its own words (never quoting the user's message back), in three parts: the conflicts (no title), **Plan** (title and content), then the **Confirm** and **Cancel** buttons. Once the user answers, the buttons are removed and the plan stays as a record.
+   - The conflicts (on top, no title, a warning-coloured bullet, only when there is a conflict): one short bullet per conflict, for example "The presenter would switch between a man and a woman."
    - **Plan** (below, as information): one bullet per change. Each bullet starts with its verb and ends with where it applies, and both are bold: "**Change** the presenter to a man **in scene 1**". The same change in several scenes is one bullet ("in scenes 1 and 4", or "in all scenes"). A note that needs no decision is a grey bullet, for example "The presenter is already a man in this video".
    - Scenes are written as people say them: "scene 1", "scenes 7, 10 and 15", never "Scene 01". Every scene number is a link: clicking it shows that scene in the player, paused.
 

@@ -306,15 +306,15 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-ask .pa-s,#pStream .p-result .pr-tx small,#pStream .p-task,#pStream .p-task *,#pStream .btn-sm,#pStream .btn-line,#pStream .tile small,#pStream .tile b{font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
 #pStream .p-ask .pa-act :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
 #pStream .p-ask .pa-act{flex-wrap:wrap;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm){gap:12px;padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body{gap:2px;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-title,#pStream .p-bot:has(.v2-plan-actions .btn-sm) > p:first-child{margin:0;font-size:var(--font-size-message);line-height:var(--line-height-message);font-weight:500;color:var(--color-text-heading);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title{color:var(--color-warning);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) :is(.ch-list,.ch-list li,> p:not(:first-child)){font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list{margin:0;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b{font-weight:500;color:var(--color-text-body);}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions{flex-direction:row-reverse;justify-content:flex-start;margin-top:0;}
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
+#pStream .p-bot.p-plan{gap:12px;padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
+#pStream .p-bot.p-plan .ch-body{gap:2px;}
+#pStream .p-bot.p-plan .ch-title,#pStream .p-bot.p-plan > p:first-child{margin:0;font-size:var(--font-size-message);line-height:var(--line-height-message);font-weight:500;color:var(--color-text-heading);}
+#pStream .p-bot.p-plan .ch-hot .ch-title{color:var(--color-warning);}
+#pStream .p-bot.p-plan :is(.ch-list,.ch-list li,> p:not(:first-child)){font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+#pStream .p-bot.p-plan .ch-list{margin:0;}
+#pStream .p-bot.p-plan .ch-list b{font-weight:500;color:var(--color-text-body);}
+#pStream .p-bot.p-plan .v2-plan-actions{flex-direction:row-reverse;justify-content:flex-start;margin-top:0;}
+#pStream .p-bot.p-plan .v2-plan-actions :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
 .p-result { border-color: transparent !important; background: color-mix(in srgb, var(--color-background-surface-subtle) 60%, var(--color-background-surface)) !important; }
 .p-ask { background: transparent !important; }
 .p-result:hover { background: var(--color-background-surface-subtle) !important; }
@@ -323,9 +323,91 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 .p-result .pr-th svg { width: 16px; height: 16px; }
 .p-result .pr-tx b { font-weight: 400; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
 #pStream .p-ask .pa-act { justify-content: flex-start; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-body { gap: 12px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-sec { display: grid; gap: 4px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list { margin: 0; padding-left: 16px; gap: 4px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-hot .ch-title { gap: 6px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }
-#pStream .p-bot:has(.v2-plan-actions .btn-sm) .ch-list b { font-weight: 400; color: inherit; }
+#pStream .p-bot.p-plan .ch-body { gap: 12px; }
+#pStream .p-bot.p-plan .ch-sec { display: grid; gap: 4px; }
+#pStream .p-bot.p-plan .ch-list { margin: 0; padding-left: 16px; gap: 4px; }
+#pStream .p-bot.p-plan .ch-hot .ch-title { gap: 6px; }
+#pStream .p-bot.p-plan .v2-plan-actions { justify-content: flex-end; margin-top: 4px; }
+#pStream .p-bot.p-plan .ch-list b { font-weight: 400; color: inherit; }
+
+/* ── Work rows from the Figma agent activity component (Iris, Dec 23) ──
+   Working: spark + title + "• 23s" + chevron, one line. Done: the title and a chevron, no tick; it opens to the steps. */
+#pStream .p-task .pt-tx{flex-direction:row;align-items:center;gap:0;}
+#pStream .p-task .pt-t{color:var(--color-text-body);}
+#pStream .p-task .pt-sec{color:var(--color-text-body);white-space:pre;}
+#pStream .p-task .pt-live .pt-chev{width:14px;height:14px;margin-left:6px;color:var(--color-text-subtle);}
+#pStream .p-task .pt-s{display:none;}
+#pStream .p-task.done .pt-head{color:var(--color-text-body);gap:6px;}
+#pStream .p-task.done .pt-head > .pt-ic{display:none;}
+#pStream .p-task .pt-head .pt-chev{width:14px;height:14px;color:var(--color-text-subtle);}
+#pStream .p-task .pt-head[aria-expanded="true"] .pt-chev{transform:rotate(180deg);}
+#pStream .p-task .pt-steps{border-left:0;margin-left:0;padding-left:0;}
+#pStream .p-task .pt-steps li::before{content:"•";margin-right:2px;}
+#pStream .p-task .pt-steps li .pt-ic{display:none;}
+
+/* ── Composer from the Figma chat composer: right-arrow send; while Turbo works it says Generating… with a stop square ── */
+.p-stop{display:none;width:28px;height:28px;flex:none;border:0;border-radius:var(--radius-full);background:var(--color-brand-tint-strong);place-items:center;padding:0;cursor:default;}
+.p-stop span{display:block;width:10px;height:10px;border-radius:2px;background:var(--color-brand);}
+#pEditBox.is-gen .p-stop{display:grid;}
+#pEditBox.is-gen .send-btn,#pEditBox.is-gen .p-submit{display:none!important;}
+#pEditBox.is-gen .p-stop{margin-left:auto;}
+
+/* ── User messages from the Figma chat stream: a grey bubble, 12px corners, at most 240px wide, on the right ── */
+.p-user .p-bubble{max-width:min(240px,85%);padding:16px;border-radius:12px;background:var(--color-background-surface-subtle);color:var(--color-text-body);}
+
+/* Plan / ask cards use the Web Design Library text styles: titles Body S Bold (14/22.4, 700),
+   lines Label M (12/19.2), scene links Inline link XS (12/19.2, underlined) */
+#pStream .p-bot.p-plan .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-para);line-height:var(--line-height-para);font-weight:700;}
+#pStream .p-bot.p-plan :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
+
+/* Agent activity row, as the Figma "agent activity" component: [spinner 20] 8 [Title • 12s ⌄], Label S 11/16 in text-subtle;
+   the steps sit 4px below it, 8px apart, in the same text */
+#pStream .p-task{gap:0;}
+#pStream .p-task .pt-live{display:flex;align-items:center;gap:8px;min-height:28px;}
+#pStream .p-task .pt-ld{width:20px;height:20px;}
+#pStream .p-task .pt-ld img{display:block;width:20px;height:20px;}
+#pStream .p-task .pt-head,#pStream .p-task .pt-head *{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+#pStream .p-task .pt-head{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0;border:0;background:none;font-weight:400;}
+#pStream .p-task.busy .pt-head{min-height:28px;}
+#pStream .p-task .pt-head .pt-chev{width:12px;height:12px;margin-left:4px;color:var(--color-text-subtle);transition:transform .15s;}
+#pStream .p-task .pt-head[aria-expanded="true"] .pt-chev{transform:rotate(180deg);}
+#pStream .p-task .pt-head:hover,#pStream .p-task .pt-head:hover *{color:var(--color-text-body);}
+#pStream .p-task .pt-steps{display:grid;gap:8px;margin:0;padding:4px 0 0;border:0;list-style:none;}
+#pStream .p-task .pt-steps[hidden]{display:none;}
+#pStream .p-task .pt-steps li{display:block;padding:0;font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+#pStream .p-task .pt-steps li::before{content:none;}
+/* text colours follow the Nemo text tokens: the warning title is color/text-warning */
+#pStream .p-bot.p-plan .ch-hot .ch-title{color:var(--color-text-warning);}
+
+/* Chat text and spacing from Iris's Figma chat stream (Turbo-live-player 231:8173):
+   Turbo's replies and the user's bubbles are Body S (14/22.4) in text-body; card titles are Title XS (14/20, 500)
+   in text-heading; card lines are Body S, ask lines in text-subtle; messages 16 apart (spacing/gap-group-md),
+   card parts 16 apart, a title and its lines 4 apart (spacing/padding-component-xs) */
+#pStream.p-stream{gap:16px;}
+#pStream .p-bot,#pStream .p-bot p,#pStream .p-bubble{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);color:var(--color-text-body);}
+#pStream .p-bot.p-plan,#pStream .p-ask{gap:16px;}
+#pStream .p-bot.p-plan .ch-body{gap:16px;}
+#pStream .p-bot.p-plan .ch-sec,#pStream .p-ask .pa-tx{gap:4px;}
+#pStream .p-bot.p-plan .ch-title,#pStream .p-ask .pa-q{font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
+#pStream .p-bot.p-plan .ch-hot .ch-title{color:var(--color-text-warning);}
+#pStream .p-bot.p-plan :is(.ch-list,.ch-list li,.ch-scn),#pStream .p-ask .pa-s{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);}
+#pStream .p-ask .pa-s{color:var(--color-text-subtle);}
+#pStream .p-ask .pa-act[hidden]{display:none;}
+/* Turns, as in Figma: a user turn and an agent turn are 24 apart (spacing/gap-section-md); messages inside one turn 16 (gap-group-md) */
+#pStream > .p-user + :not(.p-user),#pStream > :not(.p-user) + .p-user{margin-top:8px;}
+#pStream .p-user{gap:16px;}
+/* Result card (Project brief / Preview): an outlined card so it does not read as the user's grey bubble;
+   surface with a 1px border-subtle, grey (surface-subtle) only on hover */
+#pStream .p-result{background:var(--color-background-surface) !important;border:1px solid var(--color-border-subtle) !important;}
+#pStream .p-result:hover{background:var(--color-background-surface-subtle) !important;}
+/* Result card as a file card: 40px icon tile (surface-tertiary, 8 radius), title (Title XS) and a meta line
+   (12/16 text-subtle), arrow on the right; outlined, grey on hover */
+#pStream .p-result{gap:12px;padding:4px 16px 4px 4px;}
+#pStream .p-result .pr-th{width:40px;height:40px;border-radius:8px;background:var(--color-background-surface-tertiary);color:var(--color-icon-default);}
+#pStream .p-result .pr-th svg{width:16px;height:16px;}
+#pStream .p-result .pr-tx{gap:0;}
+#pStream .p-result .pr-tx b{font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
+#pStream .p-result .pr-tx small{display:block;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+/* An answered question is a record, not a card: no outline once its buttons are gone */
+#pStream .p-ask.is-done{border:0;padding:0;background:none;}
+#pStream .p-result .pr-th img{width:100%;height:100%;object-fit:cover;display:block;}

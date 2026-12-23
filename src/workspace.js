@@ -34,7 +34,7 @@ const renderBoard = () => {
 };
 document.addEventListener('click', (e) => {
   const sw = e.target.closest?.('[data-sbtoggle]'); if (sw && S?.video) { const v = S.video, want = sw.dataset.sbview === 'board' ? 'board' : null; if ((v.view || null) === want) return; v.view = want; showTab('video'); renderThumbs(); fadeIn(v.view === 'board' ? sbPane() : paneVideo); document.querySelector('.vv-seg-b.on')?.focus(); return; }
-  const el = e.target.closest?.('#paneBoard [data-charvoice],#paneBoard [data-music]'); if (!el) return;
+  const el = e.target.closest?.('#paneBoard [data-charvoice],#paneBoard [data-music],#paneBrief [data-charvoice],#paneBrief [data-music]'); if (!el) return;
   setPlaying(false);
   if (el.matches('[data-charvoice]')) toggleVoice(el.dataset.charvoice, el.dataset.role.split(',')[0], el); else toggleMusic(S.answers.music, el);
 });
