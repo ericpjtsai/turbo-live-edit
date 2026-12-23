@@ -940,3 +940,17 @@ body.vs-going #pTabs > :is(.vv-tabview,.vs-hgen){visibility:hidden;}   /* the ca
 /* every scene label uses the .sc-no badge (styles/base.css): script rows and the storyboard */
 #paneVideo #vCard #v10ScriptList .v10-no.sc-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no.sc-no,#paneVideo #vCard #v10ScriptList .v10-row:has(.v10-edittag) .v10-no.sc-no{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:4px;background:var(--color-background-surface)!important;box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-text-heading)!important;font-size:var(--font-size-badge);line-height:var(--line-height-badge);font-weight:400;}
 #paneBoard .sb-tag-no.sc-no{min-width:18px;height:18px;padding:0 5px;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);color:var(--color-text-inverse);font-size:var(--font-size-badge);line-height:var(--line-height-badge);}
+
+/* The row that just lost the selection fades out like any other row: only the scene under the playhead keeps the active look */
+#paneVideo #vCard #v10ScriptList > .v10-row.sel-out:not(.is-active):not(:hover){background:transparent!important;box-shadow:none!important;animation:none!important;}
+/* Script row edit button = Nemo Icon button, type circle, size small: 24px circle, surface with 1px border-subtle, 16px icon-default;
+   hover surface-subtle, pressed border-subtle fill, focus 2px brand ring; tooltip is the page's own data-tip, not the browser title */
+#paneVideo #vCard #v10ScriptList .v10-editic,#paneVideo #vCard #v10ScriptList .v10-editic.on{display:grid;place-items:center;width:24px;height:24px;padding:4px;box-sizing:border-box;border:0;border-radius:9999px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);}
+#paneVideo #vCard #v10ScriptList .v10-editic:hover{background:var(--color-background-surface-subtle);color:var(--color-icon-default);}
+#paneVideo #vCard #v10ScriptList .v10-editic:active{background:var(--color-border-subtle);}
+#paneVideo #vCard #v10ScriptList .v10-editic:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+#paneVideo #vCard #v10ScriptList .v10-editic svg{width:16px;height:16px;}
+/* its tooltip: the same dark tip as the toolbar buttons, below and to the right edge */
+#paneVideo #vCard #v10ScriptList .v10-editic[data-tip]{position:relative;overflow:visible;}
+#paneVideo #vCard #v10ScriptList .v10-editic[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:var(--color-text-inverse);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);pointer-events:none;opacity:0;transition:opacity .12s;}
+#paneVideo #vCard #v10ScriptList .v10-editic[data-tip]:hover::after,#paneVideo #vCard #v10ScriptList .v10-editic[data-tip]:focus-visible::after{opacity:1;}
