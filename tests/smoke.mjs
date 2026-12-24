@@ -19,7 +19,8 @@ const url = `http://localhost:${server.address().port}/${process.env.FILE || ''}
 
 const press = (page, sel) => page.$eval(sel, (el) => el.click());   // some buttons only show on hover
 const step = async (name, fn) => { process.stdout.write(`${name} … `); await fn(); console.log('ok'); };
-const browser = await chromium.launch();
+// Playwright's own Chromium (npx playwright install chromium), or another build at CHROMIUM_PATH
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const errors = [];
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {

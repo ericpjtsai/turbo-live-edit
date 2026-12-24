@@ -45,7 +45,7 @@ Several people and their agents work on this repo at the same time. `main` is pr
 
 ## Check a change
 1. `npm run check`: every script parses, every file `index.html` loads exists, and the build runs. CI (`branch-check`) runs the same.
-2. `npm test`: a browser smoke test (Playwright) of preview → edit → Confirm → Generate video on desktop and phone; it fails on any page error. `FILE=dist/turbo.html npm test` checks the one-file build. No API key needed.
+2. `npm test`: a browser smoke test (Playwright) of preview → edit → Confirm → Generate video on desktop and phone; it fails on any page error. `FILE=dist/turbo.html npm test` checks the one-file build. No API key needed. It needs Playwright's Chromium (`npx playwright install chromium`), or set `CHROMIUM_PATH` to another Chromium.
 3. Look at it: `npm start` and open http://localhost:3000. Check hover, focus, disabled states and a phone width.
 4. If the change is visible in a state that `handover/README.md` lists, run `npm run screens` and commit the new screenshots, so the handover stays true.
 

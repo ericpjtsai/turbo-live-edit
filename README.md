@@ -26,6 +26,8 @@ npm test             # smoke test in a browser (Playwright): preview â†’ edit â†
 npm run screens      # rebuild handover/screens after a design change
 ```
 
+`npm test` and `npm run screens` drive Playwright's Chromium. Install it once with `npx playwright install chromium`, or point `CHROMIUM_PATH` at a Chromium that is already installed (for example `CHROMIUM_PATH=/opt/pw-browsers/chromium npm test` where a browser comes preinstalled for another Playwright version).
+
 ## Layout
 
 | Path | What's in it |

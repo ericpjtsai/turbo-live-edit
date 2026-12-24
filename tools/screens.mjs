@@ -43,7 +43,8 @@ const STATES = [
   ['16-viewing-version', ['work'], async (p) => { await p.click('.vv-menu [data-vvpick="1"]', { position: { x: 12, y: 12 } }); await p.waitForTimeout(900); }],
 ];
 
-const browser = await chromium.launch();
+// Playwright's own Chromium (npx playwright install chromium), or another build at CHROMIUM_PATH
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const errors = [];
 try {
   for (const [kind, viewport, mobile] of [['desktop', { width: 1440, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
