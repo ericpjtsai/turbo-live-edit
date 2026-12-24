@@ -6,6 +6,11 @@
 //  · The latest version is the one you edit. Generate video renders it; the version then has a video. It doesn't make a new version.
 //  · An older version is view only: pick it in the menu to look at it; the top row returns. It can't be edited or restored.
 //  · Download and export need a rendered file. Only the latest rendered version keeps one.
+// ── The version history UI is HIDDEN for now (the clock button, its menu, view-only mode, the snackbar and the chat's
+//    version commands). The product is moving to storyboard-only versions (docs/VERSIONS.md), so the UI is on hold.
+//    Versions are still saved in the background: Generate video, Download, Export and the Edited tags read them.
+//    Show it again with ?versions in the URL, or window.TURBO_VERSION_HISTORY_UI = true (read live, so the console works too).
+const vvUI = () => !!window.TURBO_VERSION_HISTORY_UI || /[?&]versions(?:[=&]|$)/.test(location.search);
 // VERSIONS-API:START — the backend connects here. The UI calls only these; the prototype keeps everything in memory.
 //   list(projectId)                 GET   /projects/:id/versions        → [{ id, n, name, createdAt, renderedAt, from, storyboard, fileUrl }]
 //   create(projectId, version)      POST  /projects/:id/versions        the storyboard settled after an update: a new version (no render)
@@ -103,6 +108,7 @@ const vvState = (v) => {
 const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';   // from the design's icon set
 const VV_HIST = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.68222 11.8241C5.77553 7.67478 9.16832 4.33984 13.34 4.33984C17.5704 4.33984 20.9998 7.76924 20.9998 11.9996C20.9998 16.23 17.5704 19.6594 13.34 19.6594C10.9905 19.6594 8.88855 18.6025 7.48229 16.9354C7.21521 16.6188 6.74204 16.5786 6.42543 16.8457C6.10882 17.1128 6.06867 17.586 6.33575 17.9026C8.01482 19.893 10.5299 21.1594 13.34 21.1594C18.3988 21.1594 22.4998 17.0584 22.4998 11.9996C22.4998 6.94081 18.3988 2.83984 13.34 2.83984C8.36337 2.83984 4.31369 6.8087 4.18348 11.7539L2.73211 10.5361C2.4148 10.2698 1.94174 10.3112 1.67548 10.6285C1.40923 10.9458 1.45062 11.4189 1.76793 11.6852L4.70786 14.1521C4.86024 14.2799 5.05716 14.342 5.25532 14.3247C5.45347 14.3073 5.63663 14.212 5.76449 14.0596L8.23138 11.1197C8.49763 10.8024 8.45625 10.3293 8.13894 10.0631C7.82163 9.79681 7.34857 9.83819 7.08232 10.1555L5.68222 11.8241ZM14.09 8.15512C14.09 7.74091 13.7542 7.40512 13.34 7.40512C12.9258 7.40512 12.59 7.74091 12.59 8.15512V12.2257C12.59 12.4246 12.669 12.6154 12.8097 12.7561L15.5234 15.4698C15.8163 15.7627 16.2912 15.7627 16.5841 15.4698C16.877 15.1769 16.877 14.702 16.5841 14.4091L14.09 11.9151V8.15512Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>';
 const vvLatest = (v) => (v.vids || []).slice(-1)[0] || null;
+const vvHasVideo = (v) => (v.vids || []).some(x => x.video);   // a version exists from the first preview; a video only after Generate video
 const vvMenuHTML = (v) => {
   // Every storyboard version, newest first; the latest is the one you edit. While the storyboard is updating (the first preview,
   // or an edit being applied) a New version row with a loader sits on top. While a video renders, the latest row shows the loader.
@@ -222,6 +228,8 @@ const vvPosMenu = () => {
 };
 addEventListener('resize', vvPosMenu); addEventListener('scroll', vvPosMenu, true);
 const vvMenu = (v) => {
+  if (!vvUI()) { v.vvOpen = false; if (vvMenuNode) vvMenuNode.hidden = true; return; }
+  if (vvMenuNode) vvMenuNode.hidden = false;
   if (!vvMenuNode) { vvMenuNode = document.createElement('div'); vvMenuNode.className = 'vv vv-pm'; document.body.appendChild(vvMenuNode); }
   const h = vvMenuHTML(v); if (vvMenuNode._h !== h) { vvMenuNode.innerHTML = h; vvMenuNode._h = h; }
   if (v.vvOpen) requestAnimationFrame(vvPosMenu);
@@ -233,10 +241,10 @@ const vsEdited = (v) => { if (v.vvView) return [];   // a view-only version has 
   const x = vsLast(v); if (!x) return v.scenes.map((sc, i) => sc._ed ? i : -1).filter(i => i >= 0);
   return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
 const vsNote = (v, i) => {
-  if (!(v.vids || []).length) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added after generating video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing
+  if (!vvHasVideo(v)) { if (v.finalReady && v.legacy) return ''; const l = pendingSceneLabel(v, v.scenes[i]); return /lip-sync not generated$/i.test(l) ? { k: 'lip', t: 'Lip-sync will be added after generating video.' } : ''; }   // only scenes with a presenter   // before the first video: what the clip is missing
   return '';   // after a video, edited scenes show only their Edited tag in the script
 };
-const vsDlTip = (v) => { const n = (v.vids || []).length ? vsEdited(v).length : 0;
+const vsDlTip = (v) => { const n = vvHasVideo(v) ? vsEdited(v).length : 0;
   return n ? `Downloads your current video, without your ${n === 1 ? 'edit' : `${n} edits`}` : 'Download video'; };
 const vsGenSync = (v, count) => {
   const wrap = document.querySelector('.p-composer-wrap'), box = document.getElementById('pEditBox'); if (!wrap || !box) return;
@@ -249,7 +257,7 @@ const vsGenSync = (v, count) => {
     // storyboard-based versions: Generate video is on whenever the latest version has no video yet
     const lat = vvLatest(v), n = vsEdited(v).length;
     if (!lat) { if (!(v.finalReady && v.legacy)) msg = 'Your storyboard is ready.'; }
-    else if (!lat.video) msg = n && (v.vids || []).some(x => x.video) ? `You’ve edited ${n === 1 ? '1 scene' : `${n} scenes`}.` : 'Your storyboard is ready.';
+    else if (!lat.video) msg = n && vvHasVideo(v) ? `You’ve edited ${n === 1 ? '1 scene' : `${n} scenes`}.` : 'Your storyboard is ready.';
   }
   const h = msg ? `<span class="vs-gen-t">${msg}</span><button type="button" class="btn-sm vs-gen-b" data-genvideo>Generate video</button>` : '';
   if (el._h !== h) { if (h) el.innerHTML = h; el._h = h; }
@@ -262,7 +270,7 @@ const vsGenSync = (v, count) => {
   if (!vh) { vh = document.createElement('button'); vh.type = 'button'; vh.id = 'vsHist'; vh.className = 'vv-act vs-hist'; vh.dataset.vvbtn = ''; vh.setAttribute('aria-haspopup', 'menu'); vh.innerHTML = VV_HIST; } window.__vsHist = vh;
   if (head) { const ex = head.querySelector('.vs-exp'); if (hb.parentNode !== head || hb.nextElementSibling !== vh || vh.nextElementSibling !== ex) { head.insertBefore(hb, ex); head.insertBefore(vh, ex); } } else if (hb.parentNode !== pTabs) pTabs.appendChild(hb);
   { const tip = 'Version history';   // always on: before the first video it shows the draft
-    vh.hidden = !head; vh.setAttribute('aria-expanded', String(!!v.vvOpen)); vh.classList.toggle('on', !!v.vvOpen);
+    vh.hidden = !head || !vvUI(); vh.setAttribute('aria-expanded', String(!!v.vvOpen)); vh.classList.toggle('on', !!v.vvOpen);
     if (vh.dataset.tip !== tip) { vh.dataset.tip = tip; vh.setAttribute('aria-label', tip); } }
   const busy = st?.k === 'busy' || !!v.finalizing;
   const why = msg ? '' : st?.k === 'view' ? 'This version is view only. Go back to the current version to edit and generate.'
@@ -396,7 +404,7 @@ function vsOst(ver) {   // on-screen text under the script
   const li = (ver?.onscreen || '').split(/\s*[\n|]\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
   return li ? `<ul class="vs-ost" aria-label="On-screen text">${li}</ul>` : '';
 }
-function vsSlides(v) { return !!v && !(v.vids || []).length && !(v.finalReady && v.legacy) && !v.finalizing; }   // still frames only before the first video; then the player plays it   // Version 4: no video yet, or the storyboard view (card up)
+function vsSlides(v) { return !!v && !vvHasVideo(v) && !(v.finalReady && v.legacy) && !v.finalizing; }   // still frames only before the first video; then the player plays it   // Version 4: no video yet, or the storyboard view (card up)
 function vsNav(v) {
   const n = v.scenes.length, i = Math.max(0, Math.min(n - 1, v.sel || 0));
   const ch = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -466,6 +474,7 @@ const vvSnackShow = () => { const el = vvSnackNode; if (!el) return; clearTimeou
   el.classList.remove('out'); el.hidden = false; vvSnackPos();
   el._t = setTimeout(() => { el.classList.add('out'); el._t = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 500); }, 5000); };
 const vvPick = (v, key) => {   // a row in the history: show that version, or go back to the current storyboard
+  if (!vvUI() && key !== 'current') return false;
   if (v.finalizing) { toast('The video is still generating'); return false; }
   if (key === 'current') { vvBack(v); return true; }
   const x = (v.vids || []).find(y => String(y.n) === String(key)); if (!x || v.vvView === x.n) return false;
@@ -498,6 +507,7 @@ document.addEventListener('click', (e) => {
 }, true);
 // Chat: "show version 1", "back to current", "show versions". Older versions are view only.
 const vvChat = (text) => {
+  if (!vvUI()) return false;   // hidden with the rest of the version history UI
   const v = V(), vids = v?.vids || []; if (!vids.length) return false;
   const say = (html) => { pUser(text); setTimeout(() => pBot(html), 300); return true; };
   const find = (q) => { q = q.trim().replace(/^["“']|["”'.!]$/g, '').toLowerCase(); const m = q.match(/^(?:v|version)\s*(\d+)$/); return vids.find(y => m ? y.n === +m[1] : vvName(y).toLowerCase() === q); };
