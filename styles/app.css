@@ -15,14 +15,14 @@
 @media(max-width:900px){.p-card:has(#paneVideo:not([hidden])){overflow:clip;}}
 /* Thumbnails: a number badge instead of the label and status text underneath */
 #paneVideo .vt-num{position:absolute;}
-#paneVideo .vt-edit{position:absolute;z-index:2;right:6px;top:6px;height:20px;padding:0 8px;border-radius:999px;background:#fff;color:var(--color-brand-text);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;}
+#paneVideo .vt-edit{position:absolute;z-index:2;right:6px;top:6px;height:20px;padding:0 8px;border-radius:var(--radius-full);background:var(--color-background-surface);color:var(--color-brand-text);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;}
 /* Main action in the tab bar */
 .sb-act{align-self:flex-start;margin-top:-6px;}
 /* Scene rail: snap thumbnails 2px in from the edge so the selected ring isn't clipped */
 #paneVideo .vthumbs{scroll-padding-inline:2px;}
 
 /* Three-step scene edit: popover → pending list → submit */
-#paneVideo .vt-editbtn{position:absolute;z-index:3;border-radius:999px;display:grid;place-items:center;border:1px solid transparent;opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
+#paneVideo .vt-editbtn{position:absolute;z-index:3;border-radius:var(--radius-full);display:grid;place-items:center;border:1px solid transparent;opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
 #paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
 @media (hover:none){#paneVideo .vthumb.sel .vt-editbtn{opacity:1;pointer-events:auto;}#paneVideo .vthumb.sel:has(.vt-editbtn) .vt-dur{opacity:0;}}   /* touch: no hover, so the picked scene shows its edit button */
 #paneVideo .vthumb:has(.vt-editbtn):hover .vt-dur{opacity:0;}   /* the edit button takes the duration's place; without it, keep the duration */
@@ -45,7 +45,7 @@
 /* Edit on the big video: top right, shows on hover (always on touch screens) */
 #vp .vp-editbtn{position:absolute;top:12px;right:12px;z-index:7;display:inline-flex;align-items:center;font:inherit;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background .15s;}
 #vp:hover .vp-editbtn,#vp .vp-editbtn:focus-visible{opacity:1;pointer-events:auto;}
-#vp .vp-editbtn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+#vp .vp-editbtn:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:2px;}
 @media (hover:none){#vp .vp-editbtn{opacity:1;pointer-events:auto;}}
 /* Layout stage: the picture shows, softened, with the layout wireframe over it; the composed scene then sharpens in */
 .vt-raw{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(2px) saturate(.8);opacity:.4;animation:vtRaw .6s ease-out both;}
@@ -54,7 +54,7 @@
 .vt-reveal.lay{animation:vtReveal 1s cubic-bezier(.4,0,.2,1) both;}
 /* Script panel: skeleton lines until the storyboard (with its script) is written */
 .v10-skel{display:grid;gap:8px;padding:4px 0;}
-.v10-skel i{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--color-background-surface-subtle) 0%,var(--color-border-subtle) 50%,var(--color-background-surface-subtle) 100%);background-size:200% 100%;animation:v10Skel 2.5s linear infinite;animation-delay:var(--ld,0s);}
+.v10-skel i{display:block;height:12px;border-radius:var(--radius-full);background:linear-gradient(90deg,var(--color-background-surface-subtle) 0%,var(--color-border-subtle) 50%,var(--color-background-surface-subtle) 100%);background-size:200% 100%;animation:v10Skel 2.5s linear infinite;animation-delay:var(--ld,0s);}
 .v10-skel i:last-child{width:60%;}
 @keyframes v10Skel{from{background-position:100% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.vt-raw,.v10-skel i{animation:none;}}   /* too small to read: the gradient alone */
@@ -96,8 +96,8 @@
 /* Scene row: no header; an always-visible slim scrollbar with a gap below the thumbnails */
 #paneVideo .vthumbs{overflow-x:scroll;}
 #paneVideo .vthumbs::-webkit-scrollbar{height:6px;}
-#paneVideo .vthumbs::-webkit-scrollbar-track{border-radius:999px;}
-#paneVideo .vthumbs::-webkit-scrollbar-thumb{border-radius:999px;}
+#paneVideo .vthumbs::-webkit-scrollbar-track{border-radius:var(--radius-full);}
+#paneVideo .vthumbs::-webkit-scrollbar-thumb{border-radius:var(--radius-full);}
 #paneVideo .vthumbs::-webkit-scrollbar-thumb:hover{background:var(--color-text-disabled);}
 @supports not selector(::-webkit-scrollbar){#paneVideo .vthumbs{scrollbar-width:thin;}}
 /* Scene row: every scene fits in the width, no scrolling */
@@ -124,22 +124,22 @@
 /* Player controls (Turbo spec): 2px progress line, 48px bar, 32px play, 24px icon buttons, 68px volume */
 #vp .vp-segs{gap:2px;}
 #vp .vp-seg{height:10px;}
-#vp .vp-seg::before{height:2px;border-radius:0;background:rgba(255,255,255,.35);}
-#vp .vp-seg i{height:2px;border-radius:0;background:rgba(255,255,255,.9);}
-#vp .vp-seg:hover::before{height:4px;background:rgba(255,255,255,.55);}
-#vp .vp-seg.gen::before{background:rgba(203,77,22,.6);}
+#vp .vp-seg::before{height:2px;border-radius:0;background:color-mix(in srgb, var(--color-icon-inverse) 35%, transparent);}
+#vp .vp-seg i{height:2px;border-radius:0;background:color-mix(in srgb, var(--color-icon-inverse) 90%, transparent);}
+#vp .vp-seg:hover::before{height:4px;background:color-mix(in srgb, var(--color-icon-inverse) 55%, transparent);}
+#vp .vp-seg.gen::before{background:color-mix(in srgb, var(--color-background-primary) 60%, transparent);}
 #vp .vp-bar{height:48px;padding:8px 20px;gap:8px;}
 #vp .vp-time{display:none;}
 #vp .vp-btn[data-play] svg{width:24px;height:24px;}
 #vp .vp-vol{-webkit-appearance:none;appearance:none;width:68px;height:8px;margin:0;background:transparent;cursor:pointer;}
-#vp .vp-vol::-webkit-slider-runnable-track{height:2px;background:linear-gradient(var(--color-brand),var(--color-brand)) 0/var(--vv,100%) 100% no-repeat,rgba(255,255,255,.35);}
-#vp .vp-vol::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#fff;border:0;}
-#vp .vp-vol::-moz-range-track{height:2px;background:rgba(255,255,255,.35);}
-#vp .vp-vol::-moz-range-progress{height:2px;background:var(--color-brand);}
-#vp .vp-vol::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:#fff;border:0;}
-#vp .vp-vol:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+#vp .vp-vol::-webkit-slider-runnable-track{height:2px;background:linear-gradient(var(--color-background-primary),var(--color-background-primary)) 0/var(--vv,100%) 100% no-repeat,color-mix(in srgb, var(--color-icon-inverse) 35%, transparent);}
+#vp .vp-vol::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:8px;margin-top:-4px;border-radius:var(--radius-full);background:var(--color-icon-inverse);border:0;}
+#vp .vp-vol::-moz-range-track{height:2px;background:color-mix(in srgb, var(--color-icon-inverse) 35%, transparent);}
+#vp .vp-vol::-moz-range-progress{height:2px;background:var(--color-background-primary);}
+#vp .vp-vol::-moz-range-thumb{width:8px;height:8px;border-radius:var(--radius-full);background:var(--color-icon-inverse);border:0;}
+#vp .vp-vol:focus-visible{outline:2px solid var(--color-border-focused-inverse);outline-offset:3px;}
 #paneVideo #vCard .v10-tab{font:inherit;cursor:pointer;}
-#paneVideo #vCard .v10-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+#paneVideo #vCard .v10-tab:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:1px;}
 #paneVideo #vCard [hidden]{display:none!important;}
 #paneBrief{max-width:none;}
 #paneVideo #vCard .v10-script-head{padding:0 0 8px;min-height:28px;}
@@ -191,11 +191,11 @@
 #paneVideo .cm-char .cm-txt,#paneBoard .cm-char .cm-txt{margin-left:-8px;}   /* 8px from the picture */
 #paneVideo .cm-name,#paneBoard .cm-name{font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 #paneVideo .cm-role,#paneBoard .cm-role{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
-#paneVideo .cm-play,#paneBoard .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:9999px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);cursor:pointer;}
+#paneVideo .cm-play,#paneBoard .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:var(--radius-full);background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);cursor:pointer;}
 #paneVideo .cm-play svg,#paneBoard .cm-play svg{width:16px;height:16px;}
 #paneVideo .cm-play:hover,#paneBoard .cm-play:hover{background:var(--color-background-surface-hover);}
-#paneVideo .cm-play.is-playing,#paneBoard .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
-#paneVideo .cm-play:focus-visible,#paneBoard .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+#paneVideo .cm-play.is-playing,#paneBoard .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-border-primary-subtle);}
+#paneVideo .cm-play:focus-visible,#paneBoard .cm-play:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:2px;}
 
 /* read-only while viewing: no edit buttons on the player, the thumbnails or the script */
 #paneVideo.vv-viewing .vp-editbtn,#paneVideo.vv-viewing .vt-editbtn,#paneVideo.vv-viewing .v10-editic{display:none!important;}
@@ -205,19 +205,19 @@
 /* Export on the storyboard view (the Video view's Download and Export sit at the top of the script) */
 .sb-act{display:flex;align-items:center;gap:8px;}
 .vv-act{position:relative;}
-.vv-act[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:#fff;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;text-align:left;white-space:normal;pointer-events:none;opacity:0;}
+.vv-act[data-tip]::after{content:attr(data-tip);position:absolute;z-index:40;right:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:4px 10px;border-radius:4px;background:var(--color-background-inverse);color:var(--color-text-inverse);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:400;text-align:left;white-space:normal;pointer-events:none;opacity:0;}
 .vv-act[data-tip]:hover::after,.vv-act[data-tip]:focus-visible::after{opacity:1;}
 .vv-act[aria-expanded="true"]::after{display:none;}
 .sb-act .vv-act{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 .sb-act .vv-act:hover,.sb-act .vv-act[aria-expanded="true"]{background:var(--color-background-surface-hover);color:var(--color-text-heading);}
-.sb-act .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.sb-act .vv-act:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:2px;}
 .p-card > .p-tabs{z-index:10;}   /* menus from the tab row stay on top */
 .vv-tabview{display:flex;}   /* video / storyboard view: a segmented control at the right end of the tab row, centred on the tab text */
 @media (max-width:640px){.vv-tabview{margin-top:-4px;}}
-.vv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:9999px;background:var(--color-background-surface-subtle);}
-.vv-tabview .vv-seg-b{display:grid;place-items:center;border:0;border-radius:9999px;background:transparent;cursor:pointer;position:relative;transition:background .15s,box-shadow .15s,color .15s;}
+.vv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:var(--radius-full);background:var(--color-background-surface-subtle);}
+.vv-tabview .vv-seg-b{display:grid;place-items:center;border:0;border-radius:var(--radius-full);background:transparent;cursor:pointer;position:relative;transition:background .15s,box-shadow .15s,color .15s;}
 .vv-tabview .vv-seg-b.on{background:var(--color-background-surface);box-shadow:var(--shadow-4);cursor:default;}
-.vv-tabview .vv-seg-b:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+.vv-tabview .vv-seg-b:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:2px;}
 #pTabs:has(.p-tab[data-tab="brief"][aria-selected="true"]) .vv-tabview{display:none;}
 .sb-act .vv-dl{flex:none!important;}
 @keyframes vvFadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
@@ -241,16 +241,16 @@
 .vv-menu .vv-item{position:absolute;inset:0;z-index:0;width:100%;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;}
 .vv-menu .vv-row > :not(.vv-item){position:relative;z-index:1;pointer-events:none;}   /* clicks fall through to the row's button */
 .vv-menu .vv-row .vv-ic,.vv-menu .vv-row .vv-ren{pointer-events:auto;}
-.vv-menu .vv-item:focus-visible,.vv-menu .vv-ic:focus-visible{outline:2px solid var(--color-brand);outline-offset:-2px;}
+.vv-menu .vv-item:focus-visible,.vv-menu .vv-ic:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:-2px;}
 .vv-menu .vv-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
 .vv-menu .vv-line{display:flex;align-items:center;gap:6px;min-width:0;}
 .vv-menu .vv-name{display:flex;align-items:center;gap:2px;min-width:0;}
 .vv-menu .vv-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .vv-menu .vv-row.on,.vv-menu .vv-row.on:hover{background:var(--color-background-surface-subtle);}   /* the row on screen: one selected state for Draft, Generating…, the latest and a viewed version */
 .vv-menu .vv-row.on .vv-badge{background:var(--color-background-surface);}
-.vv-menu .vv-badge{flex:none;margin:0 4px 0 auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);font-size:var(--font-size-caption);line-height:20px;font-weight:400;}
+.vv-menu .vv-badge{flex:none;margin:0 4px 0 auto;height:20px;padding:0 6px;border-radius:4px;background:var(--color-background-surface-subtle);color:var(--color-text-body);display:inline-flex;align-items:center;font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;}
 .vv-menu .vv-sub{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.vv-menu .vv-ic{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
+.vv-menu .vv-ic{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:4px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 .vv-menu .vv-ic svg{width:16px;height:16px;}
 .vv-menu .vv-ic:hover{background:var(--color-background-surface);color:var(--color-text-heading);}
 /* Storyboard view: the static storyboard, laid out like the project brief */
@@ -289,7 +289,7 @@
 .navbar.expanded #searchBtn { display: none; }
 .nav-search { display: none; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--color-border-subtle); border-radius: 4px; color: var(--color-icon-default); background: var(--color-background-surface); cursor: text; }
 .navbar.expanded .nav-search { display: flex; }
-.nav-search:hover { border-color: var(--color-border-hover); }
+.nav-search:hover { border-color: var(--color-border-default); }
 .nav-search:focus-within { border-color: var(--color-icon-default); }
 .nav-search svg { width: 16px; height: 16px; flex: none; }
 .nav-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0; background: transparent; font: 400 var(--font-size-body)/var(--line-height-body) var(--font); color: var(--color-text-heading); }
@@ -311,24 +311,10 @@
 .pm-id span { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); }
 .pm-div { height: 1px; margin: 8px 0; background: var(--color-border-subtle); }
 .pm-credit { display: flex; align-items: center; gap: 6px; padding: 8px 16px 0; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-body); font-variant-numeric: tabular-nums; }
-.pm-coin { width: 14px; height: 14px; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--crown-a), var(--crown-b)); }
+.pm-coin { width: 14px; height: 14px; flex: none; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--crown-a), var(--crown-b)); }
 .pm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ── Scene edit box, following the library Text area: one container, scene as an Input chip, Primary actions ── */
-:root {
-  --color-border-default: #BCC3C8;   /* library color/border-default (text area, chips) */
-  --color-border-focused: #0000FF;   /* library color/border-focused (keyboard focus) */
-}
-
 /* ── Player loading: thumbnail placeholders, Initial loading skeletons, and the Mist Aurora layer ── */
-:root {
-  --aurora-base: #FFFFFF;
-  --aurora-glow-1: #F5DBD0;   /* Flame 90 */
-  --aurora-glow-2: #D8E0ED;   /* Galaxy Blue 90 */
-  --aurora-glow-3: #EEF0F1;   /* Slate 95 */
-  --aurora-opacity: 0.65;
-  --aurora-duration: 4s;
-}
 .vthumb .vt-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px 8px; background: var(--color-background-surface-subtle); color: var(--color-text-subtle); font-size: var(--font-size-caption); line-height: var(--line-height-caption); text-align: center; overflow: hidden; overflow-wrap: anywhere; }
 .vt-skel-th { pointer-events: none; }
 .vt-skel-th .vt-img .vt-load { position: absolute; inset: 0; }
@@ -372,20 +358,20 @@
 @media (min-width:901px){ @container (max-width:960px){
   #paneVideo > .vv-split{display:flex;align-items:center;justify-content:center;height:20px;margin:12px 0 2px;position:relative;cursor:row-resize;touch-action:none;outline:none;}
   #paneVideo > .vv-split::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--color-border-subtle);}
-  #paneVideo > .vv-split .vv-grip{position:relative;width:32px;height:4px;border-radius:9999px;background:var(--color-border-default);transition:background .15s,width .15s;}   /* a quiet grip on the line; it shows more on hover */
+  #paneVideo > .vv-split .vv-grip{position:relative;width:32px;height:4px;border-radius:var(--radius-full);background:var(--color-border-default);transition:background .15s,width .15s;}   /* a quiet grip on the line; it shows more on hover */
   #paneVideo > .vv-split:hover .vv-grip,#paneVideo > .vv-split.on .vv-grip{background:var(--color-icon-default);width:44px;}
-  #paneVideo > .vv-split:focus-visible .vv-grip{outline:2px solid var(--color-brand);outline-offset:2px;}
+  #paneVideo > .vv-split:focus-visible .vv-grip{outline:2px solid var(--color-border-primary);outline-offset:2px;}
 } }
 
 .p-scroll{container-type:inline-size;}
 @container (max-width:960px){ #paneBrief:not([hidden]),#paneBoard:not([hidden]){width:100%!important;max-width:100%!important;} }
-#paneVideo #vCard .v10-time .v10-no{box-sizing:border-box;border-radius:4px;color:#fff;font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}   /* the scene number badge, as on the thumbnails and queued edits */
+#paneVideo #vCard .v10-time .v10-no{box-sizing:border-box;border-radius:4px;color:var(--color-text-inverse);font-weight:400;text-align:center;font-variant-numeric:tabular-nums;}   /* the scene number badge, as on the thumbnails and queued edits */
 @property --vt-sb{syntax:'<number>';inherits:true;initial-value:1;}
 #paneVideo .vthumbs{--vt-sb:1;transition:--vt-sb .4s ease;}
 #paneVideo .vthumbs[aria-busy="true"]{--vt-sb:0;transition:none;}   /* no scrollbar until the scenes are known; then it fades in */
-#paneVideo .vthumbs::-webkit-scrollbar-track{background:rgba(0,0,0,calc(.06 * var(--vt-sb)));}
-#paneVideo .vthumbs::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--color-border-hover) calc(var(--vt-sb) * 100%), transparent);}
-@supports not selector(::-webkit-scrollbar){#paneVideo .vthumbs{scrollbar-color:color-mix(in srgb, var(--color-border-hover) calc(var(--vt-sb) * 100%), transparent) rgba(0,0,0,calc(.06 * var(--vt-sb)));}}
+#paneVideo .vthumbs::-webkit-scrollbar-track{background:color-mix(in srgb, var(--color-background-surface-subtle) calc(var(--vt-sb) * 100%), transparent);}
+#paneVideo .vthumbs::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--color-border-default) calc(var(--vt-sb) * 100%), transparent);}
+@supports not selector(::-webkit-scrollbar){#paneVideo .vthumbs{scrollbar-color:color-mix(in srgb, var(--color-border-default) calc(var(--vt-sb) * 100%), transparent) color-mix(in srgb, var(--color-background-surface-subtle) calc(var(--vt-sb) * 100%), transparent);}}
 #paneVideo .vt-num{text-box:trim-both cap alphabetic;font-variant-numeric:tabular-nums;}
 #paneVideo .vthumb.board .vt-num{background:var(--color-background-surface-subtle);color:var(--color-text-subtle);}
 #paneVideo .vv-prev.vv-prev-out{position:absolute;z-index:9;}
@@ -411,7 +397,7 @@
 .vt-load { background: var(--color-background-surface-subtle); }
 .vt-load::before { background: linear-gradient(90deg, transparent 0%, var(--color-background-surface-hover) 25%, transparent 50%, transparent 50%, var(--color-background-surface-hover) 75%, transparent 100%); }
 #paneVideo .vt-img:has(> .vt-load) { background: var(--color-background-surface-subtle); }
-#vp .vt-load { isolation: isolate; background: radial-gradient(60% 55% at 55% 105%, color-mix(in srgb, var(--aurora-glow-3) 65%, transparent), transparent 70%), var(--aurora-base, #FFFFFF); }
+#vp .vt-load { isolation: isolate; background: radial-gradient(60% 55% at 55% 105%, color-mix(in srgb, var(--aurora-glow-3) 65%, transparent), transparent 70%), var(--aurora-base); }
 #vp .vt-load::before, #vp .vt-load::after { content: ''; position: absolute; border-radius: 50%; filter: blur(min(48px, 25cqmin)); opacity: var(--aurora-opacity); will-change: transform; pointer-events: none; }
 #vp .vt-load::before { width: 70%; height: 95%; left: -12%; top: -20%; bottom: auto; background: var(--aurora-glow-1); animation: aurora-warm calc(var(--aurora-duration) * 3) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
 #vp .vt-load::after { width: 65%; height: 90%; right: -14%; top: 5%; background: var(--aurora-glow-2); animation: aurora-cool calc(var(--aurora-duration) * 3.5) ease-in-out infinite alternate; animation-delay: var(--ld, 0s); }
@@ -420,15 +406,15 @@
 #paneVideo .vt-editbtn{background:var(--color-background-surface);color:var(--color-text-heading);box-shadow:var(--shadow-4);}
 #paneVideo .vt-editbtn:hover{background:var(--color-background-surface-hover);}
 /* Preview note, top left: the full text, and a close button that folds it to its info icon (as the earlier notice did) */
-#paneVideo .vv-prev.vv-note{display:inline-flex;align-items:center;height:30px;padding:0 4px 0 0;border-radius:15px;background:rgba(20,28,33,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;white-space:nowrap;overflow:hidden;box-sizing:border-box;font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
-#paneVideo .vv-note .ni{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;padding:0;background:none;color:#fff;border-radius:50%;cursor:default;}
+#paneVideo .vv-prev.vv-note{display:inline-flex;align-items:center;height:30px;padding:0 4px 0 0;border-radius:var(--radius-full);background:var(--player-glass);border:1px solid var(--player-glass-line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--color-text-inverse);white-space:nowrap;overflow:hidden;box-sizing:border-box;font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
+#paneVideo .vv-note .ni{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;padding:0;background:none;color:var(--color-icon-inverse);border-radius:var(--radius-full);cursor:default;}
 #paneVideo .vv-note.off .ni{cursor:pointer;}
 #paneVideo .vv-note .ni svg{width:14px;height:14px;}
 #paneVideo .vv-note .nt{min-width:0;overflow:hidden;}
-#paneVideo .vv-note .nx{width:22px;height:22px;margin-left:6px;flex:none;border:0;padding:0;background:none;border-radius:50%;display:grid;place-items:center;color:#fff;opacity:.75;cursor:pointer;}
-#paneVideo .vv-note .nx:hover{opacity:1;background:rgba(255,255,255,.15);}
+#paneVideo .vv-note .nx{width:22px;height:22px;margin-left:6px;flex:none;border:0;padding:0;background:none;border-radius:var(--radius-full);display:grid;place-items:center;color:var(--color-icon-inverse);opacity:.75;cursor:pointer;}
+#paneVideo .vv-note .nx:hover{opacity:1;background:color-mix(in srgb, var(--color-icon-inverse) 15%, transparent);}
 #paneVideo .vv-note .nx svg{width:8px;height:8px;}
-#paneVideo .vv-note .ni:focus-visible,#paneVideo .vv-note .nx:focus-visible{outline:2px solid #fff;outline-offset:-2px;}
+#paneVideo .vv-note .ni:focus-visible,#paneVideo .vv-note .nx:focus-visible{outline:2px solid var(--color-border-focused-inverse);outline-offset:-2px;}
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{top:12px;}
 #vp .vp-l .vv-prev.vv-note{display:none!important;}
 #paneVideo .vv-prev.vv-note:not(.off){min-height:30px;align-items:center;}
@@ -445,8 +431,8 @@
 #paneVideo #vCard .v10-row .v10-text p { color: var(--color-text-body); max-width: none; }
 #paneVideo #vCard .v10-meta .v10-time { align-items: center; gap: 8px; font-size: var(--font-size-para-sm); line-height: var(--line-height-para-sm); color: var(--color-text-heading); }
 #paneVideo #vCard .v10-time .v10-no { display: inline-grid; place-items: center; height: 18px; min-width: 18px; padding: 0 6px; background: var(--color-text-heading); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); text-box: none; }
-#paneVideo #vCard .v10-row.is-active .v10-meta .v10-time { color: var(--color-brand); }
-#paneVideo #vCard .v10-row.is-active .v10-time .v10-no { background: var(--color-brand); }
+#paneVideo #vCard .v10-row.is-active .v10-meta .v10-time { color: var(--color-text-primary); }
+#paneVideo #vCard .v10-row.is-active .v10-time .v10-no { background: var(--color-background-primary); }
 #paneVideo #vCard .v10-row .v10-actions { position: static; margin: -3px -4px -3px auto; }
 #paneVideo #vCard .v10-row .v10-editic svg { width: 14px; height: 14px; }
 
@@ -461,7 +447,7 @@
 #paneBoard .sec.sb-scene { gap: 16px;  }
 #paneBoard .sb-pic { position: relative; flex: none; width: 240px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--color-background-surface-subtle); }
 #paneBoard .sb-pic .sb-img { width: 100%; height: 100%; border-radius: 0; }
-#paneBoard .sb-tag { position: absolute; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 4px; background: color-mix(in srgb, var(--color-text-heading) 80%, transparent); color: var(--color-text-inverse, #fff); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); font-variant-numeric: tabular-nums; }
+#paneBoard .sb-tag { position: absolute; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 4px; background: color-mix(in srgb, var(--color-text-heading) 80%, transparent); color: var(--color-text-inverse); font-size: var(--font-size-caption-para); line-height: var(--line-height-caption-para); font-variant-numeric: tabular-nums; }
 #paneBoard .sb-tag-no { top: 8px; left: 8px; }
 #paneBoard .sb-tag-dur { right: 8px; bottom: 8px; }
 #paneBoard .sb-scene .sb-body { gap: 16px; }
@@ -497,7 +483,7 @@
 @keyframes vsRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#paneVideo #vCard #v10ScriptList .vs-in{animation:none;}}
 #paneVideo #vCard #v10ScriptList .v10-row-skel{flex:none;}
-#paneVideo #vCard #v10ScriptList > .v10-row.is-active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--color-brand);}
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--color-background-primary);}
 #paneVideo #vCard #v10ScriptList .v10-time{padding:0;background:none;border:0;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-subtle);}
 #paneVideo #vCard #v10ScriptList .v10-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no{align-items:center;justify-content:center;box-sizing:border-box;font-variant-numeric:tabular-nums;}   /* the thumbnails' chip shape, on light grey */
 #paneVideo #vCard #v10ScriptList .v10-row-skel > .v10-text > .v10-skel{display:flex;flex-direction:column;gap:8px;width:100%;}
@@ -506,12 +492,12 @@
 #paneVideo #vCard #v10ScriptList .v10-text p.vs-say,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say{position:relative;padding-left:20px;}   /* the spoken script, braced by large quote marks */
 #paneVideo #vCard #v10ScriptList .v10-text p.vs-say::before{content:"“";position:absolute;left:0;top:0;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:var(--line-height-display);font-weight:400;color:var(--color-text-disabled);}
 #paneVideo #vCard #v10ScriptList .v10-text p.vs-say::after{content:"”";display:inline-block;height:0;margin-left:2px;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:0;font-weight:400;color:var(--color-text-disabled);vertical-align:-14px;}
-#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say::before,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say::after{color:var(--color-brand);}   /* quote marks: light grey, orange on the selected scene */
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say::before,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say::after{color:var(--color-text-primary);}   /* quote marks: light grey, orange on the selected scene */
 #vCard .vs-ost{margin:12px 0 0;padding:0 0 0 20px;list-style:disc;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}   /* on-screen text, no title */
 #vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 #vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
 #vCard .vs-exp > .vv-act:hover{background:var(--color-background-surface-subtle);}
-#vCard .vs-exp > .vv-act:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+#vCard .vs-exp > .vv-act:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:1px;}
 
 /* Only the Project brief / Storyboard card is a card: the header, left nav, chat and page around it are all white */
 @media (min-width:901px){
@@ -522,7 +508,7 @@
 #vCard .vs-ost { display: none !important; }   /* no on-screen text under the script */
 #paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-start !important; }
 #vCard .v10-script-head > .vs-hgen { order: 0; margin: 0; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
-#vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
+#vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-background-primary) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }
 #vCard .v10-script-head > .vs-exp { order: 1; margin-left: auto !important; }   /* Generate video on the left, Download and Export on the right */
 #vCard .vs-exp.vs-two { display: flex;  }
 #vCard .vs-exp.vs-two .vv-act[aria-disabled="true"] { opacity: .4; cursor: default; }
@@ -555,17 +541,17 @@
 
 /* ── Script rows from the Figma script component (Iris, Dec 23) ──
    Number and time range in Label M, a plain status after them (Editing in chat, Edited, Updating…),
-   rows divided by a line; the selected row is grey with a 2px brand bar on the left; a plain pencil on hover. */
+   rows divided by a line; the selected row is surface-subtle grey with a 2px background-primary bar on the left (Figma, Dec 18);
+   a plain pencil on hover. */
 #paneVideo #vCard #v10ScriptList > .v10-row,#paneVideo #vCard #v10ScriptList > .v10-row:hover{border-radius:0!important;box-shadow:none!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row+.v10-row{margin-top:0!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row:hover:not(.is-active){background:var(--color-background-surface-subtle)!important;}
-#paneVideo #vCard #v10ScriptList > .v10-row.is-active,#paneVideo #vCard #v10ScriptList > .v10-row.is-active:hover,#paneVideo #vCard #v10ScriptList > .v10-row.is-active.sel-in{background:var(--color-background-surface-subtle)!important;box-shadow:inset 2px 0 0 var(--color-brand)!important;border-bottom-color:var(--color-border-subtle)!important;animation:none!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active,#paneVideo #vCard #v10ScriptList > .v10-row.is-active:hover,#paneVideo #vCard #v10ScriptList > .v10-row.is-active.sel-in{background:var(--color-background-surface-subtle)!important;box-shadow:inset 2px 0 0 var(--color-background-primary)!important;border-bottom-color:var(--color-border-subtle)!important;animation:none!important;}
 #paneVideo #vCard #v10ScriptList .v10-meta{display:flex;gap:8px;min-height:24px;margin-bottom:4px;}
 #paneVideo #vCard #v10ScriptList .v10-time{display:inline-flex;gap:8px;}
 #paneVideo #vCard #v10ScriptList .v10-range{color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);font-variant-numeric:tabular-nums;white-space:nowrap;}
 #vCard #v10ScriptList .v10-meta .v10-edtag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{height:auto;padding:0;background:none;border-radius:0;font-weight:400;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-primary);}
 #vCard #v10ScriptList .v10-meta .v10-edtag.v10-edittag,#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{color:var(--color-text-subtle);}
-#vCard #v10ScriptList .v10-meta .v10-updtag .spin{color:var(--color-brand);}
 #paneVideo #vCard #v10ScriptList .v10-actions{position:absolute;top:14px;right:12px;margin:0;}
 #paneVideo #vCard #v10ScriptList .v10-text p{color:var(--color-text-body);}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p{color:var(--color-text-heading);}
@@ -584,51 +570,51 @@
 #paneBrief .cm-name,#paneBrief .cm-role{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--font-size-body);line-height:var(--line-height-body);}
 #paneBrief .cm-name{color:var(--color-text-heading);}
 #paneBrief .cm-role{color:var(--color-text-subtle);}
-#paneBrief .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:9999px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-emphasize);cursor:pointer;}
+#paneBrief .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:var(--radius-full);background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-emphasize);cursor:pointer;}
 #paneBrief .cm-play svg{width:16px;height:16px;}
 #paneBrief .cm-play:hover{background:var(--color-background-surface-hover);}
-#paneBrief .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-brand-border);}
-#paneBrief .cm-play:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}
+#paneBrief .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-border-primary-subtle);}
+#paneBrief .cm-play:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:2px;}
 @media (max-width:640px){#paneBrief .cm-card{width:100%;}}
 #paneBrief .demo-brief-meta span,#paneBrief .demo-brief-chip{height:24px;padding:0 8px;border-radius:4px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}
 #paneBrief .demo-brief-chip.has-icon{height:28px;padding:4px 8px 4px 4px;border-radius:8px;}
 
 /* Edit scene on the player is the Nemo Action chip (leading icon): 28px, padding 0 8, gap 4, full radius,
    surface background, 1px border-subtle, Label M 12/19.2 in text-subtle; hover: surface-subtle and border-default */
-#vp .vp-editbtn{height:28px;padding:0 8px;gap:4px;border:1px solid var(--color-border-subtle);border-radius:9999px;background:var(--color-background-surface);box-shadow:none;color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
+#vp .vp-editbtn{height:28px;padding:0 8px;gap:4px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-full);background:var(--color-background-surface);box-shadow:none;color:var(--color-text-subtle);font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);}
 #vp .vp-editbtn svg{width:16px;height:16px;color:var(--color-icon-default);}
 #vp .vp-editbtn:hover{background:var(--color-background-surface-subtle);border-color:var(--color-border-default);}
 
 /* Download and Export sit 8 apart, as in Figma (Nemo spacing/gap-group-sm) */
-#vCard .vs-exp.vs-two{gap:8px;}
+#vCard .vs-exp.vs-two{gap:var(--spacing-gap-group-sm);}
 /* Scene number badge, as the Figma "scene number" component: 18 high, at least 18 wide, number centred,
    4 from the thumbnail's corner, 4px radius, text-heading at 72% behind text-inverse Label S */
-#paneVideo .vt-num{display:grid;place-items:center;left:4px;top:4px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);color:var(--color-text-inverse);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;text-align:center;}
+#paneVideo .vt-num{display:grid;place-items:center;left:4px;top:4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);color:var(--color-text-inverse);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:400;text-align:center;}
 #paneVideo .vthumb.sel .vt-num{background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);}
 /* Thumbnail rings, as the Figma "scene thumbnail" component: idle a 1px 4% line; selected 1.5px border-primary;
    being edited 1.5px border-primary-subtle (selected wins when both) */
-#paneVideo .vthumb .vt-img{box-shadow:0 0 0 1px rgba(0,0,0,.04);}
+#paneVideo .vthumb .vt-img{box-shadow:0 0 0 1px var(--color-border-media);}
 #paneVideo .vthumb.editing .vt-img{box-shadow:0 0 0 1.5px var(--color-border-primary-subtle);}
 #paneVideo .vthumb.sel .vt-img,#paneVideo .vthumb.sel.editing .vt-img{box-shadow:0 0 0 1.5px var(--color-border-primary);}
 /* View switch, as Figma vv-seg: 2px track, 2px apart; segments 16px icon with 4/8 padding (Nemo spacing/padding-component-xs / -sm),
    full radius; off icon-default, on icon-emphasize on surface with Shadow 4 */
 #pTabs > .vv-tabview .vv-seg{gap:2px;padding:2px;}
-#pTabs > .vv-tabview .vv-seg-b{width:auto;height:auto;padding:4px 8px;color:var(--color-icon-default);}
+#pTabs > .vv-tabview .vv-seg-b{width:auto;height:auto;padding:var(--spacing-padding-component-xs) var(--spacing-padding-component-sm);color:var(--color-icon-default);}
 #pTabs > .vv-tabview .vv-seg-b svg{width:16px;height:16px;}
 #pTabs > .vv-tabview .vv-seg-b.on{color:var(--color-icon-emphasize);}
 /* Loading cover, as Figma (232:8019): the Icon Library sparkle in its orange gradient, 32px; the words in Label M (12/19.2) text-body, 16 below */
 .aurora-content{gap:16px;font-size:var(--font-size-para-sm);line-height:var(--line-height-para-sm);color:var(--color-text-body);}
 .aurora-icon{color:inherit;}
 /* every scene label uses the .sc-no badge (styles/base.css): script rows and the storyboard */
-#paneVideo #vCard #v10ScriptList .v10-no.sc-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no.sc-no,#paneVideo #vCard #v10ScriptList .v10-row:has(.v10-edittag) .v10-no.sc-no{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent)!important;box-shadow:none;color:var(--color-text-inverse)!important;font-size:var(--font-size-badge);line-height:var(--line-height-badge);font-weight:400;}
-#paneBoard .sb-tag-no.sc-no{min-width:18px;height:18px;padding:0 5px;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);color:var(--color-text-inverse);font-size:var(--font-size-badge);line-height:var(--line-height-badge);}
+#paneVideo #vCard #v10ScriptList .v10-no.sc-no,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no.sc-no,#paneVideo #vCard #v10ScriptList .v10-row:has(.v10-edittag) .v10-no.sc-no{display:inline-flex;min-width:18px;height:18px;padding:0 4px;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent)!important;box-shadow:none;color:var(--color-text-inverse)!important;font-size:var(--font-size-badge);line-height:var(--line-height-badge);font-weight:400;}
+#paneBoard .sb-tag-no.sc-no{min-width:18px;height:18px;padding:0 4px;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);color:var(--color-text-inverse);font-size:var(--font-size-badge);line-height:var(--line-height-badge);}
 
 /* Script row edit button = Nemo Icon button, type circle, size small: 24px circle, surface with 1px border-subtle, 16px icon-default;
-   hover surface-subtle, pressed border-subtle fill, focus 2px brand ring; tooltip is the page's own data-tip, not the browser title */
-#paneVideo #vCard #v10ScriptList .v10-editic,#paneVideo #vCard #v10ScriptList .v10-editic.on{display:grid;place-items:center;width:24px;height:24px;padding:4px;box-sizing:border-box;border:0;border-radius:9999px;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);}
+   hover surface-subtle, pressed border-subtle fill, focus 2px border-primary ring; tooltip is the page's own data-tip, not the browser title */
+#paneVideo #vCard #v10ScriptList .v10-editic,#paneVideo #vCard #v10ScriptList .v10-editic.on{display:grid;place-items:center;width:24px;height:24px;padding:4px;box-sizing:border-box;border:0;border-radius:var(--radius-full);background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);}
 #paneVideo #vCard #v10ScriptList .v10-editic:hover{background:var(--color-background-surface-subtle);color:var(--color-icon-default);}
 #paneVideo #vCard #v10ScriptList .v10-editic:active{background:var(--color-border-subtle);}
-#paneVideo #vCard #v10ScriptList .v10-editic:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+#paneVideo #vCard #v10ScriptList .v10-editic:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:1px;}
 #paneVideo #vCard #v10ScriptList .v10-editic svg{width:16px;height:16px;}
 /* its tooltip: the same dark tip as the toolbar buttons, below and to the right edge */
 #paneVideo #vCard #v10ScriptList .v10-editic[data-tip]{position:relative;overflow:visible;}
@@ -643,15 +629,15 @@
 #vCard .v10-script-head > .vs-hist{order:1;margin-left:auto;flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 #vCard .v10-script-head > .vs-hist svg{width:20px;height:20px;}
 #vCard .v10-script-head > .vs-hist:hover,#vCard .v10-script-head > .vs-hist[aria-expanded="true"]{background:var(--color-background-surface-subtle);}
-#vCard .v10-script-head > .vs-hist:focus-visible{outline:2px solid var(--color-brand);outline-offset:1px;}
+#vCard .v10-script-head > .vs-hist:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:1px;}
 #vCard .v10-script-head > .vs-hist:not([hidden]) ~ .vs-exp{margin-left:4px!important;}
 /* Version names: the pencil shows on the row's hover; renaming swaps the name for a field */
 .vv-menu .vv-pen{width:20px!important;height:20px!important;border-radius:4px!important;opacity:0;transition:opacity .12s;}
 .vv-menu .vv-pen svg{width:14px!important;height:14px!important;}
 .vv-menu .vv-row:hover .vv-pen,.vv-menu .vv-pen:focus-visible{opacity:1;}
 @media (hover:none){.vv-menu .vv-pen{opacity:1;}}
-.vv-menu .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-brand);border-radius:6px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
-.vv-menu .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-brand-border);}
+.vv-menu .vv-ren{width:100%;height:28px;padding:0 8px;border:1px solid var(--color-border-primary);border-radius:4px;font:inherit;font-size:var(--font-size-body);color:var(--color-text-heading);background:var(--color-background-surface);}
+.vv-menu .vv-ren:focus{outline:none;box-shadow:0 0 0 2px var(--color-border-primary-subtle);}
 /* Viewing an older version (view only): the clock button is outlined in the information blue,
    the chat input is off, and a snackbar at the bottom of the card names the version with Go to latest */
 body.vv-view-only #vCard .v10-script-head > .vs-hist{background:color-mix(in srgb, var(--color-icon-secondary) 12%, transparent);color:var(--color-icon-secondary);box-shadow:inset 0 0 0 1px var(--color-icon-secondary);}

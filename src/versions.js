@@ -262,7 +262,7 @@ const vvActs = (v, count) => {
 };
 // ── While an older version is on screen (view only): the clock button is highlighted, everything that edits is off
 //    (the chat input, the upload, the edit buttons), and a snackbar at the bottom of the card names it. The Current row in the menu goes back.
-const VV_INFO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.54" fill="currentColor"/><rect x="8.88" y="8.4" width="2.4" height="6.6" rx="1.2" fill="#fff"/><circle cx="10.08" cy="6" r="1.35" fill="#fff"/></svg>';
+const VV_INFO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.54" fill="currentColor"/><rect x="8.88" y="8.4" width="2.4" height="6.6" rx="1.2" style="fill:var(--color-icon-inverse)"/><circle cx="10.08" cy="6" r="1.35" style="fill:var(--color-icon-inverse)"/></svg>';
 let vvSnackNode = null, vvInputWas = null;
 // Placed on the next frame, once the view has redrawn: measured during renderVideo the card is short, and a phone's page jumps
 const vvSnackPos = () => requestAnimationFrame(() => { const el = vvSnackNode, card = pTabs.closest('.p-card'); if (!el || !card || el.hidden) return;
