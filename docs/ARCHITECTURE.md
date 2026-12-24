@@ -44,7 +44,7 @@ Everything the page shows comes from one object, `S` (declared in `src/core.js`,
 | `finalizing`, `finalPhase`, `finalReady` | Generate video is running, its current phase text, the video on screen is generated |
 | `exporting` | An export is running |
 | `view` | `null` (video view) or `'board'` (storyboard view) |
-| `pending`, `pendDraft`, `pendEdit` | The edit queue (`[{ i, text }]`, at most 10) and the edit being written (a new one for scene `pendDraft`, or queued item `pendEdit`) |
+| `pending`, `pendDraft`, `pendEdit` | The edit queue (`[{ i, text }]`, at most `PEND_MAX`, 10) and the edit being written (a new one for scene `pendDraft`, or queued item `pendEdit`) |
 | `noticeOff` | The user closed the player's lip-sync note |
 | `vids`, `vvView`, `vvOpen` | Storyboard versions (below), the version being viewed, the history menu is open |
 | `demo` | `true` for the sample project; marks its stand-ins |
@@ -66,7 +66,7 @@ There is no framework. Each render function rebuilds its part of the page from t
 |---|---|---|
 | `renderVideo` | `src/video.js` | The video pane's frame, then `renderPlayer`, `renderThumbs` and `renderCard` |
 | `renderPlayer` | `src/video.js` | The player: picture, controls, covers ("Preparing preview", "Updating scene N", the Generate video phases) and the note |
-| `renderThumbs` | `src/video.js` | The thumbnails, then `vvActs` (`src/versions.js`): the storyboard view, the layout, the history menu, Generate video's state |
+| `renderThumbs` | `src/video.js` | The thumbnails, then `vvActs` (`src/versions.js`): the storyboard view, the layout, the history menu, Generate video's state; and `vvBanner`: the view-only state while an older version is open |
 | `renderCard` | `src/script-editor.js` | The script panel: Generate video, Download and Export on top, then one row per scene |
 | `renderBoard` | `src/workspace.js` | The storyboard view, only while it is open |
 | `renderPending` | `chat/chat-stream.js` | The edit queue and the draft chip above the input |
