@@ -232,7 +232,7 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-ask .pa-act{flex-wrap:wrap;}
 #pStream .p-bot.p-plan{padding:12px 16px;border:1px solid var(--color-border-subtle);border-radius:12px;background:var(--color-background-surface);}
 #pStream .p-bot.p-plan .ch-title{margin:0;font-size:var(--font-size-message);line-height:var(--line-height-message);font-weight:500;color:var(--color-text-heading);}
-#pStream .p-bot.p-plan :is(.ch-list,.ch-list li,> p:not(:first-child)){font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-subtle);}
+#pStream .p-bot.p-plan :is(.ch-list,.ch-list li){color:var(--color-text-subtle);}
 #pStream .p-bot.p-plan .v2-plan-actions{flex-direction:row-reverse;}
 #pStream .p-bot.p-plan .v2-plan-actions :is(.btn-sm,.btn-line){flex:none;height:28px;padding:0 12px;border-radius:8px;white-space:nowrap;}
 .p-result { border-color: transparent !important;  }

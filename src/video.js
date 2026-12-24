@@ -4,7 +4,7 @@
 // S.video (V()) = {
 //   scenes, sel (selected scene), t (playhead, s), at (scene under the playhead), playing, vol, muted,
 //   status: 'preview' | 'ready' (ready once a video is generated), finalizing (Generate video running), finalReady (the video on
-//   screen is generated), finalPhase (its loader text), exporting, cardTab: 'script' | 'music', view: null | 'board' (storyboard view),
+//   screen is generated), finalPhase (its loader text), exporting, view: null | 'board' (storyboard view),
 //   pending: [{ i, text }] (queued scene edits), pendDraft / pendEdit (the edit being written), noticeOff (lip-sync note closed),
 //   vids: [version] (src/versions.js), demo: true (the sample project; marks its stand-ins) }
 // scene = { title, dur (s), kind: 'avatar' | 'mixed' | 'graphic' | 'clip', art: { img }, versions: [{ script, onscreen, imagePrompt,
@@ -97,7 +97,7 @@ const renderVideo = () => {
   paneVideo.innerHTML = `
     <div class="v7-sticky"><div class="vp" id="vp" tabindex="-1" aria-label="Video player"></div></div><div class="v7-scenes"><div class="vthumbs" id="vThumbs" role="list" aria-label="Scenes"></div></div><div id="vCard"></div>
     `;
-  renderPlayer(); renderThumbs(); renderCard(); renderMusic();
+  renderPlayer(); renderThumbs(); renderCard();
   const stickyStack=paneVideo.querySelector('.v7-scenes');
   paneVideo._scriptHeaderObserver?.disconnect();
   const measureScriptHeader=()=>{const pinned=getComputedStyle(stickyStack).position==='sticky';paneVideo.style.setProperty('--script-sticky-offset',`${pinned?stickyStack.getBoundingClientRect().height:0}px`);};
@@ -174,7 +174,7 @@ const renderPlayer = () => {
       <div class="vp-segs">${v.scenes.map((sc, i) => `<button type="button" class="vp-seg${sc.state === 'gen' ? ' gen' : ''}" data-seek="${i}" aria-label="Play from ${sceneName(i)}" ${ready ? '' : 'disabled'}><i></i></button>`).join('')}</div>
       <div class="vp-bar">
         <button type="button" class="vp-btn" data-play aria-label="${v.playing ? 'Pause' : 'Play'}" ${ready ? '' : 'disabled'}>${v.playing ? BIG_PAUSE : BIG_PLAY}</button>
-        <span class="vp-time"></span><span class="vp-sp"></span>
+        <span class="vp-sp"></span>
         <button type="button" class="vp-btn sm" data-mute aria-label="${v.muted ? 'Turn narration on' : 'Mute narration'}" title="Audio">${v.muted ? VOL_OFF : VOL_ON}</button>
         <input type="range" class="vp-vol" min="0" max="100" style="--vv:${v.muted ? 0 : Math.round(v.vol * 100)}%" value="${v.muted ? 0 : Math.round(v.vol * 100)}" aria-label="Audio volume">
         <button type="button" class="vp-btn sm" data-full aria-label="Full screen" title="Full screen">${FULL}</button>
@@ -188,17 +188,16 @@ const renderPlayer = () => {
 };
 
 const thumbHTML = (sc, i) => {
-  const v = V(), board = false, first = ['first','audio','layout'].includes(sc.state), gen = sc.state === 'gen';
+  const v = V(), first = ['first','audio','layout'].includes(sc.state), gen = sc.state === 'gen';
   const ver = verOf(sc), src = sc.art.img || sc.art.poster;
-  const img = board ? `<span class="vt-ph" aria-hidden="true"></span>`
-    : sc.state === 'audio' ? (revealOf(sc), `<span class="vt-ph" aria-hidden="true"></span>`)   // Storyboard ready: a plain placeholder, no scene name while loading
+  const img = sc.state === 'audio' ? (revealOf(sc), `<span class="vt-ph" aria-hidden="true"></span>`)   // Storyboard ready: a plain placeholder, no scene name while loading
     : first ? (revealOf(sc), `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${sc.state === 'layout' ? rawHTML(sc) : ''}</span>`)
     : (() => { const rv = revealOf(sc); return `${rv && ['load', 'lay'].includes(rv.from) ? `<span class="vt-load" style="--ld:${ldPhase()}" aria-hidden="true">${rv.from === 'lay' ? `<img class="vt-raw" src="${src}" alt="" data-shown>` : ''}</span>` : ''}<img src="${src}" alt=""${rv ? ` class="vt-reveal ${rv.from}"` : ''} style="filter:${filterOf(ver.look)};transform:${ver.look.flip ? 'scaleX(-1)' : 'none'}${rv ? `;animation-delay:-${rv.age}ms` : ''}">`; })();
   const pending = pendingSceneLabel(v, sc);
   // The number badge says which scene it is; what is still pending is in the tooltip and the label
   const editing = isMarked(v,i);
-  return `<button type="button" role="listitem" class="vthumb${i === v.sel ? ' sel' : ''}${gen ? ' gen' : ''}${board ? ' board' : ''}${editing ? ' editing' : ''}" data-sc="${i}" aria-current="${i === v.sel}" aria-label="${sceneName(i)}: ${esc(sc.title)}${pending ? ', '+esc(pending) : ''}${editing ? ', editing' : ''}">
-    <span class="vt-img">${img}<span class="vt-num" aria-hidden="true">${i + 1}</span>${editing ? '<span class="vt-edit" aria-hidden="true">Editing</span>' : ''}${['first','audio'].includes(sc.state) ? '' : `<span class="vt-dur">${fmtT(sc.dur)}</span>`}${v.scenes.every(x=>x.state==='idle') && !v.finalizing ? `<span class="vt-editbtn" role="button" tabindex="-1" data-editthumb="${i}" aria-label="Edit ${sceneName(i)}">${WAND}</span>` : ''}</span></button>`;
+  return `<button type="button" role="listitem" class="vthumb${i === v.sel ? ' sel' : ''}${gen ? ' gen' : ''}${editing ? ' editing' : ''}" data-sc="${i}" aria-current="${i === v.sel}" aria-label="${sceneName(i)}: ${esc(sc.title)}${pending ? ', '+esc(pending) : ''}${editing ? ', editing' : ''}">
+    <span class="vt-img">${img}<span class="vt-num" aria-hidden="true">${i + 1}</span>${v.scenes.every(x=>x.state==='idle') && !v.finalizing ? `<span class="vt-editbtn" role="button" tabindex="-1" data-editthumb="${i}" aria-label="Edit ${sceneName(i)}">${WAND}</span>` : ''}</span></button>`;
 };
 const genSig = (v) => v.scenes.map(sc => { const ver = verOf(sc); return `${sc.cur}/${sc.versions.length}/${ver.script}/${ver.onscreen}`; }).join('|');
 const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) return; vvSync(v);

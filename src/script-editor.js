@@ -1,4 +1,4 @@
-// ── Script panel: the script rows, the Characters and audio tab, and playback (one clock across all scenes) ──
+// ── Script panel: the script rows, the characters' data, and playback (one clock across all scenes) ──
 // A script is plain text that may carry [pause 0.5s] marks and *emphasis*; the storyboard view shows the spoken words only.
 const PAUSE_RE = /^\[pause\s+([\d.]+)s\]$/i;
 const tokensOf = (s) => String(s || '').match(/\[pause\s+[\d.]+s\]|\S+/gi) || [];
@@ -32,10 +32,8 @@ readingScroll?.addEventListener('pointerdown',e=>{if(e.clientX>=readingScroll.ge
 const renderCard = () => {
   const v=V(), el=$('#vCard'); if(!v||!el)return;
   const old=$('#v10ScriptList'), top=old?.scrollTop||0, oldHead=el.querySelector(':scope > .v10-script-head'), oldHH=(() => { const keep = [window.__vsHGen, window.__vsHist].filter(x => x && oldHead && x.parentNode === oldHead); if (!oldHead || !keep.length) return oldHead?.outerHTML; const at = keep.map(x => x.nextSibling); keep.forEach(x => x.remove()); const h = oldHead.outerHTML; keep.forEach((x, k) => oldHead.insertBefore(x, at[k] && at[k].parentNode === oldHead ? at[k] : oldHead.querySelector('.vs-exp'))); return h; })();
-  const tab=v.cardTab==='music'?'music':'script';
-  el.innerHTML=`<div class="v10-script-head"><div class="v10-tabs" role="tablist" aria-label="Script, characters and audio"><button type="button" role="tab" class="v10-tab" data-cardtab="script" aria-selected="${tab==='script'}">Script</button><button type="button" role="tab" class="v10-tab" data-cardtab="music" aria-selected="${tab==='music'}">Characters and audio</button></div>${vsExpHTML(v)}</div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script" ${tab==='script'?'':'hidden'}></div><div class="v10-music" id="vMusic" role="tabpanel" aria-label="Characters and audio" ${tab==='music'?'':'hidden'}></div>`;
+  el.innerHTML=`<div class="v10-script-head">${vsExpHTML(v)}</div><div class="v10-script-list" id="v10ScriptList" tabindex="0" aria-label="Video script"></div>`;
   { const nh = el.querySelector(':scope > .v10-script-head'); if (oldHead && nh && nh.outerHTML === oldHH) nh.replaceWith(oldHead); const hb = window.__vsHGen, vh = window.__vsHist, hd = el.querySelector(':scope > .v10-script-head'); if (hb && hd) { if (hb.parentNode !== hd) hd.insertBefore(hb, hd.querySelector('.vs-exp')); hb.hidden = false; } if (vh && hd) { if (vh.parentNode !== hd) hd.insertBefore(vh, hd.querySelector('.vs-exp')); vh.hidden = !vvUI(); } }   // Generate video and Version history survive the redraw
-  renderMusic();
   const list=$('#v10ScriptList');
   const suspend=()=>{v.scriptSync=false;};
   list.addEventListener('wheel',suspend,{passive:true});
@@ -47,7 +45,7 @@ const renderCard = () => {
   if(initialLoad(v)) list.innerHTML=skelRows(); else list.innerHTML=v.scenes.map((sc,i)=>{
     const rowIn=scriptAge<700+i*60?` class="vs-in" style="animation-delay:${Math.round(i*60-scriptAge)}ms"`:'';
     const active=v.sel===i, busy=!!v.finalizing, target=isMarked(v,i), shown=verOf(sc);
-    return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div${rowIn}><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no sc-no">${i+1}</span>${sc.state==='first'?'':`<span class="v10-range">${fmtT(startOf(v,i))}</span>`}</button>${sc.state === 'gen' ? '<span class="v10-edtag v10-updtag"><span class="spin"></span>Updating…</span>' : target ? '<span class="v10-edtag v10-edittag">Editing</span>' : vsEdited(V()).includes(i) ? '<span class="v10-edtag">Edited</span>' : ''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" data-tip="${target?'Edit pending change':'Edit scene'}">${PENCIL}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p class="vs-say">${esc(spokenOf(shown.script))}</p>${vsOst(shown)}`}</div></div></div>`;
+    return `<div class="v10-row scard${active?' is-active':''}" data-sc="${i}" ${active?'aria-current="true"':''} style="margin:0;box-shadow:none"><div${rowIn}><div class="v10-meta"><button type="button" class="v10-time" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}"><span class="v10-no sc-no">${i+1}</span>${sc.state==='first'?'':`<span class="v10-range">${fmtT(startOf(v,i))}</span>`}</button>${sc.state === 'gen' ? '<span class="v10-edtag v10-updtag"><span class="spin"></span>Updating…</span>' : target ? '<span class="v10-edtag v10-edittag">Editing</span>' : vsEdited(V()).includes(i) ? '<span class="v10-edtag">Edited</span>' : ''}<div class="v10-actions">${loadingAll||busy?'':`<button type="button" class="v10-editic${target?' on':''}" data-editscene aria-label="Edit ${sceneName(i)}" data-tip="${target?'Edit pending change':'Edit scene'}">${PENCIL}</button>`}</div></div><div class="v10-text" role="button" tabindex="0" data-v10seek="${i}" aria-label="Go to ${sceneName(i)}">${sc.state==='first'?`<span class="v10-skel" style="--ld:${ldPhase()}" aria-label="Writing the script"><i></i><i></i><i></i></span>`:`<p class="vs-say">${esc(spokenOf(shown.script))}</p>`}</div></div></div>`;
   }).join('');
   list.scrollTop=top;
   const selAge = performance.now() - (v._selAt || -1e9);
@@ -56,11 +54,9 @@ const renderCard = () => {
     on?.classList.add('sel-in'); off?.classList.add('sel-out');
     [on, off].forEach(r => r && (r.style.animationDelay = `-${Math.round(selAge)}ms`));
   }
-  const tabAge = performance.now() - (v._tabAt || -1e9);
-  if (tabAge < 360) { const pane = tab === 'music' ? $('#vMusic') : list; pane.classList.add('tab-in'); pane.style.animationDelay = `-${Math.round(tabAge)}ms`; }
 };
 
-// CHARACTERS:START — data for the "Characters and music" tab. See docs/CHARACTERS.md.
+// CHARACTERS:START — the characters in the storyboard view's "Characters and audio" card. See docs/CHARACTERS.md.
 // Fill it from the storyboard's "## Characters" list: window.TURBO_CHARACTERS = [{ id, name, role, voice, figure }]
 // (or v.characters for one video). figure = URL of the character's full figure, background removed (transparent PNG/WebP);
 // the card shows its head and shoulders. Until a figure is supplied the slot shows a placeholder silhouette.
@@ -71,20 +67,6 @@ const charsOf = (v) => {
 };
 const FIGURE_PLACEHOLDER = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="25" r="11" fill="currentColor"/><path d="M10 64c1-14 10-22 22-22s21 8 22 22z" fill="currentColor"/></svg>';
 // CHARACTERS:END
-const renderMusic = () => {
-  const el = $('#vMusic'), v = V(); if (!el || !v) return;
-  const key = S.answers.music, none = key === 'No music';
-  const name = v.musicName || MUSIC_INFO[key]?.[0] || key || 'Formally Yours';
-  const playing = typeof audio !== 'undefined' && audio?.name === (key || 'Upbeat corporate');
-  const chars = charsOf(v);
-  el.innerHTML = `<section class="cm-sec" aria-label="Characters"><div class="cm-list">${chars.map(c => `<div class="cm-card cm-char">
-      <span class="cm-pic" data-slot="character-figure" data-character-id="${esc(c.id)}">${c.figure ? `<img src="${esc(c.figure)}" alt="">` : FIGURE_PLACEHOLDER}</span>
-      <span class="cm-txt"><span class="cm-name">${esc(c.name)}</span><span class="cm-role">${esc([c.role, c.voice && `Voice: ${c.voice}`].filter(Boolean).join(' · '))}</span></span>
-      <button type="button" class="cm-play" data-charvoice="${esc(c.name)}" data-role="${esc(c.role)}" aria-label="Hear ${esc(c.name)}’s voice">${PLAY_ICON}</button></div>`).join('')}</div></section>
-    <section class="cm-sec" aria-label="Music"><div class="cm-list"><div class="cm-card cm-music">
-      <span class="cm-txt"><span class="cm-name">${none ? 'No music' : esc(name)}</span></span>
-      ${none ? '' : `<button type="button" class="cm-play${playing ? ' is-playing' : ''}" data-music aria-label="Listen to ${esc(name)}">${playing ? PAUSE_ICON : PLAY_ICON}</button>`}</div></div></section>`;
-};
 
 // ── Playback: one clock across all scenes; the scene under the playhead is shown, narrated and selected ──
 const paint = () => {
@@ -101,7 +83,6 @@ const paint = () => {
   const m = vp.querySelector(`.vp-l[data-l="${i}"] .vp-media`);
   if (m?.tagName === 'VIDEO') { if (Math.abs(m.currentTime - v.t) > .5) m.currentTime = v.t; if (v.playing && m.paused) m.play().catch(() => {}); }
   vp.querySelectorAll('.vp-seg i').forEach((x) => { const k=+x.parentElement.dataset.seek, st = startOf(v, k), d = v.scenes[k].dur; x.style.width = `${Math.min(100, Math.max(0, (v.t - st) / d * 100))}%`; });
-  vp.querySelector('.vp-time').textContent = `${fmtT(v.t)} / ${fmtT(total)}`;
   syncAbcAudio(v);
 };
 const narrate = () => { stopSpeech(); const v = V(); if (v) syncAbcAudio(v, true); };   // the sample's own soundtrack carries the narration

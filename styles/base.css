@@ -49,10 +49,10 @@
     --color-border-focused-inverse: #FFFFFF;   /* keyboard focus ring on dark fills (the player's controls) */
     --color-background-surface-hover: #F7F8F9;
     --color-background-inverse: #2B363B;   /* tooltips, the toast, the send button; its hover is the library's color/background-layer-inverse-hover */
-    --color-brand-hover: #B44212;
-    --color-brand-text: #8A3410;         /* text on brand tints */
-    --color-brand-tint: #FFF4EC;         /* selected / current backgrounds */
-    --color-brand-tint-strong: #FFEDE3;  /* tags, focus halos */
+    --color-brand-hover: #B44212;        /* hover on primary buttons; a music button while it plays */
+    --color-brand-text: #8A3410;         /* text on brand tints: the noscript banner */
+    --color-brand-tint: #FFF4EC;         /* the noscript banner */
+    --color-brand-tint-strong: #FFEDE3;  /* the composer's stop button, behind its square */
     /* ── Video player: colours outside the library on purpose (video conventions; docs/STYLE.md) ── */
     --player-letterbox: #000000;                    /* behind the video in full screen */
     --player-scrim: rgba(0, 0, 0, .75);             /* the bottom of the controls' gradient over the video */
@@ -311,7 +311,6 @@
   .vp-btn:hover { background: color-mix(in srgb, var(--color-icon-inverse) 14%, transparent); }
   .vp-btn:focus-visible, .vp-seg:focus-visible { outline: 2px solid var(--color-border-focused-inverse); outline-offset: 1px; }
   .vp-btn:disabled { opacity: .4; cursor: default; background: none; }
-  .vp-time { font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
   .vp-sp { flex: 1; }
   .vp-vol { accent-color: var(--color-background-primary);  }
   .vp-cover { position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--color-background-surface-subtle); color: var(--color-text-body); font-size: var(--font-size-body); line-height: var(--line-height-body); text-align: center; padding: 24px; }
@@ -323,10 +322,6 @@
   .vt-img img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s, filter .3s; }
   .vthumb.gen .vt-img img { opacity: .35; }
   .vt-ph { padding: 8px 10px; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-subtle); text-align: center; }
-  .vthumb.board .vt-img { background: var(--color-background-surface); border: 1px dashed var(--color-border-default);  }
-  .vthumb.board.sel .vt-img { border-color: var(--color-border-primary); }
-  .vt-dur { position: absolute; border-radius: 4px; background: color-mix(in srgb, var(--color-text-heading) 72%, transparent); color: var(--color-text-inverse); font-variant-numeric: tabular-nums; }
-  .vthumb.board .vt-dur { background: var(--color-background-surface-subtle); color: var(--color-text-subtle); }
 
 
   /* Chat: links and line buttons */

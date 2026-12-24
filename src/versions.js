@@ -223,17 +223,13 @@ const vsGenSync = (v, count) => {
 };
 document.addEventListener('click', (e) => { if (!e.target.closest?.('#vsHGen')) return; const v = V(); if (!v || v.finalizing) return;
   v.view = null; showTab('video'); generateVideo(); });
-function vsExpHTML(v) {   // Download and Export, at the right of the Script / Characters and audio tabs
+function vsExpHTML(v) {   // Download and Export, at the right of the script panel's header
   const st = vvState(v), has = !!st && (st.k === 'ready' || (st.k === 'view' && !!st.x?.file) || (st.k === 'preview' && !!st.f));
   const why = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video first') : v.exporting ? 'Currently exporting video, try again later' : '';
   const dlWhy = !has ? (st?.k === 'busy' ? 'The video is still generating' : 'Generate the video to enable download') : '';
   const exWhy = why === 'Generate the video first' ? 'Generate the video to enable export' : why;
   return `<div class="vv-dl vs-exp vs-two"><button type="button" class="vv-act" data-vsdl aria-label="Download" data-tip="${esc(dlWhy || 'Download')}" ${dlWhy ? 'aria-disabled="true"' : ''}>${VV_DL}</button>`
     + `<button type="button" class="vv-act" data-vsexp aria-label="Export to Vyond Studio" data-tip="${esc(exWhy || 'Export to Vyond Studio')}" ${exWhy ? 'aria-disabled="true"' : ''}>${VV_EXP}</button></div>`;
-}
-function vsOst(ver) {   // on-screen text under the script
-  const li = (ver?.onscreen || '').split(/\s*[\n|]\s*/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
-  return li ? `<ul class="vs-ost" aria-label="On-screen text">${li}</ul>` : '';
 }
 function vsSlides(v) { return !!v && !vvHasVideo(v) && !v.finalizing; }   // still frames only before the first video; then the player plays it
 document.addEventListener('click', (e) => {   // still frames don't play: a click on the picture does nothing

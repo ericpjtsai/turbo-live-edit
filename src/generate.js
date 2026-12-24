@@ -65,9 +65,6 @@ paneVideo.addEventListener('click', async (e) => {
   if (t.closest('[data-mute]')) { v.muted = !v.muted; if (!v.muted && v.vol === 0) v.vol = .8; if (v.muted) stopSpeech(); else if (v.playing) narrate(); renderPlayer(); return; }
   if (t.closest('[data-full]')) { const vp = $('#vp'); try { await (document.fullscreenElement ? document.exitFullscreen() : vp.requestFullscreen()); } catch (x) { toast('Full screen isn’t available here'); } return; }
   if (t.closest('.vp-stage') && !v.finalizing && !$('#vp').classList.contains('prep')) { setPlaying(!v.playing); return; }
-  const ct = t.closest('[data-cardtab]'); if (ct) { if (v.cardTab !== ct.dataset.cardtab && !(v.cardTab == null && ct.dataset.cardtab === 'script')) v._tabAt = performance.now(); v.cardTab = ct.dataset.cardtab; if (v.cardTab !== 'music') stopAudio(); renderCard(); $(`#vCard [data-cardtab="${v.cardTab}"]`)?.focus(); return; }
-  const cv = t.closest('[data-charvoice]'); if (cv) { setPlaying(false); toggleVoice(cv.dataset.charvoice, cv.dataset.role.split(',')[0], cv); return; }
-  if (t.closest('[data-music]')) { setPlaying(false); toggleMusic(S.answers.music, t.closest('[data-music]')); return; }
   const card = t.closest('.scard'); if (!card) return;
   const i = +card.dataset.sc;
   if (t.closest('[data-editscene]')) { setPlaying(false); v.scriptSync = true; selectScene(i, { still: true }); renderPlayer(); openSceneEdit(i, t.closest('[data-editscene]')); return; }

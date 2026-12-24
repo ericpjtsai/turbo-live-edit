@@ -15,7 +15,6 @@
 @media(max-width:900px){.p-card:has(#paneVideo:not([hidden])){overflow:clip;}}
 /* Thumbnails: a number badge instead of the label and status text underneath */
 #paneVideo .vt-num{position:absolute;}
-#paneVideo .vt-edit{position:absolute;z-index:2;right:6px;top:6px;height:20px;padding:0 8px;border-radius:var(--radius-full);background:var(--color-background-surface);color:var(--color-brand-text);font-size:var(--font-size-caption);line-height:var(--line-height-caption);font-weight:500;}
 /* Main action in the tab bar */
 .sb-act{align-self:flex-start;margin-top:-6px;}
 /* Scene rail: snap thumbnails 2px in from the edge so the selected ring isn't clipped */
@@ -24,8 +23,7 @@
 /* Three-step scene edit: popover → pending list → submit */
 #paneVideo .vt-editbtn{position:absolute;z-index:3;border-radius:var(--radius-full);display:grid;place-items:center;border:1px solid transparent;opacity:0;transition:opacity .15s,background .15s;pointer-events:none;cursor:pointer;}
 #paneVideo .vthumb:hover .vt-editbtn,#paneVideo .vthumb:focus-visible .vt-editbtn{opacity:1;pointer-events:auto;}
-@media (hover:none){#paneVideo .vthumb.sel .vt-editbtn{opacity:1;pointer-events:auto;}#paneVideo .vthumb.sel:has(.vt-editbtn) .vt-dur{opacity:0;}}   /* touch: no hover, so the picked scene shows its edit button */
-#paneVideo .vthumb:has(.vt-editbtn):hover .vt-dur{opacity:0;}   /* the edit button takes the duration's place; without it, keep the duration */
+@media (hover:none){#paneVideo .vthumb.sel .vt-editbtn{opacity:1;pointer-events:auto;}}   /* touch: no hover, so the picked scene shows its edit button */
 #paneVideo .v10-editic.on{border-color:currentColor;}
 #paneVideo #vCard .v10-row .v10-editic:not(.on){opacity:0;}
 #paneVideo #vCard .v10-row:hover .v10-editic:not(.on),#paneVideo #vCard .v10-row:focus-within .v10-editic:not(.on){opacity:1;}
@@ -104,8 +102,6 @@
 #paneVideo .vthumbs{overflow:visible;gap:6px;padding:2px 2px 4px;scroll-snap-type:none;}
 #paneVideo .vthumb{flex:1 1 0;min-width:0;width:auto;container-type:inline-size;}
 #paneVideo .vt-img{width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;}
-#paneVideo .vt-dur{right:3px;bottom:3px;padding:0 4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);}
-#paneVideo .vt-edit{display:none;}
 #paneVideo .vt-editbtn{right:3px;bottom:3px;width:24px;height:24px;}
 #paneVideo .vt-editbtn svg{width:12px;height:12px;}
 /* small thumbnails: the edit button moves to the top-right corner so the middle of the thumbnail still selects the scene */
@@ -117,8 +113,7 @@
 /* Edit icon only on hover or keyboard focus. Mouse focus left on the button (e.g. after closing the popover) no longer pins it. */
 #vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-actions{opacity:0;pointer-events:none;}
 #paneVideo #vCard .v10-row:focus-within:not(:hover):not(:has(:focus-visible)) .v10-editic:not(.on){opacity:0;}
-/* Duration label: always on top of the thumbnail, including while it loads and fades in; no transition */
-#paneVideo .vt-dur{z-index:3;transition:none;animation:none;}
+/* Number badge: always on top of the thumbnail, including while it loads and fades in */
 #paneVideo .vt-num{z-index:3;}
 #vCard .v10-meta .v10-time{display:inline-flex;}
 /* Player controls (Turbo spec): 2px progress line, 48px bar, 32px play, 24px icon buttons, 68px volume */
@@ -129,7 +124,6 @@
 #vp .vp-seg:hover::before{height:4px;background:color-mix(in srgb, var(--color-icon-inverse) 55%, transparent);}
 #vp .vp-seg.gen::before{background:color-mix(in srgb, var(--color-background-primary) 60%, transparent);}
 #vp .vp-bar{height:48px;padding:8px 20px;gap:8px;}
-#vp .vp-time{display:none;}
 #vp .vp-btn[data-play] svg{width:24px;height:24px;}
 #vp .vp-vol{-webkit-appearance:none;appearance:none;width:68px;height:8px;margin:0;background:transparent;cursor:pointer;}
 #vp .vp-vol::-webkit-slider-runnable-track{height:2px;background:linear-gradient(var(--color-background-primary),var(--color-background-primary)) 0/var(--vv,100%) 100% no-repeat,color-mix(in srgb, var(--color-icon-inverse) 35%, transparent);}
@@ -138,8 +132,6 @@
 #vp .vp-vol::-moz-range-progress{height:2px;background:var(--color-background-primary);}
 #vp .vp-vol::-moz-range-thumb{width:8px;height:8px;border-radius:var(--radius-full);background:var(--color-icon-inverse);border:0;}
 #vp .vp-vol:focus-visible{outline:2px solid var(--color-border-focused-inverse);outline-offset:3px;}
-#paneVideo #vCard .v10-tab{font:inherit;cursor:pointer;}
-#paneVideo #vCard .v10-tab:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:1px;}
 #paneVideo #vCard [hidden]{display:none!important;}
 #paneBrief{max-width:none;}
 #paneVideo #vCard .v10-script-head{padding:0 0 8px;min-height:28px;}
@@ -147,10 +139,6 @@
 #vCard .v10-row:not(.sel-in):not(.sel-out){transition:background-color .18s ease;}
 #paneVideo #vCard .v10-row.is-active.sel-in,#paneVideo #vCard .v10-row.is-active.sel-in:hover{transition:none!important;}
 #paneVideo #vCard .v10-row.sel-out:not(:hover){transition:none!important;}
-@keyframes tabIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-#vCard .tab-in{animation:tabIn .32s cubic-bezier(.65,0,.35,1) both;}
-#vCard .v10-tab{transition:background-color .18s ease,color .18s ease;}
-@media (prefers-reduced-motion:reduce){#vCard .tab-in{animation:none;}}
 
 /* ── Variant: script panel on the right of the player (wide screens) ── */
 @media (min-width:901px){
@@ -165,7 +153,6 @@
   /* thumbnails at full size in a scrolling row, with an always-visible scrollbar below */
   #paneVideo .vthumbs{overflow-x:scroll;gap:10px;padding:2px 2px 12px;scroll-snap-type:none;}
   #paneVideo .vthumb{flex:none;width:136px;}
-  #paneVideo .vt-dur{right:4px;bottom:4px;font-size:var(--font-size-caption);line-height:var(--line-height-caption);padding:0 4px;}
   #paneVideo .vt-editbtn{right:4px;bottom:4px;width:28px;height:28px;}
   #paneVideo .vt-editbtn svg{width:14px;height:14px;}
   /* script column: full height, scrolls on its own */
@@ -175,27 +162,22 @@
 }
 /* Project brief: content takes 75% of the space, centred (wide screens) */
 @media (min-width:901px){#paneBrief:not([hidden]){width:75%;max-width:75%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;}}
-/* Characters and music tab */
-#paneVideo #vCard .v10-music{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
-@media (min-width:901px){#paneVideo #vCard .v10-music:not([hidden]){flex:1;min-height:0;}}
-#paneVideo .cm-sec{display:flex;flex-direction:column;gap:8px;}
-#paneVideo .cm-sec + .cm-sec{padding-top:16px;border-top:1px solid var(--color-border-subtle);}   /* a line, not a heading, between characters and music */
-#paneVideo .cm-list{display:flex;flex-direction:column;gap:8px;}
-#paneVideo .cm-card,#paneBoard .cm-card{display:flex;align-items:center;gap:16px;padding:4px 16px 4px 4px;border-radius:12px;background:var(--color-background-layer);box-shadow:inset 0 0 0 1px var(--color-border-subtle);}
-#paneVideo .cm-music,#paneBoard .cm-music{min-height:56px;padding:12px 16px;box-sizing:border-box;}
-#paneVideo .cm-pic,#paneBoard .cm-pic{flex:none;position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-subtle);color:var(--color-border-subtle);}
-#paneVideo .cm-pic svg,#paneBoard .cm-pic svg{display:block;width:100%;height:100%;}
+/* Characters and music cards in the storyboard view */
+#paneBoard .cm-card{display:flex;align-items:center;gap:16px;padding:4px 16px 4px 4px;border-radius:12px;background:var(--color-background-layer);box-shadow:inset 0 0 0 1px var(--color-border-subtle);}
+#paneBoard .cm-music{min-height:56px;padding:12px 16px;box-sizing:border-box;}
+#paneBoard .cm-pic{flex:none;position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--color-background-surface-subtle);color:var(--color-border-subtle);}
+#paneBoard .cm-pic svg{display:block;width:100%;height:100%;}
 /* the figure (background removed) fills the width from the top, so the head and shoulders show */
-#paneVideo .cm-pic img,#paneBoard .cm-pic img{position:absolute;left:50%;top:6%;width:150%;height:auto;transform:translateX(-50%);}
-#paneVideo .cm-txt,#paneBoard .cm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
-#paneVideo .cm-char .cm-txt,#paneBoard .cm-char .cm-txt{margin-left:-8px;}   /* 8px from the picture */
-#paneVideo .cm-name,#paneBoard .cm-name{font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-#paneVideo .cm-role,#paneBoard .cm-role{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
-#paneVideo .cm-play,#paneBoard .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:var(--radius-full);background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);cursor:pointer;}
-#paneVideo .cm-play svg,#paneBoard .cm-play svg{width:16px;height:16px;}
-#paneVideo .cm-play:hover,#paneBoard .cm-play:hover{background:var(--color-background-surface-hover);}
-#paneVideo .cm-play.is-playing,#paneBoard .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-border-primary-subtle);}
-#paneVideo .cm-play:focus-visible,#paneBoard .cm-play:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:2px;}
+#paneBoard .cm-pic img{position:absolute;left:50%;top:6%;width:150%;height:auto;transform:translateX(-50%);}
+#paneBoard .cm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+#paneBoard .cm-char .cm-txt{margin-left:-8px;}   /* 8px from the picture */
+#paneBoard .cm-name{font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--color-text-body);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+#paneBoard .cm-role{font-size:var(--font-size-caption);line-height:var(--line-height-caption);color:var(--color-text-subtle);}
+#paneBoard .cm-play{flex:none;width:32px;height:32px;padding:8px;display:grid;place-items:center;border:0;border-radius:var(--radius-full);background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);cursor:pointer;}
+#paneBoard .cm-play svg{width:16px;height:16px;}
+#paneBoard .cm-play:hover{background:var(--color-background-surface-hover);}
+#paneBoard .cm-play.is-playing{color:var(--color-brand-hover);box-shadow:inset 0 0 0 1px var(--color-border-primary-subtle);}
+#paneBoard .cm-play:focus-visible{outline:2px solid var(--color-border-primary);outline-offset:2px;}
 
 /* read-only while viewing: no edit buttons on the player, the thumbnails or the script */
 #paneVideo.vv-viewing .vp-editbtn,#paneVideo.vv-viewing .vt-editbtn,#paneVideo.vv-viewing .v10-editic{display:none!important;}
@@ -346,10 +328,9 @@
   #paneVideo .vthumb{width:max(80px, calc(var(--vv-ph, 180px) * 16 / 9 * .18));}   /* same size against the video as in the wide view (136px beside a ~760px player) */
   #paneVideo > .vv-split{grid-column:1;grid-row:3;}
   #paneVideo #vCard{grid-column:1;grid-row:4;margin-top:0;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;}
-  /* the Script tabs and the Generate / Download / Export buttons share one line, so the script gets the room */
+  /* Generate video, Download and Export share one line, so the script gets the room */
   #paneVideo #vCard > .v10-script-head{grid-column:1;grid-row:1;padding:0;}
   #paneVideo #vCard > .v10-script-list{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
-  #paneVideo #vCard > .v10-music{grid-column:1 / -1;grid-row:2;align-self:stretch;margin-top:12px;}
   /* scene number and time sit left of the script, so each scene saves a line */
   #paneVideo #vCard .v10-row .v10-meta{flex:none;}
   #paneVideo #vCard .v10-row .v10-text{min-width:0;}
@@ -373,19 +354,13 @@
 #paneVideo .vthumbs::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--color-border-default) calc(var(--vt-sb) * 100%), transparent);}
 @supports not selector(::-webkit-scrollbar){#paneVideo .vthumbs{scrollbar-color:color-mix(in srgb, var(--color-border-default) calc(var(--vt-sb) * 100%), transparent) color-mix(in srgb, var(--color-background-surface-subtle) calc(var(--vt-sb) * 100%), transparent);}}
 #paneVideo .vt-num{text-box:trim-both cap alphabetic;font-variant-numeric:tabular-nums;}
-#paneVideo .vthumb.board .vt-num{background:var(--color-background-surface-subtle);color:var(--color-text-subtle);}
 #paneVideo .vv-prev.vv-prev-out{position:absolute;z-index:9;}
 .v7-sticky:has(> .vv-prev-out) #vp .vp-editbtn{right:12px;}   /* Edit scene sits under the tag */
 #vp:fullscreen ~ .vv-prev-out{display:none;}
 /* Preview tag: smaller */
 
 #pTabs .p-tab:not([aria-selected="true"]) { font-weight: 400; }
-#paneVideo #vCard .v10-tabs { gap: 8px; }
-#paneVideo #vCard .v10-tab { height: 28px; padding: 0 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-full); background: var(--color-background-surface); font-size: var(--font-size-label-sm); line-height: var(--line-height-para-sm); font-weight: 400; color: var(--color-text-subtle); }
-#paneVideo #vCard .v10-tab:hover { background: var(--color-background-surface-subtle); border-color: var(--color-border-default); color: var(--color-text-body); }
-#paneVideo #vCard .v10-tab[aria-selected="true"] { background: var(--color-icon-default); border-color: transparent; color: var(--color-icon-inverse); font-weight: 400; }
-#paneVideo #vCard .v10-tab[aria-selected="true"]:hover { background: var(--color-text-body); }
-#paneVideo .vt-num, #pPending .pe-n, #paneVideo #vCard .v10-time .v10-no, #paneVideo .vthumb .vt-dur { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; line-height: 1; }
+#paneVideo .vt-num, #pPending .pe-n, #paneVideo #vCard .v10-time .v10-no { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; line-height: 1; }
 
 #pScroll.p-scroll, .p-scroll:has(> #paneVideo:not([hidden])), .p-scroll:has(> #paneBoard:not([hidden])) { background: var(--color-background-surface); }
 #paneVideo .v7-sticky, #paneVideo .v7-sticky::before, #paneVideo .v7-scenes::before, #paneVideo .v7-scenes.stuck::before { background: var(--color-background-surface); }
@@ -470,7 +445,6 @@
 @media (min-width:901px){
   .p-work:has(.p-card){overflow:hidden;}
 }
-#paneVideo #vCard .v10-tabs{display:flex!important;}
 #paneVideo #vCard > .v10-script-head{display:flex!important;align-items:center;}
 #vCard .vs-exp{position:relative;margin-left:auto;}
 #paneVideo #vCard #v10ScriptList{display:flex;flex-direction:column;gap:0!important;padding:0 4px 0 0!important;}
@@ -478,7 +452,6 @@
 #paneVideo #vCard #v10ScriptList > .v10-row > div{flex-direction:column;gap:6px;}
 #paneVideo #vCard #v10ScriptList .v10-meta{margin:0!important;}
 #paneVideo #vCard #v10ScriptList .vs-skel-h{display:block;}
-#vThumbs .vt-dur{display:none!important;}   /* no timestamps on the scene thumbnails */
 #paneVideo #vCard #v10ScriptList .vs-in{animation:vsRowIn .6s cubic-bezier(.2,.7,.2,1) both;}
 @keyframes vsRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#paneVideo #vCard #v10ScriptList .vs-in{animation:none;}}
@@ -493,7 +466,6 @@
 #paneVideo #vCard #v10ScriptList .v10-text p.vs-say::before{content:"“";position:absolute;left:0;top:0;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:var(--line-height-display);font-weight:400;color:var(--color-text-disabled);}
 #paneVideo #vCard #v10ScriptList .v10-text p.vs-say::after{content:"”";display:inline-block;height:0;margin-left:2px;font-family:Georgia,"Times New Roman",serif;font-size:var(--font-size-display);line-height:0;font-weight:400;color:var(--color-text-disabled);vertical-align:-14px;}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say::before,#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-text p.vs-say::after{color:var(--color-text-primary);}   /* quote marks: light grey, orange on the selected scene */
-#vCard .vs-ost{margin:12px 0 0;padding:0 0 0 20px;list-style:disc;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);color:var(--color-text-body);}   /* on-screen text, no title */
 #vCard .vs-exp > .vv-act{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--color-icon-default);cursor:pointer;}
 #vCard .vs-exp > .vv-act svg{width:20px;height:20px;}
 #vCard .vs-exp > .vv-act:hover{background:var(--color-background-surface-subtle);}
@@ -504,8 +476,6 @@
   .p-main,.p-top,.navbar,.navbar .nav-main,.p-chat{background:var(--color-background-surface)!important;}
   body .p-work .p-card{border:1px solid var(--color-border-subtle)!important;border-radius:16px!important;overflow:hidden;background:var(--color-background-surface)!important;}
 }
-#paneVideo #vCard .v10-script-head .v10-tabs { display: none !important; }
-#vCard .vs-ost { display: none !important; }   /* no on-screen text under the script */
 #paneVideo #vCard > .v10-script-head { gap: 8px; justify-content: flex-start !important; }
 #vCard .v10-script-head > .vs-hgen { order: 0; margin: 0; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; }
 #vCard .v10-script-head > .vs-hgen:disabled { opacity: 1; border: 0; background: color-mix(in srgb, var(--color-background-primary) 30%, transparent); color: var(--color-icon-inverse); cursor: default; }

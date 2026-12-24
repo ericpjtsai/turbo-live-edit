@@ -77,7 +77,7 @@ const MUSIC_PICK = [[/\b(no|without|remove|drop|turn off)\b.*\bmusic\b|\bmusic\b
 const changeMusic = async (text) => {
   const keys = Object.keys(MUSIC_INFO), now = S.answers.music;
   const pick = MUSIC_PICK.find(([re]) => re.test(text))?.[1] || keys[(keys.indexOf(now) + 1) % keys.length];
-  S.answers.music = pick; V().musicName = null; syncSoundtrack(); renderPlayer(); renderMusic();
+  S.answers.music = pick; V().musicName = null; syncSoundtrack(); renderPlayer(); renderBoard();
   await wait(400);
   pBot(pick === 'No music' ? '<p>Music removed. The video is voiceover only now.</p>' : `<p>Music changed to ${esc(MUSIC_INFO[pick][0])}. It plays under every scene, so no scene needs to be re-rendered.</p>`);
 };
