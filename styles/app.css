@@ -959,3 +959,9 @@ body.vv-legacy #pEditBox{opacity:.5;pointer-events:none;}
 .vv-snack.out{opacity:0;transition:opacity .5s ease;}   /* leaves after 5 seconds, fading over 500ms */
 .vv-menu .vv-vid{flex:none;display:inline-flex;width:16px;height:16px;margin-left:6px;color:var(--color-icon-default);}   /* this version has a video */
 .vv-menu .vv-vid svg{width:16px;height:16px;}
+/* Script row meta: the number badge, the time and Edited/Editing/Updating share one centre line. Text boxes are trimmed to
+   their cap height so flex centring lines up the letters, not their line boxes */
+#paneVideo #vCard #v10ScriptList .v10-meta{align-items:center;}
+#paneVideo #vCard #v10ScriptList .v10-time{align-items:center;align-self:center!important;margin-top:0!important;margin-bottom:0!important;}
+#paneVideo #vCard #v10ScriptList .v10-range,#vCard #v10ScriptList .v10-meta .v10-edtag{text-box:trim-both cap alphabetic;align-self:center;margin-top:0;margin-bottom:0;}
+#vCard #v10ScriptList .v10-meta .v10-edtag:not(.v10-updtag){display:block;}   /* text-box trims a block, not a flex box */
