@@ -11,7 +11,7 @@
 //   chat    pBot(html), pUser(text), pInput, pRefresh(), toast(text), wait(ms), esc(text), workRow(label)
 //   scenes  sceneName(i), scenesIn(text, n), globalKind(text), globalScope(kinds), regen(i, opts)
 //   looks   LOOK_WORDS, OPPOSITE
-//   redraw  renderPending(), renderThumbs(), renderCard(true), renderPlayer()
+//   redraw  renderPending(), renderThumbs(), renderCard(), renderPlayer()
 //   go to   selectScene(i, { still: true }), setPlaying(false)   (a scene number in a chat message is a link)
 // The page calls only chatConfirm(items, opts) and chatItems(list, text). Everything else here is internal.
 
@@ -180,7 +180,6 @@ const chatConfirm = async (items, opts = {}) => {
   const found = TurboChat.conflicts(reqs, ctx);
   // The plan: one bullet per change, in Turbo's words (not the user's), changes shared by several scenes on one line.
   // Conflicts are listed above it as warning lines, with no title. Then Confirm or Cancel; nothing to answer per item.
-  const hot = new Set(found.filter((c) => !c.note).flatMap((c) => c.scenes));
   const where = (s) => (new Set(s).size === v.scenes.length && s.length > 2 ? 'in all scenes' : `in ${TurboChat.sc(s)}`);
   // Each change starts with its verb: [verb, the rest]. The verb and the scenes are shown in bold.
   const phrase = (f) => {
@@ -218,11 +217,10 @@ const chatConfirm = async (items, opts = {}) => {
   });
 };
 
-// Runs the confirmed edits, one regeneration per scene, and offers Undo
+// Runs the confirmed edits, one regeneration per scene
 const chatApply = async (v, edits) => {
   if (!edits.length) { pBot('<p>Nothing left to change after your choices.</p>'); return; }
   if (edits.some((e) => v.scenes[e.i].state !== 'idle')) { pBot('<p>One or more of these scenes are still generating. Try again when they’re ready.</p>'); return; }
-  const before = edits.map((e) => [e.i, v.scenes[e.i].cur, v.scenes[e.i].assetReady]);
   // Several scenes: one "working on it" row for the whole update (regen with grouped shows none of its own)
   const n = new Set(edits.map((e) => e.i)).size, gRow = edits.length > 1 ? workRow('Ok, working on it…') : null;
   await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
@@ -234,6 +232,6 @@ const chatApply = async (v, edits) => {
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[data-chscene]'); if (!a) return;
   e.preventDefault(); const v = V(); if (!v) return;
-  setPlaying(false); v.solo = null; selectScene(+a.dataset.chscene, { still: true }); renderPlayer();
+  setPlaying(false); selectScene(+a.dataset.chscene, { still: true }); renderPlayer();
 });
 // ═════════ CHAT:END ═════════

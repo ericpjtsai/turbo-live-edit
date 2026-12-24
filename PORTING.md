@@ -43,8 +43,8 @@ Where the prototype fakes things (map each to production, never copy them):
 | `VERSIONS-API:START … END` in `src/versions.js`, `window.TURBO_VERSIONS_API` | version storage, download and Vyond Studio export |
 | `window.TURBO_CHARACTERS` | the storyboard's characters |
 | the sample project (ABC Company payroll, `src/main.js`, `src/video.js`), `scenes/` | real projects and media |
-| `localStorage` | production's own persistence |
-| blob downloads (`storyboard.txt`) | production's export endpoints |
+| `downloadVideo` and `exportVideo` (`src/generate.js`): in the sample, Download saves the source video and Export only says it is simulated; the timed export after that note is the designed flow | production's download and Vyond Studio export |
+| Export storyboard, a blob download of `storyboard.txt` (`src/versions.js`) | production's export endpoints |
 
 ## Code style: match production, not this repo
 
@@ -61,8 +61,8 @@ If production already has the chat and video generation, start with `handover/RE
 ## How to read the prototype
 
 - **Run it**: `npm install && npm start`, then open http://localhost:3000. It opens on the sample project's brief. Click **Generate preview** in the chat and wait about 15 seconds for the preview. Edit a scene with the pencil on a script row, send, Confirm, then **Generate video**.
-- **The code**: `README.md` lists every file and what it holds. The chat is in `chat/` (stream UI, styles and logic); the workspace is in `src/` and `styles/`. To find where a feature lives, search for its visible text (a label or tooltip).
-- **Rules already written down**: `docs/VERSIONS.md` (Generate, Download, Export, version history), `docs/STYLE.md` (tokens, type, spacing), `docs/CHARACTERS.md`, `docs/AI.md`, `chat/README.md` (the plan and Confirm).
+- **The code**: `README.md` lists every file and what it holds; `docs/ARCHITECTURE.md` maps the state, the render functions, the events and where a backend plugs in. The chat is in `chat/` (stream UI, styles and logic); the workspace is in `src/` and `styles/`. To find where a feature lives, search for its visible text (a label or tooltip).
+- **Rules already written down**: `docs/VERSIONS.md` (Generate, Download, Export, version history), `docs/STYLE.md` (tokens, type, spacing, and the Figma library variable behind each token), `docs/CHARACTERS.md`, `docs/AI.md`, `chat/README.md` (the plan and Confirm).
 - **Check behaviour in the browser, not only in the code**: hover, focus, disabled states, tooltips, loading states, narrow and phone widths, keyboard (Tab, Escape).
 
 ## What changed on the front end (start here, then check the prototype)
@@ -70,17 +70,17 @@ If production already has the chat and video generation, start with `handover/RE
 This list is a starting point, not a spec. Open the prototype and confirm each item before you build it.
 
 1. **Video view layout.** A player with a scene thumbnail strip, next to a script panel; on narrower screens they stack, with a draggable divider. Thumbnails scale with the player and never go below their minimum size. The thumbnail scrollbar fades in only once the scene count is known.
-2. **Scene number badges.** One badge style everywhere a scene number appears (thumbnails, script, storyboard, tables): a small dark square, text centred.
-3. **Script panel.** Each scene shows its number badge and start time on one line, then the script. No tabs above the script: it takes their place. Generate video on the left and Download and Export on the right, lined up with the script's edges.
+2. **Scene number badges.** One badge style everywhere a scene number appears (thumbnails, script, storyboard): a small dark square, text centred.
+3. **Script panel.** Generate video on the left and Download and Export on the right, lined up with the script's edges; then a **Script** label and the rows. Each row shows the scene's number badge and start time on one line, then the script. The selected scene's row is grey with an orange bar on its left edge. No tabs above the script.
 4. **Editing a scene.** The pencil on a script row opens a draft for that scene in the chat input. Enter adds it to a queue shown above the input; queued edits can be edited or removed, and Send sends them together. While a scene is redone, the player shows "Updating scene N" and the script row an "Updating…" tag; afterwards the row has an **Edited** tag until the next video is generated.
 5. **Chat input.** Grows and shrinks with its text, quickly (about 180 ms). The "AI can make mistakes, please check responses." line is small and fits on one line.
 6. **Main buttons.**
    - **Generate video**: off until all scenes are ready; says "Generating…" while it runs; off again once the video is generated and nothing has changed. Its tooltip says why it's off.
-   - **Download** (icon) and **Export** (icon; Export to Vyond Studio, Beta): one button each, turned on and off together. They work only on a generated video that's on screen. Off, their tooltips say "Generate the video to enable download" and "Generate the video to enable export".
+   - **Download** (icon) and **Export** (icon; Export to Vyond Studio): one button each, turned on and off together. They turn on once a video has been generated and keep using the last generated video after later edits. Off, their tooltips say "Generate the video to enable download" and "Generate the video to enable export", or "The video is still generating" while it generates. While an export runs, Export is off: "Currently exporting video, try again later".
 7. **Notes on the player.** Before the video is generated, a note at the top left of the player says what the preview lacks ("Lip-sync will be added after generating video."); after the video, edited scenes get no note, only the **Edited** tag in the script. The note stays open until the user closes it, and must not blink while scenes load. The first preview shows "Preparing preview".
-8. **Storyboard view.** Tabs **Storyboard** / **Characters and music** at the top. Characters and music (the presenter and the music, each playable) moved here from the video view. At the right end of the tab row, an **Export storyboard** icon button opens a menu: Export to Vyond Studio (Beta), Export storyboard.
-9. **Version history** on the player. See `VERSIONS.md`, and check against the prototype: the tag and the Export menu changed since that doc was written.
-10. **Chat: confirm before changing.** Every scene edit, typed or queued, is first said back as a plan (one row per request, in the user's words, with what Turbo understood). Conflicting requests are highlighted with choices, for example a man in scene 1 and a woman in scene 4 when it's the same presenter. Nothing changes until Confirm; Cancel changes nothing and clears the request. This is chat logic, kept in `chat/video-chat.js` and described in `chat/README.md`. Port it as its own unit, separate from the front-end changes above. Rebuild the reading and conflict checks with production's AI call and data: the prototype's keyword rules are only stand-ins.
+8. **Storyboard view.** A Video / Storyboard switch at the right of the tab row (Project brief, Preview) shows the same storyboard as a read-only page: a **Characters and audio** card (the presenter and the music, each playable) and a **Storyboard** card (each scene's picture, number, length, script and on-screen text). At its top right, an **Export storyboard** icon button opens a menu: Export to Vyond Studio (Beta), Export storyboard. Characters and music live only here, not in the video view.
+9. **Version history (on hold).** Every storyboard update is saved as a version in the background, and Generate video, Download, Export and the Edited tags read those versions. The version history UI (a clock button between Generate video and Download, its menu, view-only mode) is hidden unless the page opens with `?versions`. Build it only when asked; the rules are in `docs/VERSIONS.md`.
+10. **Chat: confirm before changing.** Every scene edit, typed or queued, is first said back as one message: the conflicts, if any (no title, a warning-coloured bullet each, for example a man in scene 1 and a woman in scene 4 when it's the same presenter), then **Plan** (one bullet per change in Turbo's words, verb and scenes in bold, each scene number a link), then **Cancel** and **Confirm**. Conflicts are flagged, not asked about: no question line, no choices. Nothing changes until Confirm; Cancel changes nothing, says "No changes made." and clears the request. This is chat logic, kept in `chat/video-chat.js` and described in `chat/README.md`. Port it as its own unit, separate from the front-end changes above. Rebuild the reading and conflict checks with production's AI call and data: the prototype's keyword rules are only stand-ins.
 
 ## How to work
 

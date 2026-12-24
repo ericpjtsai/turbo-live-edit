@@ -1,6 +1,6 @@
 // Local server for the Turbo prototype.
 //  - serves index.html, styles/, src/, chat/ and scenes/ (index.html gets window.TURBO_AI_ENDPOINT = '/api/ai')
-//  - POST /api/ai  { task: "editScene" | "rewriteScript", prompt }  →  JSON answer from Claude (schemas in src/ai-prompts.js)
+//  - POST /api/ai  { task: "editScene", prompt }  →  JSON answer from Claude (schemas in src/ai-prompts.js)
 //
 // The API key stays on the server (never in the browser). Config comes from .env:
 //   ANTHROPIC_API_KEY   required for AI suggestions (without it /api/ai answers 501 and the page uses its templates)

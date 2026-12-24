@@ -4,7 +4,7 @@ This folder is the chat, kept apart from the workspace on purpose.
 
 | File | What's in it |
 |---|---|
-| `chat-stream.js` | The stream UI: messages (`pUser`, `pBot`), work rows (`workRow`), result cards (`pResult`), the composer (`pInput`, `pSend`, `pSendMsg`) and the edit queue (`openEditPop`, `addPending`, `renderPending`, `pendingSend`). |
+| `chat-stream.js` | The stream UI: messages (`pUser`, `pBot`), work rows (`workRow`), result cards (`pResult`), the composer (`pInput`, `pSend`, `pSendMsg`) and the edit queue (`openSceneEdit`, `addPending`, `renderPending`, `pendingSend`). |
 | `chat.css` | Styles for all of the above. |
 | `video-chat.js` | The logic: how a request is read, the plan Turbo says back, conflict checks, Confirm, and running the edits. |
 
@@ -69,7 +69,7 @@ The page names the chat uses are listed at the top of `video-chat.js`. If you re
 
 ## Not part of this chat
 
-- The version history chat: "show version 1", "restore version 2" (`vvChat` in `src/versions.js`).
+- The version history chat (`vvChat` in `src/versions.js`): "rename … to …", "show …", "back to current", "show versions"; "restore …" answers that older versions are view only. It is off unless the version history UI is on (`docs/VERSIONS.md`).
 - Music changes (`changeMusic` in `src/scene-edits.js`).
 - Messages sent while the project brief is open, before the preview: noted, nothing changes (`pSendMsg`).
 

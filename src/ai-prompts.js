@@ -15,13 +15,4 @@ Rules: change the script or on-screen text only if the request is about words, a
 ${brief}
 Return JSON only: {"reply":"...","script":"...","onscreen":"...","imagePrompt":"...","looks":[]}. Write in ${language}.`,
   },
-  rewriteScript: {
-    schema: { type: 'object', additionalProperties: false, required: ['text'], properties: { text: { type: 'string' } } },
-    build: ({ how, script, part, dur, brief, language }) => `Rewrite part of a voiceover script for one scene (${dur} sec) of a short video. ${how}
-Whole script: ${script}
-Part to rewrite: ${part}
-Return only the new words for that part, ready to read aloud. Keep [pause Xs] marks and *emphasis* only where they still make sense; add no quotes around it.
-${brief}
-Return JSON only: {"text":"..."}. Write in ${language}.`,
-  },
 };

@@ -35,8 +35,8 @@ Several people and their agents work on this repo at the same time. `main` is pr
 - The page opens on the sample project (ABC Company payroll explainer) at its project brief (`src/main.js`). The sample's media is in `scenes/`.
 - **The chat is separate from the rest.** `chat/` holds all of it: the stream UI (`chat/chat-stream.js`, `chat/chat.css`: messages, work rows, the composer, the edit queue) and the logic (`chat/video-chat.js`: reading a request, the plan, conflicts, Confirm). Read `chat/README.md` before you change how the chat behaves. Keep workspace changes (player, script, storyboard, versions) out of `chat/`, and chat code out of `src/` and `styles/`.
 - Claude prompts and their answer schemas are in `src/ai-prompts.js`, used by both the page and `server.mjs`.
-- The main buttons (Generate video, Download, Export), the player's tag and notes and the version history follow `docs/VERSIONS.md`; the backend connects at `VERSIONS-API:START/END` in `src/versions.js` (or sets `window.TURBO_VERSIONS_API`).
-- The "Characters and music" tab reads `window.TURBO_CHARACTERS` (`{ id, name, role, voice, figure }`). See `docs/CHARACTERS.md`.
+- The main buttons (Generate video, Download, Export) and the version history follow `docs/VERSIONS.md`. The version history UI is hidden unless the page opens with `?versions` (or `window.TURBO_VERSION_HISTORY_UI = true`); versions are still saved. The backend connects at `VERSIONS-API:START/END` in `src/versions.js` (or sets `window.TURBO_VERSIONS_API`).
+- The storyboard view's "Characters and audio" card reads `window.TURBO_CHARACTERS` (`{ id, name, role, voice, figure }`). See `docs/CHARACTERS.md`.
 
 ## Style (Turbo rules)
 - Colours, type, radii and shadows are tokens in the `:root` block at the top of `styles/base.css`; names and values follow the Turbo Figma library (`--color-text-heading`, `--color-text-body`, `--color-text-subtle`, `--color-border-subtle`, …). Use them; never hard-code a UI colour.
@@ -45,7 +45,7 @@ Several people and their agents work on this repo at the same time. `main` is pr
 
 ## Check a change
 1. `npm run check`: every script parses, every file `index.html` loads exists, and the build runs. CI (`branch-check`) runs the same.
-2. `npm test`: a browser smoke test (Playwright) of preview → edit → Confirm → Generate video on desktop and phone; it fails on any page error. `FILE=dist/turbo.html npm test` checks the one-file build. No API key needed.
+2. `npm test`: a browser smoke test (Playwright) of preview → edit → Confirm → Generate video on desktop and phone; it fails on any page error. `FILE=dist/turbo.html npm test` checks the one-file build. No API key needed. It needs Playwright's Chromium (`npx playwright install chromium`), or set `CHROMIUM_PATH` to another Chromium.
 3. Look at it: `npm start` and open http://localhost:3000. Check hover, focus, disabled states and a phone width.
 4. If the change is visible in a state that `handover/README.md` lists, run `npm run screens` and commit the new screenshots, so the handover stays true.
 

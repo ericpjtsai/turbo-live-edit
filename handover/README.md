@@ -11,12 +11,12 @@ This is the spec for two features to add to the production Turbo app. Production
 
 **New: build these.**
 
-1. **Live editor.** The workspace once a preview exists: the player, the scene thumbnails and the script panel, all showing each scene's state as it changes (preparing, updating, edited). It also covers the notes on the player, the rules for Generate video, Download and Export, and the version history dropdown right of the Preview tab.
+1. **Live editor.** The workspace once a preview exists: the player, the scene thumbnails and the script panel, all showing each scene's state as it changes (preparing, updating, edited). It also covers the notes on the player and the rules for Generate video, Download and Export. Version history (flow G) is on hold: the prototype hides its UI unless the page opens with `?versions`.
 2. **Scene edit requests.** Asking for a change to one scene: start from that scene, describe the change, queue several, send them together. Turbo says the plan back, and nothing changes until **Confirm**.
 
 **Already in production: reuse it, don't rebuild it.** The chat stream (messages, progress rows, result cards, the input), the video player, video generation, the project brief.
 
-**Out of scope.** The "Characters and audio" tab, the storyboard grid view and music changes.
+**Out of scope.** The storyboard view (the Video / Storyboard switch, with its Characters and audio card) and music changes.
 
 ## Try it in the prototype (2 minutes)
 
@@ -26,7 +26,7 @@ This is the spec for two features to add to the production Turbo app. Production
 4. Press Send. Read the plan, then click **Confirm**. Watch the two scenes update.
 5. Type "Make the presenter in scene 1 a woman" and send it. The plan flags a conflict. Click **Cancel**.
 6. Click **Generate video**. Download and Export turn on. Edit a scene again, and its script row shows **Edited**.
-7. Click the clock button between **Generate video** and Download. Pick the older version to view it (view only), then pick the top row to come back.
+7. Version history is hidden by default. To see it, open http://localhost:3000/?versions and repeat steps 2 and 6. Then click the clock button between **Generate video** and Download, pick the older version to view it (view only), and pick the top row to come back.
 
 ## States
 
@@ -46,8 +46,8 @@ This is the spec for two features to add to the production Turbo app. Production
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
 | 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. No note on the player. **Generate video** is on again. |
-| 15 | Version history open | `15-version-menu` | After generating again: under the clock button, **Version history**, then the newest version named by its timestamp (selected, grey), then the older one with a **View only** tag. |
-| 16 | Viewing an older version | `16-viewing-version` | The clock button is highlighted. The chat input is off. a blue snackbar at the bottom of the card, with no button: "Viewing **Dec 23, 7:42 AM**. Past versions can't be edited." It fades out after 5 seconds. No edit buttons, no Edited tags. Generate video, Download and Export are off. |
+| 15 | Version history open (with `?versions`) | `15-version-menu` | After generating again: under the clock button, **Version history**, then every storyboard version, newest first: the latest (selected, grey, video icon), then older ones with a **View only** tag. |
+| 16 | Viewing an older version (with `?versions`) | `16-viewing-version` | The clock button is highlighted. The chat input is off. A blue snackbar at the bottom of the card, with no button: "Viewing **Dec 23, 7:42:05 AM**. Past versions can't be edited." It fades out after 5 seconds. No edit buttons, no Edited tags. Generate video, Download and Export are off. |
 
 On phones the chat and the workspace are one long page, so each phone screenshot is either `-chat` (scrolled to the input) or `-work` (scrolled to the workspace).
 
@@ -99,7 +99,7 @@ Names are for clarity only; use production's own model.
 - No edit buttons show while scenes are preparing or the video is generating.
 
 ### C. The queue
-- Up to 10 requests. An 11th shows the toast "Up to 10 pending edits. Submit them first."
+- Up to 10 requests. An 11th shows the toast "Up to 10 pending edits. Send them first."
 - Clicking an item shows its scene in the player. **Edit** puts its text back in the input; **Remove** deletes it.
 - Pressing **Send** with a queue sends every queued request as one message: one line per request, "Scene 2: Make it shorter". If text is typed in the input as well, it's sent afterwards as a separate message.
 - **Generate video** with a non-empty queue shows the toast "Send your edits first, so they are in the video".
@@ -155,9 +155,10 @@ Generating runs in phases, each shown on the player and in the progress row:
 Then the row reads "Video ready" and Turbo says "Your video is ready. Download it or export it to Vyond Studio. To change it, describe your edit here, then regenerate the video." under a **Preview** card.
 
 ### G. Version history
-- **The button** is a clock icon between **Generate video** and Download. Before the first video its menu shows one row, **Draft**.
+On hold. The prototype shows this UI only with `?versions` in the URL or `window.TURBO_VERSION_HISTORY_UI = true`; versions are still saved in the background either way.
+- **The button** is a clock icon between **Generate video** and Download. While the first preview is being prepared, its menu shows a **New version** row with a loader.
 - **Opening it** shows the menu under it, right-aligned (upward when there's no room).
-- **The rows**: the storyboard you work on on top (**Draft**, or **Generating…** while a video renders, each with a loader while loading), then every generated version by its timestamp name, newest first. Older ones have a **View only** tag on the right. The row on screen is selected (grey). No Current badge, no tick.
+- **The rows**: every storyboard version, newest first, named by when it was saved. Each applied edit (and the first preview) saves one; while the storyboard is updating, a **New version** row with a loader sits on top. Generate video renders the latest version, which then shows a video icon. Older versions have a **View only** tag. The row on screen is selected (grey).
 - **Renaming**: the pencil on a row (on hover) turns the name into a field. Enter saves, Esc cancels; an empty name brings back the timestamp.
 - **Picking an older version** shows it view only (state 16): the clock button is highlighted, the chat input and every edit control are off, and a snackbar names the version. Picking the top row returns, edits included.
 - The full rules are in `docs/VERSIONS.md`.
@@ -194,9 +195,9 @@ The prototype fakes all of these. Use production's calls; where there isn't one,
 4. **Hooking it to the backend.**
    - Redoing scenes, Generate video, versions, and the Generate video / Download / Export rules in flow F.
    - Done when states 12 and 13 match and every rule in the table holds.
-5. **Version history.**
+5. **Version history** (on hold: build it only when asked).
    - The clock button between Generate video and Download, its menu, and viewing an older version (flow G).
-   - Done when states 14–16 match at both widths.
+   - Done when states 14–16 match at both widths (`npm run screens` turns the UI on for 15 and 16).
 
 For each one: run production's lint, type check and tests, and compare with the screenshots at 1440 and 390 wide (including hover and disabled states).
 
