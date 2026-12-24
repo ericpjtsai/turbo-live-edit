@@ -2,7 +2,7 @@
 //    and the storyboard view (the same storyboard laid out like the brief; the Video/Storyboard toggle switches) ──
 const paneBrief = $('#paneBrief'), pTabs = $('#pTabs'), pScroll = $('#pScroll');
 
-const section = (title, body, extra = '') => `<div class="sec" data-sec="${title}"><div class="sec-h"><span class="t">${title}</span>${extra}</div>${body}</div>`;
+const section = (title, body, extra = '') => `<div class="sec"><div class="sec-h"><span class="t">${title}</span>${extra}</div>${body}</div>`;
 const row = (label, val) => `<div class="row"><span class="lbl">${label}</span><div class="val">${val}</div></div>`;
 
 // Static storyboard: read-only, laid out like the project brief. It shows each scene's current take.
