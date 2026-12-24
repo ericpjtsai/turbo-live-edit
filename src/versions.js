@@ -266,7 +266,7 @@ const VV_INFO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy=
 let vvSnackNode = null, vvInputWas = null;
 // Placed on the next frame, once the view has redrawn: measured during renderVideo the card is short, and a phone's page jumps
 const vvSnackPos = () => requestAnimationFrame(() => { const el = vvSnackNode, card = pTabs.closest('.p-card'); if (!el || !card || el.hidden) return;
-  const r = card.getBoundingClientRect(); el.style.left = r.left + r.width / 2 + 'px'; el.style.top = r.bottom - 24 + 'px'; el.style.maxWidth = Math.max(240, Math.min(600, r.width - 48)) + 'px'; });
+  const r = card.getBoundingClientRect(); el.style.left = r.left + r.width / 2 + 'px'; el.style.top = Math.min(r.bottom, innerHeight) - 24 + 'px';   /* on a phone the card runs past the screen: stay on screen */ el.style.maxWidth = Math.max(240, Math.min(600, r.width - 48)) + 'px'; });
 addEventListener('resize', vvSnackPos);
 function vvBanner(v) {
   const st = vvState(v), on = st?.k === 'view' && !!st.x && !paneVideo.hidden;
