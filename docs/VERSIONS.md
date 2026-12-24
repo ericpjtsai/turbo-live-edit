@@ -2,6 +2,8 @@
 
 Every storyboard update is saved as a version. Users can look back at earlier versions, but only the current one can be edited. Code: `src/versions.js`, between `VERSIONS-API:START` and `VERSIONS-API:END`.
 
+**The version history UI is hidden by default.** The clock button, its menu, view-only mode, the snackbar and the chat's version commands (rules 4–8) show only when the page opens with `?versions` in the URL, or when `window.TURBO_VERSION_HISTORY_UI = true` is set before the scripts load (`vvUI()` in `src/versions.js`). Versions are still saved in the background, so Generate video, Download, Export and the Edited tags work the same either way.
+
 ## Rules
 
 1. **Versions are storyboard-based.** Every update to the storyboard saves a version: the first preview, each applied edit (a multi-scene update saves once, when every scene has settled), a take change, a music change. A version stores the whole storyboard: every scene's take, script, on-screen text, voice and look, plus the music. Versions are never overwritten or deleted.
@@ -9,7 +11,7 @@ Every storyboard update is saved as a version. Users can look back at earlier ve
    - The pencil on a row (shown on hover) renames it, in place: Enter saves, Esc cancels, clicking elsewhere saves. Any version can be renamed, even a view-only one.
    - Clearing the name brings the timestamp back.
 3. **The latest version is the one you edit.** Generate video renders it: the version then has a video (a video icon after its name). Generating doesn't make a new version. Scenes changed since the last video show **Edited** in the script, and Generate video is on again.
-4. **Version history is a clock button between Generate video and Download.** It's always on.
+4. **Version history is a clock button between Generate video and Download.** With the UI on, it's always shown.
 5. **The menu** lists every version, newest first. Names use the chat stream's text style (14/22.4, regular) and sit flush left.
    - While the storyboard is updating (the first preview being prepared, or an edit being applied), a **New version** row with a loader sits on top. It becomes a timestamp once every scene has settled.
    - While a video renders, the latest row shows the loader, and rows can't be picked. Clicking Generate video with the menu open keeps it open.

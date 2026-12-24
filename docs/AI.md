@@ -1,17 +1,16 @@
 # Claude in Turbo
 
-Claude does two things: it rewrites a scene when the user asks for an edit, and it rewrites part of a script. Everything else is rules in the code.
+Claude does one thing: it rewrites a scene when the user asks for an edit. Everything else is rules in the code.
 
 ## Tasks
 
-All prompts and their answer schemas are in **`src/ai-prompts.js`**. The browser and `server.mjs` load that same file.
+The prompt and its answer schema are in **`src/ai-prompts.js`**. The browser and `server.mjs` load that same file.
 
 | Task | When | Returns |
 |---|---|---|
 | `editScene` | A confirmed edit to one scene (`aiEdit` in `src/scene-edits.js`) | `{ reply, script, onscreen, imagePrompt, looks: [...] }` (`looks` from a fixed list the player can show) |
-| `rewriteScript` | The script editor's rewrites (`suggestRewrite` in `src/script-editor.js`) | `{ text }` (keeps `[pause Xs]` and `*emphasis*` marks where they still fit) |
 
-Each prompt gets the video's request as context (`videoBrief()` in `src/scene-edits.js`) and the other scenes' scripts, so an edit stays consistent with the rest of the video.
+The prompt gets the video's request as context (`videoBrief()` in `src/scene-edits.js`) and the other scenes' scripts, so an edit stays consistent with the rest of the video. To add a task, add an entry to `AI_PROMPTS`: `server.mjs` accepts only the tasks listed there.
 
 ## How a request travels (`aiJSON` in `src/ai.js`)
 
@@ -19,7 +18,7 @@ Each prompt gets the video's request as context (`videoBrief()` in `src/scene-ed
 2. **Anywhere else**: `POST window.TURBO_AI_ENDPOINT` (`/api/ai`, served by `server.mjs`) with `{ task, prompt }`. If the endpoint answers 404 or 501, the page stops calling it.
 3. **No AI**: keyword rules in `src/scene-edits.js` handle the common asks (shorter, longer, darker, closer, new text in quotes…), and say what they did.
 
-An edit waits at most 9 s for Claude and a rewrite 8 s; after that the keyword rules answer.
+An edit waits at most 9 s for Claude; after that the keyword rules answer.
 
 ## Server (`server.mjs`)
 
@@ -31,4 +30,4 @@ An edit waits at most 9 s for Claude and a rewrite 8 s; after that the keyword r
 
 ## Changing a prompt
 
-Edit `src/ai-prompts.js`. If you change the shape of an answer, update its `schema` there and the code that reads it (`aiEdit`, `suggestRewrite`). Then run `npm test`; it runs without Claude, so it checks the flow, not wording quality.
+Edit `src/ai-prompts.js`. If you change the shape of an answer, update its `schema` there and the code that reads it (`aiEdit` in `src/scene-edits.js`). Then run `npm test`; it runs without Claude, so it checks the flow, not wording quality.
