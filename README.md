@@ -51,7 +51,9 @@ npm run screens      # rebuild handover/screens after a design change
 | `server.mjs` | Local server: serves the files and `/api/ai` (Claude, key from `.env`). |
 | `tools/build.mjs` | Builds `dist/turbo.html`. |
 | `tools/check.mjs`, `tools/screens.mjs` | The fast check (`npm run check`); the handover screenshots (`npm run screens`). |
+| `tests/smoke.mjs` | The browser smoke test (`npm test`). |
 | `docs/` | `ARCHITECTURE.md` (a map of the code, its state and where a backend plugs in), and the rules: `STYLE.md` (tokens, traced to Iris's Figma library), `VERSIONS.md`, `CHARACTERS.md`, `AI.md`. |
+| `.github/` | The `branch-check` workflow (CI runs `npm run check` on pull requests), the ruleset that protects `main`, the pull request template, CODEOWNERS, and Copilot's pointer to `AGENTS.md`. |
 | `PORTING.md` | For a coding agent rebuilding this in the production app: the rules. |
 | `handover/` | The spec for live editing and scene edit requests (`README.md`), a kickoff prompt for the production agent (`KICKOFF.md`), and a screenshot of every state (`screens/`, rebuilt by `npm run screens`). |
 

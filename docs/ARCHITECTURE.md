@@ -80,13 +80,15 @@ Listeners are delegated (mostly on `document` or a pane) and find their target b
 | Where | Handles |
 |---|---|
 | `src/generate.js` (on `#paneVideo`) | Player controls (`data-play`, `data-mute`, `data-full`, `data-seek`), thumbnails, script rows (`data-v10seek`), the edit buttons (`data-editscene`, `data-editthumb`, `data-vpedit`) |
-| `src/versions.js` | Generate video (`#vsHGen`), Download and Export (`data-vsdl`, `data-vsexp`), the storyboard's Export menu (`data-sbdlbtn`, `data-vvexpnow`, `data-vvscript`), the player note (`data-closenotice`, `data-opennotice`), the history UI (`data-vvpick`, `data-vvrename`), the divider between player and script (`.vv-split`) |
-| `src/workspace.js` | The Video / Storyboard switch (`data-sbtoggle`), audio buttons in the brief and the storyboard (`data-charvoice`, `data-music`), the tab row |
+| `src/versions.js` | Generate video (`#vsHGen`), Download and Export (`data-vsdl`, `data-vsexp`), the storyboard's Export menu (`data-sbdlbtn`, `data-vvexpnow`, `data-vvscript`), the player note (`data-closenotice`, `data-opennotice`), the history UI (the clock button `data-vvbtn`, `data-vvpick`, `data-vvrename`), the divider between player and script (`.vv-split`) |
+| `src/workspace.js` | The Video / Storyboard switch (`data-sbtoggle`, with the view in `data-sbview`), audio buttons in the brief and the storyboard (`data-charvoice`, whose `data-role` picks the voice; `data-music`), the tab row |
 | `chat/chat-stream.js` | The input (Enter, Esc), Send, the queue (`data-pedit`, `data-pdel`), the draft chip's × (`data-pdclose`), scene links in messages (`data-goto`) |
-| `chat/video-chat.js` | Confirm and Cancel (`data-chgo`, `data-chcancel`) |
+| `chat/video-chat.js` | Confirm and Cancel (`data-chgo`, `data-chcancel`), scene numbers in its messages (`data-chscene`: shows that scene, paused) |
 | `src/scene-edits.js` | The scene chips under "Which scene should I change?" (`data-pick`) |
 | `src/main.js` | Generate preview and Keep editing on the brief (`data-genboard`, `data-briefkeep`), result cards (`data-tabgo`) |
 | `src/core.js` | The sidebar, search and the profile menu |
+
+Other attributes the code reads: `data-sc` (a script row's scene, `.v10-row`), `data-l` (a scene's layer in the player, `.vp-l`), `data-tip` (tooltip text, shown by `src/core.js`), `data-input` on `<html>` (`kb` after Tab, `mouse` after a click, so focus rings show for the keyboard only), `data-shown` (a picture that is already in, so it doesn't fade in again), and the character slot's `data-slot` and `data-character-id` (see `docs/CHARACTERS.md`).
 
 ## What calls what
 
