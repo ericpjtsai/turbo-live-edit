@@ -246,8 +246,10 @@ const vsGenSync = (v, count) => {
   const st = vvState(v), ready = count === v.scenes.length;
   let msg = '';
   if (st && !S.demoBrief && pTabs.querySelector('[data-tab="video"]') && !v.finalizing && st.k !== 'view' && ready) {
-    if (!(v.vids || []).length) { if (!(v.finalReady && v.legacy)) msg = 'Your storyboard is ready.'; }
-    else { const n = vsEdited(v).length; if (n) msg = `You’ve edited ${n === 1 ? '1 scene' : `${n} scenes`}.`; }
+    // storyboard-based versions: Generate video is on whenever the latest version has no video yet
+    const lat = vvLatest(v), n = vsEdited(v).length;
+    if (!lat) { if (!(v.finalReady && v.legacy)) msg = 'Your storyboard is ready.'; }
+    else if (!lat.video) msg = n && (v.vids || []).some(x => x.video) ? `You’ve edited ${n === 1 ? '1 scene' : `${n} scenes`}.` : 'Your storyboard is ready.';
   }
   const h = msg ? `<span class="vs-gen-t">${msg}</span><button type="button" class="btn-sm vs-gen-b" data-genvideo>Generate video</button>` : '';
   if (el._h !== h) { if (h) el.innerHTML = h; el._h = h; }
