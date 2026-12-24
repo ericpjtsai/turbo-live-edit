@@ -46,8 +46,8 @@ This is the spec for two features to add to the production Turbo app. Production
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
 | 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. No note on the player. **Generate video** is on again. |
-| 15 | Version history open | `15-version-menu` | After generating again: under the clock button, **Version history**, then the newest version named by its timestamp (selected, grey), then the older one with a **View only** tag. |
-| 16 | Viewing an older version | `16-viewing-version` | The clock button is highlighted. The chat input is off. a blue snackbar at the bottom of the card, with no button: "Viewing **Dec 23, 7:42 AM**. Past versions can't be edited." It fades out after 5 seconds. No edit buttons, no Edited tags. Generate video, Download and Export are off. |
+| 15 | Version history open | `15-version-menu` | After generating again: under the clock button, **Version history**, then every storyboard version, newest first: the latest (selected, grey, video icon), then older ones with a **View only** tag. |
+| 16 | Viewing an older version | `16-viewing-version` | The clock button is highlighted. The chat input is off. a blue snackbar at the bottom of the card, with no button: "Viewing **Dec 23, 7:42:05 AM**. Past versions can't be edited." It fades out after 5 seconds. No edit buttons, no Edited tags. Generate video, Download and Export are off. |
 
 On phones the chat and the workspace are one long page, so each phone screenshot is either `-chat` (scrolled to the input) or `-work` (scrolled to the workspace).
 
@@ -155,9 +155,9 @@ Generating runs in phases, each shown on the player and in the progress row:
 Then the row reads "Video ready" and Turbo says "Your video is ready. Download it or export it to Vyond Studio. To change it, describe your edit here, then regenerate the video." under a **Preview** card.
 
 ### G. Version history
-- **The button** is a clock icon between **Generate video** and Download. Before the first video its menu shows one row, **Draft**.
+- **The button** is a clock icon between **Generate video** and Download. While the first preview is being prepared, its menu shows a **New version** row with a loader.
 - **Opening it** shows the menu under it, right-aligned (upward when there's no room).
-- **The rows**: the storyboard you work on on top (**Draft**, or **Generating…** while a video renders, each with a loader while loading), then every generated version by its timestamp name, newest first. Older ones have a **View only** tag on the right. The row on screen is selected (grey). No Current badge, no tick.
+- **The rows**: every storyboard version, newest first, named by when it was saved. Each applied edit (and the first preview) saves one; while the storyboard is updating, a **New version** row with a loader sits on top. Generate video renders the latest version, which then shows a video icon. Older versions have a **View only** tag. The row on screen is selected (grey).
 - **Renaming**: the pencil on a row (on hover) turns the name into a field. Enter saves, Esc cancels; an empty name brings back the timestamp.
 - **Picking an older version** shows it view only (state 16): the clock button is highlighted, the chat input and every edit control are off, and a snackbar names the version. Picking the top row returns, edits included.
 - The full rules are in `docs/VERSIONS.md`.

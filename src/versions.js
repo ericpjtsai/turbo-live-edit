@@ -1,14 +1,15 @@
 // ── Video versions: a Version history button between Generate video and Download ──
 // Rules (docs/VERSIONS.md):
-//  · Every Generate video saves a version: the whole storyboard (every scene's take, script, on-screen text, voice, look) plus music.
-//    Versions are numbered in order and never overwritten or deleted. Each is named for when it was generated; users can rename it.
-//  · The latest version is the current one: you edit it, and Generate video makes the next version from it.
-//  · An older version is view only: pick it in the menu to watch it; the Current row in the menu returns. It can't be edited or restored.
-//  · Download and export need a rendered file. Only the latest generated version has one.
+//  · Versions are storyboard-based: every update to the storyboard (the first preview, each applied edit, a take or music change)
+//    saves a version once every scene has settled. A version stores the whole storyboard plus music. Never overwritten or deleted.
+//  · Each version is named for when it was saved; users can rename it.
+//  · The latest version is the one you edit. Generate video renders it; the version then has a video. It doesn't make a new version.
+//  · An older version is view only: pick it in the menu to look at it; the top row returns. It can't be edited or restored.
+//  · Download and export need a rendered file. Only the latest rendered version keeps one.
 // VERSIONS-API:START — the backend connects here. The UI calls only these; the prototype keeps everything in memory.
 //   list(projectId)                 GET   /projects/:id/versions        → [{ id, n, name, createdAt, renderedAt, from, storyboard, fileUrl }]
-//   create(projectId, version)      POST  /projects/:id/versions        Generate video on a storyboard that matches no version (starts a render)
-//   rerender(projectId, versionId)  POST  /versions/:id/render          Generate video on a storyboard that matches a version
+//   create(projectId, version)      POST  /projects/:id/versions        the storyboard settled after an update: a new version (no render)
+//   rerender(projectId, versionId)  POST  /versions/:id/render          Generate video renders that version
 //   rename(versionId, name)         PATCH /versions/:id { name }         '' goes back to the timestamp name
 //   download(versionId)             GET   /versions/:id/file            → signed URL; only versions with a file
 //   exportToStudio(versionId)       POST  /versions/:id/export          one export at a time
@@ -22,10 +23,10 @@ const VersionsAPI = window.TURBO_VERSIONS_API || {
 // VERSIONS-API:END
 const vvSnap = (v) => v.scenes.map(s => { const { note, ...t } = verOf(s); return JSON.parse(JSON.stringify(t)); });
 const vvKey = (v, snap = vvSnap(v)) => JSON.stringify([snap, v.musicName || S?.answers?.music || ''])
-// A version is named for when it was generated (Dec 23, 7:42 AM) until the user renames it
-const vvStamp = (x) => new Date(x.renderedAt || x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+// A version is named for when it was saved (Dec 23, 7:42:05 AM) until the user renames it
+const vvStamp = (x) => new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });   // with seconds, so names stay different
 const vvName = (x) => x.name || vvStamp(x);
-const vvShown = (v) => (!v.scenes.some(s => s.draft) && (v.vids || []).find(x => x.key === vvKey(v))) || null;
+const vvShown = (v) => (!v.scenes.some(s => s.draft) && (v.vids || []).slice().reverse().find(x => x.key === vvKey(v))) || null;
 // When a version was generated: Just now · 12 min ago · Today, 11:09 AM · Yesterday, 4:30 PM · Monday, 9:15 AM (this week)
 // · Dec 2, 11:09 AM (this year) · Dec 2, 2025 (older). The full date and time is in the row's tooltip.
 const vvTime = (at) => {
@@ -42,16 +43,31 @@ const vvTime = (at) => {
   return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 };
 const vvFull = (at) => new Date(at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-const vvRecord = (v) => {   // after Generate video
+const vvSave = (v) => {   // the storyboard as it is now becomes the next version
+  const vids = (v.vids ||= []), now = Date.now();
+  const x = { n: vids.length + 1, name: '', at: now, renderedAt: null, video: false, file: false, key: vvKey(v), snap: vvSnap(v), music: v.musicName };
+  vids.push(x); VersionsAPI.create(S.projectId, x); return x;
+};
+// Every storyboard update saves a version once all scenes have settled (held for a moment, so a multi-scene update saves once)
+let vvSaveT = 0;
+const vvAutoSave = (v) => {
+  const ok = (v) => v && !S?.demoBrief && !v.vvView && !v.finalizing && v.scenes?.length && !v.pending?.length
+    && v.scenes.every(s => s.state === 'idle' && !s.draft) && pTabs.querySelector('.p-tab[data-tab="video"]')
+    && vvLatest(v)?.key !== vvKey(v);
+  if (!ok(v) || vvSaveT) return;
+  vvSaveT = setTimeout(() => { vvSaveT = 0; const w = V(); if (ok(w)) { vvSave(w); renderThumbs(); } }, 600);
+};
+const vvRecord = (v) => {   // after Generate video: the version on screen (the latest) now has a video
   const vids = (v.vids ||= []), key = vvKey(v), now = Date.now();
-  let x = vids.find(y => y.key === key), again = !!x;
-  if (x) { x.renderedAt = now; VersionsAPI.rerender(S.projectId, x.n); }
-  else { x = { n: vids.length + 1, name: '', at: now, renderedAt: now, from: v.vvBase ?? null, key, snap: vvSnap(v), music: v.musicName }; vids.push(x); VersionsAPI.create(S.projectId, x); }
+  let x = vids.slice().reverse().find(y => y.key === key); const again = !!x?.video;
+  if (!x) x = vvSave(v);
+  x.video = true; x.renderedAt = now; VersionsAPI.rerender(S.projectId, x.n);
   if (!VersionsAPI.keepsOldFiles) vids.forEach(y => { y.file = false; });
-  x.file = true; v.vvBase = x.n; v.vvDraft = null;
+  x.file = true; v.vvBase = x.n;
   return Object.assign({}, x, { again });
 };
 const vvSync = (v) => {   // download follows the file of the version on screen
+  vvAutoSave(v);   // a settled storyboard update becomes a version
   if (v.finalizing) return;
   if (!v.vids?.length && v.finalReady && v.legacy) { vvRecord(v); return; }   // an older video that was already generated counts as Version 1
   const x = vvShown(v); if (!x) return;
@@ -88,27 +104,23 @@ const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 const VV_HIST = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.68222 11.8241C5.77553 7.67478 9.16832 4.33984 13.34 4.33984C17.5704 4.33984 20.9998 7.76924 20.9998 11.9996C20.9998 16.23 17.5704 19.6594 13.34 19.6594C10.9905 19.6594 8.88855 18.6025 7.48229 16.9354C7.21521 16.6188 6.74204 16.5786 6.42543 16.8457C6.10882 17.1128 6.06867 17.586 6.33575 17.9026C8.01482 19.893 10.5299 21.1594 13.34 21.1594C18.3988 21.1594 22.4998 17.0584 22.4998 11.9996C22.4998 6.94081 18.3988 2.83984 13.34 2.83984C8.36337 2.83984 4.31369 6.8087 4.18348 11.7539L2.73211 10.5361C2.4148 10.2698 1.94174 10.3112 1.67548 10.6285C1.40923 10.9458 1.45062 11.4189 1.76793 11.6852L4.70786 14.1521C4.86024 14.2799 5.05716 14.342 5.25532 14.3247C5.45347 14.3073 5.63663 14.212 5.76449 14.0596L8.23138 11.1197C8.49763 10.8024 8.45625 10.3293 8.13894 10.0631C7.82163 9.79681 7.34857 9.83819 7.08232 10.1555L5.68222 11.8241ZM14.09 8.15512C14.09 7.74091 13.7542 7.40512 13.34 7.40512C12.9258 7.40512 12.59 7.74091 12.59 8.15512V12.2257C12.59 12.4246 12.669 12.6154 12.8097 12.7561L15.5234 15.4698C15.8163 15.7627 16.2912 15.7627 16.5841 15.4698C16.877 15.1769 16.877 14.702 16.5841 14.4091L14.09 11.9151V8.15512Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>';
 const vvLatest = (v) => (v.vids || []).slice(-1)[0] || null;
 const vvMenuHTML = (v) => {
-  // Rows, newest first: the storyboard you work on (Draft, or Generating… while a video renders), then every generated version.
-  // The row on screen is selected (shaded): the one you work on, or the view-only version you're looking at.
-  // Older versions carry a View only tag on the right. A draft that is loading, and a generating video, show the loader after the name.
+  // Every storyboard version, newest first; the latest is the one you edit. While the storyboard is updating (the first preview,
+  // or an edit being applied) a New version row with a loader sits on top. While a video renders, the latest row shows the loader.
+  // The row on screen is selected (shaded). Older versions carry a View only tag; versions with a video show the video icon.
   const gen = !!v.finalizing, vids = v.vids || [];
   const loading = !gen && !v.vvView && (v.scenes || []).some(s => s.state && s.state !== 'idle');
-  const dirty = !gen && vids.length > 0 && (loading || (v.vvView ? !!v.vvCur?.dirty : !vvShown(v)));
-  const last = gen || dirty ? null : vvLatest(v);
-  const sel = (isCur, n) => v.vvView ? v.vvView === n : isCur;
-  const tag = '<span class="vv-badge">View only</span>', spin = '<span class="spin" aria-hidden="true"></span>';
+  const last = vvLatest(v), spin = '<span class="spin" aria-hidden="true"></span>';
+  const tag = '<span class="vv-badge">View only</span>';
   const row = (x) => {
-    const isCur = x === last, on = sel(isCur, x.n), ren = v.vvRenaming === x.n;
-    return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}" title="Generated ${esc(vvFull(x.renderedAt || x.at))}">`
-      + (ren || gen ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${isCur ? '' : ', view only'}"></button>`)
+    const isCur = x === last, on = v.vvView ? v.vvView === x.n : (isCur && !loading), ren = v.vvRenaming === x.n, busy = gen && isCur;
+    const vid = x.video ? `<span class="vv-vid" aria-hidden="true" data-tip="Has a video">${VV_PLAYSQ}</span>` : '';
+    return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}${busy ? ' vv-gen' : ''}" title="Saved ${esc(vvFull(x.at))}${x.video ? ` · video generated ${esc(vvFull(x.renderedAt))}` : ''}">`
+      + (ren || gen ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${x.video ? ', has a video' : ''}${isCur ? '' : ', view only'}"></button>`)
       + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Version name"><span class="vv-sub">Enter to save · Esc to cancel</span>`
-          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span><button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? '' : tag}</span>`}</span></div>`;
+          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span>${busy ? spin : vid}<button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? '' : tag}</span>`}</span></div>`;
   };
-  const top = (name, busy, pick) => `<div class="vv-row${sel(true) ? ' on' : ''}${busy ? ' vv-gen' : ''}"${pick ? '' : ' role="menuitem" aria-disabled="true"'}>`
-    + (pick ? `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${sel(true)}" data-vvpick="current" aria-label="${name}${busy ? ', loading' : ''}"></button>` : '')
-    + `<span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">${name}</span>${busy ? spin : ''}</span></span></span></div>`;
-  const draft = gen ? top('Generating…', true, false) : !vids.length || dirty ? top('Draft', loading, true) : '';
-  return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${draft}${vids.slice().reverse().map(row).join('')}</div>`;
+  const top = loading ? `<div class="vv-row on vv-gen" role="menuitem" aria-disabled="true" aria-label="New version, loading"><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">New version</span>${spin}</span></span></span></div>` : '';
+  return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${top}${vids.slice().reverse().map(row).join('')}</div>`;
 };
 // ── The main button says where you are: Generate video → Generating… → Export (Download video, Export to Vyond Studio)
 const vvActHTML = (v, count) => {
@@ -216,7 +228,7 @@ const vvMenu = (v) => {
 };
 // ── What changed since the video was generated, per scene
 const VS_INFO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5"/><circle cx="8" cy="5.1" r=".2" fill="currentColor"/></svg>';
-const vsLast = (v) => (v.vids || []).find(x => x.file) || (v.vids || []).slice(-1)[0] || null;   // the video people have now
+const vsLast = (v) => (v.vids || []).find(x => x.file) || (v.vids || []).slice().reverse().find(x => x.video) || null;   // the video people have now
 const vsEdited = (v) => { if (v.vvView) return [];   // a view-only version has no edits
   const x = vsLast(v); if (!x) return v.scenes.map((sc, i) => sc._ed ? i : -1).filter(i => i >= 0);
   return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
@@ -455,7 +467,7 @@ const vvPick = (v, key) => {   // a row in the history: show that version, or go
   if (v.finalizing) { toast('The video is still generating'); return false; }
   if (key === 'current') { vvBack(v); return true; }
   const x = (v.vids || []).find(y => String(y.n) === String(key)); if (!x || v.vvView === x.n) return false;
-  if (!v.vvView) v.vvCur = { snap: vvSnap(v), base: v.vvBase, dirty: !vvShown(v) };
+  if (!v.vvView) v.vvCur = { snap: vvSnap(v), base: v.vvBase };
   vvLoad(v, x.snap); v.vvView = x.n;
   setPlaying(false); setEditing(null); v.solo = null; vvSync(v); renderVideo(); return true;
 };

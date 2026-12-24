@@ -39,7 +39,7 @@ const STATES = [
   ['14-edited-after-video', ['chat', 'work'], async (p) => {
     await editScene(p, 4, 'Make it brighter'); await press(p, '#pSend'); await p.waitForSelector('[data-chgo]:not([disabled])', { timeout: 15000 }); await p.waitForTimeout(400); await press(p, '[data-chgo]:not([disabled])');
     await p.waitForFunction(() => !document.querySelector('.v10-updtag') && document.querySelector('.v10-edtag'), null, { timeout: 30000 }); await p.waitForTimeout(900); }],
-  ['15-version-menu', ['work'], async (p) => { await press(p, '#vsHGen'); await p.waitForFunction(() => (V()?.vids || []).length === 2 && !V().finalizing, null, { timeout: 90000 }); await p.waitForTimeout(900); await p.click('#vsHist'); await p.waitForTimeout(500); }],   // Version 2 is generated, then the menu opens with a real click (no keyboard focus ring)
+  ['15-version-menu', ['work'], async (p) => { await press(p, '#vsHGen'); await p.waitForFunction(() => !V().finalizing && V().finalReady, null, { timeout: 90000 }); await p.waitForTimeout(900); await p.click('#vsHist'); await p.waitForTimeout(500); }],   // the latest version gets its video, then the menu opens with a real click (no keyboard focus ring)
   ['16-viewing-version', ['work'], async (p) => { await p.click('.vv-menu [data-vvpick="1"]', { position: { x: 12, y: 12 } }); await p.waitForTimeout(900); }],
 ];
 

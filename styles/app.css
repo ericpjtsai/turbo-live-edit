@@ -957,3 +957,5 @@ body.vv-legacy #pEditBox{opacity:.5;pointer-events:none;}
 .vv-menu .vv-gen .vv-name{gap:8px;}
 .vv-menu .vv-gen .spin{display:block;}
 .vv-snack.out{opacity:0;transition:opacity .5s ease;}   /* leaves after 5 seconds, fading over 500ms */
+.vv-menu .vv-vid{flex:none;display:inline-flex;width:16px;height:16px;margin-left:6px;color:var(--color-icon-default);}   /* this version has a video */
+.vv-menu .vv-vid svg{width:16px;height:16px;}
