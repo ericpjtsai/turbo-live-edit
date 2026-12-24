@@ -13,8 +13,7 @@ const replyFor = (text, i) => {
 };
 const looksIn = (text) => LOOK_WORDS.filter(([, re]) => re.test(text)).map(([k]) => k);
 const fallbackEdit = (sc, text, i) => {
-  const ver = verOf(sc), base = sc.draft ? { ...ver, ...sc.draft } : ver;
-  let { script, onscreen, imagePrompt } = base;
+  let { script, onscreen, imagePrompt } = verOf(sc);
   const quoted = (text.match(/[“"]([^”"]+)[”"]/) || [])[1];
   const to = (text.match(/\b(?:to|say|says|reads?)\s*[:]?\s*(.+)$/i) || [])[1];
   const aboutText = /\b(on[- ]screen|title|caption|headline|text)\b/i.test(text), aboutScript = /\b(script|line|voice ?over|narrat\w*|says?|said|words?)\b/i.test(text);
@@ -33,7 +32,7 @@ const fallbackEdit = (sc, text, i) => {
 const otherScenes = (v, i) => v.scenes.map((s, k) => k === i ? null : `${k + 1}: ${verOf(s).script}`).filter(Boolean).join('\n');
 const videoBrief = () => `Video request: "${S.prompt}"`;
 const aiEdit = async (v, i, text) => {
-  const sc = v.scenes[i], ver = sc.draft ? { ...verOf(sc), ...sc.draft } : verOf(sc);
+  const sc = v.scenes[i], ver = verOf(sc);
   const r = await aiJSON('editScene', { n: two(i + 1), total: v.scenes.length, dur: sc.dur, script: ver.script, onscreen: ver.onscreen, imagePrompt: ver.imagePrompt, others: otherScenes(v, i), instruction: text, brief: videoBrief() }, 9000);
   if (!r || typeof r.script !== 'string' || typeof r.imagePrompt !== 'string') return null;
   const looks = (Array.isArray(r.looks) ? r.looks : []).filter(k => LOOKS.includes(k));
@@ -42,31 +41,22 @@ const aiEdit = async (v, i, text) => {
     imagePrompt: r.imagePrompt.trim() || ver.imagePrompt, looks: [...new Set([...looks, ...looksIn(text)])], newTake: !textChanged && !looks.length };
 };
 
-// Re-render one scene. The rest of the video stays playable; the result is a new version that can be undone.
-const regen = async (i, { text = '', take = false, fromDraft = false, grouped = false } = {}) => {
+// Re-render one scene with an edit (the chat's plan, after Confirm). The rest of the video stays playable; the edit becomes a
+// new take of the scene (sc.versions, sc.cur), and the scene is marked edited (sc._ed) until the video is generated.
+const regen = async (i, { text, grouped = false }) => {
   const v = V(), sc = v?.scenes[i]; if (!sc || sc.state !== 'idle') return;
-  v.finalReady=false; if(['avatar','mixed'].includes(sc.kind))sc.lipReady=false; sc.state = 'gen'; const t0 = Date.now(), prev = sc.cur, prevAssetReady=sc.assetReady;
-  if (v.listen === i) stopListen();
-  renderThumbs(); renderPlayer(); renderCard(true); if (v.playing && v.at === i) narrate(i);
+  v.finalReady = false; if (['avatar', 'mixed'].includes(sc.kind)) sc.lipReady = false; sc.state = 'gen'; const t0 = Date.now();
+  renderThumbs(); renderPlayer(); renderCard(); if (v.playing && v.at === i) narrate();
   const row = grouped ? { done() {} } : workRow('Ok, working on it…');   // grouped: the caller shows one row for all scenes
-  let next;
-  if (text) {
-    const [ai] = await Promise.all([aiEdit(v, i, text), wait(700)]);
-    if (!alive(v)) return;
-    next = ai || fallbackEdit(sc, text, i);
-    if(!grouped)pBot(`<p>${esc(next.reply)}</p>`);
-  } else {
-    const base = verOf(sc), d = fromDraft ? sc.draft : null;
-    next = { script: d?.script ?? base.script, onscreen: d?.onscreen ?? base.onscreen, voice: d?.voice ?? base.voice, imagePrompt: base.imagePrompt, looks: [], newTake: take };
-  }
-  await wait(Math.max(0, (/\b(title|text|caption|headline|script)\b/i.test(text)?1000:GEN_MS) - (Date.now() - t0)));
+  const [ai] = await Promise.all([aiEdit(v, i, text), wait(700)]);
   if (!alive(v)) return;
-  const base = verOf(sc);
-  sc.versions.push({ script: next.script, onscreen: next.onscreen, imagePrompt: next.imagePrompt, voice: next.voice || base.voice, look: mergeLook(base.look, next.looks, next.newTake),
-    note: text ? `Edit: ${text}` : fromDraft ? 'Your edits' : 'New take' });
-  sc.cur = sc.versions.length - 1; sc.draft = null; sc.hist = []; sc.assetReady=false; sc.state = 'idle'; sc._ed = true; if (v.sugg?.i === i) v.sugg = null;
-  if (v.inline && v.sel === i) v.inline = null;
-  renderThumbs(); renderPlayer(); renderCard(true);
+  const next = ai || fallbackEdit(sc, text, i);
+  if (!grouped) pBot(`<p>${esc(next.reply)}</p>`);
+  await wait(Math.max(0, (/\b(title|text|caption|headline|script)\b/i.test(text) ? 1000 : GEN_MS) - (Date.now() - t0)));
+  if (!alive(v)) return;
+  sc.versions.push({ script: next.script, onscreen: next.onscreen, imagePrompt: next.imagePrompt, look: mergeLook(verOf(sc).look, next.looks, next.newTake), note: `Edit: ${text}` });
+  sc.cur = sc.versions.length - 1; sc.assetReady = false; sc.state = 'idle'; sc._ed = true;
+  renderThumbs(); renderPlayer(); renderCard();
   row.done(`Scene ${i + 1} updated`);
   if(grouped)return;
   pBot(pResult({ icon: VV_PLAYSQ, title: 'Preview', attrs: 'data-tabgo="video"' }));
@@ -87,13 +77,13 @@ const MUSIC_PICK = [[/\b(no|without|remove|drop|turn off)\b.*\bmusic\b|\bmusic\b
 const changeMusic = async (text) => {
   const keys = Object.keys(MUSIC_INFO), now = S.answers.music;
   const pick = MUSIC_PICK.find(([re]) => re.test(text))?.[1] || keys[(keys.indexOf(now) + 1) % keys.length];
-  S.answers.music = pick; V().musicName = null; syncVideoMusic(); renderPlayer(); renderMusic();
+  S.answers.music = pick; V().musicName = null; syncSoundtrack(); renderPlayer(); renderMusic();
   await wait(400);
   pBot(pick === 'No music' ? '<p>Music removed. The video is voiceover only now.</p>' : `<p>Music changed to ${esc(MUSIC_INFO[pick][0])}. It plays under every scene, so no scene needs to be re-rendered.</p>`);
 };
 const askWhich = (text) => {
   const v = V();
-  const m = pBot(`<p>Which scene should I change?</p><div class="p-chips">${v.scenes.map((s, i) => `<button type="button" class="p-chip" data-pick="${i}">${sceneName(i)}</button>`).join('')}<button type="button" class="p-chip" data-pick="all">All scenes</button></div>`);
+  const m = pBot(`<p>Which scene should I change?</p><div class="p-chips">${v.scenes.map((_, i) => `<button type="button" class="p-chip" data-pick="${i}">${sceneName(i)}</button>`).join('')}<button type="button" class="p-chip" data-pick="all">All scenes</button></div>`);
   m.addEventListener('click', (e) => {
     const b = e.target.closest('[data-pick]'); if (!b || !alive(v)) return;
     m.querySelectorAll('[data-pick]').forEach(x => { x.disabled = true; });

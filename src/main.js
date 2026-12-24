@@ -4,10 +4,10 @@
 // ── Sample project ──
 const BRIEF_TRAIN = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="9" height="6" rx="1"/><path d="M6 8v2M4 10.5h4M4 5.5l1.5-1.2L7 5.5l1-1"/></svg>';
 const openDemo = () => {
-  const legacy = false;                 
-                                                                                                                                                                                                  
-  S = { brandKit: null, prompt: DEMO.prompt, files: [], title: DEMO.prompt, answers: { music: 'Calm focus', language: 'English', length: '135 sec' }, auto: {}, skipped: {}, custom: {}, notes: [], details: {}, story: {}, mode: 'video', demo: true };
-  S.video = newVideo(DEMO.scenes.map(s => Object.assign(makeScene({ ...s, art: { img: SCENE_ART(s.art) } }), {kind:s.kind, assetType:s.kind==='clip'?'clip':null, assetReady:legacy, lipReady:legacy})), { musicName: DEMO.music, legacy, demo:true, captions:false });
+  // S: the project. prompt and title name it in Claude prompts and the voice preview; answers.music picks the music track
+  // (MUSIC_INFO), answers.language the language Claude writes in; files collects the uploads sent in the chat.
+  S = { prompt: DEMO.prompt, title: DEMO.prompt, files: [], answers: { music: 'Calm focus', language: 'English' } };
+  S.video = newVideo(DEMO.scenes.map(s => Object.assign(makeScene({ ...s, art: { img: SCENE_ART(s.art) } }), { kind: s.kind, assetReady: false, lipReady: false })), { musicName: DEMO.music, demo: true });
   main.classList.add('in-project'); project.hidden = false;
   const pt = $('#pTitle'); pt.textContent = "ABC Company Payroll and Total Rewards Explainer"; pt.title = pt.textContent;
   pStream.innerHTML = '';
@@ -25,10 +25,9 @@ const openDemo = () => {
     ${section('Characters and audio',row('Characters',pres)+row('Music',song))}`;
   startAtBrief();
 };
-// The sample starts at the confirmed project brief; "Generate storyboard" in the chat runs the whole storyboard loading flow
+// The sample starts at the confirmed project brief; "Generate preview" in the chat builds the preview (beginPreview)
 const startAtBrief = () => {
-  const v = S.video; v.demo = true; v.status = 'preview'; v.finalReady = false; S.demoBrief = true;
-  { const g = document.getElementById('vsGen'); if (g) { g.hidden = true; g._h = ''; } document.body.classList.remove('vs-gen-on'); }
+  const v = S.video; v.status = 'preview'; v.finalReady = false; S.demoBrief = true;
   pTabs.innerHTML = '<button type="button" class="p-tab" role="tab" aria-selected="true" data-tab="brief">Project brief</button>';
   showTab('brief');
   pStream.innerHTML = '';
