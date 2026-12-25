@@ -1,0 +1,117 @@
+/* The chat column: messages, work rows, cards, the composer and the queue of scene edits (see chat/stream.js) */
+.p-chat { width: 320px; min-width: 260px; flex: none; display: flex; flex-direction: column; background: var(--color-background-surface); }
+@media (min-width: 901px), (min-width: 641px) and (pointer: fine) {   /* desktop: the chat's text is one size smaller */
+  .p-chat {
+    --font-size-caption: var(--font-size-label-sm); --line-height-caption: var(--line-height-label-sm);
+    --font-size-para: var(--font-size-body); --line-height-para: var(--line-height-body);
+    --font-size-input: var(--font-size-body); --line-height-input: var(--line-height-body);
+  }
+}
+.p-stream { flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+.p-stream > * { animation: rise .25s ease-out; }
+.p-stream > .p-user + :not(.p-user), .p-stream > :not(.p-user) + .p-user { margin-top: 8px; }   /* turns are 24 apart */
+.p-user { display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
+.p-bubble { max-width: min(240px, 85%); padding: 16px; border-radius: 12px; background: var(--color-background-surface-subtle); white-space: pre-line; overflow-wrap: anywhere; }
+.p-bubble, .p-bot { font-size: var(--font-size-body-s); line-height: var(--line-height-body-s); color: var(--color-text-body); }
+.p-uploads { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.p-bot { display: flex; flex-direction: column; gap: 16px; }
+.p-bot p { margin: 0; }
+.tile, .p-result { display: flex; align-items: center; gap: 8px; border: 1px solid var(--color-border-subtle); border-radius: 12px; background: var(--color-background-surface); text-align: left; }
+.tile { width: 240px; height: 48px; padding: 4px 8px 4px 4px; }
+.th, .pr-th { width: 40px; height: 40px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: var(--color-background-surface-subtle); color: var(--color-icon-default); }
+:is(.th, .pr-th, .pr-go) svg { width: 16px; height: 16px; }
+.tx, .pr-tx { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+:is(.tx, .pr-tx) :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); font-weight: 400; color: var(--color-text-subtle); }
+.tx b { color: var(--color-text-body); }
+.p-result { width: 100%; max-width: 320px; gap: 12px; padding: 4px 16px 4px 4px; }
+.p-result:hover { background: var(--color-background-surface-subtle); }
+.pr-th { background: var(--color-background-surface-tertiary); }
+.pr-th img { width: 100%; height: 100%; object-fit: cover; }
+.pr-tx b { font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; color: var(--color-text-heading); }
+.pr-go { display: grid; color: var(--color-icon-default); }
+.p-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-chip { min-height: 30px; padding: 4px 12px; border: 1px solid var(--color-border-subtle); border-radius: 16px; background: var(--color-background-surface); font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); text-align: left; }
+.p-chip:hover { background: var(--color-background-surface-subtle); border-color: var(--color-border-default); }
+
+/* Work rows: [spinner] Title • 12s ⌄, the steps 4px below */
+.p-task { display: flex; flex-direction: column; animation: rise .2s ease-out; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-subtle); }
+.pt-live { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.pt-ld img { display: block; width: 20px; height: 20px; }
+.pt-head { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: inherit; line-height: inherit; color: inherit; }
+.busy .pt-head { min-height: 28px; }
+.done .pt-head { gap: 6px; }
+.pt-head svg { width: 12px; height: 12px; margin-left: 4px; transition: transform .15s; }
+.pt-head[aria-expanded="true"] svg { transform: rotate(180deg); }
+button.pt-head:hover { color: var(--color-text-body); }
+.pt-steps { margin: 0; padding: 4px 0 0; list-style: none; display: grid; gap: 8px; }
+
+/* Cards: the plan (Confirm / Cancel) and a question with buttons */
+.p-plan, .p-ask { padding: 12px 16px; border: 1px solid var(--color-border-subtle); border-radius: 12px; }
+.p-ask { display: flex; flex-direction: column; gap: 16px; }
+.p-ask.is-done { border: 0; padding: 0; }
+.ch-body { display: grid; gap: 16px; }
+.ch-sec, .pa-tx { display: grid; gap: 4px; }
+.ch-title, .pa-q { margin: 0; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: 500; color: var(--color-text-heading); }
+.ch-list { margin: 0; padding-left: 16px; display: grid; gap: 4px; color: var(--color-text-subtle); }
+.ch-list b { font-weight: 400; }
+.ch-hot li { color: var(--color-text-heading); }
+.ch-hot li::marker { color: var(--color-text-warning); }
+.ch-hot .ch-title { color: var(--color-text-warning); }
+.ch-scn { color: var(--color-text-link); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
+.ch-scn:hover { color: var(--color-text-link-hover); }
+.pa-s { margin: 0; color: var(--color-text-subtle); }
+.ch-actions, .pa-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.ch-actions { flex-direction: row-reverse; justify-content: flex-end; margin-top: 4px; }
+
+/* ── Composer: one box with the queue on top, then the text, the upload button and Send ── */
+.p-composer-wrap { flex: none; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.p-editbox { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: 16px; background: var(--color-background-surface); box-shadow: var(--shadow-4); transition: border-color .2s; }
+.p-editbox:focus-within { border-color: var(--color-border-default); }
+.p-editbox.drafting { border-color: var(--color-border-primary); }
+.p-editbox:has(> #pPending:not([hidden])) { padding: 8px 8px 0; }
+.p-composer { display: grid; grid-template-columns: 24px minmax(0, 1fr) 32px; grid-template-areas: "txt txt txt" "up . send"; align-items: center; gap: 16px 8px; padding: 12px 10px 8px 16px; }
+.p-composer:has(> .pd-head:not([hidden])) { grid-template-areas: "chip chip chip" "txt txt txt" "up . send"; }
+#pPending:not([hidden]) + .p-composer { padding: 12px 0 8px; }
+#pPending:not([hidden]) + .p-composer textarea { padding: 4px 16px; }
+.p-composer textarea { grid-area: txt; min-height: 20px; max-height: 160px; padding: 4px 0; }
+.drafting textarea { min-height: 68px; }
+.up { grid-area: up; width: 24px; height: 24px; padding: 4px; display: grid; place-items: center; border-radius: 4px; color: var(--color-icon-default); }
+.up:hover { background: var(--color-background-surface-subtle); color: var(--color-text-heading); }
+.up svg { width: 16px; height: 16px; }
+.send-btn { grid-area: send; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--color-background-inverse); color: var(--color-icon-inverse); transition: opacity .15s, background .15s; animation: popIn .18s ease-out; }
+.send-btn svg { width: 18px; height: 18px; }
+.send-btn:hover { background: var(--color-background-layer-inverse-hover); }
+.send-btn:disabled { opacity: 0; pointer-events: none; animation: none; }
+.send-btn[data-tip]::after { top: auto; bottom: calc(100% + 6px); }
+.p-stop { grid-area: send; justify-self: end; display: none; width: 28px; height: 28px; place-items: center; border-radius: var(--radius-full); background: var(--color-brand-tint-strong); }
+.p-stop span { width: 10px; height: 10px; border-radius: 2px; background: var(--color-background-primary); }
+.is-gen .p-stop { display: grid; }
+.is-gen .send-btn { display: none; }
+.p-disc { order: 10; margin: 0; text-align: center; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-subtle); }
+@media (min-width: 641px) { .p-disc { white-space: nowrap; } }
+@keyframes popIn { from { opacity: 0; transform: scale(.85); } }
+
+/* the scene being edited: a chip above the text */
+.pd-head { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px 0 10px; border: 1px solid var(--color-border-default); border-radius: var(--radius-full); font-size: var(--font-size-label-sm); line-height: var(--line-height-label-sm); color: var(--color-text-body); }
+.pd-t { padding-left: 2px; }
+.pd-x { width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-full); color: var(--color-icon-default); }
+.pd-x:hover { background: var(--color-background-surface-subtle); }
+.pd-x svg { width: 8px; height: 8px; }
+/* queued edits: one line each, Edit and Remove on hover */
+#pPending { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow: auto; }
+.pe-item { position: relative; flex: none; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border-radius: 8px; background: var(--color-background-surface-subtle); cursor: pointer; transition: background-color .2s; }
+.pe-item:hover { background: var(--color-background-surface-hover); }
+.pe-t { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-heading); }
+.pe-acts { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; gap: 4px; padding-left: 16px; background: linear-gradient(to right, transparent, var(--color-background-surface-hover) 16px); opacity: 0; transition: opacity .15s; }
+.pe-item:is(:hover, :focus-within) .pe-acts { opacity: 1; }
+.pe-acts button { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; color: var(--color-icon-default); }
+.pe-acts button:hover { background: var(--color-background-surface); color: var(--color-text-heading); }
+.pe-acts svg { width: 14px; height: 14px; }
+@media (hover: none) { .pe-acts { opacity: 1; } }
+body.vv-view-only #pEditBox { opacity: .5; pointer-events: none; }
+
+@media (max-width: 900px) {
+  .p-chat { width: 100%; }
+  .p-stream { overflow: visible; padding: 24px 16px; }
+  .p-composer-wrap { position: sticky; bottom: 0; z-index: 3; padding-top: 8px; background: var(--color-background-surface); }
+}

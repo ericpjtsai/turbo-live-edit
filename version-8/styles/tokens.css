@@ -1,0 +1,40 @@
+/* Turbo design tokens (names and values from the Turbo Figma library, docs/STYLE.md): the only place colours and type are set */
+:root {
+  --color-text-heading: #2B363B; --color-text-body: #3D4A52; --color-text-subtle: #53656F; --color-text-link: #41669F;
+  --color-text-inverse: #FFFFFF; --color-text-warning: #B25F00; --color-text-primary: #CB4D16; --color-text-disabled: #8A979E;
+  --color-text-link-hover: #2F4E7E;
+  --color-icon-default: #53656F; --color-icon-emphasize: #3D4A52; --color-icon-inverse: #FFFFFF; --color-icon-primary: #CB4D16; --color-icon-secondary: #41669F;
+  --color-border-subtle: #DDE1E3; --color-border-default: #BCC3C8; --color-border-primary: #CB4D16; --color-border-primary-subtle: #EAB8A2;
+  --color-border-focused-inverse: #FFFFFF; --color-border-media: rgba(0, 0, 0, .04);
+  --color-background-surface: #FFFFFF; --color-background-surface-subtle: #EEF0F1; --color-background-surface-tertiary: #EBF0F6;
+  --color-background-secondary-surface: #D8E0ED; --color-background-primary: #CB4D16; --color-background-surface-hover: #F7F8F9;
+  --color-background-inverse: #2B363B; --color-background-layer-inverse-hover: #3D4A52;
+  --color-brand-hover: #B44212; --color-brand-text: #8A3410; --color-brand-tint: #FFF4EC; --color-brand-tint-strong: #FFEDE3;
+  --color-decor-pink: #DF5F7E;
+  --crown-a: #FFBC48; --crown-b: #DF5F27;   /* the Turbo sparkle and the credit coin */
+  /* the Mist Aurora behind the player while the preview is made */
+  --aurora-base: #FFFFFF; --aurora-glow-1: #F5DBD0; --aurora-glow-2: #D8E0ED; --aurora-glow-3: #EEF0F1; --aurora-opacity: .65; --aurora-duration: 4s;
+  /* the player's own colours (video conventions, outside the library on purpose) */
+  --player-letterbox: #000000; --player-scrim: rgba(0, 0, 0, .75); --player-glass: rgba(20, 28, 33, .6); --player-glass-line: rgba(255, 255, 255, .16);
+  /* Type: Sailec (Figtree stands in); only these pairs, weights 400/500/700 */
+  --font: 'Sailec', 'Figtree', system-ui, -apple-system, sans-serif;
+  --font-size-caption: 11px; --line-height-caption: 16px;            /* badges, thumbnail numbers */
+  --font-size-badge: 11px; --line-height-badge: 16px;                /* scene number badge, the same everywhere */
+  --font-size-label-sm: 12px; --line-height-label-sm: 16px;          /* labels, meta, chips */
+  --font-size-para-sm: 12px; --line-height-para-sm: 19.2px;
+  --font-size-body: 14px; --line-height-body: 20px;                  /* buttons, menu items, UI text */
+  --font-size-para: 14px; --line-height-para: 22.4px;                /* the script, briefs */
+  --font-size-input: 14px; --line-height-input: 20px;
+  --font-size-body-s: 14px; --line-height-body-s: 22.4px;            /* chat replies and card lines */
+  --radius-full: 9999px;
+  --shadow-4: 0 2px 4px rgba(0, 0, 0, .12), 0 0 4px rgba(0, 0, 0, .08);           /* cards and floating boxes */
+  --shadow-popover: 0 6px 12px rgba(0, 0, 0, .12), 0 0 12px rgba(0, 0, 0, .08);   /* menus and popovers */
+}
+/* Phones (and touch screens up to 900px): the pairs map to the iPhone text styles; text fields are 16px so iOS doesn't zoom */
+@media (max-width: 640px), (max-width: 900px) and (pointer: coarse) {
+  :root {
+    --font-size-caption: 12px;
+    --font-size-label-sm: 13px; --line-height-label-sm: 18px; --font-size-para-sm: 13px; --line-height-para-sm: 20px;
+    --font-size-body: 15px; --font-size-para: 16px; --line-height-para: 24px; --font-size-input: 16px; --line-height-input: 24px;  --font-size-body-s: 16px; --line-height-body-s: 24px;
+  }
+}
