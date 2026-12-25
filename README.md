@@ -23,6 +23,7 @@ Any static server works too (open `index.html` through it, not as a file: Downlo
 npm run build        # dist/turbo.html: everything, media included, in one file (what gets published as an artifact)
 npm run check        # fast: scripts parse, files exist, the build runs (CI runs this)
 npm test             # smoke test in a browser (Playwright): preview → edit → confirm → generate, desktop and phone
+FILE=version-8/ npm test   # the same smoke test on version 8
 npm run screens      # rebuild handover/screens after a design change
 ```
 
@@ -48,8 +49,9 @@ npm run screens      # rebuild handover/screens after a design change
 | `src/generate.js` | Preview building, Generate video, download and export, workspace events. |
 | `src/main.js` | Entry point: opens the sample project at its brief. |
 | `scenes/` | The sample's source video and one frame per scene. |
+| `version-8/` | The same page rebuilt in 56% of the code, for review: served at `/version-8/`, built to `dist/turbo-v8.html`. See `version-8/README.md`. |
 | `server.mjs` | Local server: serves the files and `/api/ai` (Claude, key from `.env`). |
-| `tools/build.mjs` | Builds `dist/turbo.html`. |
+| `tools/build.mjs` | Builds `dist/turbo.html` (and `dist/turbo-v8.html` from `version-8/`). |
 | `tools/check.mjs`, `tools/screens.mjs` | The fast check (`npm run check`); the handover screenshots (`npm run screens`). |
 | `tests/smoke.mjs` | The browser smoke test (`npm test`). |
 | `docs/` | `ARCHITECTURE.md` (a map of the code, its state and where a backend plugs in), and the rules: `STYLE.md` (tokens, traced to Iris's Figma library), `VERSIONS.md`, `CHARACTERS.md`, `AI.md`. |

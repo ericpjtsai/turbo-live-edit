@@ -2,6 +2,7 @@
 // Fails on any page error. No API key needed (without Claude the page uses its built-in rules).
 //   npm test                      the split files, served by a throwaway static server
 //   FILE=dist/turbo.html npm test the one-file build (run npm run build first)
+//   FILE=version-8/ npm test      version 8 (FILE=dist/turbo-v8.html for its one-file build); selectors cover both pages
 import { chromium } from 'playwright';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -9,10 +10,10 @@ import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.gif': 'image/gif' };
 const server = http.createServer(async (req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  try { const body = await readFile(join(root, p === '/' ? 'index.html' : p)); res.writeHead(200, { 'Content-Type': TYPES[extname(p)] || 'text/html' }); res.end(body); }
+  try { const body = await readFile(join(root, p.endsWith('/') ? `${p}index.html` : p)); res.writeHead(200, { 'Content-Type': TYPES[extname(p)] || 'text/html' }); res.end(body); }
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
 const url = `http://localhost:${server.address().port}/${process.env.FILE || ''}`;
@@ -33,7 +34,7 @@ try {
       await page.waitForSelector('#vsHGen:not([disabled]):not([hidden])', { timeout: 90000 });
     });
     await step('queues an edit from a script row', async () => {
-      await press(page, '#v10ScriptList .v10-row.is-active [data-editscene]');
+      await press(page, '#v10ScriptList .v10-row.is-active [data-editscene], #scriptList .sc-row.sel [data-editscene]');
       await page.fill('#pInput', 'Make it shorter');
       await page.keyboard.press('Enter');
       await page.waitForSelector('#pPending:not([hidden])');
@@ -42,12 +43,12 @@ try {
       await press(page, '#pSend');
       await page.waitForSelector('[data-chgo]:not([disabled])', { timeout: 15000 });
       await press(page, '[data-chgo]:not([disabled])');
-      await page.waitForSelector('.v10-edtag', { timeout: 30000 });
+      await page.waitForSelector('.v10-edtag, #scriptList .tag:not(.updating)', { timeout: 30000 });
     });
     await step('generates the video', async () => {
       await page.waitForSelector('#vsHGen:not([disabled])', { timeout: 60000 });
       await press(page, '#vsHGen');
-      await page.waitForSelector('[data-vsdl]:not([disabled])', { timeout: 90000 });
+      await page.waitForSelector('[data-vsdl]:not([aria-disabled="true"])', { timeout: 90000 });
     });
     await page.close();
   }

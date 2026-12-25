@@ -1,4 +1,4 @@
-// Fast check (no browser): every script parses, every file index.html loads exists, and the one-file build runs.
+// Fast check (no browser): every script parses, every file each page loads exists, and the one-file builds run.
 //   node tools/check.mjs
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -6,8 +6,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
-const files = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map((m) => m[1]);
+// both pages: the current one and version 8 (version-8/index.html loads its files relative to its folder)
+const files = ['index.html', 'version-8/index.html'].flatMap((page) => [...readFileSync(join(root, page), 'utf8')
+  .matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map((m) => join(dirname(page), m[1])));
 let failed = false;
 for (const f of files) {
   if (!existsSync(join(root, f))) { console.error(`missing: ${f}`); failed = true; continue; }
