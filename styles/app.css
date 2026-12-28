@@ -659,3 +659,6 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #paneVideo #vCard > .v10-script-head::after{font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
 /* 20px icons for now (Figma: TEMP icon button 20) until the Icon Library has a 20px size; the storyboard's Export too */
 .sb-act .vv-act svg{width:20px;height:20px;}
+/* Script rows on Nemo spacing tokens, as Figma: padding-component-lg (16) on every side, gap-group-sm (8) between the meta row and the text */
+#paneVideo #vCard #v10ScriptList > .v10-row{padding:16px!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row > div{gap:8px!important;}
