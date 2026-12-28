@@ -635,3 +635,13 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #paneVideo #vCard #v10ScriptList .v10-time{align-items:center;align-self:center!important;margin-top:0!important;margin-bottom:0!important;}
 #paneVideo #vCard #v10ScriptList .v10-range,#vCard #v10ScriptList .v10-meta .v10-edtag{text-box:trim-both cap alphabetic;align-self:center;margin-top:0;margin-bottom:0;}
 #vCard #v10ScriptList .v10-meta .v10-edtag:not(.v10-updtag){display:block;}   /* text-box trims a block, not a flex box */
+/* Script row meta, as the Figma script component (241:8679): number and time on the left; status (Edited,
+   Updating…) and the edit button on the right, 4 apart; the row is at least 26 high in every state */
+#paneVideo #vCard #v10ScriptList .v10-meta{min-height:26px;align-items:center;}
+#paneVideo #vCard #v10ScriptList .v10-edtag{margin-left:auto;}
+#paneVideo #vCard #v10ScriptList .v10-actions{position:static;margin:0 0 0 auto;}
+#paneVideo #vCard #v10ScriptList .v10-edtag + .v10-actions{margin-left:4px;}
+@media (hover:hover){#paneVideo #vCard #v10ScriptList .v10-row:not(:hover):not(:focus-within) .v10-actions:not(:has(.on)){display:none;}}
+/* Updating…: the Nemo spinner, small (18px ring, 4 from its label) */
+#vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{gap:4px;color:var(--color-text-body);}
+#vCard #v10ScriptList .v10-meta .v10-updtag .spin{width:18px;height:18px;box-sizing:border-box;border-color:var(--color-background-surface-subtle);border-top-color:var(--color-background-primary);}
