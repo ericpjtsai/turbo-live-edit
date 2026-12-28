@@ -25,6 +25,7 @@
     --color-border-focused: #0000FF;   /* Nemo color/border-focused: the keyboard focus ring (library Text area) */
     --color-background-surface: #FFFFFF;
     --color-background-surface-subtle: #EEF0F1;
+    --color-background-layer-hover: #EEF0F1;   /* Nemo color/background-layer-hover */
     --color-background-surface-tertiary: #EBF0F6;
     --color-background-secondary-surface: #D8E0ED;
     --color-background-primary: #CB4D16;   /* primary buttons, the selected script row's bar, progress fills */
@@ -86,6 +87,7 @@
     --spacing-gap-group-md: 16px;          /* Nemo spacing/gap-group-md */
     --spacing-gap-section-md: 24px;        /* Nemo spacing/gap-section-md */
     /* Radius: 4, 8, 12, 16, full */
+    --radius-sm: 8px;      /* Nemo radius/radius-sm */
     --radius-full: 9999px;
     /* Shadow */
     --shadow-4: 0 2px 4px rgba(0,0,0,.12), 0 0 4px rgba(0,0,0,.08);   /* Nemo Shadow 4: cards and floating boxes on the page surface */

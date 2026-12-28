@@ -674,3 +674,19 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #paneVideo .vthumbs{gap:8px!important;padding:4px 4px 12px!important;}
 /* Player note: no outline, as the Figma player note */
 #paneVideo .vv-prev.vv-note{border:0;}
+/* Script rows, option 3 (Figma script component, Dec 28): white rows with an inset divider (16 each side),
+   4 apart; hover and selected rows become 8px tiles. Selected = primary-subtle with an orange number
+   (3:1 against the tile, so the state doesn't rest on the tint alone). Edited / Updating in grey. */
+#paneVideo #vCard #v10ScriptList{display:flex;flex-direction:column;gap:4px;}
+#paneVideo #vCard #v10ScriptList > .v10-row{border-bottom:0!important;border-radius:0!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row::after{content:"";position:absolute;left:16px;right:16px;bottom:-3px;height:1px;background:var(--color-border-subtle);pointer-events:none;}
+#paneVideo #vCard #v10ScriptList > .v10-row:last-child::after,
+#paneVideo #vCard #v10ScriptList > .v10-row:hover::after,
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active::after,
+#paneVideo #vCard #v10ScriptList > .v10-row:has(+ .v10-row:hover)::after,
+#paneVideo #vCard #v10ScriptList > .v10-row:has(+ .v10-row.is-active)::after{display:none;}
+#paneVideo #vCard #v10ScriptList > .v10-row:hover:not(.is-active){background:var(--color-background-layer-hover)!important;border-radius:var(--radius-sm)!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active,#paneVideo #vCard #v10ScriptList > .v10-row.is-active:hover,#paneVideo #vCard #v10ScriptList > .v10-row.is-active.sel-in{background:var(--color-background-primary-subtle)!important;box-shadow:none!important;border-radius:var(--radius-sm)!important;}
+#paneVideo #vCard #v10ScriptList > .v10-row.is-active::before{display:none!important;}
+#paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no.sc-no{background:var(--color-background-primary)!important;}
+#paneVideo #vCard #v10ScriptList .v10-meta .v10-edtag:not(.v10-updtag),#paneVideo #vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{color:var(--color-text-subtle)!important;}
