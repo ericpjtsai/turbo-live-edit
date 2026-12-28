@@ -672,3 +672,5 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #paneVideo .vv-note .nx svg{width:10px;height:10px;}
 /* Scene thumbnails: gap-group-sm (8), padding-component-xs (4) around for the focus ring, 12 below */
 #paneVideo .vthumbs{gap:8px!important;padding:4px 4px 12px!important;}
+/* Player note: no outline, as the Figma player note */
+#paneVideo .vv-prev.vv-note{border:0;}
