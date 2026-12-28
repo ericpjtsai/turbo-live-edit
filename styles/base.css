@@ -21,6 +21,7 @@
     --color-border-default: #BCC3C8;   /* Nemo color/border-default: text area and chip borders; the hover and focus border of chips, inputs and the composer */
     --color-border-primary: #CB4D16;   /* focus rings, the selected tab's underline, the selected thumbnail */
     --color-border-primary-subtle: #EAB8A2;   /* Nemo color/border-primary-subtle: the thumbnail being edited, spinner tracks */
+    --color-background-primary-subtle: #FAEDE8;   /* Nemo color/background-primary-subtle: the selected script row */
     --color-border-focused: #0000FF;   /* Nemo color/border-focused: the keyboard focus ring (library Text area) */
     --color-background-surface: #FFFFFF;
     --color-background-surface-subtle: #EEF0F1;
