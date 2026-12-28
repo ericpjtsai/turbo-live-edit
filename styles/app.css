@@ -640,7 +640,7 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #paneVideo #vCard #v10ScriptList .v10-meta{min-height:26px;align-items:center;}
 #paneVideo #vCard #v10ScriptList .v10-edtag{margin-left:auto;}
 #paneVideo #vCard #v10ScriptList .v10-actions{position:static;margin:0 0 0 auto;}
-#paneVideo #vCard #v10ScriptList .v10-edtag + .v10-actions{margin-left:4px;}
+#paneVideo #vCard #v10ScriptList .v10-edtag + .v10-actions{margin-left:0;}
 @media (hover:hover){#paneVideo #vCard #v10ScriptList .v10-row:not(:hover):not(:focus-within) .v10-actions:not(:has(.on)){display:none;}}
 /* Updating…: the Nemo spinner, small (18px ring, 4 from its label) */
 #vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{gap:4px;color:var(--color-text-body);}
