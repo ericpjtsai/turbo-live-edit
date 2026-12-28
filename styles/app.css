@@ -645,6 +645,3 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 /* Updating…: the Nemo spinner, small (18px ring, 4 from its label) */
 #vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{gap:4px;color:var(--color-text-body);}
 #vCard #v10ScriptList .v10-meta .v10-updtag .spin{width:18px;height:18px;box-sizing:border-box;border-color:var(--color-background-surface-subtle);border-top-color:var(--color-background-primary);}
-/* Selected script row: background-primary-subtle (Figma script, selected=yes), so it no longer matches hover and the
-   loading skeleton, which stay grey */
-#paneVideo #vCard #v10ScriptList > .v10-row.is-active,#paneVideo #vCard #v10ScriptList > .v10-row.is-active:hover,#paneVideo #vCard #v10ScriptList > .v10-row.is-active.sel-in{background:var(--color-background-primary-subtle)!important;}
