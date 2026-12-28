@@ -653,3 +653,5 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #pTabs > .vv-tabview .vv-seg{gap:0;padding:2px;}
 #pTabs > .vv-tabview .vv-seg-b{padding:6px 10px;}
 #pTabs > .vv-tabview .vv-seg-b svg{width:20px;height:20px;}
+/* Player covers (Preparing preview, Updating scene N): Body S 14, as Figma; 12 was small on the player */
+.aurora-content{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);}
