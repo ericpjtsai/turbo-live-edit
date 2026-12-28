@@ -56,7 +56,7 @@ Where the prototype fakes things (map each to production, never copy them):
 
 ## Live editing and scene edit requests
 
-If production already has the chat and video generation, start with `handover/README.md`: it is the spec for just these two features, with a screenshot of every state, and `handover/KICKOFF.md` is the prompt to start with.
+If production already has the chat and video generation, start with `handover/README.md`: it is the spec for just these two features, with a screenshot of every state. `handover/KICKOFF.md` is the prompt to start with: it covers the whole list below, with the version history UI on hold, and the link from each token to the Figma library.
 
 ## How to read the prototype
 
