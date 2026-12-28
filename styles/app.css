@@ -648,3 +648,8 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 /* Selected script row: background-primary-subtle (Figma script, selected=yes), so it no longer matches hover and the
    loading skeleton, which stay grey */
 #paneVideo #vCard #v10ScriptList > .v10-row.is-active,#paneVideo #vCard #v10ScriptList > .v10-row.is-active:hover,#paneVideo #vCard #v10ScriptList > .v10-row.is-active.sel-in{background:var(--color-background-primary-subtle)!important;}
+/* View switch, as Iris's Figma view switch (icon style): 20px icons, segments 6/10 padding, no gap: 84×36, the height of
+   the medium buttons beside it */
+#pTabs > .vv-tabview .vv-seg{gap:0;padding:2px;}
+#pTabs > .vv-tabview .vv-seg-b{padding:6px 10px;}
+#pTabs > .vv-tabview .vv-seg-b svg{width:20px;height:20px;}
