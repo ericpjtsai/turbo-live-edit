@@ -317,3 +317,11 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
    8 apart, with 16 under the last one before the next message */
 #pStream .p-task .pt-head .pt-chev,#pStream .p-task .pt-live .pt-chev{color:var(--color-icon-emphasize);}
 #pStream .p-task .pt-steps{padding:4px 0 16px;}
+/* Ask card, as the Figma ask card (active): white card, body text in text-body; the actions stacked full width,
+   Nemo medium (36), Primary on top and Minimal below, 8 apart (the card is too narrow for them side by side) */
+#pStream .p-ask:not(.is-done){background:var(--color-background-surface)!important;}
+#pStream .p-ask:not(.is-done) .pa-s{color:var(--color-text-body);}
+#pStream .p-ask .pa-act{flex-direction:column;flex-wrap:nowrap;gap:8px;}
+#pStream .p-ask .pa-act :is(.btn-sm,.btn-line){width:100%;height:36px;padding:0 12px;border-radius:4px;font-size:var(--font-size-body);line-height:var(--line-height-body);}
+#pStream .p-ask .pa-act .btn-minimal{border:0;background:none;color:var(--color-text-link);}
+#pStream .p-ask .pa-act .btn-minimal:hover{background:var(--color-background-surface-hover);}
