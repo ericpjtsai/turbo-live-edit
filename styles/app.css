@@ -655,3 +655,5 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #pTabs > .vv-tabview .vv-seg-b svg{width:20px;height:20px;}
 /* Player covers (Preparing preview, Updating scene N): Body S 14, as Figma; 12 was small on the player */
 .aurora-content{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);}
+/* The "Script" column title: Title XS (14/20 Medium) in text-heading, as Figma, so it outranks the rows' meta */
+#paneVideo #vCard > .v10-script-head::after{font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
