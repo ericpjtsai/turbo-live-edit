@@ -166,7 +166,7 @@ const workRow = (label) => {
       const msgs = said.filter(m => m.isConnected).map(m => { const x = m.textContent.trim(); m.remove(); return x; }).filter(Boolean);
       const items = [...msgs, ...steps, ...notes], open = el.querySelector('.pt-head')?.getAttribute('aria-expanded') === 'true';
       el.innerHTML = (items.length ? `<button type="button" class="pt-head" aria-expanded="${open}">` : '<div class="pt-head">')
-        + `<span class="pt-t"></span>${took === '0s' ? '' : `<span class="pt-dot" aria-hidden="true">•</span><span class="pt-n">${took}</span>`}`   // an instant task has no time to show
+        + `<span class="pt-t"></span>`   // done: the title only, as the Figma agent activity (thinking=no) shows it; the time is only counted while working
         + (items.length ? `${PT_CHEV}</button><ul class="pt-steps"${open ? '' : ' hidden'}>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '</div>');
       el.querySelector('.pt-t').textContent = text;
     } };

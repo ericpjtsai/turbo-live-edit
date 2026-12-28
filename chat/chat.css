@@ -313,3 +313,7 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-result .pr-th img{width:100%;height:100%;object-fit:cover;display:block;}
 /* queued edits in the composer use the .sc-no badge; the scene chip above the text keeps its words ("Scene 7 ×") */
 #pPending .pe-n.sc-no{display:inline-flex;padding:0 4px;min-width:18px;height:18px;border-radius:4px;background:color-mix(in srgb, var(--color-text-heading) 72%, transparent);color:var(--color-text-inverse);font-size:var(--font-size-badge);line-height:var(--line-height-badge);font-weight:400;}
+/* Agent activity, done (Figma 241:8521): title only, chevron in icon-emphasize; the steps 4 below the title,
+   8 apart, with 16 under the last one before the next message */
+#pStream .p-task .pt-head .pt-chev,#pStream .p-task .pt-live .pt-chev{color:var(--color-icon-emphasize);}
+#pStream .p-task .pt-steps{padding:4px 0 16px;}
