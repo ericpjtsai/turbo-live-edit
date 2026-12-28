@@ -339,3 +339,5 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 /* Decision cards (ask, plan), as Iris's Figma decision card: small buttons in a row on the right, Minimal then Primary, 8 apart */
 #pStream :is(.p-ask .pa-act,.p-bot.p-plan .v2-plan-actions){flex-direction:row-reverse;justify-content:flex-start;gap:8px;}
 #pStream :is(.p-ask .pa-act,.p-bot.p-plan .v2-plan-actions) :is(.btn-sm,.btn-line){width:auto;height:24px;padding:0 8px;border-radius:4px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
+/* Agent message text is text-body everywhere (Figma): the plan's items and an answered card's text too */
+#pStream .p-bot.p-plan :is(.ch-list,.ch-list li),#pStream .p-ask .pa-s,#pStream .p-ask.is-done .pa-s{color:var(--color-text-body);}
