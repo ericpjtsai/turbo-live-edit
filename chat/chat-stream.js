@@ -53,9 +53,11 @@ const pickFiles = (onPick, accept = '') => {
 };
 const pScrollDown = () => requestAnimationFrame(() => { pStream.scrollTop = pStream.scrollHeight; });
 
+// File names are cut in the middle so the extension stays (Nemo Attachment tile); the full name is the tooltip
+const midName = (n, max = 14) => { if (n.length <= max) return n; const d = n.lastIndexOf('.'), ext = d > 0 && n.length - d <= 6 ? n.slice(d) : '', keep = max - 1 - ext.length, h = Math.ceil(keep / 2); return n.slice(0, h).trimEnd() + '…' + n.slice(d > 0 && ext ? d - (keep - h) : n.length - (keep - h), ext ? d : n.length).trimStart() + ext; };
 const fileTile = (f, caption = 'Reference file', tip = '') => `
   <div class="tile${tip ? ' has-tip' : ''}" tabindex="${tip ? 0 : -1}">
-    <span class="th">${DOC}</span><span class="tx"><b>${esc(f.name)}</b><small>${esc(caption)}</small></span>
+    <span class="th">${DOC}</span><span class="tx"><b title="${esc(f.name)}">${esc(midName(f.name))}</b><small>${esc(caption)}</small></span>
     ${tip ? `<span class="tip" role="tooltip">${esc(tip)}</span>` : ''}
   </div>`;
 

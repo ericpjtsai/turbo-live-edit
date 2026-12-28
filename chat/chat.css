@@ -332,3 +332,10 @@ aside.p-chat .p-composer-wrap .p-disc{font-size:var(--font-size-label-sm);line-h
 #pStream .p-bot.p-plan .v2-plan-actions .btn-minimal{border:0;background:none;color:var(--color-text-link);}
 #pStream .p-bot.p-plan .v2-plan-actions .btn-minimal:hover{background:var(--color-background-surface-hover);}
 #pStream .p-bot.p-plan.is-done{padding:0;border:0;background:none;}
+/* Attachment = the Nemo Attachment tile (read-only, icon): 160 wide, under the user's message on the right */
+.p-uploads .tile{width:160px;min-width:0;max-width:160px;}
+/* Result card: the icon tile in the primary tint, so an agent result doesn't read like an attachment */
+#pStream .p-result .pr-th:not(:has(img)){background:var(--color-background-primary-subtle);color:var(--color-icon-primary);}
+/* Decision cards (ask, plan), as Iris's Figma decision card: small buttons in a row on the right, Minimal then Primary, 8 apart */
+#pStream :is(.p-ask .pa-act,.p-bot.p-plan .v2-plan-actions){flex-direction:row-reverse;justify-content:flex-start;gap:8px;}
+#pStream :is(.p-ask .pa-act,.p-bot.p-plan .v2-plan-actions) :is(.btn-sm,.btn-line){width:auto;height:24px;padding:0 8px;border-radius:4px;font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);}
