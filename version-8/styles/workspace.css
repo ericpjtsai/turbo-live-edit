@@ -228,6 +228,7 @@ body.vv-view-only :is(.vp-editbtn, .th-edit, .sc-edit) { display: none; }
 .vv-pen { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 4px; color: var(--color-icon-default); opacity: 0; pointer-events: auto; transition: opacity .12s; }
 .vv-pen svg { width: 14px; height: 14px; }
 .vv-row:hover .vv-pen, .vv-pen:focus-visible { opacity: 1; }
+@media (hover: none) { .vv-pen { opacity: 1; } }   /* touch: no hover, so the rename pencil always shows */
 .vv-pen:hover { background: var(--color-background-surface); }
 .vv-badge { margin: 0 4px 0 auto; padding: 0 6px; flex: none; border-radius: 4px; background: var(--color-background-surface-subtle); font-size: var(--font-size-caption); line-height: 20px; color: var(--color-text-body); }
 .vv-row.on .vv-badge { background: var(--color-background-surface); }
