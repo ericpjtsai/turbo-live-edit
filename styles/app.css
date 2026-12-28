@@ -657,3 +657,5 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 .aurora-content{font-size:var(--font-size-body-s);line-height:var(--line-height-body-s);}
 /* The "Script" column title: Title XS (14/20 Medium) in text-heading, as Figma, so it outranks the rows' meta */
 #paneVideo #vCard > .v10-script-head::after{font-size:var(--font-size-body);line-height:var(--line-height-body);font-weight:500;color:var(--color-text-heading);}
+/* 20px icons for now (Figma: TEMP icon button 20) until the Icon Library has a 20px size; the storyboard's Export too */
+.sb-act .vv-act svg{width:20px;height:20px;}
