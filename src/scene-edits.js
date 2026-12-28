@@ -59,7 +59,7 @@ const regen = async (i, { text, grouped = false }) => {
   renderThumbs(); renderPlayer(); renderCard();
   row.done(`Scene ${i + 1} updated`);
   if(grouped)return;
-  pBot(pResult({ icon: VV_PLAYSQ, title: 'Preview', attrs: 'data-tabgo="video"' }));
+  pBot(pResult({ img: pThumb(v), title: 'Preview', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' }));   // as the Figma result card: the preview's thumbnail
 };
 
 // Which scenes does a message talk about? "scene 3", "scenes 2 and 4", "all scenes"

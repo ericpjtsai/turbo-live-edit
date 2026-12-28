@@ -206,12 +206,12 @@ const chatConfirm = async (items, opts = {}) => {
   const sec = (cls, title, items) => `<div class="ch-sec ${cls}">${title ? `<p class="ch-title">${title}</p>` : ''}<ul class="ch-list">${items}</ul></div>`;
   const top = flags.length ? sec('ch-hot', '', flags.map((x) => `<li>${TurboChat.links(esc(x))}</li>`).join('')) : '';
   const m = pBot(`<div class="ch-body">${top}${sec('ch-info', 'Plan', bullets.map(li).join('') + notes.map((x) => `<li class="ch-note">${TurboChat.links(esc(x))}</li>`).join(''))}</div>`
-    + `<div class="v2-plan-actions ch-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line" data-chcancel>Cancel</button></div>`);
+    + `<div class="v2-plan-actions ch-actions"><button type="button" class="btn-sm" data-chgo>Confirm</button><button type="button" class="btn-line btn-minimal" data-chcancel>Cancel</button></div>`);
   m.classList.add('p-plan');   // the plan card keeps its look after its buttons are removed
   // Cancel changes nothing and clears the request
   m.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-chgo],[data-chcancel]'); if (!act || act.disabled || !alive(v)) return;
-    m.querySelectorAll('button').forEach((b) => { b.disabled = true; }); m.querySelector('.ch-actions')?.remove();   // once answered, the buttons go; the plan stays
+    m.querySelectorAll('button').forEach((b) => { b.disabled = true; }); m.querySelector('.ch-actions')?.remove(); m.classList.add('is-done');   // once answered, the buttons go; the plan stays
     if (act.matches('[data-chcancel]')) { pBot('<p>No changes made.</p>'); return; }
     await chatApply(v, TurboChat.resolve(reqs, found));
   });
@@ -226,7 +226,7 @@ const chatApply = async (v, edits) => {
   await Promise.all(edits.map((e) => regen(e.i, { text: e.text, grouped: edits.length > 1 })));
   gRow?.done(n > 1 ? `${n} scenes updated` : `${TurboChat.cap(TurboChat.plain(TurboChat.sc([edits[0].i])))} updated`);
   if (!alive(v) || edits.length < 2) return;
-  pBot(pResult({ icon: VV_PLAYSQ, title: 'Preview', attrs: 'data-tabgo="video"' }));
+  pBot(pResult({ img: pThumb(v), title: 'Preview', meta: `${v.scenes.length} scenes · Just now`, attrs: 'data-tabgo="video"' }));   // as the Figma result card: the preview's thumbnail
 };
 // Scene numbers in chat messages are links: show that scene in the player, paused
 document.addEventListener('click', (e) => {
