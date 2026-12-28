@@ -662,3 +662,13 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 /* Script rows on Nemo spacing tokens, as Figma: padding-component-lg (16) on every side, gap-group-sm (8) between the meta row and the text */
 #paneVideo #vCard #v10ScriptList > .v10-row{padding:16px!important;}
 #paneVideo #vCard #v10ScriptList > .v10-row > div{gap:8px!important;}
+/* Player note on Nemo tokens, as the Figma "player note" component: 32 high, radius-full, overlay-emphasis,
+   8 left (inside the 32px info button), 8 between items, a 24px close button with a 16px icon, 4 right */
+#paneVideo .vv-prev.vv-note,#paneVideo .vv-prev.vv-note:not(.off){height:32px;min-height:32px;}
+#paneVideo .vv-prev.vv-note.off{width:32px;}
+#paneVideo .vv-note .ni{width:32px;height:32px;}
+#paneVideo .vv-note .ni svg{width:16px;height:16px;}
+#paneVideo .vv-note .nx{width:24px;height:24px;margin-left:8px;}
+#paneVideo .vv-note .nx svg{width:10px;height:10px;}
+/* Scene thumbnails: gap-group-sm (8), padding-component-xs (4) around for the focus ring, 12 below */
+#paneVideo .vthumbs{gap:8px!important;padding:4px 4px 12px!important;}

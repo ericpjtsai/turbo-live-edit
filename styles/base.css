@@ -57,7 +57,8 @@
     /* ── Video player: colours outside the library on purpose (video conventions; docs/STYLE.md) ── */
     --player-letterbox: #000000;                    /* behind the video in full screen */
     --player-scrim: rgba(0, 0, 0, .75);             /* the bottom of the controls' gradient over the video */
-    --player-glass: rgba(20, 28, 33, .6);           /* the note pill over the video, with a 6px backdrop blur */
+    --color-background-overlay-emphasis: rgba(43, 54, 59, .8);   /* Nemo color/background-overlay-emphasis */
+    --player-glass: var(--color-background-overlay-emphasis);           /* the note pill over the video, with a 6px backdrop blur */
     --player-glass-line: rgba(255, 255, 255, .16);  /* the note pill's 1px outline */
     /* Type: Sailec (Figtree stands in when Sailec isn't installed). Turbo styles, size/line-height:
        11/16, 11/17.6, 12/16, 12/19.2, 14/20, 14/22.4, 16/24, 20/28, 24/32, 32/42; weights 400, 500, 700 */
