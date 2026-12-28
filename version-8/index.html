@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbo</title>
+<!-- Sailec is licensed; Figtree stands in when it isn't installed -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/page.css">
+<link rel="stylesheet" href="chat/chat.css">
+<link rel="stylesheet" href="styles/workspace.css">
+</head>
+<body>
+<noscript><div class="noscript-banner"><b>This preview isn’t running scripts</b>, so sending a prompt won’t work here. Open <code>index.html</code> in Chrome, Safari or Edge to use the prototype.</div></noscript>
+<div class="page">
+  <nav class="navbar" id="navbar" aria-label="Primary">
+    <div class="nav-main">
+      <div class="nav-items">
+        <div class="nav-head">
+          <span class="nav-logo" role="img" aria-label="Vyond"><svg aria-hidden="true" width="58" height="24" fill="none" viewBox="0 0 58 24"><path fill="var(--color-icon-primary)" d="m4.28 2.88 3.24 18.24h2.84L13.6 2.88h-2.75l-1.9 12.75L7.07 2.88zm40.92.02v18.23h4.42c3.68-.02 3.98-2.98 4.06-4.65V7.5c-.08-2.53-1.07-4.48-4.13-4.6zM16.66 5.29l2.43 7.87v5.6H21v-5.54l2.4-7.93h-2.08l-1.26 5.38-1.3-5.38zm17.66 0v13.46h1.94v-8.12l2.67 8.12h1.94V5.3h-1.93v8.62L36.17 5.3zm13.66.3h1.06a1.84 1.84 0 0 1 1.8 1.95v9.24a1.5 1.5 0 0 1-1.38 1.68h-1.48zM28.53 6.67a2.4 2.4 0 0 0-2.4 2.42v5.86a2.4 2.4 0 1 0 4.8 0V9.1a2.4 2.4 0 0 0-2.4-2.41m.01 1.62a.77.77 0 0 1 .77.77v5.93a.77.77 0 0 1-1.53 0V9.06a.77.77 0 0 1 .76-.77"/></svg></span>
+          <button class="icon-btn" id="toggleSidebar" data-tip="Open sidebar" title="Open sidebar" aria-label="Open sidebar" aria-expanded="false"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24"><rect width="19.5" height="16" x="2.25" y="4" rx="1.5"/><line x1="8.6" x2="8.6" y1="4" y2="20"/></svg></button>
+        </div>
+        <button class="icon-btn" id="newChat" data-tip="New video" title="New video" aria-label="New video"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.75"/><path d="M12 7.5v9M7.5 12h9"/></svg><span class="lbl">New video</span></button>
+        <button class="icon-btn" id="searchBtn" data-tip="Search" title="Search" aria-label="Search"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.75"/><path d="m16.2 16.2 5.05 5.05"/></svg><span class="lbl">Search</span></button>
+        <label class="nav-search"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" id="navSearch" placeholder="Search chat…" aria-label="Search chats"></label>
+        <div class="nav-recent" id="navRecent" aria-label="Previous chats">
+          <span class="nr-h">Previous chats</span>
+          <button class="nr-i">ABC Company · Payroll and total rewards</button>
+        </div>
+      </div>
+      <div class="nav-items">
+        <button class="icon-btn nav-profile" id="profileBtn" data-tip="Account" aria-label="Account" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu"><span class="avatar">JR</span><span class="lbl">jhnny_reynolds@vyond.com</span></button>
+      </div>
+    </div>
+    <div class="profile-menu" id="profileMenu" role="menu" aria-label="Account">
+      <div class="pm-id"><b>Johnny Reynolds</b><span>Vyond</span></div>
+      <div class="pm-div" role="separator"></div>
+      <div class="pm-credit"><i class="pm-coin" aria-hidden="true"></i><span>1,500,000</span><span class="pm-sr"> credits</span></div>
+    </div>
+  </nav>
+  <div class="divider" role="separator"></div>
+  <main class="project" id="project">
+    <header class="p-top"><div class="p-title" id="pTitle"></div></header>
+    <div class="p-main">
+      <aside class="p-chat" aria-label="Conversation">
+        <div class="p-stream" id="pStream" aria-live="polite"></div>
+        <div class="p-composer-wrap">
+          <div class="p-editbox" id="pEditBox">
+            <div id="pPending" role="list" aria-label="Edits to send" hidden></div>
+            <div class="p-composer">
+              <div class="pd-head" id="pDraft" hidden></div>
+              <button class="up" id="pUpload" aria-label="Upload a file" title="Upload a file"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.17a.5.5 0 0 1 .35.14l2.82 2.82a.5.5 0 0 1-.71.7L8.5 2.88v8.65a.5.5 0 0 1-1 0V2.87L5.54 4.84a.5.5 0 1 1-.71-.71l2.82-2.82A.5.5 0 0 1 8 1.17m-6.33 9.14a.5.5 0 0 1 .5.5v2.11c0 .5.4.91.9.91h9.86c.5 0 .9-.4.9-.9v-2.12a.5.5 0 0 1 1 0v2.12a1.9 1.9 0 0 1-1.9 1.9H3.07a1.9 1.9 0 0 1-1.9-1.9v-2.12a.5.5 0 0 1 .5-.5"/></svg></button>
+              <textarea id="pInput" rows="1" placeholder="What would you like to do next?" aria-label="Message Turbo"></textarea>
+              <button class="send-btn" id="pSend" aria-label="Send" data-tip="Send" disabled><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
+              <span class="p-stop" aria-hidden="true"><span></span></span>
+            </div>
+          </div>
+          <p class="p-disc">AI can make mistakes, please check responses.</p>
+        </div>
+      </aside>
+      <section class="p-work" aria-label="Creative workspace">
+        <div class="p-card">
+          <div class="p-tabs" role="tablist" id="pTabs"></div>
+          <div class="p-scroll" id="pScroll">
+            <div class="p-pane" id="paneBrief" role="tabpanel"></div>
+            <div class="p-pane" id="paneVideo" role="tabpanel" hidden></div>
+            <div class="p-pane" id="paneBoard" role="tabpanel" hidden></div>
+          </div>
+          <div class="vv-snack" id="vvSnack" role="status" hidden></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="vv-menu" id="vvMenu" role="menu" aria-label="Version history" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Plain scripts sharing one global scope, in this order (each may use, while loading, only what came before it).
+     tools/build.mjs inlines them into one file. -->
+<script src="src/icons.js"></script>
+<script src="src/util.js"></script>
+<script src="src/data.js"></script>
+<script src="src/shell.js"></script>
+<script src="../src/ai-prompts.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/versions.js"></script>
+<script src="src/player.js"></script>
+<script src="src/workspace.js"></script>
+<script src="src/edits.js"></script>
+<script src="chat/stream.js"></script>
+<script src="chat/logic.js"></script>
+<script src="src/flow.js"></script>
+</body>
+</html>

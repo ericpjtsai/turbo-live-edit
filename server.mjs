@@ -1,5 +1,5 @@
 // Local server for the Turbo prototype.
-//  - serves index.html, styles/, src/, chat/ and scenes/ (index.html gets window.TURBO_AI_ENDPOINT = '/api/ai')
+//  - serves index.html, styles/, src/, chat/, scenes/ and version-8/ (each index.html gets window.TURBO_AI_ENDPOINT = '/api/ai')
 //  - POST /api/ai  { task: "editScene", prompt }  →  JSON answer from Claude (schemas in src/ai-prompts.js)
 //
 // The API key stays on the server (never in the browser). Config comes from .env:
@@ -26,8 +26,8 @@ const hasCredentials = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC
 const client = hasCredentials ? new Anthropic() : null;
 
 const MAX_PROMPT = 8000;   // the prompts are short; this keeps the endpoint from being used as a general proxy
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.md': 'text/markdown' };
-const PUBLIC = [/^\/index\.html$/, /^\/(src|chat|styles)\/[\w.-]+\.(js|css)$/, /^\/scenes\/[\w.-]+\.(jpg|png|mp4)$/];
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.md': 'text/markdown' };
+const PUBLIC = [/^\/(version-8\/)?index\.html$/, /^\/(version-8\/)?(src|chat|styles)\/[\w.-]+\.(js|css)$/, /^\/version-8\/assets\/[\w.-]+\.gif$/, /^\/scenes\/[\w.-]+\.(jpg|png|mp4)$/];
 
 const send = (res, status, body, type = 'application/json') => {
   res.writeHead(status, { 'Content-Type': type });
@@ -80,13 +80,14 @@ async function handleAI(req, res) {
 
 function serveFile(req, res) {
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const rel = url === '/' ? '/index.html' : url;
+  if (url === '/version-8') { res.writeHead(301, { Location: '/version-8/' }); return res.end(); }
+  const rel = url.endsWith('/') ? `${url}index.html` : url;
   if (!PUBLIC.some((re) => re.test(rel))) return send(res, 404, 'Not found', 'text/plain');
   const file = path.join(root, rel);
   fs.readFile(file, (err, data) => {
     if (err) return send(res, 404, 'Not found', 'text/plain');
     // the page asks this server for Claude answers
-    if (rel === '/index.html') data = String(data).replace('<script src=', `<script>window.TURBO_AI_ENDPOINT = '/api/ai';</script>\n<script src=`);
+    if (rel.endsWith('/index.html')) data = String(data).replace('<script src=', `<script>window.TURBO_AI_ENDPOINT = '/api/ai';</script>\n<script src=`);
     send(res, 200, data, TYPES[path.extname(file)] || 'application/octet-stream');
   });
 }
