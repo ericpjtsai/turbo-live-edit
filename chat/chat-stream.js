@@ -51,7 +51,17 @@ const pickFiles = (onPick, accept = '') => {
   inp.addEventListener('change', () => { const fl = [...inp.files].map(f => readUpload(f, () => {})); if (fl.length) onPick(fl); });
   inp.click();
 };
-const pScrollDown = () => requestAnimationFrame(() => { pStream.scrollTop = pStream.scrollHeight; });
+const pScrollDown = () => requestAnimationFrame(() => {
+  pStream.scrollTop = pStream.scrollHeight;
+  // ≤900px the stream doesn't scroll by itself and the composer is sticky at the bottom of the window,
+  // so it would sit on top of the newest message (e.g. the Generate preview card). While the chat is on
+  // screen, scroll the page so the newest message ends just above the composer.
+  if (!matchMedia('(max-width: 900px)').matches) return;
+  const sr = pStream.getBoundingClientRect(); if (sr.top > innerHeight || sr.bottom < 0) return;
+  const comp = document.querySelector('.p-composer-wrap'); const ch = comp ? comp.getBoundingClientRect().height : 0;
+  const top = Math.max(0, scrollY + sr.bottom + ch - innerHeight);
+  if (top > scrollY + 1) scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 
 // File names are cut in the middle so the extension stays (Nemo Attachment tile); the full name is the tooltip
 const midName = (n, max = 14) => { if (n.length <= max) return n; const d = n.lastIndexOf('.'), ext = d > 0 && n.length - d <= 6 ? n.slice(d) : '', keep = max - 1 - ext.length, h = Math.ceil(keep / 2); return n.slice(0, h).trimEnd() + '…' + n.slice(d > 0 && ext ? d - (keep - h) : n.length - (keep - h), ext ? d : n.length).trimStart() + ext; };
