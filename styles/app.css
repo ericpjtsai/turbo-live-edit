@@ -690,3 +690,12 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #paneVideo #vCard #v10ScriptList > .v10-row.is-active::before{display:none!important;}
 #paneVideo #vCard #v10ScriptList .v10-row.is-active .v10-no.sc-no{background:var(--color-background-primary)!important;}
 #paneVideo #vCard #v10ScriptList .v10-meta .v10-edtag:not(.v10-updtag),#paneVideo #vCard #v10ScriptList .v10-meta .v10-edtag.v10-updtag{color:var(--color-text-subtle)!important;}
+/* Character card, as the Figma media card: a 40px picture tile, the figure's head and shoulders on white */
+#paneBoard .cm-pic,#paneBrief .cm-pic{width:40px;height:40px;background:var(--color-background-surface);}
+#paneBoard .cm-pic img,#paneBrief .cm-pic img{position:absolute;left:50%;top:3%;width:150%;height:auto;transform:translateX(-50%);object-fit:initial;}
+/* Both card kinds share one size (Figma media card): a 60px tile, 8 between tile, text and play button */
+#paneBoard .cm-pic,#paneBrief .cm-pic{width:60px;height:60px;}
+#paneBoard .cm-card,#paneBrief .cm-card{gap:8px;}
+#paneBoard .cm-music,#paneBrief .cm-music{min-height:0;padding:4px 16px 4px 4px;}
+#paneBoard .cm-ico,#paneBrief .cm-ico{display:grid;place-items:center;background:var(--color-background-surface-subtle);color:var(--color-icon-default);}
+#paneBoard .cm-ico svg,#paneBrief .cm-ico svg{position:static;width:24px;height:24px;}

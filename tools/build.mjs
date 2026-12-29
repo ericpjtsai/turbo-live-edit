@@ -10,11 +10,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const dataUri = (p, type) => `data:${type};base64,${readFileSync(join(root, p)).toString('base64')}`;
 
-// scenes/<name>.mp4 → SCENE_MEDIA[name].video, scenes/<id>.jpg → SCENE_MEDIA[id].poster
+// scenes/<name>.mp4 → SCENE_MEDIA[name].video, scenes/<id>.jpg → SCENE_MEDIA[id].poster, scenes/<name>.webp → SCENE_MEDIA[name].image
 const media = {};
 for (const f of readdirSync(join(root, 'scenes'))) {
   if (extname(f) === '.mp4') media[basename(f, '.mp4')] = { video: dataUri(`scenes/${f}`, 'video/mp4') };
   if (extname(f) === '.jpg') media[basename(f, '.jpg')] = { poster: dataUri(`scenes/${f}`, 'image/jpeg') };
+  if (extname(f) === '.webp') media[basename(f, '.webp')] = { image: dataUri(`scenes/${f}`, 'image/webp') };   // character figures (background removed)
 }
 
 let html = read('index.html');

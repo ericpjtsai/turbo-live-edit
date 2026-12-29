@@ -63,7 +63,7 @@ const renderCard = () => {
 const charsOf = (v) => {
   const given = v.characters || window.TURBO_CHARACTERS;
   if (Array.isArray(given) && given.length) return given.map(c => ({ id: c.id || '', name: c.name || 'Character', role: c.role || '', voice: c.voice || '', figure: c.figure || '' }));
-  return [{ id: 'character_1', name: 'Presenter', role: 'Narrator, on screen', figure: '' }];   // the sample project's presenter
+  return [{ id: 'character_1', name: 'Presenter', role: 'Narrator, on screen', figure: PRESENTER_FIGURE }];   // the sample project's presenter
 };
 const FIGURE_PLACEHOLDER = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="25" r="11" fill="currentColor"/><path d="M10 64c1-14 10-22 22-22s21 8 22 22z" fill="currentColor"/></svg>';
 // CHARACTERS:END
