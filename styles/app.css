@@ -699,3 +699,13 @@ body.vv-view-only #pEditBox{opacity:.5;pointer-events:none;}
 #paneBoard .cm-music,#paneBrief .cm-music{min-height:0;padding:4px 16px 4px 4px;}
 #paneBoard .cm-ico,#paneBrief .cm-ico{display:grid;place-items:center;background:var(--color-background-surface-subtle);color:var(--color-icon-default);}
 #paneBoard .cm-ico svg,#paneBrief .cm-ico svg{position:static;width:24px;height:24px;}
+/* Nemo icon buttons on dark (Web Design Library, Icon button › dark background):
+   standard buttons rest in icon-inverse-subtle and turn icon-inverse on hover, with no background;
+   circle buttons keep their own white circle. */
+#vp .vp-btn{color:var(--color-icon-inverse-subtle);}
+#vp .vp-btn:hover,#vp .vp-btn:focus-visible{color:var(--color-icon-inverse);background:none;}
+#paneVideo .vv-note .nx{width:24px;height:24px;margin-left:8px;opacity:1;background:var(--color-background-surface);box-shadow:inset 0 0 0 1px var(--color-border-subtle);color:var(--color-icon-default);}
+#paneVideo .vv-note .nx:hover{background:var(--color-background-layer-hover);}
+#paneVideo .vv-note .nx svg{width:10px;height:10px;}
+/* Brief tags: one shape (Figma "tag"), radius-xs with or without the icon */
+#paneBrief .demo-brief-chip.has-icon{border-radius:4px;}

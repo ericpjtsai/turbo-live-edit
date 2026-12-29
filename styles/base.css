@@ -16,6 +16,7 @@
     --color-icon-emphasize: #3D4A52;
     --color-icon-secondary: #41669F;
     --color-icon-inverse: #FFFFFF;
+    --color-icon-inverse-subtle: #EEF0F1;   /* Nemo color/icon-inverse-subtle */
     --color-icon-primary: #CB4D16;   /* spinners, the logo mark */
     --color-border-subtle: #DDE1E3;
     --color-border-default: #BCC3C8;   /* Nemo color/border-default: text area and chip borders; the hover and focus border of chips, inputs and the composer */
