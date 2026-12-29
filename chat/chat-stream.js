@@ -56,7 +56,7 @@ const pScrollDown = () => requestAnimationFrame(() => {
   // ≤900px the stream doesn't scroll by itself and the composer is sticky at the bottom of the window,
   // so it would sit on top of the newest message (e.g. the Generate preview card). While the chat is on
   // screen, scroll the page so the newest message ends just above the composer.
-  if (!matchMedia('(max-width: 900px)').matches) return;
+  if (!matchMedia('(max-width: 900px) and (min-width: 641px)').matches) return;   // phones use the chat sheet below
   const sr = pStream.getBoundingClientRect(); if (sr.top > innerHeight || sr.bottom < 0) return;
   const comp = document.querySelector('.p-composer-wrap'); const ch = comp ? comp.getBoundingClientRect().height : 0;
   const top = Math.max(0, scrollY + sr.bottom + ch - innerHeight);
@@ -209,3 +209,33 @@ const videoMessage = async (text, fileList) => {
   if (!list.length) { await wait(350); askWhich(text); return; }
   applyTo(list, text);
 };
+
+// ── Phones (≤640px): the chat is a bottom sheet over the workspace (Figma "Phone – chat sheet").
+// Collapsed it shows the newest message and the composer; the grip (tap or swipe up) opens the whole
+// conversation over a scrim. The workspace gets bottom padding equal to the collapsed sheet.
+(() => {
+  const chat = pStream.closest('.p-chat'); if (!chat) return;
+  const phone = matchMedia('(max-width: 640px)');
+  const grip = document.createElement('button');
+  grip.type = 'button'; grip.className = 'p-sheet-grip'; grip.setAttribute('aria-expanded', 'false'); grip.setAttribute('aria-label', 'Show the whole conversation');
+  grip.innerHTML = '<span aria-hidden="true"></span>';
+  chat.prepend(grip);
+  const scrim = document.createElement('div'); scrim.className = 'p-sheet-scrim'; scrim.hidden = true;
+  chat.parentElement.insertBefore(scrim, chat);
+  const setOpen = (on) => {
+    chat.classList.toggle('is-open', on); scrim.hidden = !on;
+    grip.setAttribute('aria-expanded', String(on)); grip.setAttribute('aria-label', on ? 'Hide the conversation' : 'Show the whole conversation');
+    if (on) requestAnimationFrame(() => { pStream.scrollTop = pStream.scrollHeight; });
+  };
+  grip.addEventListener('click', () => setOpen(!chat.classList.contains('is-open')));
+  scrim.addEventListener('click', () => setOpen(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && chat.classList.contains('is-open')) setOpen(false); });
+  let y0 = null;
+  grip.addEventListener('pointerdown', (e) => { y0 = e.clientY; });
+  addEventListener('pointerup', (e) => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; if (dy < -24) setOpen(true); else if (dy > 24) setOpen(false); });
+  const sync = () => {
+    if (!phone.matches) { setOpen(false); document.documentElement.style.removeProperty('--sheet-h'); return; }
+    if (!chat.classList.contains('is-open')) document.documentElement.style.setProperty('--sheet-h', Math.ceil(chat.getBoundingClientRect().height) + 'px');
+  };
+  new ResizeObserver(sync).observe(chat); phone.addEventListener('change', sync); sync();
+})();
