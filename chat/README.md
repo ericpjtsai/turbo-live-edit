@@ -73,6 +73,10 @@ The page names the chat uses are listed at the top of `video-chat.js`. If you re
 - Music changes (`changeMusic` in `src/scene-edits.js`).
 - Messages sent while the project brief is open, before the preview: noted, nothing changes (`pSendMsg`).
 
+## On phones (≤640px)
+
+The chat is a bottom sheet over the workspace (Figma: "Phone – chat sheet", option B). Collapsed, it shows only the newest message and the composer, so the buttons in that message (Generate preview, Confirm, Cancel) stay reachable. The grip opens the whole conversation over a scrim (tap or swipe up; tap the scrim, swipe down or press Escape to close). The workspace gets bottom padding equal to the collapsed sheet (`--sheet-h`). Between 641 and 900px the chat stays above the workspace, and the page scrolls so the newest message sits just above the sticky composer.
+
 ## For production
 
 The reading and the conflict checks here are keyword rules, a stand-in for the real thing. In the app, the same steps (read, say back, flag conflicts, confirm) should use the app's own AI call and data. The presenter's current look, for example, should come from the storyboard, not from `v.demo`. Keep the four steps and the rules in the table above. Replace how the request is read.
