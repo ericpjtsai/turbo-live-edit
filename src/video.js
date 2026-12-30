@@ -204,6 +204,6 @@ const renderThumbs = () => { const v = V(), el = $('#vThumbs'); if (!v || !el) r
   // keep the strip's scroll; renderVideo passes a new, empty strip, which is at 0, and reading it would lay out the page with the card still empty
   const left = el.firstChild ? el.scrollLeft : 0; el.innerHTML = initialLoad(v) ? skelThumbs() : v.scenes.map(thumbHTML).join(''); el.setAttribute('aria-busy', String(initialLoad(v))); if (left) el.scrollLeft = left;
   const count = v.scenes.filter(s => s.state === 'idle').length;
-  if (S?.demoBrief) { if (vvSnackNode) vvSnackNode.hidden = true; document.body.classList.remove('vv-view-only'); return; }   // still at the project brief: no storyboard yet
+  if (S?.demoBrief) { if (vvSnackNode) vvSnackNode.hidden = true; document.body.classList.remove('vv-past'); return; }   // still at the project brief: no storyboard yet
   vvActs(v, count); vvBanner(v);
 };

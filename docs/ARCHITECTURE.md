@@ -66,7 +66,7 @@ There is no framework. Each render function rebuilds its part of the page from t
 |---|---|---|
 | `renderVideo` | `src/video.js` | The video pane's frame, then `renderPlayer`, `renderThumbs` and `renderCard` |
 | `renderPlayer` | `src/video.js` | The player: picture, controls, covers ("Preparing preview", "Updating scene N", the Generate video phases) and the note |
-| `renderThumbs` | `src/video.js` | The thumbnails, then `vvActs` (`src/versions.js`): the storyboard view, the layout, the history menu, Generate video's state; and `vvBanner`: the view-only state while an older version is open |
+| `renderThumbs` | `src/video.js` | The thumbnails, then `vvActs` (`src/versions.js`): the storyboard view, the layout, the history menu, Generate video's state; and `vvBanner`: the snackbar and highlighted clock button while an older version is open |
 | `renderCard` | `src/script-editor.js` | The script panel: Generate video, Download and Export on top, then one row per scene |
 | `renderBoard` | `src/workspace.js` | The storyboard view, only while it is open |
 | `renderPending` | `chat/chat-stream.js` | The edit queue and the draft chip above the input |

@@ -69,7 +69,7 @@ The page names the chat uses are listed at the top of `video-chat.js`. If you re
 
 ## Not part of this chat
 
-- The version history chat (`vvChat` in `src/versions.js`): "rename … to …", "show …", "back to current", "show versions"; "restore …" answers that older versions are view only. It is off unless the version history UI is on (`docs/VERSIONS.md`).
+- The version history chat (`vvChat` in `src/versions.js`): "rename … to …", "show …", "back to current", "show versions"; "restore …" saves a copy of that version as the new latest. While an older version is open, other messages are edit requests, saved as a new version. It is off unless the version history UI is on (`docs/VERSIONS.md`).
 - Music changes (`changeMusic` in `src/scene-edits.js`).
 - Messages sent while the project brief is open, before the preview: noted, nothing changes (`pSendMsg`).
 

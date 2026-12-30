@@ -26,7 +26,7 @@ This is the spec for two features to add to the production Turbo app. Production
 4. Press Send. Read the plan, then click **Confirm**. Watch the two scenes update.
 5. Type "Make the presenter in scene 1 a woman" and send it. The plan flags a conflict. Click **Cancel**.
 6. Click **Generate video**. Download and Export turn on. Edit a scene again, and its script row shows **Edited**.
-7. Version history is hidden by default. To see it, open http://localhost:3000/?versions and repeat steps 2 and 6. Then click the clock button between **Generate video** and Download, pick the older version to view it (view only), and pick the top row to come back.
+7. Version history is hidden by default. To see it, open http://localhost:3000/?versions and repeat steps 2 and 6. Then click the clock button between **Generate video** and Download, pick the older version to go back to it, and pick the top row to come back. A change to the older version is saved as a new version.
 
 ## States
 
@@ -46,8 +46,8 @@ This is the spec for two features to add to the production Turbo app. Production
 | 12 | Generating the video | `12-generating` | The button reads **Generating…** and is off. The player shows each phase ("Generating avatar lip-sync…"). Download and Export are off. |
 | 13 | Video generated | `13-generated` | Download and Export on. Generate video off. The Edited tags are cleared. |
 | 14 | Edited after the video | `14-edited-after-video` | The row shows **Edited**. No note on the player. **Generate video** is on again. |
-| 15 | Version history open (with `?versions`) | `15-version-menu` | After generating again: under the clock button, **Version history**, then every storyboard version, newest first: the latest (selected, grey, video icon), then older ones with a **View only** tag. |
-| 16 | Viewing an older version (with `?versions`) | `16-viewing-version` | The clock button is highlighted. The chat input is off. A blue snackbar at the bottom of the card, with no button: "Viewing **Dec 23, 7:42:05 AM**. Past versions can't be edited." It fades out after 5 seconds. No edit buttons, no Edited tags. Generate video, Download and Export are off. |
+| 15 | Version history open (with `?versions`) | `15-version-menu` | After generating again: under the clock button, **Version history**, then every storyboard version, newest first: the latest (selected, grey, video icon), then older ones. |
+| 16 | Viewing an older version (with `?versions`) | `16-viewing-version` | The clock button is highlighted. Everything stays editable. A blue snackbar at the bottom of the card, with no button: "Viewing **Dec 23, 7:42:05 AM**. Changes are saved as a new version." It fades out after 5 seconds. Generate video is off; Download and Export are on if that version has a video. |
 
 On phones the chat and the workspace are one long page, so each phone screenshot is either `-chat` (scrolled to the input) or `-work` (scrolled to the workspace).
 
@@ -158,9 +158,9 @@ Then the row reads "Video ready" and Turbo says "Your video is ready. Download i
 On hold. The prototype shows this UI only with `?versions` in the URL or `window.TURBO_VERSION_HISTORY_UI = true`; versions are still saved in the background either way.
 - **The button** is a clock icon between **Generate video** and Download. While the first preview is being prepared, its menu shows a **New version** row with a loader.
 - **Opening it** shows the menu under it, right-aligned (upward when there's no room).
-- **The rows**: every storyboard version, newest first, named by when it was saved. Each applied edit (and the first preview) saves one; while the storyboard is updating, a **New version** row with a loader sits on top. Generate video renders the latest version, which then shows a video icon. Older versions have a **View only** tag. The row on screen is selected (grey).
+- **The rows**: every storyboard version, newest first, named by when it was saved. Each applied edit (and the first preview) saves one; while the storyboard is updating, a **New version** row with a loader sits on top. Generate video renders the latest version, which then shows a video icon. The row on screen is selected (grey).
 - **Renaming**: the pencil on a row (on hover) turns the name into a field. Enter saves, Esc cancels; an empty name brings back the timestamp.
-- **Picking an older version** shows it view only (state 16): the clock button is highlighted, the chat input and every edit control are off, and a snackbar names the version. Picking the top row returns, edits included.
+- **Picking an older version** goes back to it (state 16): the clock button is highlighted, a snackbar names the version, and everything stays editable. Any change, from the script or the chat, is saved as a new version made from it, with no video until it's generated (Download and Export off). Every version with a video can be downloaded or exported at any time. Picking the top row returns, edits included.
 - The full rules are in `docs/VERSIONS.md`.
 
 ### H. Notes on the player

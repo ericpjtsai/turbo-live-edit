@@ -7,17 +7,19 @@
 //  · Versions are storyboard-based: every update to the storyboard (the first preview, each applied edit, a take or music change)
 //    saves a version once every scene has settled. A version stores the whole storyboard plus music. Never overwritten or deleted.
 //  · Each version is named for when it was saved; users can rename it.
-//  · The latest version is the one you edit. Generate video renders it; the version then has a video. It doesn't make a new version.
-//  · An older version is view only: pick it in the menu to look at it; the top row returns. It can't be edited or restored.
-//  · Download and export need a rendered file. Only the latest rendered version keeps one.
-// ── The version history UI is HIDDEN for now (the clock button, its menu, view-only mode, the snackbar and the chat's
+//  · Generate video renders the latest version; the version then has a video. It doesn't make a new version.
+//  · Any version can be opened from the menu and edited. A change to an older version is saved as a new version (made from it).
+//  · Download and export need a rendered file. Every version with a video keeps its file. A new version made from an older one
+//    has no video until it is generated, so Download and Export are off for it.
+// ── The version history UI is HIDDEN for now (the clock button, its menu, opening older versions, the snackbar and the chat's
 //    version commands). The product is moving to storyboard-only versions (docs/VERSIONS.md), so the UI is on hold.
 //    Versions are still saved in the background: Generate video, Download, Export and the Edited tags read them.
 //    Show it again with ?versions in the URL, or window.TURBO_VERSION_HISTORY_UI = true (read live, so the console works too).
 const vvUI = () => !!window.TURBO_VERSION_HISTORY_UI || /[?&]versions(?:[=&]|$)/.test(location.search);
 // VERSIONS-API:START — the backend connects here. The UI calls only these; the prototype keeps everything in memory.
-//   list(projectId)                 GET   /projects/:id/versions        → [{ id, n, name, createdAt, renderedAt, from, storyboard, fileUrl }]
-//   create(projectId, version)      POST  /projects/:id/versions        the storyboard settled after an update: a new version (no render)
+//   list(projectId)                 GET   /projects/:id/versions        → [{ id, n, name, createdAt, renderedAt, from, branch, storyboard, fileUrl }]
+//   create(projectId, version)      POST  /projects/:id/versions        the storyboard settled after an update: a new version (no render).
+//                                                                        from: the version it was made from; branch: made from an older one
 //   rerender(projectId, versionId)  POST  /versions/:id/render          Generate video renders that version
 //   rename(versionId, name)         PATCH /versions/:id { name }         '' goes back to the timestamp name
 //   download(versionId)             GET   /versions/:id/file            → signed URL; only versions with a file
@@ -27,7 +29,7 @@ const VersionsAPI = window.TURBO_VERSIONS_API || {
   list: async () => V()?.vids || [],
   create: async () => {}, rerender: async () => {}, rename: async () => {},
   download: async () => null, exportToStudio: async () => {},
-  keepsOldFiles: false,   // only the latest generated version keeps its file. An older version is generated again to download or export it
+  keepsOldFiles: true,   // every version with a video keeps its file, so it can be downloaded or exported at any time
 };
 // VERSIONS-API:END
 const vvSnap = (v) => v.scenes.map(s => { const { note, ...t } = verOf(s); return JSON.parse(JSON.stringify(t)); });
@@ -39,18 +41,27 @@ const vvShown = (v) => (v.vids || []).slice().reverse().find(x => x.key === vvKe
 const vvFull = (at) => new Date(at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 const vvSave = (v) => {   // the storyboard as it is now becomes the next version
   const vids = (v.vids ||= []), now = Date.now();
-  const x = { n: vids.length + 1, name: '', at: now, renderedAt: null, video: false, file: false, key: vvKey(v), snap: vvSnap(v), music: v.musicName };
+  const branch = v.vvFrom != null, from = branch ? v.vvFrom : (vvLatest(v)?.n ?? null); v.vvFrom = null;
+  const x = { n: vids.length + 1, name: '', at: now, renderedAt: null, video: false, file: false, key: vvKey(v), snap: vvSnap(v), music: v.musicName, from, branch };
   vids.push(x); VersionsAPI.create(S.projectId, x); return x;
 };
 // Every storyboard update saves a version once all scenes have settled (held for a moment, so a multi-scene update saves once)
 let vvSaveT = 0;
+// While an older version is open, a change to it is saved as a new version made from it, and that new version is then on screen.
 const vvAutoSave = (v) => {
-  const ok = (v) => v && !S?.demoBrief && !v.vvView && !v.finalizing && v.scenes?.length && !v.pending?.length
+  const ok = (v) => v && !S?.demoBrief && !v.finalizing && v.scenes?.length && !v.pending?.length
     && v.scenes.every(s => s.state === 'idle') && pTabs.querySelector('.p-tab[data-tab="video"]')
-    && vvLatest(v)?.key !== vvKey(v);
+    && (v.vvView ? vvViewed(v) : vvLatest(v))?.key !== vvKey(v);
   if (!ok(v) || vvSaveT) return;
-  vvSaveT = setTimeout(() => { vvSaveT = 0; const w = V(); if (ok(w)) { vvSave(w); renderThumbs(); } }, 600);
+  vvSaveT = setTimeout(() => { vvSaveT = 0; const w = V(); if (!ok(w)) return;
+    const branch = !!w.vvView; if (branch) { w.vvFrom = w.vvView; w.vvView = null; w.vvCur = null; }
+    vvSave(w); renderThumbs(); if (branch) renderCard(); }, 600);   // Download and Export (drawn with the script) follow the new version
 };
+const vvViewed = (v) => (v.vids || []).find(y => y.n === v.vvView) || null;
+const vvFrom = (v, x) => { const n = x.from !== undefined ? x.from : x.n - 1; return (v.vids || []).find(y => y.n === n) || null; };
+// The video that Download and Export use for the storyboard on screen: the nearest version with a file, going back through the
+// versions it was made from. A version made from an older one starts its own line: until it's generated, there is none.
+const vvLineFile = (v, x) => { for (let i = 0; x && i < 999; i++) { if (x.file) return x; if (x.branch) return null; x = vvFrom(v, x); } return null; };
 const vvRecord = (v) => {   // after Generate video: the version on screen (the latest) now has a video
   const vids = (v.vids ||= []), key = vvKey(v), now = Date.now();
   let x = vids.slice().reverse().find(y => y.key === key); const again = !!x?.video;
@@ -84,11 +95,11 @@ const vvState = (v) => {
   if (v.finalizing) return { k: 'busy' };
   const shown = vvShown(v);
   if (shown && shown.file) return { k: 'ready', x: shown };
-  return { k: 'preview', x: shown, f: (v.vids || []).find(y => y.file) || null };   // not generated yet (or its file is gone); f is the latest video, still exportable
+  return { k: 'preview', x: shown, f: vvLineFile(v, shown || vvLatest(v)) };   // not generated yet; f is the video it was edited from, still exportable (none for a new version made from an older one)
 };
 // ── Version history: the clock button between Generate video and Download. It lists the generated videos, newest first.
-// The latest is Current (the one you edit); the tick marks what is on screen. Picking an older one shows it view only.
-// Each row is named for when it was generated; the pencil renames it (any version, even a view-only one: the name isn't the video).
+// The latest is at the top; the shaded row is what is on screen. Picking an older one opens it; a change to it becomes a new version.
+// Each row is named for when it was saved; the pencil renames it (any version: the name isn't the video).
 const VV_PEN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.2419 3.75808C19.5645 3.08064 18.4661 3.08064 17.7887 3.75808L16.0775 5.46927L18.5307 7.92251L20.2419 6.21132C20.9194 5.53388 20.9194 4.43552 20.2419 3.75808ZM17.4701 8.98317L15.0168 6.52994L3.94863 17.5981L3.42431 20.5757L6.40186 20.0514L17.4701 8.98317ZM16.728 2.69742C17.9913 1.43419 20.0394 1.43419 21.3026 2.69742C22.5658 3.96065 22.5658 6.00875 21.3026 7.27198L7.29524 21.2793C7.18637 21.3882 7.04662 21.4609 6.89498 21.4876L2.63008 22.2386C2.38915 22.2811 2.14266 22.2033 1.96968 22.0303C1.7967 21.8573 1.71895 21.6109 1.76137 21.3699L2.51238 17.105C2.53909 16.9534 2.61181 16.8136 2.72069 16.7048L16.728 2.69742Z"/></svg>';   // from the design's icon set
 const VV_HIST = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.68222 11.8241C5.77553 7.67478 9.16832 4.33984 13.34 4.33984C17.5704 4.33984 20.9998 7.76924 20.9998 11.9996C20.9998 16.23 17.5704 19.6594 13.34 19.6594C10.9905 19.6594 8.88855 18.6025 7.48229 16.9354C7.21521 16.6188 6.74204 16.5786 6.42543 16.8457C6.10882 17.1128 6.06867 17.586 6.33575 17.9026C8.01482 19.893 10.5299 21.1594 13.34 21.1594C18.3988 21.1594 22.4998 17.0584 22.4998 11.9996C22.4998 6.94081 18.3988 2.83984 13.34 2.83984C8.36337 2.83984 4.31369 6.8087 4.18348 11.7539L2.73211 10.5361C2.4148 10.2698 1.94174 10.3112 1.67548 10.6285C1.40923 10.9458 1.45062 11.4189 1.76793 11.6852L4.70786 14.1521C4.86024 14.2799 5.05716 14.342 5.25532 14.3247C5.45347 14.3073 5.63663 14.212 5.76449 14.0596L8.23138 11.1197C8.49763 10.8024 8.45625 10.3293 8.13894 10.0631C7.82163 9.79681 7.34857 9.83819 7.08232 10.1555L5.68222 11.8241ZM14.09 8.15512C14.09 7.74091 13.7542 7.40512 13.34 7.40512C12.9258 7.40512 12.59 7.74091 12.59 8.15512V12.2257C12.59 12.4246 12.669 12.6154 12.8097 12.7561L15.5234 15.4698C15.8163 15.7627 16.2912 15.7627 16.5841 15.4698C16.877 15.1769 16.877 14.702 16.5841 14.4091L14.09 11.9151V8.15512Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>';
 const vvLatest = (v) => (v.vids || []).slice(-1)[0] || null;
@@ -96,18 +107,18 @@ const vvHasVideo = (v) => (v.vids || []).some(x => x.video);   // a version exis
 const vvMenuHTML = (v) => {
   // Every storyboard version, newest first; the latest is the one you edit. While the storyboard is updating (the first preview,
   // or an edit being applied) a New version row with a loader sits on top. While a video renders, the latest row shows the loader.
-  // The row on screen is selected (shaded). Older versions carry a View only tag; versions with a video show the video icon.
+  // The row on screen is selected (shaded); versions with a video show the video icon. The tooltip names the version a new one was made from.
   const gen = !!v.finalizing, vids = v.vids || [];
-  const loading = !gen && !v.vvView && (v.scenes || []).some(s => s.state && s.state !== 'idle');
+  const loading = !gen && (v.scenes || []).some(s => s.state && s.state !== 'idle');
   const last = vvLatest(v), spin = '<span class="spin" aria-hidden="true"></span>';
-  const tag = '<span class="vv-badge">View only</span>';
   const row = (x) => {
-    const isCur = x === last, on = v.vvView ? v.vvView === x.n : (isCur && !loading), ren = v.vvRenaming === x.n, busy = gen && isCur;
+    const isCur = x === last, on = !loading && (v.vvView ? v.vvView === x.n : isCur), ren = v.vvRenaming === x.n, busy = gen && isCur;
+    const src = x.branch ? vvFrom(v, x) : null;
     const vid = x.video ? `<span class="vv-vid" aria-hidden="true" data-tip="Has a video">${VV_PLAYSQ}</span>` : '';
-    return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}${busy ? ' vv-gen' : ''}" title="Saved ${esc(vvFull(x.at))}${x.video ? ` · video generated ${esc(vvFull(x.renderedAt))}` : ''}">`
-      + (ren || gen ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${x.video ? ', has a video' : ''}${isCur ? '' : ', view only'}"></button>`)
+    return `<div class="vv-row${on ? ' on' : ''}${ren ? ' ren' : ''}${busy ? ' vv-gen' : ''}" title="Saved ${esc(vvFull(x.at))}${src ? ` · made from ${esc(vvName(src))}` : ''}${x.video ? ` · video generated ${esc(vvFull(x.renderedAt))}` : ''}">`
+      + (ren || gen ? '' : `<button type="button" class="vv-item" role="menuitemradio" aria-checked="${on}" data-vvpick="${isCur ? 'current' : x.n}" aria-label="${esc(vvName(x))}${x.video ? ', has a video' : ''}${isCur ? ', latest' : ''}"></button>`)
       + `<span class="vv-txt">${ren ? `<input class="vv-ren" data-vvren="${x.n}" value="${esc(vvName(x))}" maxlength="40" aria-label="Version name"><span class="vv-sub">Enter to save · Esc to cancel</span>`
-          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span>${busy ? spin : vid}<button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span>${isCur ? '' : tag}</span>`}</span></div>`;
+          : `<span class="vv-line"><span class="vv-name"><span class="vv-nm">${esc(vvName(x))}</span>${busy ? spin : vid}<button type="button" class="vv-ic vv-pen" data-vvrename="${x.n}" aria-label="Rename ${esc(vvName(x))}" data-tip="Rename">${VV_PEN}</button></span></span>`}</span></div>`;
   };
   const top = loading ? `<div class="vv-row on vv-gen" role="menuitem" aria-disabled="true" aria-label="New version, loading"><span class="vv-txt"><span class="vv-line"><span class="vv-name"><span class="vv-nm">New version</span>${spin}</span></span></span></div>` : '';
   return `<div class="vv-menu" role="menu" aria-label="Version history" ${v.vvOpen ? '' : 'hidden'}><div class="vv-mhd" aria-hidden="true">Version history</div>${top}${vids.slice().reverse().map(row).join('')}</div>`;
@@ -188,8 +199,14 @@ const vvMenu = (v) => {
   if (v.vvOpen) requestAnimationFrame(vvPosMenu);
 };
 // ── What changed since the video was generated, per scene (the Edited tags), and the lip-sync note before the first video
-const vsLast = (v) => (v.vids || []).find(x => x.file) || (v.vids || []).slice().reverse().find(x => x.video) || null;   // the video people have now
-const vsEdited = (v) => { if (v.vvView) return [];   // a view-only version has no edits
+// What the Edited tags compare with: an open older version itself; otherwise the nearest video back through the versions the
+// latest was made from. A new version made from an older one, not generated yet, compares with the version it was made from.
+const vsLast = (v) => {
+  if (v.vvView) return vvViewed(v);
+  for (let x = vvLatest(v), i = 0; x && i < 999; i++) { if (x.video) return x; if (x.branch) return vvFrom(v, x); x = vvFrom(v, x); }
+  return null;
+};
+const vsEdited = (v) => {
   const x = vsLast(v); if (!x) return v.scenes.map((sc, i) => sc._ed ? i : -1).filter(i => i >= 0);
   return v.scenes.map((sc, i) => { const { note, ...t } = verOf(sc); return JSON.stringify(t) !== JSON.stringify(x.snap[i]) ? i : -1; }).filter(i => i >= 0); };
 const vsNote = (v, i) => {
@@ -212,7 +229,7 @@ const vsGenSync = (v, count) => {
     vh.hidden = !head || !vvUI(); vh.setAttribute('aria-expanded', String(!!v.vvOpen)); vh.classList.toggle('on', !!v.vvOpen);
     if (vh.dataset.tip !== tip) { vh.dataset.tip = tip; vh.setAttribute('aria-label', tip); } }
   const busy = st?.k === 'busy' || !!v.finalizing;
-  const why = can ? '' : st?.k === 'view' ? 'This version is view only. Go back to the current version to edit and generate.'
+  const why = can ? '' : st?.k === 'view' ? 'Change this version to make a new one, then generate it. Or go back to the latest version.'
     : busy ? 'Generating the video. You can make another after it finishes.'
     : !ready ? `Drafting scenes (${count} of ${v.scenes.length} ready). You can generate the video once all scenes are ready.`
     : 'This video is generated. You can generate again after you edit a scene.';
@@ -256,26 +273,21 @@ const vvActs = (v, count) => {
   }
   paneVideo.classList.toggle('vv-viewing', !!v.vvView);
 };
-// ── While an older version is on screen (view only): the clock button is highlighted, everything that edits is off
-//    (the chat input, the upload, the edit buttons), and a snackbar at the bottom of the card names it. The Current row in the menu goes back.
+// ── While an older version is on screen: the clock button is highlighted, and a snackbar at the bottom of the card names it and
+//    says that changes are saved as a new version. Everything stays editable. The top row in the menu goes back to the latest.
 const VV_INFO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.54" fill="currentColor"/><rect x="8.88" y="8.4" width="2.4" height="6.6" rx="1.2" style="fill:var(--color-icon-inverse)"/><circle cx="10.08" cy="6" r="1.35" style="fill:var(--color-icon-inverse)"/></svg>';
-let vvSnackNode = null, vvInputWas = null;
+let vvSnackNode = null;
 // Placed on the next frame, once the view has redrawn: measured during renderVideo the card is short, and a phone's page jumps
 const vvSnackPos = () => requestAnimationFrame(() => { const el = vvSnackNode, card = pTabs.closest('.p-card'); if (!el || !card || el.hidden) return;
   const r = card.getBoundingClientRect(); el.style.left = r.left + r.width / 2 + 'px'; el.style.top = Math.min(r.bottom, innerHeight) - 24 + 'px';   /* on a phone the card runs past the screen: stay on screen */ el.style.maxWidth = Math.max(240, Math.min(600, r.width - 48)) + 'px'; });
 addEventListener('resize', vvSnackPos);
 function vvBanner(v) {
   const st = vvState(v), on = st?.k === 'view' && !!st.x && !paneVideo.hidden;
-  document.body.classList.toggle('vv-view-only', on);
-  // the chat can't change a view-only version: the input and the upload are off until the current one is back
-  if (on && vvInputWas == null) { vvInputWas = pInput.placeholder; pInput.blur(); }
-  pInput.disabled = on; const up = document.getElementById('pUpload'); if (up) up.disabled = on;
-  if (on) pInput.placeholder = 'View only';
-  else if (vvInputWas != null) { pInput.placeholder = vvInputWas; vvInputWas = null; }
+  document.body.classList.toggle('vv-past', on);
   if (!vvSnackNode) { vvSnackNode = document.createElement('div'); vvSnackNode.className = 'vv-snack'; vvSnackNode.setAttribute('role', 'status'); vvSnackNode.hidden = true; document.body.appendChild(vvSnackNode); }
   const el = vvSnackNode;
   if (!on) { el.hidden = true; el._for = null; clearTimeout(el._t); return; }
-  const x = st.x, html = `<span class="vv-snack-ic">${VV_INFO}</span><span class="vv-snack-t">Viewing <strong>${esc(vvName(x))}</strong>. Past versions can’t be edited.</span>`;
+  const x = st.x, html = `<span class="vv-snack-ic">${VV_INFO}</span><span class="vv-snack-t">Viewing <strong>${esc(vvName(x))}</strong>. Changes are saved as a new version.</span>`;
   if (el._h !== html) { el.innerHTML = html; el._h = html; }
   if (el._for !== x.n) { el._for = x.n; vvSnackShow(); }   // shown once per version picked, then it goes after 5 seconds
 }
@@ -298,6 +310,11 @@ const vvBack = (v) => {
   if (c) { vvLoad(v, c.snap); v.vvBase = c.base; }
   v.finalReady = false; v.genSig = null; setPlaying(false); vvSync(v); renderVideo();
 };
+const vvRestore = (v, x) => {   // "restore …" in the chat: a copy of an older version becomes the latest
+  if (v.vvView !== x.n) { if (!v.vvView) v.vvCur = { snap: vvSnap(v), base: v.vvBase }; vvLoad(v, x.snap); }
+  v.vvView = null; v.vvCur = null; v.vvFrom = x.n; vvSave(v);
+  setPlaying(false); vvSync(v); renderVideo();
+};
 const vvRenameSave = (v, n, name) => {
   const x = (v.vids || []).find(y => y.n === n); v.vvRenaming = null; if (!x) return;
   name = name.trim(); if (name === vvStamp(x)) name = '';   // clearing the name, or typing the timestamp, goes back to the timestamp
@@ -306,15 +323,12 @@ const vvRenameSave = (v, n, name) => {
 };
 const vvDownload = (x) => { VersionsAPI.download(x.n); downloadVideo(); };
 const vvExport = (v, x) => { if (v.exporting) { toast('Currently exporting video, try again later'); return; } VersionsAPI.exportToStudio(x.n); exportVideo(); };
-// While an older version is on screen it is view only: the edit buttons hide, and a press on one nudges the snackbar
+// The Preview note on the player: close it to its icon; the icon opens it again
 document.addEventListener('click', (e) => {
   const v = V(), t = e.target; if (!v) return;
   if (t.closest?.('.vv-prev')) { e.stopPropagation(); const nx = t.closest('[data-closenotice]'), ni = t.closest('[data-opennotice]'); if (nx || (ni && v.noticeOff)) { v.noticeOff = !!nx; document.querySelectorAll('.vv-note').forEach(n => { n.classList.toggle('off', v.noticeOff); n.querySelector('.ni').tabIndex = v.noticeOff ? 0 : -1; n.querySelector('.nx').tabIndex = v.noticeOff ? -1 : 0; }); (v.noticeOff ? document.querySelector('.vv-prev-out .ni') : document.querySelector('.vv-prev-out .nx'))?.focus(); } return; }   // the Preview note: close it to its icon; the icon opens it again   // the player's tag opens the version history; it doesn't play or pause
-  if (!v.vvView || !t.closest?.('[data-vpedit],[data-editthumb],[data-editscene]')) return;
-  e.preventDefault(); e.stopPropagation();
-  const el = vvSnackNode; if (el) { const was = !el.hidden; vvSnackShow(); if (was) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); } }
 }, true);
-// Chat: "show version 1", "back to current", "show versions". Older versions are view only.
+// Chat: "show version 1", "back to current", "show versions", "restore …" (a copy becomes the latest). Other messages are edits.
 const vvChat = (text) => {
   if (!vvUI()) return false;   // hidden with the rest of the version history UI
   const v = V(), vids = v?.vids || []; if (!vids.length) return false;
@@ -334,14 +348,13 @@ const vvChat = (text) => {
     const x = find(what);
     if (x) {
       if (v.finalizing) return say('<p>The video is still generating. Try again when it’s ready.</p>');
-      if (/^restore|^revert/i.test(m[1]) && x !== last) return say(`<p>Older versions are view only, so ${esc(vvName(x))} can’t be restored. I can show it to you, or you can keep editing the current version.</p>`);
+      if (/^restore|^revert/i.test(m[1]) && x !== last) { vvRestore(v, x); return say(`<p>Restored ${esc(vvName(x))} as a new version, <strong>${esc(vvName(vvLatest(v)))}</strong>.</p>`); }
       if (x === last) { if (!v.vvView) return say(`<p>You’re already on ${esc(vvName(x))}.</p>`); vvBack(v); return say(`<p>Back on ${esc(vvName(x))}, the current version.</p>`); }
       if (v.vvView === x.n) return say(`<p>You’re already viewing ${esc(vvName(x))}.</p>`);
-      vvPick(v, x.n); return say(`<p>Showing ${esc(vvName(x))}. It’s view only.</p>`);
+      vvPick(v, x.n); return say(`<p>Showing ${esc(vvName(x))}. Any change you make is saved as a new version.</p>`);
     }
   }
-  if (v.vvView) { const x = vids.find(y => y.n === v.vvView); return say(`<p>You’re viewing ${esc(vvName(x))}, which is view only. Go back to the current version to make changes.</p>`); }
-  return false;
+  return false;   // anything else is an edit request: on an older version, it's saved as a new version
 };
 // A short fade and lift as new content comes in: switching versions, or between video and storyboard view
 const vvFade = (el) => { if (!el || el.hidden) return; el.classList.remove('vv-fade'); void el.offsetWidth; el.classList.add('vv-fade'); };

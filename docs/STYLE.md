@@ -41,7 +41,7 @@ The repo has no Figma file link. Components are named as in Figma, with the node
 | `--color-background-surface` | #FFFFFF | color/background-surface | Figma code | The page, cards, popovers, inputs |
 | `--color-background-surface-subtle` | #EEF0F1 | color/background-surface-subtle | Figma code | The selected script row, hover, chips, tracks, placeholders |
 | `--color-background-surface-tertiary` | #EBF0F6 | color/background-surface-tertiary | Figma code (7 Dec, info tag) | Result thumbnails in the chat |
-| `--color-background-secondary-surface` | #D8E0ED | color/background-secondary-surface | Figma code (23 Dec, snackbar) | The view-only snackbar (version history UI) |
+| `--color-background-secondary-surface` | #D8E0ED | color/background-secondary-surface | Figma code (23 Dec, snackbar) | The "Viewing …" snackbar (version history UI) |
 | `--color-background-primary` | #CB4D16 | color/background-primary | Figma code (9 Dec, Primary button; 18 Dec, script card) | Primary buttons, the selected script row's 2px bar, the stop square, progress fills |
 | `--color-background-layer` | #FFFFFF | color/background-layer | Figma code | Cards above the surface: the brief and storyboard cards |
 | `--color-background-layer-inverse-hover` | #3D4A52 | color/background-layer-inverse-hover | Figma code (7 Dec, credit bar) | Hover on the dark send button; the bullets of the brief's narrative flow |
@@ -236,5 +236,5 @@ Iris's Figma components and where each one lives in the code. Each block in the 
 | Label (small), 24px | Labels in the project brief | `styles/app.css`, "brief: labels are the library Label (small)" | caption-para, text-heading |
 | Use case chip | The objective chip in the brief | `styles/app.css`, `#paneBrief .bf-ic` | decor-pink |
 | Sidebar navigation (Turbo Phase 1 scope) | The left sidebar and profile menu | `styles/app.css`, "Sidebar, matching Figma" | shadow-popover, crown |
-| Snackbar, secondary info (23 Dec) | The view-only snackbar (version history UI, hidden by default) | `styles/app.css`, `.vv-snack` | background-secondary-surface, icon-secondary |
+| Snackbar, secondary info (23 Dec) | The "Viewing …" snackbar (version history UI, hidden by default) | `styles/app.css`, `.vv-snack` | background-secondary-surface, icon-secondary |
 | Icon Library | Player, chat and toolbar icons | `src/versions.js`, `chat/chat-stream.js` (comments name some of them); 173a88f | currentColor |

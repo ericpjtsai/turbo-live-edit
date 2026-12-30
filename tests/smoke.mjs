@@ -49,6 +49,25 @@ try {
       await press(page, '#vsHGen');
       await page.waitForSelector('[data-vsdl]:not([disabled])', { timeout: 90000 });
     });
+    if (viewport.width > 900) await step('version history: an edit to an older version becomes a new version, without a video', async () => {
+      // docs/VERSIONS.md, rules 3 and 6. Version 1 is the preview, version 2 has the video.
+      const off = (sel) => page.$eval(`#vCard ${sel}`, (el) => el.getAttribute('aria-disabled') === 'true');
+      await page.waitForFunction(() => V().vids?.[1]?.file && !V().finalizing, null, { timeout: 90000 });
+      await page.evaluate(() => { window.TURBO_VERSION_HISTORY_UI = true; renderThumbs(); });
+      await press(page, '#vsHist'); await press(page, '.vv-menu [data-vvpick="1"]');
+      await page.waitForFunction(() => V().vvView === 1 && !pInput.disabled);
+      if (!(await off('[data-vsdl]'))) throw new Error('version 1 has no video, so Download should be off');
+      await press(page, '#v10ScriptList .v10-row.is-active [data-editscene]');
+      await page.fill('#pInput', 'Make it brighter'); await page.keyboard.press('Enter');
+      await press(page, '#pSend');
+      await page.waitForSelector('[data-chgo]:not([disabled])', { timeout: 15000 }); await press(page, '[data-chgo]:not([disabled])');
+      await page.waitForFunction(() => { const x = V().vids[2]; return x && x.from === 1 && x.branch && !V().vvView; }, null, { timeout: 30000 });
+      await page.waitForTimeout(300);
+      if (!(await off('[data-vsdl]')) || !(await off('[data-vsexp]'))) throw new Error('the new version has no video, so Download and Export should be off');
+      await press(page, '#vsHist'); await press(page, '.vv-menu [data-vvpick="2"]');
+      await page.waitForFunction(() => V().vvView === 2); await page.waitForTimeout(300);
+      if (await off('[data-vsdl]')) throw new Error('version 2 has a video, so Download should be on');
+    });
     await page.close();
   }
 } finally {
